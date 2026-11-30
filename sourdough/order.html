@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order</title>
+</head>
+<body>
+<p><a href="./">Menu</a> | <a href="account.html">Account</a></p>
+<p><strong>Demo site: test payments only. No real bread will be delivered.</strong></p>
+<h1>Order</h1>
+<p id="msg">Loading…</p>
+
+<fieldset>
+  <legend>Bread</legend>
+  <p><label>Bread <select id="product"></select></label></p>
+  <p id="desc"></p>
+  <p><label>Quantity <input id="qty" type="number" min="1" value="1"></label></p>
+</fieldset>
+
+<fieldset>
+  <legend>Who's ordering</legend>
+  <p id="who"></p>
+</fieldset>
+
+<fieldset>
+  <legend>Delivery (Hamptons only, no pickup)</legend>
+  <p><label>ZIP code <input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label> <span id="zipMsg"></span></p>
+  <p><label>Street address <input id="address" autocomplete="street-address"></label></p>
+  <p><label>Date <select id="date"></select></label></p>
+  <p><label>Time <select id="time"></select></label></p>
+  <p><button type="button" id="noTime">None of these times work</button></p>
+  <div id="exception" hidden>
+    <p><label>What day and time would work? <input id="preferred"></label></p>
+    <p>We'll use your name, ZIP, phone and email from this page to get back to you.</p>
+    <p><button type="button" id="sendRequest">Send request</button> <span id="reqMsg"></span></p>
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend>Contact</legend>
+  <p><label>Name <input id="name" autocomplete="name"></label></p>
+  <p><label>Phone (for your order text) <input id="phone" type="tel" autocomplete="tel"></label></p>
+  <p><label>Email (optional, for a confirmation email) <input id="email" type="email" autocomplete="email"></label></p>
+  <p><label>Delivery notes <input id="notes"></label></p>
+  <p id="saveWrap" hidden><label><input type="checkbox" id="saveProfile" checked> Save these details to my account</label></p>
+</fieldset>
+
+<fieldset>
+  <legend>Total</legend>
+  <p><label>Discount code <input id="code"></label> <button type="button" id="apply">Apply</button></p>
+  <p id="summary"></p>
+  <p><button type="button" id="pay">Pay with Apple Pay or card</button></p>
+</fieldset>
+
+<script type="module">
+import { api, whenAuthReady, $, qs, esc, money } from "./js/app.js";
+
+let products = [], slots = [], allowedZips = [], user = null;
+const msg = (t) => { $("msg").textContent = t; };
+
+function showProduct() {
+  const p = products.find((x) => x.id === $("product").value);
+  $("desc").textContent = p ? p.description : "";
+}
+
+function fillDates() {
+  const dates = [...new Map(slots.map((s) => [s.date, s.date_label])).entries()];
+  $("date").innerHTML = dates.length
+    ? dates.map(([d, label]) => `<option value="${d}">${esc(label)}</option>`).join("")
+    : `<option value="">No delivery times open</option>`;
+  fillTimes();
+}
+
+function fillTimes() {
+  const list = slots.filter((s) => s.date === $("date").value);
+  $("time").innerHTML = list.map((s) =>
+    `<option value="${esc(s.id)}">${esc(s.time_label)} (${s.remaining} left)</option>`).join("");
+}
+
+function checkZip() {
+  const z = $("zip").value.trim();
+  $("zipMsg").textContent = z.length < 5 ? "" : allowedZips.includes(z) ? "We deliver there." : "Sorry, Hamptons only for now.";
+}
+
+let quoteTimer;
+function quoteSoon() { clearTimeout(quoteTimer); quoteTimer = setTimeout(quote, 300); }
+async function quote() {
+  try {
+    const q = await api("quote", { product_id: $("product").value, quantity: $("qty").value, discount_code: $("code").value });
+    $("summary").textContent = `Subtotal ${money(q.subtotal_cents)}` +
+      (q.discount_cents ? ` · ${q.discount_code} −${money(q.discount_cents)}` : "") +
+      ` · Total ${money(q.total_cents)} · Delivery included`;
+  } catch (e) {
+    $("summary").textContent = e.message;
+  }
+}
+
+function details() {
+  return {
+    name: $("name").value, phone: $("phone").value, email: $("email").value,
+    address: $("address").value, zip: $("zip").value, notes: $("notes").value,
+  };
+}
+
+async function init() {
+  user = await whenAuthReady();
+  const [cat, sl] = await Promise.all([api("getCatalog"), api("getSlots")]);
+  products = cat.products; slots = sl; allowedZips = cat.allowed_zips;
+  $("qty").max = cat.max_quantity;
+  $("product").innerHTML = products.map((p) =>
+    `<option value="${esc(p.id)}">${esc(p.name)} (${money(p.price_cents)})</option>`).join("");
+  const want = qs("bread");
+  if (want && products.some((p) => p.id === want)) $("product").value = want;
+  showProduct();
+  fillDates();
+
+  if (user) {
+    $("who").textContent = `Signed in as ${user.email}.`;
+    $("saveWrap").hidden = false;
+    const p = await api("getProfile");
+    for (const k of ["name", "phone", "address", "zip"]) if (p[k] && !$(k).value) $(k).value = p[k].replace(/^\+1/, "");
+    if (!$("email").value) $("email").value = p.email;
+    checkZip();
+  } else {
+    const next = encodeURIComponent("order.html" + location.search);
+    $("who").innerHTML = `Checking out as a guest. <a href="account.html?next=${next}">Sign in or create an account</a> (optional).`;
+  }
+
+  const cancelled = qs("cancelled");
+  msg("");
+  if (cancelled) {
+    history.replaceState(null, "", "order.html?bread=" + encodeURIComponent($("product").value));
+    try {
+      const r = await api("cancelOrder", { order_id: cancelled });
+      msg(r.status === "paid" ? "That order was already paid. Check your email or account." : "Payment cancelled. Your delivery time was released.");
+    } catch (e) { /* nothing to undo */ }
+  }
+  quote();
+}
+
+$("product").onchange = () => { showProduct(); quote(); };
+$("qty").oninput = quoteSoon;
+$("apply").onclick = quote;
+$("date").onchange = fillTimes;
+$("zip").oninput = checkZip;
+$("noTime").onclick = () => { $("exception").hidden = !$("exception").hidden; };
+
+$("sendRequest").onclick = async () => {
+  $("sendRequest").disabled = true;
+  $("reqMsg").textContent = "Sending…";
+  try {
+    await api("requestException", { ...details(), product_id: $("product").value, preferred: $("preferred").value });
+    $("reqMsg").textContent = "Sent! We'll get back to you about that time.";
+  } catch (e) {
+    $("reqMsg").textContent = e.message;
+    $("sendRequest").disabled = false;
+  }
+};
+
+$("pay").onclick = async () => {
+  if (!$("time").value) return msg("Pick a delivery time, or use \"None of these times work\".");
+  $("pay").disabled = true;
+  msg("Starting checkout…");
+  try {
+    if (user && $("saveProfile").checked) await api("saveProfile", details());
+    const r = await api("createOrder", {
+      ...details(), product_id: $("product").value, quantity: $("qty").value,
+      slot_id: $("time").value, discount_code: $("code").value,
+    });
+    location.href = r.url;
+  } catch (e) {
+    msg(e.message);
+    $("pay").disabled = false;
+    try { slots = await api("getSlots"); fillDates(); } catch (_) {}
+  }
+};
+
+init().catch((e) => msg(e.message));
+</script>
+</body>
+</html>

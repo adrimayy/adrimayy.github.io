@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sourdough (demo)</title>
+</head>
+<body>
+<!-- Instagram bio link points here. Story/highlight links go straight to order.html?bread=<id> -->
+<p><a href="account.html">Account</a></p>
+<p><strong>Demo site: test payments only. No real bread will be delivered.</strong></p>
+<h1 id="title">Sourdough</h1>
+<p>Delivery only, Hamptons area.</p>
+<p id="msg">Loading menu…</p>
+<ul id="menu"></ul>
+
+<script type="module">
+import { api, $, esc, money } from "./js/app.js";
+try {
+  const cat = await api("getCatalog");
+  $("title").textContent = cat.business_name;
+  document.title = cat.business_name;
+  $("menu").innerHTML = cat.products.map((p) =>
+    `<li><strong>${esc(p.name)}</strong> ${money(p.price_cents)}<br>${esc(p.description)}<br>` +
+    `<a href="order.html?bread=${encodeURIComponent(p.id)}">Order</a></li>`).join("");
+  $("msg").textContent = cat.products.length ? "" : "Nothing on the menu right now.";
+} catch (e) {
+  $("msg").textContent = e.message;
+}
+</script>
+</body>
+</html>

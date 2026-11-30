@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order confirmed</title>
+</head>
+<body>
+<p><a href="./">Menu</a> | <a href="account.html">Account</a></p>
+<p><strong>Demo site: test payments only. No real bread will be delivered.</strong></p>
+<h1 id="title">Checking your payment…</h1>
+<div id="out"></div>
+
+<script type="module">
+import { api, whenAuthReady, $, qs, esc, money } from "./js/app.js";
+await whenAuthReady();
+try {
+  const sid = qs("session_id"), oid = qs("order");
+  const o = await api("confirmOrder", sid ? { session_id: sid } : { order_id: oid });
+  if (o.status === "pending_payment") {
+    $("title").textContent = "Payment still processing";
+    $("out").innerHTML = "<p>Refresh this page in a minute.</p>";
+  } else {
+    $("title").textContent = `Order #${o.id} confirmed`;
+    $("out").innerHTML =
+      `<p>${o.quantity} × ${esc(o.product_name)}</p>` +
+      `<p>Delivery: ${esc(o.slot_label)}</p>` +
+      `<p>Total paid: ${money(o.total_cents)}${o.discount_code ? " (code " + esc(o.discount_code) + ")" : ""}</p>` +
+      (o.has_phone ? "<p>We'll text you a confirmation.</p>" : "") +
+      (o.has_email ? "<p>A confirmation email is on its way.</p>" : "");
+  }
+} catch (e) {
+  $("title").textContent = "We couldn't find that order";
+  $("out").textContent = e.message;
+}
+</script>
+</body>
+</html>
