@@ -14,8 +14,10 @@
 <div id="signedOut" hidden>
   <p><button type="button" id="google">Continue with Google</button></p>
   <fieldset>
-    <legend>Or use email and password</legend>
+    <legend>Or use your email</legend>
     <p><label>Email <input id="em" type="email" autocomplete="email"></label></p>
+    <p><button type="button" id="emailLink">Email me a sign-in link</button> (no password needed)</p>
+    <p id="finishWrap" hidden><button type="button" id="finishLink">Finish signing in</button></p>
     <p><label>Password <input id="pw" type="password" autocomplete="current-password"></label></p>
     <p>
       <button type="button" id="signin">Sign in</button>
@@ -42,6 +44,7 @@
 <script type="module">
 import {
   api, auth, onAuthStateChanged, signInGoogle, signInEmail, signUpEmail, resetPassword, logOut,
+  sendLink, isLinkSignIn, finishLinkSignIn,
   $, qs, esc, money, authMessage,
 } from "./js/app.js";
 
@@ -62,6 +65,30 @@ $("forgot").onclick = () => attempt(async () => {
   msg("If that email has an account, a reset link is on its way.");
 });
 $("logout").onclick = () => attempt(logOut);
+
+// Email-link sign-in: remember which email asked, so tapping the link on the same device signs straight in.
+const LINK_KEY = "sourdoughSignInEmail";
+$("emailLink").onclick = () => attempt(async () => {
+  const email = $("em").value.trim();
+  if (!email) throw new Error("Enter your email first.");
+  await sendLink(email, location.href);
+  try { localStorage.setItem(LINK_KEY, email); } catch (_) {}
+  msg(`Check ${email} for a sign-in link.`);
+});
+async function finishLink(email) {
+  await attempt(async () => {
+    await finishLinkSignIn(email, location.href);
+    try { localStorage.removeItem(LINK_KEY); } catch (_) {}
+    history.replaceState(null, "", "account.html" + (safeNext ? "?next=" + encodeURIComponent(safeNext) : ""));
+  });
+}
+$("finishLink").onclick = () => finishLink($("em").value.trim());
+if (isLinkSignIn(location.href)) {
+  let saved = null;
+  try { saved = localStorage.getItem(LINK_KEY); } catch (_) {}
+  if (saved) finishLink(saved);
+  else { $("finishWrap").hidden = false; msg("Enter the email you used, then tap Finish signing in."); }
+}
 
 $("save").onclick = async () => {
   msg("Saving…");
