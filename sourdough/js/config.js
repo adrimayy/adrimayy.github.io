@@ -2,10 +2,9 @@
 
 // Firebase console → Project settings → Your apps → Web app → SDK setup and configuration
 export const FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyCLdzkaVCyLwwe3vXXLa8KOgwRodunRKHc",
+  authDomain: "sourdough-92db8.firebaseapp.com",
+  projectId: "sourdough-92db8",
 };
 
 // Apps Script → Deploy → Manage deployments → Web app URL (ends in /exec)
