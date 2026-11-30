@@ -5,7 +5,7 @@ import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut,
   sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { FIREBASE_CONFIG, API_URL } from "./config.js";
+import { FIREBASE_CONFIG, API_URL } from "./config.js?v=2026-11-30";
 
 export const auth = getAuth(initializeApp(FIREBASE_CONFIG));
 
