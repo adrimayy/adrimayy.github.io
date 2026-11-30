@@ -2,7 +2,8 @@
  * Sourdough ordering site — TEST backend.
  * A Google Apps Script bound to the Google Sheet that acts as the database.
  * See SETUP.md. Script properties it needs:
- *   STRIPE_SECRET_KEY  sk_test_...  (this build refuses live keys)
+ *   STRIPE_SECRET_KEY       sk_test_...  (this build refuses live keys)
+ *   STRIPE_PUBLISHABLE_KEY  pk_test_...  (sent to the order page so it can show the payment form)
  *   FIREBASE_API_KEY   the apiKey from your Firebase web config
  *   ADMIN_EMAILS       comma-separated admin emails (must be a verified email, e.g. Google sign-in)
  *   RELAY_SECRET       optional: any long random string, used by the Mac text relay
@@ -16,7 +17,7 @@ const SHEETS = {
   Discounts: ['code', 'type', 'amount', 'max_uses', 'uses', 'active'],
   Orders:    ['id', 'created_at', 'status', 'account_type', 'uid', 'name', 'phone', 'email', 'address', 'zip',
               'product_id', 'product_name', 'quantity', 'slot_id', 'slot_label', 'discount_code',
-              'subtotal_cents', 'discount_cents', 'total_cents', 'notes', 'stripe_session_id', 'paid_at',
+              'subtotal_cents', 'discount_cents', 'total_cents', 'notes', 'stripe_payment_id', 'paid_at',
               'email_sent', 'text_queued'],
   Users:     ['uid', 'email', 'name', 'phone', 'address', 'zip', 'updated_at'],
   Requests:  ['id', 'created_at', 'status', 'uid', 'name', 'phone', 'email', 'zip', 'product_id', 'preferred', 'notes'],
@@ -26,7 +27,6 @@ const SHEETS = {
 
 const DEFAULT_SETTINGS = {
   business_name: 'Sourdough (demo)',
-  site_url: 'https://adrianorangel.org/sourdough',
   // Hamptons-area ZIP codes. Edit this row in the Settings tab to change where you deliver.
   allowed_zips: '11930,11932,11937,11942,11946,11954,11959,11960,11962,11963,11968,11975,11976,11977,11978',
   min_days_ahead: '1',  // 1 = earliest delivery is tomorrow
@@ -117,7 +117,8 @@ function getCatalog() {
     .filter(function (p) { return isOn_(p.active); })
     .sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); })
     .map(function (p) { return { id: p.id, name: p.name, description: p.description, price_cents: Number(p.price_cents) }; });
-  return { business_name: s.business_name, products: products, allowed_zips: zips_(), max_quantity: Number(s.max_quantity) || 10 };
+  return { business_name: s.business_name, products: products, allowed_zips: zips_(), max_quantity: Number(s.max_quantity) || 10,
+           stripe_publishable_key: publishableKey_() };
 }
 
 function getSlots() {
@@ -159,32 +160,26 @@ function createOrder(req, user) {
     });
   });
 
-  const site = settings_().site_url.replace(/\/+$/, '');
-
   // 100%-off orders skip Stripe entirely.
   if (q.total === 0) {
     finalize_(id);
-    return { url: site + '/success.html?order=' + id };
+    return { order_id: id, free: true };
   }
 
   try {
     if (q.total < 50) throw new Error('Card payments must be at least $0.50.');
-    const session = stripe_('post', 'checkout/sessions', {
-      'mode': 'payment',
-      'success_url': site + '/success.html?session_id={CHECKOUT_SESSION_ID}',
-      'cancel_url': site + '/order.html?bread=' + encodeURIComponent(q.product.id) + '&cancelled=' + id,
-      'client_reference_id': id,
+    const params = {
+      'amount': String(q.total),
+      'currency': 'usd',
+      'automatic_payment_methods[enabled]': 'true', // cards, Apple Pay, Google Pay, Link: whatever is on in Stripe
+      'description': q.qty + ' × ' + q.product.name + ' (order #' + id + '), delivery ' + slotLabel,
       'metadata[order_id]': id,
-      'expires_at': String(Math.floor(Date.now() / 1000) + 31 * 60), // slot is held ~30 min
-      'line_items[0][quantity]': '1',
-      'line_items[0][price_data][currency]': 'usd',
-      'line_items[0][price_data][unit_amount]': String(q.total),
-      'line_items[0][price_data][product_data][name]': q.qty + ' × ' + q.product.name + ' (order #' + id + ')',
-      'line_items[0][price_data][product_data][description]': 'Delivery ' + slotLabel + (q.code ? ' · code ' + q.code : ''),
-    }, email ? { 'customer_email': email } : null);
+    };
+    if (email) params['receipt_email'] = email;
+    const pi = stripe_('post', 'payment_intents', params);
     const o = findRow_('Orders', 'id', id);
-    update_('Orders', o._row, { stripe_session_id: session.id });
-    return { url: session.url };
+    update_('Orders', o._row, { stripe_payment_id: pi.id });
+    return { order_id: id, client_secret: pi.client_secret, total_cents: q.total };
   } catch (err) {
     releaseOrder_(id, 'cancelled');
     throw err;
@@ -193,27 +188,30 @@ function createOrder(req, user) {
 
 /** Called by success.html. Checks with Stripe that the order really is paid. */
 function confirmOrder(req) {
-  if (req.session_id) {
-    const s = stripe_('get', 'checkout/sessions/' + encodeURIComponent(req.session_id));
-    const id = s.metadata && s.metadata.order_id;
+  if (req.payment_intent) {
+    const pi = stripe_('get', 'payment_intents/' + encodeURIComponent(req.payment_intent));
+    const id = pi.metadata && pi.metadata.order_id;
     const o = findRow_('Orders', 'id', id);
-    if (!o || o.stripe_session_id !== s.id) throw new Error('Order not found.');
-    if (s.payment_status === 'paid') finalize_(id);
-    return publicOrder_(findRow_('Orders', 'id', id));
+    if (!o || o.stripe_payment_id !== pi.id) throw new Error('Order not found.');
+    if (pi.status === 'succeeded') finalize_(id);
+    const out = publicOrder_(findRow_('Orders', 'id', id));
+    out.payment_status = pi.status;
+    return out;
   }
   const o = findRow_('Orders', 'id', String(req.order_id || ''));
   if (!o || o.status === 'pending_payment') throw new Error('Order not found.');
   return publicOrder_(o);
 }
 
-/** Called when the buyer backs out of Stripe Checkout: frees their delivery time. */
+/** Called when the buyer goes back to edit their order before paying: frees their delivery time. */
 function cancelOrder(req) {
   const o = findRow_('Orders', 'id', String(req.order_id || ''));
   if (!o || o.status !== 'pending_payment') return { status: o ? o.status : 'unknown' };
-  if (o.stripe_session_id) {
-    const s = stripe_('get', 'checkout/sessions/' + o.stripe_session_id);
-    if (s.payment_status === 'paid') { finalize_(o.id); return { status: 'paid' }; }
-    if (s.status === 'open') stripe_('post', 'checkout/sessions/' + o.stripe_session_id + '/expire', {});
+  if (o.stripe_payment_id) {
+    const pi = stripe_('get', 'payment_intents/' + o.stripe_payment_id);
+    if (pi.status === 'succeeded') { finalize_(o.id); return { status: 'paid' }; }
+    if (pi.status === 'processing') return { status: 'pending_payment' };
+    if (pi.status !== 'canceled') stripe_('post', 'payment_intents/' + o.stripe_payment_id + '/cancel', {});
   }
   releaseOrder_(o.id, 'cancelled');
   return { status: 'cancelled' };
@@ -393,9 +391,8 @@ function adminRefund(req, user) {
   requireAdmin_(user);
   const o = findRow_('Orders', 'id', req.id);
   if (!o || (o.status !== 'paid' && o.status !== 'delivered')) throw new Error('Only paid orders can be refunded.');
-  if (!o.stripe_session_id) throw new Error('This order was free, so there is nothing to refund.');
-  const s = stripe_('get', 'checkout/sessions/' + o.stripe_session_id);
-  stripe_('post', 'refunds', { payment_intent: s.payment_intent });
+  if (!o.stripe_payment_id) throw new Error('This order was free, so there is nothing to refund.');
+  stripe_('post', 'refunds', { payment_intent: o.stripe_payment_id });
   releaseOrder_(o.id, 'refunded');
   return adminData(req, user);
 }
@@ -443,17 +440,25 @@ function relayAuth_(req) {
 
 /* ===================== Payment bookkeeping ===================== */
 
-/** Time-driven (every 10 min, installed by setup): catches buyers who paid but closed the tab, and frees expired holds. */
+/** Time-driven (every 10 min, installed by setup): catches payments whose buyer closed the tab,
+ *  and frees delivery times held by checkouts abandoned for 30+ minutes. */
 function reconcile() {
   readAll_('Orders').filter(function (o) { return o.status === 'pending_payment'; }).forEach(function (o) {
     try {
-      if (!o.stripe_session_id) {
-        if (ageMinutes_(o.created_at) > 10) releaseOrder_(o.id, 'cancelled');
+      const age = ageMinutes_(o.created_at);
+      if (!o.stripe_payment_id) {
+        if (age > 10) releaseOrder_(o.id, 'cancelled');
         return;
       }
-      const s = stripe_('get', 'checkout/sessions/' + o.stripe_session_id);
-      if (s.payment_status === 'paid') finalize_(o.id);
-      else if (s.status === 'expired') releaseOrder_(o.id, 'expired');
+      const pi = stripe_('get', 'payment_intents/' + o.stripe_payment_id);
+      if (pi.status === 'succeeded') {
+        finalize_(o.id);
+      } else if (pi.status === 'canceled') {
+        releaseOrder_(o.id, 'expired');
+      } else if (pi.status !== 'processing' && age > 30) {
+        stripe_('post', 'payment_intents/' + o.stripe_payment_id + '/cancel', {});
+        releaseOrder_(o.id, 'expired');
+      }
     } catch (err) {
       console.error('reconcile ' + o.id + ': ' + err);
     }
@@ -601,20 +606,23 @@ function requireAdmin_(user) { requireUser_(user); if (!user.isAdmin) throw new 
 
 /* ===================== Stripe ===================== */
 
-function stripe_(method, path, params, extra) {
+function stripe_(method, path, params) {
   const key = prop_('STRIPE_SECRET_KEY');
   if (key.indexOf('sk_test_') !== 0) throw new Error('This test build only runs with a Stripe TEST key (sk_test_...).');
   const opts = { method: method, headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true };
   if (params) {
-    const payload = {};
-    Object.keys(params).forEach(function (k) { payload[k] = params[k]; });
-    if (extra) Object.keys(extra).forEach(function (k) { payload[k] = extra[k]; });
-    opts.payload = payload; // sent form-encoded, which is what Stripe expects
+    opts.payload = params; // sent form-encoded, which is what Stripe expects
   }
   const res = UrlFetchApp.fetch('https://api.stripe.com/v1/' + path, opts);
   const body = JSON.parse(res.getContentText());
   if (res.getResponseCode() >= 300) throw new Error('Payment error: ' + ((body.error && body.error.message) || res.getResponseCode()));
   return body;
+}
+
+function publishableKey_() {
+  const pk = prop_('STRIPE_PUBLISHABLE_KEY');
+  if (pk.indexOf('pk_test_') !== 0) throw new Error('This test build only runs with a Stripe TEST publishable key (pk_test_...).');
+  return pk;
 }
 
 /* ===================== Sheet helpers ===================== */
