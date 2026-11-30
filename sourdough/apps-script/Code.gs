@@ -7,6 +7,8 @@
  *   FIREBASE_API_KEY   the apiKey from your Firebase web config
  *   ADMIN_EMAILS       comma-separated admin emails (must be a verified email, e.g. Google sign-in)
  *   RELAY_SECRET       optional: any long random string, used by the Mac text relay
+ *   SPREADSHEET_ID     only if this script was NOT opened from the Sheet's Extensions menu:
+ *                      the long ID in the Sheet's URL (between /d/ and /edit)
  *
  * Order statuses: pending_payment -> paid -> delivered, or cancelled / expired / refunded.
  */
@@ -76,7 +78,7 @@ function doPost(e) {
 
 /** Run once from the Apps Script editor. Safe to run again. */
 function setup() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   Object.keys(SHEETS).forEach(function (name) {
     const s = ss.getSheetByName(name) || ss.insertSheet(name);
     s.getRange('A:Z').setNumberFormat('@'); // keep everything as plain text (no auto dates)
@@ -637,8 +639,17 @@ function settings_() {
   return SETTINGS_CACHE;
 }
 
+/** The Sheet this backend uses: the one named by SPREADSHEET_ID, or the one it's attached to. */
+function ss_() {
+  const id = prop_('SPREADSHEET_ID', false);
+  if (id) return SpreadsheetApp.openById(id.trim());
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('No Sheet found. Add a SPREADSHEET_ID script property (see the comment at the top of Code.gs).');
+  return ss;
+}
+
 function sh_(name) {
-  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  const s = ss_().getSheetByName(name);
   if (!s) throw new Error('Missing sheet "' + name + '". Run setup() first.');
   return s;
 }
