@@ -1,6 +1,6 @@
 # Sourdough ordering site: test build setup
 
-Everything here is free. Stripe runs in **test mode** only (the backend refuses live keys), so no money moves.
+Everything here is free. Stripe runs in **test mode** only (the backend refuses live keys), so no money moves. The card / Apple Pay form is Stripe's embedded Payment Element, shown inside your own order page.
 
 ```
 sourdough/            → goes in your site repo as /sourdough  (adrianorangel.org/sourdough/)
@@ -23,14 +23,15 @@ mac-relay/relay.sh    optional iMessage sender
 
 ## 2. Firebase Auth (free Spark plan, no card)
 1. console.firebase.google.com → **Add project** (Analytics not needed).
-2. **Build → Authentication → Get started.** Under Sign-in method, turn on **Google** and **Email/Password**.
-3. **Authentication → Settings → Authorized domains → Add** `adrianorangel.org`.
+2. **Build → Authentication → Get started.** Under Sign-in method, turn on **Google** and **Email/Password**, and inside Email/Password also turn on **Email link (passwordless sign-in)**.
+3. **Authentication → Settings → Authorized domains → Add** `www.adrianorangel.org` (the address the site is actually served from) and `adrianorangel.org`.
 4. **Project settings → Your apps → Web (</>)**. Register the app and copy `apiKey`, `authDomain`, `projectId` and `appId` into `js/config.js`.
 
 ## 3. Stripe (test mode)
 1. Create a free Stripe account. Test mode works without business verification.
-2. **Developers → API keys** → copy the **test** secret key (`sk_test_...`).
-3. Apple Pay is on by default under **Settings → Payment methods**. Leave it on.
+2. **Developers → API keys**: you'll need the **secret** key (`sk_test_...`) and the **publishable** key (`pk_test_...`).
+3. **Settings → Payment methods → Payment method domains → Add a new domain**: `www.adrianorangel.org`. This lets Apple Pay and Google Pay appear in the form on your site.
+4. Apple Pay is on by default under **Settings → Payment methods**. Leave it on.
 
 ## 4. Script properties
 In Apps Script: **Project Settings → Script properties → Add**:
@@ -38,11 +39,12 @@ In Apps Script: **Project Settings → Script properties → Add**:
 | Property | Value |
 |---|---|
 | `STRIPE_SECRET_KEY` | your `sk_test_...` key |
+| `STRIPE_PUBLISHABLE_KEY` | your `pk_test_...` key |
 | `FIREBASE_API_KEY` | the same `apiKey` as in `js/config.js` |
 | `ADMIN_EMAILS` | your Google email (comma-separate several) |
 | `RELAY_SECRET` | optional: any long random string, for the Mac relay |
 
-The secret key lives only here, never in the website files.
+The secret key lives only here, never in the website files. The publishable key is meant to be public; the backend hands it to the order page.
 
 ## 5. Deploy the backend
 1. **Deploy → New deployment → Web app.** Set Execute as **Me** and Who has access **Anyone**.
@@ -50,7 +52,7 @@ The secret key lives only here, never in the website files.
 3. After any later code change: **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The URL stays the same.
 
 ## 6. Publish the pages
-Copy the `sourdough/` folder into the root of `adrimayy/adrimayy.github.io` and push. The site is then at `https://adrianorangel.org/sourdough/`. If you use a different address, change `site_url` on the **Settings** tab of the Sheet (Stripe returns buyers there).
+Copy the `sourdough/` folder into the root of `adrimayy/adrimayy.github.io` and push. The site is then at `https://adrianorangel.org/sourdough/`. 
 
 ## 7. Test it
 - Card: `4242 4242 4242 4242`, any future date, any CVC, any ZIP. Declined card: `4000 0000 0000 0002`.
@@ -64,7 +66,7 @@ Paid orders add a row to the **TextQueue** tab. To send these from your Mac, put
 
 ## How it behaves
 - **Prices are set on the server.** The page shows a quote, but the backend recalculates the total from the Sheet, so nobody can edit the price in their browser.
-- **Choosing a time holds the slot for about 30 minutes** while the buyer pays. If they back out, close the tab, or let Checkout expire, the cleanup trigger frees the slot. If they paid but closed the tab before the success page, the trigger still marks the order paid and sends the email.
+- **"Continue to payment" holds the delivery time for about 30 minutes** and locks the order details while the payment form shows. "Edit order" frees it right away; if the buyer just leaves, the cleanup trigger frees it after 30 minutes. If they paid but closed the tab before the success page, the trigger still marks the order paid and sends the email.
 - **The confirmation email** goes from your Gmail through `MailApp`, which allows about 100 recipients a day.
 - **Cancel vs Refund (admin).** Cancel frees the time slot but doesn't return money. Refund does both, through Stripe.
 - **Deleting a bread** never breaks past orders, because each order stores the bread's name. Delivery times that have orders can only be turned off, not deleted.

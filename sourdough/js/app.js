@@ -3,6 +3,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut,
+  sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { FIREBASE_CONFIG, API_URL } from "./config.js";
 
@@ -32,6 +33,10 @@ export const signUpEmail = (email, pw) => createUserWithEmailAndPassword(auth, e
 export const signInEmail = (email, pw) => signInWithEmailAndPassword(auth, email, pw);
 export const resetPassword = (email) => sendPasswordResetEmail(auth, email);
 export const logOut = () => signOut(auth);
+// Passwordless: email a one-tap sign-in link that comes back to this same page.
+export const sendLink = (email, url) => sendSignInLinkToEmail(auth, email, { url, handleCodeInApp: true });
+export const isLinkSignIn = (href) => isSignInWithEmailLink(auth, href);
+export const finishLinkSignIn = (email, href) => signInWithEmailLink(auth, email, href);
 
 export const $ = (id) => document.getElementById(id);
 export const qs = (name) => new URLSearchParams(location.search).get(name);
@@ -51,6 +56,8 @@ export function authMessage(err) {
     "auth/missing-password": "Enter a password.",
     "auth/popup-closed-by-user": "Sign-in window was closed.",
     "auth/too-many-requests": "Too many tries. Wait a minute and try again.",
+    "auth/invalid-action-code": "That sign-in link expired or was already used. Send a new one.",
+    "auth/operation-not-allowed": "This sign-in method isn't turned on yet.",
   };
   return map[code] || (err && err.message) || "Something went wrong.";
 }

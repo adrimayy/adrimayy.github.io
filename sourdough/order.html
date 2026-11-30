@@ -50,13 +50,24 @@
   <legend>Total</legend>
   <p><label>Discount code <input id="code"></label> <button type="button" id="apply">Apply</button></p>
   <p id="summary"></p>
-  <p><button type="button" id="pay">Pay with Apple Pay or card</button></p>
+  <p><button type="button" id="pay">Continue to payment</button></p>
 </fieldset>
+
+<fieldset id="paymentBox" hidden>
+  <legend>Payment</legend>
+  <p id="payTotal"></p>
+  <div id="payment-element"></div>
+  <p><button type="button" id="confirmPay">Pay</button> <button type="button" id="editOrder">Edit order</button></p>
+</fieldset>
+
+<!-- Stripe's payment form (card, Apple Pay, Google Pay). Must load from js.stripe.com. -->
+<script src="https://js.stripe.com/v3/"></script>
 
 <script type="module">
 import { api, whenAuthReady, $, qs, esc, money } from "./js/app.js";
 
 let products = [], slots = [], allowedZips = [], user = null;
+let stripe = null, elements = null, pendingOrder = null;
 const msg = (t) => { $("msg").textContent = t; };
 
 function showProduct() {
@@ -107,6 +118,7 @@ async function init() {
   user = await whenAuthReady();
   const [cat, sl] = await Promise.all([api("getCatalog"), api("getSlots")]);
   products = cat.products; slots = sl; allowedZips = cat.allowed_zips;
+  stripe = Stripe(cat.stripe_publishable_key);
   $("qty").max = cat.max_quantity;
   $("product").innerHTML = products.map((p) =>
     `<option value="${esc(p.id)}">${esc(p.name)} (${money(p.price_cents)})</option>`).join("");
@@ -127,15 +139,7 @@ async function init() {
     $("who").innerHTML = `Checking out as a guest. <a href="account.html?next=${next}">Sign in or create an account</a> (optional).`;
   }
 
-  const cancelled = qs("cancelled");
   msg("");
-  if (cancelled) {
-    history.replaceState(null, "", "order.html?bread=" + encodeURIComponent($("product").value));
-    try {
-      const r = await api("cancelOrder", { order_id: cancelled });
-      msg(r.status === "paid" ? "That order was already paid. Check your email or account." : "Payment cancelled. Your delivery time was released.");
-    } catch (e) { /* nothing to undo */ }
-  }
   quote();
 }
 
@@ -158,22 +162,65 @@ $("sendRequest").onclick = async () => {
   }
 };
 
+// While the payment form is showing, the order details are locked (the delivery time is being held).
+function lockOrder(locked) {
+  document.querySelectorAll("fieldset").forEach((f) => { if (f.id !== "paymentBox") f.disabled = locked; });
+  $("paymentBox").hidden = !locked;
+}
+
 $("pay").onclick = async () => {
   if (!$("time").value) return msg("Pick a delivery time, or use \"None of these times work\".");
   $("pay").disabled = true;
-  msg("Starting checkout…");
+  msg("Holding your delivery time…");
   try {
     if (user && $("saveProfile").checked) await api("saveProfile", details());
     const r = await api("createOrder", {
       ...details(), product_id: $("product").value, quantity: $("qty").value,
       slot_id: $("time").value, discount_code: $("code").value,
     });
-    location.href = r.url;
+    if (r.free) { location.href = "success.html?order=" + encodeURIComponent(r.order_id); return; }
+    pendingOrder = r.order_id;
+    elements = stripe.elements({ clientSecret: r.client_secret });
+    elements.create("payment", { layout: "tabs" }).mount("#payment-element");
+    $("payTotal").textContent = `Order #${r.order_id} · ${money(r.total_cents)}. Your delivery time is held for 30 minutes.`;
+    $("confirmPay").textContent = `Pay ${money(r.total_cents)}`;
+    lockOrder(true);
+    msg("");
   } catch (e) {
     msg(e.message);
-    $("pay").disabled = false;
     try { slots = await api("getSlots"); fillDates(); } catch (_) {}
   }
+  $("pay").disabled = false;
+};
+
+$("confirmPay").onclick = async () => {
+  $("confirmPay").disabled = true;
+  msg("Processing payment…");
+  const { error, paymentIntent } = await stripe.confirmPayment({
+    elements,
+    confirmParams: { return_url: new URL("success.html", location.href).href }, // used only if a bank needs a redirect
+    redirect: "if_required",
+  });
+  if (error) {
+    msg(error.message);
+    $("confirmPay").disabled = false;
+    return;
+  }
+  location.href = "success.html?payment_intent=" + encodeURIComponent(paymentIntent.id);
+};
+
+$("editOrder").onclick = async () => {
+  $("editOrder").disabled = true;
+  try {
+    const r = await api("cancelOrder", { order_id: pendingOrder });
+    if (r.status === "paid") { location.href = "success.html?order=" + encodeURIComponent(pendingOrder); return; }
+  } catch (_) { /* the 30-minute cleanup frees it anyway */ }
+  pendingOrder = null; elements = null;
+  $("payment-element").innerHTML = "";
+  lockOrder(false);
+  $("editOrder").disabled = false;
+  msg("Your delivery time was released. Change anything and continue again.");
+  try { slots = await api("getSlots"); fillDates(); } catch (_) {}
 };
 
 init().catch((e) => msg(e.message));
