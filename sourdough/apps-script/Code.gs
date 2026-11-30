@@ -91,7 +91,7 @@ function setup() {
   });
 
   if (!readAll_('Products').length) {
-    append_('Products', { id: 'country-loaf', name: 'Country Loaf', description: 'Classic white sourdough.', price_cents: 1200, sort: 1, active: 'TRUE' });
+    append_('Products', { id: 'country-loaf', name: 'Country Loaf', description: 'Classic white sourdough.', price_cents: 1400, sort: 1, active: 'TRUE' });
     append_('Products', { id: 'seeded-rye', name: 'Seeded Rye', description: 'Rye sourdough with sunflower and flax.', price_cents: 1400, sort: 2, active: 'TRUE' });
   }
   if (!readAll_('Slots').length) {
