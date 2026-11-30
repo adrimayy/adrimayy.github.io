@@ -562,7 +562,9 @@ function availableSlots_() {
 }
 
 function zips_() {
-  return String(settings_().allowed_zips || '').split(/[\s,]+/).filter(Boolean);
+  const list = String(settings_().allowed_zips || '').split(/[\s,]+/).filter(function (z) { return /^\d{5}$/.test(z); });
+  // If the saved list got mangled (e.g. Sheets turned it into one big number), use the default Hamptons list.
+  return list.length ? list : DEFAULT_SETTINGS.allowed_zips.split(',');
 }
 function zip_(z) { return String(z || '').trim().slice(0, 5); }
 function clean_(s, max) { return String(s == null ? '' : s).trim().slice(0, max); }
@@ -662,7 +664,7 @@ function readAll_(name) {
     const o = { _row: i + 2 };
     let any = false;
     head.forEach(function (h, j) {
-      o[h] = r[j] == null ? '' : String(r[j]).replace(/^'(?=[=+\-@])/, ''); // undo safe_() if Sheets kept the '
+      o[h] = r[j] == null ? '' : String(r[j]).replace(/^'/, ''); // undo safe_() if Sheets kept the '
       if (o[h] !== '') any = true;
     });
     if (name === 'Slots') { o.start = hhmm_(o.start); o.end = hhmm_(o.end); } // Sheets may turn 09:00 into 9:00
@@ -676,10 +678,11 @@ function findRow_(name, key, value) {
   return readAll_(name).filter(function (r) { return r[key] === String(value); })[0] || null;
 }
 
-/** Text that starts with = + - @ is stored with a leading ' so Sheets never runs it as a formula. */
+/** Stores text with a leading ' whenever Sheets might reinterpret it: formulas (= + - @), and anything
+ *  that looks like a number, date or time ("11930,11932" would become one huge number, "09:00" a time). */
 function safe_(v) {
   v = v == null ? '' : String(v);
-  return /^[=+\-@]/.test(v) ? "'" + v : v;
+  return /^[=+\-@]/.test(v) || /^[\d\s.,:\/]+$/.test(v) ? "'" + v : v;
 }
 
 function append_(name, obj) {
