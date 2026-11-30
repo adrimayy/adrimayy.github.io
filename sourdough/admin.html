@@ -105,7 +105,7 @@ function renderOrders() {
     const btns = [];
     if (o.status === "paid") btns.push('<button type="button" data-act="delivered">Delivered</button>');
     if (o.status === "pending_payment" || o.status === "paid") btns.push('<button type="button" data-act="cancel">Cancel</button>');
-    if ((o.status === "paid" || o.status === "delivered") && o.stripe_session_id) btns.push('<button type="button" data-act="refund">Refund</button>');
+    if ((o.status === "paid" || o.status === "delivered") && o.stripe_payment_id) btns.push('<button type="button" data-act="refund">Refund</button>');
     h += `<tr data-order="${esc(o.id)}"><td>${esc(o.id)}</td><td>${esc(o.created_at)}</td><td>${esc(o.status)}</td>` +
          `<td>${esc(o.account_type)}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${esc(o.email)}</td>` +
          `<td>${esc(o.address)}, ${esc(o.zip)}</td><td>${esc(o.quantity)} × ${esc(o.product_name)}</td>` +

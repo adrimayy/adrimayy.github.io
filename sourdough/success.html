@@ -15,11 +15,14 @@
 import { api, whenAuthReady, $, qs, esc, money } from "./js/app.js";
 await whenAuthReady();
 try {
-  const sid = qs("session_id"), oid = qs("order");
-  const o = await api("confirmOrder", sid ? { session_id: sid } : { order_id: oid });
-  if (o.status === "pending_payment") {
+  const pi = qs("payment_intent"), oid = qs("order");
+  const o = await api("confirmOrder", pi ? { payment_intent: pi } : { order_id: oid });
+  if (o.status === "pending_payment" && o.payment_status === "processing") {
     $("title").textContent = "Payment still processing";
     $("out").innerHTML = "<p>Refresh this page in a minute.</p>";
+  } else if (o.status === "pending_payment") {
+    $("title").textContent = "Payment didn't go through";
+    $("out").innerHTML = '<p>No money was taken. <a href="order.html">Try again</a>.</p>';
   } else {
     $("title").textContent = `Order #${o.id} confirmed`;
     $("out").innerHTML =
