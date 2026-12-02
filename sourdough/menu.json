@@ -9,7 +9,8 @@
    "photos": [
     "img/country-1.jpg",
     "img/country-2.jpg",
-    "img/country-video.mp4"
+    "img/country-video.mp4",
+    "img/country-video-2.mp4"
    ]
   },
   {
@@ -18,9 +19,7 @@
    "description": "Whole wheat sourdough.",
    "price_cents": 1400,
    "photos": [
-    "img/wheat-1.jpg",
-    "img/wheat-2.jpg",
-    "img/wheat-video.mp4"
+    "img/wheat-slices.jpg"
    ]
   },
   {
