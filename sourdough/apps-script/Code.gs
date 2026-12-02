@@ -30,7 +30,7 @@ const SHEETS = {
 };
 
 const DEFAULT_SETTINGS = {
-  business_name: 'Miel (demo)',
+  business_name: 'Miel',
   // Hamptons-area ZIP codes. Edit this row in the Settings tab to change where you deliver.
   allowed_zips: '11930,11932,11937,11942,11946,11954,11959,11960,11962,11963,11968,11975,11976,11977,11978',
   min_days_ahead: '1',  // 1 = earliest delivery is tomorrow
@@ -98,7 +98,11 @@ function setup() {
   });
 
   const have = {};
-  readAll_('Settings').forEach(function (r) { have[r.key] = true; });
+  readAll_('Settings').forEach(function (r) {
+    have[r.key] = true;
+    // The old placeholder names become Miel (a name you've set yourself is left alone).
+    if (r.key === 'business_name' && /^(Sourdough|Miel) \(demo\)$/.test(r.value)) update_('Settings', r._row, { value: 'Miel' });
+  });
   Object.keys(DEFAULT_SETTINGS).forEach(function (k) {
     if (!have[k]) append_('Settings', { key: k, value: DEFAULT_SETTINGS[k] });
   });
@@ -526,8 +530,7 @@ function notify_(o) {
   if (o.email) {
     const ok = tryMail_(o.email, biz + ': order #' + o.id + ' confirmed',
       'Thanks, ' + o.name + '!\n\nOrder #' + o.id + '\n' + summary + '\nDelivering to: ' + o.address + ', ' + o.zip +
-      (o.discount_code ? '\nDiscount: ' + o.discount_code + ' (−' + money_(o.discount_cents) + ')' : '') +
-      '\n\nThis is a demo site: no real bread will be delivered.');
+      (o.discount_code ? '\nDiscount: ' + o.discount_code + ' (−' + money_(o.discount_cents) + ')' : ''));
     patch.email_sent = ok ? 'TRUE' : 'FAILED';
   }
   if (o.phone) {
@@ -593,7 +596,7 @@ function sendTomorrow_(date) {
     if (o.phone) {
       append_('TextQueue', { id: 'T' + newId_(), created_at: now_(), order_id: o.id, phone: o.phone, message: text, status: 'queued', sent_at: '' });
     }
-    if (o.email) tryMail_(o.email, biz + ': delivery tomorrow, ' + o.slot_label, text + '\n\nThis is a demo site: no real bread will be delivered.');
+    if (o.email) tryMail_(o.email, biz + ': delivery tomorrow, ' + o.slot_label, text);
     update_('Orders', o._row, { reminder_sent: 'TRUE' });
     reminded++;
   });
