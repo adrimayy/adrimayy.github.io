@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5EFE4">
 <link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/miel.css?v=2026-12-02">
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02b">
 <title>Checkout · Miel</title>
 </head>
 <body>
@@ -71,10 +71,10 @@
 <script src="https://js.stripe.com/v3/" async></script>
 
 <script type="module">
-import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02";
+import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02b";
 
 // Sign-in and backend calls (Firebase) load in the background, so the menu shows immediately.
-const appReady = import("./js/app.js?v=2026-12-02");
+const appReady = import("./js/app.js?v=2026-12-02b");
 async function api(action, data) { return (await appReady).api(action, data); }
 
 let products = [], slots = [], allowedZips = [], user = null, publishableKey = "";
