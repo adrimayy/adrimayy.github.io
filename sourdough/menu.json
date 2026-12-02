@@ -5,7 +5,11 @@
    "id": "country-loaf",
    "name": "Country Loaf",
    "description": "Classic white sourdough.",
-   "price_cents": 1400
+   "price_cents": 1400,
+   "photos": [
+    "img/country-1.jpg",
+    "img/country-2.jpg"
+   ]
   },
   {
    "id": "whole-wheat",
@@ -13,7 +17,8 @@
    "description": "Whole wheat sourdough.",
    "price_cents": 1400,
    "photos": [
-    "img/wheat.jpg"
+    "img/wheat-1.jpg",
+    "img/wheat-2.jpg"
    ]
   },
   {
@@ -36,7 +41,7 @@
    "price_cents": 1400,
    "photos": [
     "img/raisin.jpg",
-    "img/raisin-2.jpg"
+    "img/raisin-loaf.jpg"
    ],
    "ingredients": "",
    "size": "",
