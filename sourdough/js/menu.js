@@ -12,7 +12,7 @@ export async function loadMenu() {
 }
 
 // Older menus (before the photo and detail columns) still work.
-const SAMPLE = { "country-loaf": ["img/country-1.jpg", "img/country-2.jpg", "img/country-video.mp4"], "whole-wheat": ["img/wheat-1.jpg", "img/wheat-2.jpg", "img/wheat-video.mp4"], "seeded-rye": ["img/wheat-1.jpg", "img/wheat-2.jpg", "img/wheat-video.mp4"],
+const SAMPLE = { "country-loaf": ["img/country-1.jpg", "img/country-2.jpg", "img/country-video.mp4", "img/country-video-2.mp4"], "whole-wheat": ["img/wheat-slices.jpg"], "seeded-rye": ["img/wheat-slices.jpg"],
   "pepper-jack": ["img/pepperjack.jpg", "img/pepperjack-2.jpg"], "raisin": ["img/raisin.jpg", "img/raisin-loaf.jpg"] };
 function tidy(m) {
   m.products = (m.products || []).map((p) => ({ ingredients: "", size: "", storage: "", ...p,
@@ -27,7 +27,7 @@ async function fetchMenu() {
     if (res.ok) return await res.json();
   } catch (_) { /* fall through */ }
   // Before the first publish, ask the backend instead (slower).
-  const { api } = await import("./app.js?v=2026-12-02e");
+  const { api } = await import("./app.js?v=2026-12-02f");
   const [cat, slots] = await Promise.all([api("getCatalog"), api("getSlots")]);
   return { ...cat, slots };
 }
