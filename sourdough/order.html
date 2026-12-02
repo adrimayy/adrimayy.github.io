@@ -61,12 +61,16 @@
 </fieldset>
 
 <!-- Stripe's payment form (card, Apple Pay, Google Pay). Must load from js.stripe.com. -->
-<script src="https://js.stripe.com/v3/"></script>
+<script src="https://js.stripe.com/v3/" async></script>
 
 <script type="module">
-import { api, whenAuthReady, $, qs, esc, money } from "./js/app.js?v=2026-11-30b";
+import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-01";
 
-let products = [], slots = [], allowedZips = [], user = null;
+// Sign-in and backend calls (Firebase) load in the background, so the menu shows immediately.
+const appReady = import("./js/app.js?v=2026-12-01");
+async function api(action, data) { return (await appReady).api(action, data); }
+
+let products = [], slots = [], allowedZips = [], user = null, publishableKey = "";
 let stripe = null, elements = null, pendingOrder = null;
 const msg = (t) => { $("msg").textContent = t; };
 
@@ -86,7 +90,7 @@ function fillDates() {
 function fillTimes() {
   const list = slots.filter((s) => s.date === $("date").value);
   $("time").innerHTML = list.map((s) =>
-    `<option value="${esc(s.id)}">${esc(s.time_label)} (${s.remaining} left)</option>`).join("");
+    `<option value="${esc(s.id)}">${esc(s.time_label)}</option>`).join("");
 }
 
 function checkZip() {
@@ -94,9 +98,19 @@ function checkZip() {
   $("zipMsg").textContent = z.length < 5 ? "" : allowedZips.includes(z) ? "We deliver there." : "Sorry, Hamptons only for now.";
 }
 
+// Prices are worked out right here (instant). Discount codes are secret, so only those ask the backend;
+// the backend recalculates everything again when the order is placed.
+function showTotal(subtotal, discount, code) {
+  $("summary").textContent = `Subtotal ${money(subtotal)}` + (discount ? ` · ${code} −${money(discount)}` : "") +
+    ` · Total ${money(subtotal - discount)} · Delivery included`;
+}
 let quoteTimer;
 function quoteSoon() { clearTimeout(quoteTimer); quoteTimer = setTimeout(quote, 300); }
 async function quote() {
+  const p = products.find((x) => x.id === $("product").value);
+  const qty = Math.max(1, Math.floor(Number($("qty").value) || 1));
+  if (p && !$("code").value.trim()) return showTotal(p.price_cents * qty, 0, "");
+  if (p) $("summary").textContent = "Checking code…";
   try {
     const q = await api("quote", { product_id: $("product").value, quantity: $("qty").value, discount_code: $("code").value });
     $("summary").textContent = `Subtotal ${money(q.subtotal_cents)}` +
@@ -115,10 +129,8 @@ function details() {
 }
 
 async function init() {
-  user = await whenAuthReady();
-  const [cat, sl] = await Promise.all([api("getCatalog"), api("getSlots")]);
-  products = cat.products; slots = sl; allowedZips = cat.allowed_zips;
-  stripe = Stripe(cat.stripe_publishable_key);
+  const cat = await loadMenu();
+  products = cat.products; slots = cat.slots; allowedZips = cat.allowed_zips; publishableKey = cat.stripe_publishable_key;
   $("qty").max = cat.max_quantity;
   $("product").innerHTML = products.map((p) =>
     `<option value="${esc(p.id)}">${esc(p.name)} (${money(p.price_cents)})</option>`).join("");
@@ -126,7 +138,13 @@ async function init() {
   if (want && products.some((p) => p.id === want)) $("product").value = want;
   showProduct();
   fillDates();
+  msg("");
+  quote();
+  const next = encodeURIComponent("order.html" + location.search);
+  $("who").innerHTML = `Checking out as a guest. <a href="account.html?next=${next}">Sign in or create an account</a> (optional).`;
 
+  // Then, in the background: is someone signed in? If so, fill in their saved details.
+  user = await (await appReady).whenAuthReady();
   if (user) {
     $("who").textContent = `Signed in as ${user.email}.`;
     $("saveWrap").hidden = false;
@@ -134,13 +152,7 @@ async function init() {
     for (const k of ["name", "phone", "address", "zip"]) if (p[k] && !$(k).value) $(k).value = p[k].replace(/^\+1/, "");
     if (!$("email").value) $("email").value = p.email;
     checkZip();
-  } else {
-    const next = encodeURIComponent("order.html" + location.search);
-    $("who").innerHTML = `Checking out as a guest. <a href="account.html?next=${next}">Sign in or create an account</a> (optional).`;
   }
-
-  msg("");
-  quote();
 }
 
 $("product").onchange = () => { showProduct(); quote(); };
@@ -180,6 +192,7 @@ $("pay").onclick = async () => {
     });
     if (r.free) { location.href = "success.html?order=" + encodeURIComponent(r.order_id); return; }
     pendingOrder = r.order_id;
+    stripe = stripe || Stripe(publishableKey);
     elements = stripe.elements({ clientSecret: r.client_secret });
     elements.create("payment", { layout: "tabs" }).mount("#payment-element");
     $("payTotal").textContent = `Order #${r.order_id} · ${money(r.total_cents)}. Your delivery time is held for 30 minutes.`;
