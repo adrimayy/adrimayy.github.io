@@ -1,0 +1,95 @@
+{
+ "business_name": "Sourdough (demo)",
+ "products": [
+  {
+   "id": "country-loaf",
+   "name": "Country Loaf",
+   "description": "Classic white sourdough.",
+   "price_cents": 1400
+  },
+  {
+   "id": "seeded-rye",
+   "name": "Seeded Rye",
+   "description": "Rye sourdough with sunflower and flax.",
+   "price_cents": 1400
+  }
+ ],
+ "allowed_zips": [
+  "11930",
+  "11932",
+  "11937",
+  "11942",
+  "11946",
+  "11954",
+  "11959",
+  "11960",
+  "11962",
+  "11963",
+  "11968",
+  "11975",
+  "11976",
+  "11977",
+  "11978"
+ ],
+ "max_quantity": 10,
+ "stripe_publishable_key": "pk_test_51UhIXdRlOk79tKR7zYFylLzZZi9LrOlpOEzq8Jut4IapTgJG76miPsYQIRELTLBl16GMW3zU3y85YfApN6S63qat00IG4Bbuq5",
+ "slots": [
+  {
+   "id": "SDFE29192",
+   "date": "2026-12-03",
+   "date_label": "Thu, Dec 3",
+   "time_label": "9am–11am",
+   "label": "Thu, Dec 3, 9am–11am"
+  },
+  {
+   "id": "S0C19D259",
+   "date": "2026-12-03",
+   "date_label": "Thu, Dec 3",
+   "time_label": "3pm–5pm",
+   "label": "Thu, Dec 3, 3pm–5pm"
+  },
+  {
+   "id": "S5FA6DA60",
+   "date": "2026-12-04",
+   "date_label": "Fri, Dec 4",
+   "time_label": "9am–11am",
+   "label": "Fri, Dec 4, 9am–11am"
+  },
+  {
+   "id": "S9D28ED66",
+   "date": "2026-12-04",
+   "date_label": "Fri, Dec 4",
+   "time_label": "3pm–5pm",
+   "label": "Fri, Dec 4, 3pm–5pm"
+  },
+  {
+   "id": "S0CA78F2E",
+   "date": "2026-12-05",
+   "date_label": "Sat, Dec 5",
+   "time_label": "9am–11am",
+   "label": "Sat, Dec 5, 9am–11am"
+  },
+  {
+   "id": "S33BC9A03",
+   "date": "2026-12-05",
+   "date_label": "Sat, Dec 5",
+   "time_label": "3pm–5pm",
+   "label": "Sat, Dec 5, 3pm–5pm"
+  },
+  {
+   "id": "S6B7FD69D",
+   "date": "2026-12-06",
+   "date_label": "Sun, Dec 6",
+   "time_label": "9am–11am",
+   "label": "Sun, Dec 6, 9am–11am"
+  },
+  {
+   "id": "S88FBFEA6",
+   "date": "2026-12-06",
+   "date_label": "Sun, Dec 6",
+   "time_label": "3pm–5pm",
+   "label": "Sun, Dec 6, 3pm–5pm"
+  }
+ ],
+ "published_at": "2026-12-02 00:10:01"
+}
