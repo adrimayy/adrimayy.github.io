@@ -2,31 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sourdough (demo)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5EFE4">
+<link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02">
+<title>Miel</title>
 </head>
 <body>
-<!-- Instagram bio link points here. Story/highlight links go straight to order.html?bread=<id> -->
-<p><a href="account.html">Account</a></p>
-<p><strong>Demo site: test payments only. No real bread will be delivered.</strong></p>
-<h1 id="title">Sourdough</h1>
-<p>Delivery only, Hamptons area.</p>
-<p id="msg">Loading menu…</p>
-<ul id="menu"></ul>
-
+<div class="page">
+  <header class="top"><img class="wordmark" src="img/miel-wordmark-teal.svg" alt="Miel"><a class="icon-btn" href="account.html" aria-label="Account"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#1D6B73" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg></a></header>
+  <p class="notice">Demo site: test payments only. No real bread will be delivered.</p>
+  <div class="cap" style="margin-top:14px">Sourdough · Hamptons delivery</div>
+  <h1 class="serif">Bread, made slowly.</h1>
+  <p class="muted small" style="margin:0">Naturally leavened loaves, baked to order and brought to your door.</p>
+  <div class="rule-top" style="display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 14px"><span class="cap" style="color:var(--ink)">This week's loaves</span><span class="small muted" id="count"></span></div>
+  <p class="msg" id="msg">Loading…</p>
+  <div class="breads" id="breads"></div>
+</div>
+<div class="bar"><div class="bar-in"><div class="bar-row">
+  <span><span class="small muted" style="display:block">Next delivery</span><span id="next" style="font-weight:500">…</span></span>
+  <a class="btn" id="orderNow" href="#">Order now</a>
+</div></div></div>
 <script type="module">
-import { loadMenu, $, esc, money } from "./js/menu.js?v=2026-12-01";
+import { loadMenu, $, esc, money } from "./js/menu.js?v=2026-12-02";
 try {
-  const cat = await loadMenu();
-  $("title").textContent = cat.business_name;
-  document.title = cat.business_name;
-  $("menu").innerHTML = cat.products.map((p) =>
-    `<li><strong>${esc(p.name)}</strong> ${money(p.price_cents)}<br>${esc(p.description)}<br>` +
-    `<a href="order.html?bread=${encodeURIComponent(p.id)}">Order</a></li>`).join("");
-  $("msg").textContent = cat.products.length ? "" : "Nothing on the menu right now.";
-} catch (e) {
-  $("msg").textContent = e.message;
-}
+  const m = await loadMenu();
+  document.title = m.business_name;
+  const first = m.slots[0];
+  $("count").textContent = m.products.length === 1 ? "1 bread" : `${m.products.length} breads`;
+  $("next").textContent = first ? first.label : "No times open";
+  $("orderNow").href = m.products.length ? "product.html?bread=" + encodeURIComponent(m.products[0].id) : "#";
+  $("breads").innerHTML = m.products.map((p) => `
+    <a class="bread" href="product.html?bread=${encodeURIComponent(p.id)}">
+      ${p.photos[0] ? `<img src="${esc(p.photos[0])}" alt="${esc(p.name)}" loading="lazy">` : `<img alt="">`}
+      <span class="name">${esc(p.name)}</span>
+      <span class="small muted">${esc(p.description)}</span>
+      <span class="row"><span>${money(p.price_cents).replace(".00", "")} · free delivery</span><span class="go">Order ›</span></span>
+      ${first ? `<span class="small muted">Arrives ${esc(first.date_label)}</span>` : ""}
+    </a>`).join("");
+  $("msg").textContent = m.products.length ? "" : "Nothing on the menu right now.";
+} catch (e) { $("msg").textContent = e.message; }
 </script>
 </body>
 </html>
