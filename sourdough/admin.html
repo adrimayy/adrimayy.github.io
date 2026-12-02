@@ -2,40 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5EFE4">
+<link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02">
+<title>Admin · Miel</title>
 </head>
 <body>
-<p><a href="./">Menu</a> | <a href="account.html">Account</a></p>
-<h1>Admin</h1>
+<div class="page wide">
+<header class="top"><a class="back" href="./"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="#1D6B73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All bread</a><img class="wordmark small" src="img/miel-wordmark-teal.svg" alt="Miel"><a class="icon-btn" href="account.html" aria-label="Account"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#1D6B73" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg></a></header>
+
+<h1 class="serif">Admin</h1>
 <p>Menu, price, delivery-time and settings changes show on the public pages within about a minute.</p>
-<p id="msg">Loading…</p>
+<p class="msg" id="msg">Loading…</p>
 
 <div id="panel" hidden>
-  <h2>Orders</h2>
-  <div id="orders"></div>
+  <h2 class="serif" style="margin-top:18px">Orders</h2>
+  <div class="table-wrap" id="orders"></div>
 
-  <h2>Delivery-time requests</h2>
-  <div id="requests"></div>
+  <h2 class="serif" style="margin-top:18px">Delivery-time requests</h2>
+  <div class="table-wrap" id="requests"></div>
 
-  <h2>Menu</h2>
+  <h2 class="serif" style="margin-top:18px">Menu</h2>
   <p>Uncheck "On menu" to hide a bread without deleting it. The last row adds a new one.</p>
-  <div id="product"></div>
+  <div class="table-wrap" id="product"></div>
 
-  <h2>Delivery times</h2>
+  <h2 class="serif" style="margin-top:18px">Delivery times</h2>
   <p>Capacity = how many deliveries fit in that window. The last row adds a new one.</p>
-  <div id="slot"></div>
+  <div class="table-wrap" id="slot"></div>
 
-  <h2>Discount codes</h2>
+  <h2 class="serif" style="margin-top:18px">Discount codes</h2>
   <p>Type "percent" (10 = 10% off) or "dollars" (2.50 = $2.50 off). Blank max uses = unlimited.</p>
-  <div id="discount"></div>
+  <div class="table-wrap" id="discount"></div>
 
-  <h2>Settings</h2>
-  <div id="settings"></div>
+  <h2 class="serif" style="margin-top:18px">Settings</h2>
+  <div class="table-wrap" id="settings"></div>
 </div>
 
+</div>
 <script type="module">
-import { api, whenAuthReady, $, esc, money } from "./js/app.js?v=2026-12-01";
+import { api, whenAuthReady, $, esc, money } from "./js/app.js?v=2026-12-02";
 
 let data = null;
 const msg = (t) => { $("msg").textContent = t; };
@@ -50,6 +56,10 @@ const SPEC = {
       { k: "name", label: "Name" },
       { k: "description", label: "Description" },
       { k: "price", label: "Price ($)", type: "number", get: (r) => dollars(r.price_cents), set: (o, v) => { o.price_cents = Math.round(Number(v) * 100); } },
+      { k: "ingredients", label: "Ingredients" },
+      { k: "size", label: "Size" },
+      { k: "storage", label: "Keeps" },
+      { k: "photos", label: "Photos (img/a.jpg|img/b.jpg)" },
       { k: "sort", label: "Order", type: "number" },
       { k: "active", label: "On menu", bool: true },
     ],
@@ -81,7 +91,7 @@ const SPEC = {
 function renderSpec(name) {
   const sp = SPEC[name];
   const rows = [...sp.list(), {}];
-  let h = '<table border="1"><tr>' + sp.fields.map((f) => `<th>${esc(f.label)}</th>`).join("") + "<th></th></tr>";
+  let h = '<table><tr>' + sp.fields.map((f) => `<th>${esc(f.label)}</th>`).join("") + "<th></th></tr>";
   for (const r of rows) {
     const isNew = !r[sp.key];
     h += `<tr data-spec="${name}" data-key="${esc(r[sp.key] || "")}">`;
@@ -92,15 +102,15 @@ function renderSpec(name) {
       if (f.options) { h += `<td><select data-k="${f.k}">${f.options.map((o) => `<option ${o === v ? "selected" : ""}>${o}</option>`).join("")}</select></td>`; continue; }
       h += `<td><input data-k="${f.k}" type="${f.type || "text"}" step="any" value="${esc(v)}"></td>`;
     }
-    h += `<td><button type="button" data-act="save">${isNew ? "Add" : "Save"}</button>` +
-         (isNew ? "" : ` <button type="button" data-act="remove">Delete</button>`) + "</td></tr>";
+    h += `<td><button type="button" data-act="save" class="btn small">${isNew ? "Add" : "Save"}</button>` +
+         (isNew ? "" : ` <button type="button" data-act="remove" class="btn outline small">Delete</button>`) + "</td></tr>";
   }
   $(name).innerHTML = h + "</table>";
 }
 
 function renderOrders() {
   if (!data.orders.length) { $("orders").innerHTML = "<p>No orders yet.</p>"; return; }
-  let h = '<table border="1"><tr><th>#</th><th>Placed</th><th>Status</th><th>Type</th><th>Name</th><th>Phone</th><th>Email</th>' +
+  let h = '<table><tr><th>#</th><th>Placed</th><th>Status</th><th>Type</th><th>Name</th><th>Phone</th><th>Email</th>' +
           "<th>Address</th><th>Bread</th><th>Delivery</th><th>Total</th><th>Notes</th><th>Email / text</th><th></th></tr>";
   for (const o of data.orders) {
     const btns = [];
@@ -118,7 +128,7 @@ function renderOrders() {
 
 function renderRequests() {
   if (!data.requests.length) { $("requests").innerHTML = "<p>No requests.</p>"; return; }
-  let h = '<table border="1"><tr><th>Sent</th><th>Status</th><th>Name</th><th>Phone</th><th>Email</th><th>ZIP</th>' +
+  let h = '<table><tr><th>Sent</th><th>Status</th><th>Name</th><th>Phone</th><th>Email</th><th>ZIP</th>' +
           "<th>Bread</th><th>Wants</th><th></th></tr>";
   for (const r of data.requests) {
     h += `<tr data-request="${esc(r.id)}"><td>${esc(r.created_at)}</td><td>${esc(r.status)}</td><td>${esc(r.name)}</td>` +
@@ -129,7 +139,7 @@ function renderRequests() {
 }
 
 function renderSettings() {
-  let h = '<table border="1"><tr><th>Setting</th><th>Value</th><th></th></tr>';
+  let h = '<table><tr><th>Setting</th><th>Value</th><th></th></tr>';
   for (const [k, v] of Object.entries(data.settings)) {
     h += `<tr data-setting="${esc(k)}"><td>${esc(k)}</td><td><input data-k="value" value="${esc(v)}"></td>` +
          '<td><button type="button" data-act="setting">Save</button></td></tr>';
