@@ -8,12 +8,25 @@ export function esc(s) {
 }
 
 export async function loadMenu() {
+  return tidy(await fetchMenu());
+}
+
+// Older menus (before the photo and detail columns) still work.
+const SAMPLE = { "country-loaf": ["img/country.jpg", "img/crumb.jpg", "img/pot.jpg"], "seeded-rye": ["img/rye.jpg"] };
+function tidy(m) {
+  m.products = (m.products || []).map((p) => ({ ingredients: "", size: "", storage: "", ...p,
+    photos: Array.isArray(p.photos) && p.photos.length ? p.photos : (SAMPLE[p.id] || []) }));
+  m.slots = m.slots || [];
+  return m;
+}
+
+async function fetchMenu() {
   try {
     const res = await fetch("menu.json", { cache: "no-cache" }); // quick check that it's the latest copy
     if (res.ok) return await res.json();
   } catch (_) { /* fall through */ }
   // Before the first publish, ask the backend instead (slower).
-  const { api } = await import("./app.js?v=2026-12-01");
+  const { api } = await import("./app.js?v=2026-12-02");
   const [cat, slots] = await Promise.all([api("getCatalog"), api("getSlots")]);
   return { ...cat, slots };
 }
