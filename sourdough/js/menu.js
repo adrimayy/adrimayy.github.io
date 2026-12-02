@@ -27,7 +27,7 @@ async function fetchMenu() {
     if (res.ok) return await res.json();
   } catch (_) { /* fall through */ }
   // Before the first publish, ask the backend instead (slower).
-  const { api } = await import("./app.js?v=2026-12-02f");
+  const { api } = await import("./app.js?v=2026-12-02g");
   const [cat, slots] = await Promise.all([api("getCatalog"), api("getSlots")]);
   return { ...cat, slots };
 }
