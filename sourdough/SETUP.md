@@ -77,6 +77,11 @@ Copy the `sourdough/` folder into the root of `adrimayy/adrimayy.github.io` and 
 Paid orders add a row to the **TextQueue** tab. To send these from your Mac, put the `/exec` URL and `RELAY_SECRET` into `mac-relay/relay.sh`, then run `while true; do bash relay.sh; sleep 60; done` in Terminal and allow it to control Messages. Texts come from your own number, and only while the Mac is awake.
 
 ## How it behaves
+- **You get an email for every paid order** (to everyone in `ADMIN_EMAILS`), with the buyer's address, phone and notes.
+- **Every evening at `nightly_hour`** (Settings tab, default 18 = 6pm): each buyer delivering tomorrow gets a reminder text
+  (through the Mac relay) and email asking them to reply if they won't be home, and you get "Tomorrow: N deliveries"
+  with the bake list and the orders grouped by delivery window. Run `nightlyNow` in the editor to send it right away.
+  Orders placed after that hour for the next day aren't in that night's list (you'll have their order emails).
 - **Prices are set on the server.** The page shows a quote, but the backend recalculates the total from the Sheet, so nobody can edit the price in their browser.
 - **"Continue to payment" holds the delivery time for about 30 minutes** and locks the order details while the payment form shows. "Edit order" frees it right away; if the buyer just leaves, the cleanup trigger frees it after 30 minutes. If they paid but closed the tab before the success page, the trigger still marks the order paid and sends the email.
 - **The confirmation email** goes from your Gmail through `MailApp`, which allows about 100 recipients a day.

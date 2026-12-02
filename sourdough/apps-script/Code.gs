@@ -22,7 +22,7 @@ const SHEETS = {
   Orders:    ['id', 'created_at', 'status', 'account_type', 'uid', 'name', 'phone', 'email', 'address', 'zip',
               'product_id', 'product_name', 'quantity', 'slot_id', 'slot_label', 'discount_code',
               'subtotal_cents', 'discount_cents', 'total_cents', 'notes', 'stripe_payment_id', 'paid_at',
-              'email_sent', 'text_queued'],
+              'email_sent', 'text_queued', 'reminder_sent'],
   Users:     ['uid', 'email', 'name', 'phone', 'address', 'zip', 'updated_at'],
   Requests:  ['id', 'created_at', 'status', 'uid', 'name', 'phone', 'email', 'zip', 'product_id', 'preferred', 'notes'],
   TextQueue: ['id', 'created_at', 'order_id', 'phone', 'message', 'status', 'sent_at'],
@@ -35,7 +35,10 @@ const DEFAULT_SETTINGS = {
   allowed_zips: '11930,11932,11937,11942,11946,11954,11959,11960,11962,11963,11968,11975,11976,11977,11978',
   min_days_ahead: '1',  // 1 = earliest delivery is tomorrow
   max_quantity: '10',
+  nightly_hour: '18', // 24-hour clock: when buyers get their night-before reminder and you get tomorrow's list
 };
+
+const ADMIN_PAGE = 'https://www.adrianorangel.org/sourdough/admin.html';
 
 // Where the static menu file is published (GitHub Pages serves it next to the pages).
 const MENU_REPO = 'adrimayy/adrimayy.github.io';
@@ -118,6 +121,7 @@ function setup() {
   const handlers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
   if (handlers.indexOf('reconcile') < 0) ScriptApp.newTrigger('reconcile').timeBased().everyMinutes(10).create();
   if (handlers.indexOf('publishMenu') < 0) ScriptApp.newTrigger('publishMenu').timeBased().everyMinutes(1).create();
+  if (handlers.indexOf('nightly') < 0) ScriptApp.newTrigger('nightly').timeBased().everyHours(1).create();
   markMenuDirty_();
   console.log('publishMenu: ' + publishMenu());
 }
@@ -514,6 +518,82 @@ function notify_(o) {
   }
   const row = findRow_('Orders', 'id', o.id);
   if (row) update_('Orders', row._row, patch);
+
+  // Alert you (every address in ADMIN_EMAILS).
+  const admins = adminEmails_();
+  if (admins.length) {
+    tryMail_(admins.join(','), 'New order #' + o.id + ': ' + o.quantity + ' × ' + o.product_name + ', ' + o.slot_label,
+      orderLines_(o) + '\nPaid: ' + money_(o.total_cents) + (o.discount_code ? ' (code ' + o.discount_code + ')' : '') +
+      '\nAccount: ' + o.account_type + '\n\nAll orders: ' + ADMIN_PAGE);
+  }
+}
+
+/** The details you need to deliver an order, as plain-text lines. */
+function orderLines_(o) {
+  return '#' + o.id + '  ' + o.quantity + ' × ' + o.product_name + '\n' +
+    o.name + ' · ' + (o.phone || 'no phone') + (o.email ? ' · ' + o.email : '') + '\n' +
+    o.address + ', ' + o.zip + (o.notes ? '\nNotes: ' + o.notes : '') + '\n';
+}
+
+/* ===================== Night-before reminders + tomorrow's list ===================== */
+
+/** Time-driven every hour (installed by setup); does its work once a day at the Settings "nightly_hour".
+ *  Texts/emails each buyer delivering tomorrow, and emails you tomorrow's bake list and route. */
+function nightly(force) {
+  const props = PropertiesService.getScriptProperties();
+  const now = new Date();
+  const today = Utilities.formatDate(now, tz_(), 'yyyy-MM-dd');
+  const hour = Number(Utilities.formatDate(now, tz_(), 'H'));
+  if (force !== true) {
+    if (hour !== Number(settings_().nightly_hour || 18) || props.getProperty('NIGHTLY_DAY') === today) return 'not now';
+  }
+  props.setProperty('NIGHTLY_DAY', today);
+  const tomorrow = Utilities.formatDate(new Date(now.getTime() + 864e5), tz_(), 'yyyy-MM-dd');
+  return sendTomorrow_(tomorrow);
+}
+
+/** Run this by hand from the editor to preview tonight's emails and reminders right now. */
+function nightlyNow() { return nightly(true); }
+
+function sendTomorrow_(date) {
+  const slots = {};
+  readAll_('Slots').forEach(function (s) { slots[s.id] = s; });
+  const orders = readAll_('Orders')
+    .filter(function (o) { return o.status === 'paid' && slots[o.slot_id] && slots[o.slot_id].date === date; })
+    .sort(function (a, b) { return slots[a.slot_id].start.localeCompare(slots[b.slot_id].start) || a.created_at.localeCompare(b.created_at); });
+
+  // 1. Reminders to buyers (once per order).
+  const biz = settings_().business_name;
+  let reminded = 0;
+  orders.forEach(function (o) {
+    if (o.reminder_sent === 'TRUE') return;
+    const text = biz + ': your bread arrives tomorrow, ' + o.slot_label + ', at ' + o.address +
+      '. Won\'t be home? Reply to this message so we can sort it out. (Order #' + o.id + ')';
+    if (o.phone) {
+      append_('TextQueue', { id: 'T' + newId_(), created_at: now_(), order_id: o.id, phone: o.phone, message: text, status: 'queued', sent_at: '' });
+    }
+    if (o.email) tryMail_(o.email, biz + ': delivery tomorrow, ' + o.slot_label, text + '\n\nThis is a demo site: no real bread will be delivered.');
+    update_('Orders', o._row, { reminder_sent: 'TRUE' });
+    reminded++;
+  });
+
+  // 2. Tomorrow's list to you.
+  const admins = adminEmails_();
+  if (admins.length && orders.length) {
+    const bake = {};
+    orders.forEach(function (o) { bake[o.product_name] = (bake[o.product_name] || 0) + Number(o.quantity); });
+    let body = 'BAKE\n' + Object.keys(bake).map(function (k) { return '  ' + bake[k] + ' × ' + k; }).join('\n') + '\n';
+    let lastSlot = '';
+    orders.forEach(function (o) {
+      const s = slots[o.slot_id];
+      const win = time12_(s.start) + '–' + time12_(s.end);
+      if (win !== lastSlot) { body += '\n' + win.toUpperCase() + '\n'; lastSlot = win; }
+      body += orderLines_(o);
+    });
+    body += '\nReminders went to ' + reminded + ' buyer(s) just now.\nAll orders: ' + ADMIN_PAGE;
+    tryMail_(admins.join(','), 'Tomorrow (' + dateLabel_(date) + '): ' + orders.length + ' deliveries', body);
+  }
+  return { date: date, deliveries: orders.length, reminded: reminded };
 }
 
 /** Sets a new status and gives the delivery time back if the order was holding one. */
