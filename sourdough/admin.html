@@ -8,6 +8,7 @@
 <body>
 <p><a href="./">Menu</a> | <a href="account.html">Account</a></p>
 <h1>Admin</h1>
+<p>Menu, price, delivery-time and settings changes show on the public pages within about a minute.</p>
 <p id="msg">Loading…</p>
 
 <div id="panel" hidden>
@@ -34,7 +35,7 @@
 </div>
 
 <script type="module">
-import { api, whenAuthReady, $, esc, money } from "./js/app.js?v=2026-11-30b";
+import { api, whenAuthReady, $, esc, money } from "./js/app.js?v=2026-12-01";
 
 let data = null;
 const msg = (t) => { $("msg").textContent = t; };
