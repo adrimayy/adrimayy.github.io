@@ -12,7 +12,8 @@ export async function loadMenu() {
 }
 
 // Older menus (before the photo and detail columns) still work.
-const SAMPLE = { "country-loaf": ["img/country.jpg", "img/crumb.jpg", "img/pot.jpg"], "seeded-rye": ["img/rye.jpg"] };
+const SAMPLE = { "country-loaf": ["img/country.jpg", "img/crumb.jpg", "img/pot.jpg"], "whole-wheat": ["img/wheat.jpg"], "seeded-rye": ["img/wheat.jpg"],
+  "pepper-jack": ["img/pepperjack.jpg", "img/pepperjack-2.jpg"], "raisin": ["img/raisin.jpg", "img/raisin-2.jpg"] };
 function tidy(m) {
   m.products = (m.products || []).map((p) => ({ ingredients: "", size: "", storage: "", ...p,
     photos: Array.isArray(p.photos) && p.photos.length ? p.photos : (SAMPLE[p.id] || []) }));

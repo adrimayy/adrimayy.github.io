@@ -105,7 +105,7 @@ function setup() {
 
   if (!readAll_('Products').length) {
     append_('Products', { id: 'country-loaf', name: 'Country Loaf', description: 'Classic white sourdough.', price_cents: 1400, sort: 1, active: 'TRUE' });
-    append_('Products', { id: 'seeded-rye', name: 'Seeded Rye', description: 'Rye sourdough with sunflower and flax.', price_cents: 1400, sort: 2, active: 'TRUE' });
+    append_('Products', { id: 'whole-wheat', name: 'Whole Wheat', description: 'Whole wheat sourdough.', price_cents: 1400, sort: 2, active: 'TRUE' });
   }
   if (!readAll_('Slots').length) {
     for (let d = 1; d <= 6; d++) {
@@ -114,8 +114,17 @@ function setup() {
       append_('Slots', { id: 'S' + newId_(), date: date, start: '15:00', end: '17:00', capacity: 4, booked: 0, active: 'TRUE' });
     }
   }
+  // The old sample "Seeded Rye" is really whole wheat: rename it once.
+  readAll_('Products').forEach(function (p) {
+    if (p.id === 'seeded-rye') update_('Products', p._row, { id: 'whole-wheat', name: 'Whole Wheat', description: 'Whole wheat sourdough.', photos: 'img/wheat.jpg' });
+  });
+  // Add the Pepper Jack and Raisin loaves if they aren't there yet.
+  const ids = readAll_('Products').map(function (p) { return p.id; });
+  if (ids.indexOf('pepper-jack') < 0) append_('Products', { id: 'pepper-jack', name: 'Pepper Jack', description: 'Sourdough with pepper jack cheese baked in.', price_cents: 1400, sort: 3, active: 'TRUE' });
+  if (ids.indexOf('raisin') < 0) append_('Products', { id: 'raisin', name: 'Raisin', description: 'Sourdough studded with raisins.', price_cents: 1400, sort: 4, active: 'TRUE' });
   // Sample photos (files live in the site's sourdough/img folder) for the sample breads, if none set yet.
-  const samplePhotos = { 'country-loaf': 'img/country.jpg|img/crumb.jpg|img/pot.jpg', 'seeded-rye': 'img/rye.jpg' };
+  const samplePhotos = { 'country-loaf': 'img/country.jpg|img/crumb.jpg|img/pot.jpg', 'whole-wheat': 'img/wheat.jpg',
+                         'pepper-jack': 'img/pepperjack.jpg|img/pepperjack-2.jpg', 'raisin': 'img/raisin.jpg|img/raisin-2.jpg' };
   readAll_('Products').forEach(function (p) {
     if (!p.photos && samplePhotos[p.id]) update_('Products', p._row, { photos: samplePhotos[p.id] });
   });
