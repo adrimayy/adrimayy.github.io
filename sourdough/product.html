@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5EFE4">
 <link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/miel.css?v=2026-12-02d">
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02e">
 <title>Bread · Miel</title>
 <script src="https://js.stripe.com/v3/" async id="stripejs"></script>
 </head>
@@ -13,7 +13,7 @@
 <div class="page">
   <header class="top"><a class="back" href="./"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="#1D6B73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All bread</a><img class="wordmark small" src="img/miel-wordmark-teal.svg" alt="Miel"><a class="icon-btn" href="account.html" aria-label="Account"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#1D6B73" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg></a></header>
   <p class="notice">Demo site: test payments only. No real bread will be delivered.</p>
-  <div id="main" class="gallery-main" role="region" aria-label="Photos"></div>
+  <div class="gallery-wrap"><div id="main" class="gallery-main" role="region" aria-label="Photos"></div><span id="vidMark" class="vid-mark" hidden><svg viewBox="0 0 16 12" width="15" height="11" aria-hidden="true"><rect x="0.8" y="1.5" width="10" height="9" rx="2" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M11 5.2 15.2 2.6v6.8L11 6.8z" fill="#fff"/></svg>Video</span></div>
   <div class="thumbs" id="thumbs"></div>
   <div style="padding-top:14px;display:flex;flex-direction:column;gap:8px">
     <div class="cap">Naturally leavened</div>
@@ -45,8 +45,8 @@
   <div class="bar-row small muted"><span>No account needed · Secure payment by Stripe</span><a id="cardLink" href="#" style="font-weight:500">Pay with card</a></div>
 </div></div>
 <script type="module">
-import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02d";
-const appReady = import("./js/app.js?v=2026-12-02d");
+import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02e";
+const appReady = import("./js/app.js?v=2026-12-02e");
 async function api(action, data) { return (await appReady).api(action, data); }
 const msg = (t) => { $("msg").textContent = t; };
 
@@ -73,7 +73,10 @@ function fillTimes() {
 const slides = (el) => [...el.children];
 const current = (el) => Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
 function goTo(el, i, smooth) { el.scrollTo({ left: i * el.clientWidth, behavior: smooth ? "smooth" : "instant" }); }
-function markThumb(i) { [...$("thumbs").children].forEach((b, j) => b.setAttribute("aria-pressed", String(i === j))); }
+function markThumb(i) {
+  [...$("thumbs").children].forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  $("vidMark").hidden = !isVideo(p.photos[i] || "");
+}
 function showPhoto(i) { goTo($("main"), i, true); markThumb(i); }
 function openLightbox(i) {
   $("lightbox").hidden = false; document.body.style.overflow = "hidden";
@@ -85,12 +88,20 @@ function closeLightbox() {
   $("lightbox").hidden = true; document.body.style.overflow = "";
   goTo($("main"), i, false); markThumb(i);
 }
+// Photos and videos share the gallery. A video is any .mp4/.webm/.mov entry; its still image is the same name ending in .jpg.
+const isVideo = (src) => /\.(mp4|webm|mov)(\?|$)/i.test(src);
+const poster = (src) => src.replace(/\.(mp4|webm|mov)(\?.*)?$/i, ".jpg");
+function media(src, i, cls) {
+  const label = `${esc(p.name)}, ${isVideo(src) ? "video" : "photo"} ${i + 1} of ${p.photos.length}`;
+  return isVideo(src)
+    ? `<video class="${cls}" src="${esc(src)}" poster="${esc(poster(src))}" muted autoplay loop playsinline preload="metadata" disableremoteplayback aria-label="${label}"></video>`
+    : `<img class="${cls}" src="${esc(src)}" alt="${label}" ${i ? 'loading="lazy"' : ""} draggable="false">`;
+}
 function buildGallery() {
-  const imgs = (cls) => p.photos.map((src, i) =>
-    `<img class="${cls}" src="${esc(src)}" alt="${esc(p.name)}, photo ${i + 1} of ${p.photos.length}" ${i ? 'loading="lazy"' : ""} draggable="false">`).join("");
-  $("main").innerHTML = imgs("slide");
-  $("lbTrack").innerHTML = p.photos.map((src, i) =>
-    `<div class="lb-slide"><img class="lb-img" src="${esc(src)}" alt="${esc(p.name)}, photo ${i + 1} of ${p.photos.length}" draggable="false"></div>`).join("");
+  $("main").innerHTML = p.photos.map((src, i) => media(src, i, "slide")).join("");
+  $("lbTrack").innerHTML = p.photos.map((src, i) => `<div class="lb-slide">${media(src, i, "lb-img")}</div>`).join("");
+  // Some phones only start muted autoplay after the element is in the page.
+  document.querySelectorAll("video").forEach((v) => { v.muted = true; v.play().catch(() => {}); });
   $("main").classList.toggle("multi", p.photos.length > 1);
   slides($("main")).forEach((im, i) => { im.onclick = () => openLightbox(i); });
   let t; $("main").onscroll = () => { clearTimeout(t); t = setTimeout(() => markThumb(current($("main"))), 60); };
@@ -114,7 +125,7 @@ async function init() {
   document.title = `${p.name} · Miel`;
   $("name").textContent = p.name; $("price").textContent = money(p.price_cents); $("desc").textContent = p.description;
   $("thumbs").innerHTML = p.photos.length > 1 ? p.photos.map((src, i) =>
-    `<button class="thumb" type="button" aria-label="Show photo ${i + 1}"><img src="${esc(src)}" alt=""></button>`).join("") : "";
+    `<button class="thumb${isVideo(src) ? " is-video" : ""}" type="button" aria-label="Show ${isVideo(src) ? "video" : "photo"} ${i + 1}"><img src="${esc(isVideo(src) ? poster(src) : src)}" alt="">${isVideo(src) ? '<span class="vid-badge" aria-hidden="true"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 1.8v8.4L10 6z" fill="#fff"/></svg></span>' : ""}</button>`).join("") : "";
   [...$("thumbs").children].forEach((b, i) => { b.onclick = () => showPhoto(i); });
   if (p.photos.length) { buildGallery(); markThumb(0); } else $("main").hidden = true;
   const rows = [["Ingredients", p.ingredients], ["Size", p.size], ["Keeps", p.storage]].filter(([, v]) => v);
