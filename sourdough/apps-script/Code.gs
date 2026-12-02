@@ -16,7 +16,7 @@
  */
 
 const SHEETS = {
-  Products:  ['id', 'name', 'description', 'price_cents', 'sort', 'active'],
+  Products:  ['id', 'name', 'description', 'price_cents', 'sort', 'active', 'ingredients', 'size', 'storage', 'photos'],
   Slots:     ['id', 'date', 'start', 'end', 'capacity', 'booked', 'active'],
   Discounts: ['code', 'type', 'amount', 'max_uses', 'uses', 'active'],
   Orders:    ['id', 'created_at', 'status', 'account_type', 'uid', 'name', 'phone', 'email', 'address', 'zip',
@@ -30,7 +30,7 @@ const SHEETS = {
 };
 
 const DEFAULT_SETTINGS = {
-  business_name: 'Sourdough (demo)',
+  business_name: 'Miel (demo)',
   // Hamptons-area ZIP codes. Edit this row in the Settings tab to change where you deliver.
   allowed_zips: '11930,11932,11937,11942,11946,11954,11959,11960,11962,11963,11968,11975,11976,11977,11978',
   min_days_ahead: '1',  // 1 = earliest delivery is tomorrow
@@ -114,6 +114,11 @@ function setup() {
       append_('Slots', { id: 'S' + newId_(), date: date, start: '15:00', end: '17:00', capacity: 4, booked: 0, active: 'TRUE' });
     }
   }
+  // Sample photos (files live in the site's sourdough/img folder) for the sample breads, if none set yet.
+  const samplePhotos = { 'country-loaf': 'img/country.jpg|img/crumb.jpg|img/pot.jpg', 'seeded-rye': 'img/rye.jpg' };
+  readAll_('Products').forEach(function (p) {
+    if (!p.photos && samplePhotos[p.id]) update_('Products', p._row, { photos: samplePhotos[p.id] });
+  });
   if (!readAll_('Discounts').length) {
     append_('Discounts', { code: 'TEST10', type: 'percent', amount: 10, max_uses: '', uses: 0, active: 'TRUE' });
   }
@@ -133,7 +138,11 @@ function getCatalog() {
   const products = readAll_('Products')
     .filter(function (p) { return isOn_(p.active); })
     .sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); })
-    .map(function (p) { return { id: p.id, name: p.name, description: p.description, price_cents: Number(p.price_cents) }; });
+    .map(function (p) {
+      return { id: p.id, name: p.name, description: p.description, price_cents: Number(p.price_cents),
+               ingredients: p.ingredients, size: p.size, storage: p.storage,
+               photos: String(p.photos || '').split(/[|\n]+/).map(function (x) { return x.trim(); }).filter(Boolean) };
+    });
   return { business_name: s.business_name, products: products, allowed_zips: zips_(), max_quantity: Number(s.max_quantity) || 10,
            stripe_publishable_key: publishableKey_() };
 }
@@ -317,6 +326,8 @@ function adminSaveProduct(req, user) {
     upsert_('Products', 'id', {
       id: id, name: name, description: clean_(p.description, 300), price_cents: price,
       sort: Number(p.sort) || 0, active: isOn_(p.active) ? 'TRUE' : 'FALSE',
+      ingredients: clean_(p.ingredients, 300), size: clean_(p.size, 80), storage: clean_(p.storage, 200),
+      photos: clean_(p.photos, 1000),
     });
   });
   return adminData(req, user);

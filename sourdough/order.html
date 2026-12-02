@@ -2,72 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Order</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5EFE4">
+<link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02">
+<title>Checkout · Miel</title>
 </head>
 <body>
-<p><a href="./">Menu</a> | <a href="account.html">Account</a></p>
-<p><strong>Demo site: test payments only. No real bread will be delivered.</strong></p>
-<h1>Order</h1>
-<p id="msg">Loading…</p>
+<div class="page">
+<header class="top"><a class="back" href="./"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="#1D6B73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All bread</a><img class="wordmark small" src="img/miel-wordmark-teal.svg" alt="Miel"><a class="icon-btn" href="account.html" aria-label="Account"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#1D6B73" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg></a></header>
+<p class="notice">Demo site: test payments only. No real bread will be delivered.</p>
+<div class="cap" style="margin-top:12px">Checkout</div>
+<h1 class="serif" style="font-size:34px">Your order</h1>
+<p class="msg" id="msg">Loading…</p>
 
 <fieldset>
   <legend>Bread</legend>
-  <p><label>Bread <select id="product"></select></label></p>
-  <p id="desc"></p>
-  <p><label>Quantity <input id="qty" type="number" min="1" value="1"></label></p>
+  <label>Bread <select id="product"></select></label>
+  <p id="desc" class="small muted" style="margin:0"></p>
+  <label>Quantity <input id="qty" type="number" min="1" value="1" inputmode="numeric"></label>
 </fieldset>
 
 <fieldset>
   <legend>Who's ordering</legend>
-  <p id="who"></p>
+  <p id="who" class="small" style="margin:4px 0"></p>
 </fieldset>
 
 <fieldset>
-  <legend>Delivery (Hamptons only, no pickup)</legend>
-  <p><label>ZIP code <input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label> <span id="zipMsg"></span></p>
-  <p><label>Street address <input id="address" autocomplete="street-address"></label></p>
-  <p><label>Date <select id="date"></select></label></p>
-  <p><label>Time <select id="time"></select></label></p>
-  <p><button type="button" id="noTime">None of these times work</button></p>
+  <legend>Delivery · Hamptons only</legend>
+  <label>ZIP code <input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
+  <p id="zipMsg" class="small" style="margin:-4px 0 0;color:var(--deep)"></p>
+  <label>Street address <input id="address" autocomplete="street-address"></label>
+  <div class="two"><label>Day <select id="date"></select></label><label>Time <select id="time"></select></label></div>
+  <button type="button" class="link-btn" id="noTime">None of these times work</button>
   <div id="exception" hidden>
-    <p><label>What day and time would work? <input id="preferred"></label></p>
-    <p>We'll use your name, ZIP, phone and email from this page to get back to you.</p>
-    <p><button type="button" id="sendRequest">Send request</button> <span id="reqMsg"></span></p>
+    <label>What day and time would work? <input id="preferred"></label>
+    <p class="small muted">We'll use your name, ZIP, phone and email from this page to get back to you.</p>
+    <button type="button" class="btn outline small" id="sendRequest">Send request</button> <span id="reqMsg" class="small"></span>
   </div>
 </fieldset>
 
 <fieldset>
   <legend>Contact</legend>
-  <p><label>Name <input id="name" autocomplete="name"></label></p>
-  <p><label>Phone (for your order text) <input id="phone" type="tel" autocomplete="tel"></label></p>
-  <p><label>Email (optional, for a confirmation email) <input id="email" type="email" autocomplete="email"></label></p>
-  <p><label>Delivery notes <input id="notes"></label></p>
-  <p id="saveWrap" hidden><label><input type="checkbox" id="saveProfile" checked> Save these details to my account</label></p>
+  <label>Name <input id="name" autocomplete="name"></label>
+  <label>Phone, for your order text <input id="phone" type="tel" autocomplete="tel"></label>
+  <label>Email, optional, for a confirmation email <input id="email" type="email" autocomplete="email"></label>
+  <label>Delivery notes <input id="notes"></label>
+  <p id="saveWrap" hidden><label class="inline"><input type="checkbox" id="saveProfile" checked> Save these details to my account</label></p>
 </fieldset>
 
 <fieldset>
   <legend>Total</legend>
-  <p><label>Discount code <input id="code"></label> <button type="button" id="apply">Apply</button></p>
-  <p id="summary"></p>
-  <p><button type="button" id="pay">Continue to payment</button></p>
+  <div style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1;margin:6px 0">Discount code <input id="code"></label><button type="button" class="btn outline small" id="apply" style="margin-bottom:6px">Apply</button></div>
+  <p id="summary" style="margin:8px 0"></p>
+  <button type="button" class="btn block" id="pay">Continue to payment</button>
+  <p class="small muted" style="text-align:center">No account needed · Secure payment by Stripe</p>
 </fieldset>
 
 <fieldset id="paymentBox" hidden>
   <legend>Payment</legend>
-  <p id="payTotal"></p>
+  <p id="payTotal" class="small"></p>
   <div id="payment-element"></div>
-  <p><button type="button" id="confirmPay">Pay</button> <button type="button" id="editOrder">Edit order</button></p>
+  <div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="btn" style="flex:1" id="confirmPay">Pay</button><button type="button" class="btn outline" id="editOrder">Edit order</button></div>
 </fieldset>
+</div>
 
 <!-- Stripe's payment form (card, Apple Pay, Google Pay). Must load from js.stripe.com. -->
 <script src="https://js.stripe.com/v3/" async></script>
 
 <script type="module">
-import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-01";
+import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02";
 
 // Sign-in and backend calls (Firebase) load in the background, so the menu shows immediately.
-const appReady = import("./js/app.js?v=2026-12-01");
+const appReady = import("./js/app.js?v=2026-12-02");
 async function api(action, data) { return (await appReady).api(action, data); }
 
 let products = [], slots = [], allowedZips = [], user = null, publishableKey = "";
@@ -138,6 +145,10 @@ async function init() {
   if (want && products.some((p) => p.id === want)) $("product").value = want;
   showProduct();
   fillDates();
+  const wantQty = Math.floor(Number(qs("qty")));
+  if (wantQty > 0) $("qty").value = wantQty;
+  const ws = slots.find((x) => x.id === qs("slot"));
+  if (ws) { $("date").value = ws.date; fillTimes(); $("time").value = ws.id; }
   msg("");
   quote();
   const next = encodeURIComponent("order.html" + location.search);
@@ -193,7 +204,7 @@ $("pay").onclick = async () => {
     if (r.free) { location.href = "success.html?order=" + encodeURIComponent(r.order_id); return; }
     pendingOrder = r.order_id;
     stripe = stripe || Stripe(publishableKey);
-    elements = stripe.elements({ clientSecret: r.client_secret });
+    elements = stripe.elements({ clientSecret: r.client_secret, appearance: { variables: { colorPrimary: "#1D6B73", colorBackground: "#FBF8F2", colorText: "#24302E", fontFamily: "Inter, system-ui, sans-serif", borderRadius: "4px" } } });
     elements.create("payment", { layout: "tabs" }).mount("#payment-element");
     $("payTotal").textContent = `Order #${r.order_id} · ${money(r.total_cents)}. Your delivery time is held for 30 minutes.`;
     $("confirmPay").textContent = `Pay ${money(r.total_cents)}`;

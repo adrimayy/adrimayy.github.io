@@ -2,51 +2,58 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Account</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5EFE4">
+<link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02">
+<title>Account · Miel</title>
 </head>
 <body>
-<p><a href="./">Menu</a></p>
-<h1>Account</h1>
+<div class="page">
+<header class="top"><a class="back" href="./"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="#1D6B73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All bread</a><img class="wordmark small" src="img/miel-wordmark-teal.svg" alt="Miel"><a class="icon-btn" href="account.html" aria-label="Account"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#1D6B73" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg></a></header>
+<p class="notice">Demo site: test payments only. No real bread will be delivered.</p>
+
+<h1 class="serif">Account</h1>
 <p>An account is optional: you can always check out as a guest.</p>
-<p id="msg"></p>
+<p class="msg" id="msg"></p>
 
 <div id="signedOut" hidden>
-  <p><button type="button" id="google">Continue with Google</button></p>
+  <p><button type="button" class="btn block" id="google">Continue with Google</button></p>
   <fieldset>
     <legend>Or use your email</legend>
     <p><label>Email <input id="em" type="email" autocomplete="email"></label></p>
-    <p><button type="button" id="emailLink">Email me a sign-in link</button> (no password needed)</p>
-    <p id="finishWrap" hidden><button type="button" id="finishLink">Finish signing in</button></p>
+    <p><button type="button" class="btn outline block" id="emailLink">Email me a sign-in link</button> (no password needed)</p>
+    <p id="finishWrap" hidden><button type="button" class="btn" id="finishLink">Finish signing in</button></p>
     <p><label>Password <input id="pw" type="password" autocomplete="current-password"></label></p>
     <p>
-      <button type="button" id="signin">Sign in</button>
-      <button type="button" id="signup">Create account</button>
-      <button type="button" id="forgot">Forgot password</button>
+      <button type="button" class="btn small" id="signin">Sign in</button>
+      <button type="button" class="btn outline small" id="signup">Create account</button>
+      <button type="button" class="link-btn" id="forgot">Forgot password</button>
     </p>
   </fieldset>
 </div>
 
 <div id="signedIn" hidden>
-  <p>Signed in as <span id="me"></span>. <span id="adminLink"></span> <button type="button" id="logout">Sign out</button></p>
+  <p>Signed in as <span id="me"></span>. <span id="adminLink"></span> <button type="button" class="link-btn" id="logout">Sign out</button></p>
   <fieldset>
     <legend>Saved delivery details</legend>
     <p><label>Name <input id="name" autocomplete="name"></label></p>
     <p><label>Phone <input id="phone" type="tel" autocomplete="tel"></label></p>
     <p><label>Street address <input id="address" autocomplete="street-address"></label></p>
     <p><label>ZIP code <input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label></p>
-    <p><button type="button" id="save">Save</button></p>
+    <p><button type="button" class="btn" id="save">Save</button></p>
   </fieldset>
-  <h2>Your orders</h2>
+  <h2 class="serif" style="margin-top:18px">Your orders</h2>
   <div id="orders"></div>
 </div>
 
+</div>
 <script type="module">
 import {
   api, auth, onAuthStateChanged, signInGoogle, signInEmail, signUpEmail, resetPassword, logOut,
   sendLink, isLinkSignIn, finishLinkSignIn,
   $, qs, esc, money, authMessage,
-} from "./js/app.js?v=2026-12-01";
+} from "./js/app.js?v=2026-12-02";
 
 const msg = (t) => { $("msg").textContent = t; };
 const next = qs("next");
