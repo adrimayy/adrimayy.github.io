@@ -116,14 +116,14 @@ function setup() {
   }
   // The old sample "Seeded Rye" is really whole wheat: rename it once.
   readAll_('Products').forEach(function (p) {
-    if (p.id === 'seeded-rye') update_('Products', p._row, { id: 'whole-wheat', name: 'Whole Wheat', description: 'Whole wheat sourdough.', photos: 'img/wheat-1.jpg|img/wheat-2.jpg|img/wheat-video.mp4' });
+    if (p.id === 'seeded-rye') update_('Products', p._row, { id: 'whole-wheat', name: 'Whole Wheat', description: 'Whole wheat sourdough.', photos: 'img/wheat-slices.jpg' });
   });
   // Add the Pepper Jack and Raisin loaves if they aren't there yet.
   const ids = readAll_('Products').map(function (p) { return p.id; });
   if (ids.indexOf('pepper-jack') < 0) append_('Products', { id: 'pepper-jack', name: 'Pepper Jack', description: 'Sourdough with pepper jack cheese baked in.', price_cents: 1400, sort: 3, active: 'TRUE' });
   if (ids.indexOf('raisin') < 0) append_('Products', { id: 'raisin', name: 'Raisin', description: 'Sourdough studded with raisins.', price_cents: 1400, sort: 4, active: 'TRUE' });
   // Sample photos (files live in the site's sourdough/img folder) for the sample breads, if none set yet.
-  const samplePhotos = { 'country-loaf': 'img/country-1.jpg|img/country-2.jpg|img/country-video.mp4', 'whole-wheat': 'img/wheat-1.jpg|img/wheat-2.jpg|img/wheat-video.mp4',
+  const samplePhotos = { 'country-loaf': 'img/country-1.jpg|img/country-2.jpg|img/country-video.mp4|img/country-video-2.mp4', 'whole-wheat': 'img/wheat-slices.jpg',
                          'pepper-jack': 'img/pepperjack.jpg|img/pepperjack-2.jpg', 'raisin': 'img/raisin.jpg|img/raisin-loaf.jpg' };
   readAll_('Products').forEach(function (p) {
     if (!p.photos && samplePhotos[p.id]) update_('Products', p._row, { photos: samplePhotos[p.id] });
