@@ -8,7 +8,8 @@
    "price_cents": 1400,
    "photos": [
     "img/country-1.jpg",
-    "img/country-2.jpg"
+    "img/country-2.jpg",
+    "img/country-video.mp4"
    ]
   },
   {
@@ -18,7 +19,8 @@
    "price_cents": 1400,
    "photos": [
     "img/wheat-1.jpg",
-    "img/wheat-2.jpg"
+    "img/wheat-2.jpg",
+    "img/wheat-video.mp4"
    ]
   },
   {
