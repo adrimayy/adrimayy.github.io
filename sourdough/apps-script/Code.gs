@@ -22,7 +22,7 @@ const SHEETS = {
   Orders:    ['id', 'created_at', 'status', 'account_type', 'uid', 'name', 'phone', 'email', 'address', 'zip',
               'product_id', 'product_name', 'quantity', 'slot_id', 'slot_label', 'discount_code',
               'subtotal_cents', 'discount_cents', 'total_cents', 'notes', 'stripe_payment_id', 'paid_at',
-              'email_sent', 'text_queued', 'reminder_sent'],
+              'email_sent', 'text_queued', 'reminder_sent', 'items'],
   Users:     ['uid', 'email', 'name', 'phone', 'address', 'zip', 'updated_at'],
   Requests:  ['id', 'created_at', 'status', 'uid', 'name', 'phone', 'email', 'zip', 'product_id', 'preferred', 'notes'],
   TextQueue: ['id', 'created_at', 'order_id', 'phone', 'message', 'status', 'sent_at'],
@@ -161,12 +161,12 @@ function getSlots() {
 }
 
 function quote(req) {
-  const q = price_(req.product_id, req.quantity, req.discount_code);
+  const q = price_(req, req.discount_code);
   return { subtotal_cents: q.subtotal, discount_cents: q.discount, total_cents: q.total, discount_code: q.code };
 }
 
 function createOrder(req, user) {
-  const q = price_(req.product_id, req.quantity, req.discount_code);
+  const q = price_(req, req.discount_code);
   const zip = zip_(req.zip);
   if (zips_().indexOf(zip) < 0) throw new Error('Sorry, we only deliver in the Hamptons right now.');
   const name = clean_(req.name, 80);
@@ -188,7 +188,8 @@ function createOrder(req, user) {
       id: id, created_at: now_(), status: 'pending_payment',
       account_type: user ? (user.isAdmin ? 'admin' : 'buyer') : 'guest', uid: user ? user.uid : '',
       name: name, phone: phone, email: email, address: address, zip: zip,
-      product_id: q.product.id, product_name: q.product.name, quantity: q.qty,
+      product_id: q.lines.map(function (l) { return l.id; }).join(','), product_name: q.summary, quantity: q.qty,
+      items: JSON.stringify(q.lines.map(function (l) { return { id: l.id, name: l.name, qty: l.qty, unit_cents: l.unit_cents }; })),
       slot_id: req.slot_id, slot_label: slotLabel, discount_code: q.code,
       subtotal_cents: q.subtotal, discount_cents: q.discount, total_cents: q.total,
       notes: clean_(req.notes, 300), email_sent: 'FALSE', text_queued: 'FALSE',
@@ -207,7 +208,7 @@ function createOrder(req, user) {
       'amount': String(q.total),
       'currency': 'usd',
       'automatic_payment_methods[enabled]': 'true', // cards, Apple Pay, Google Pay, Link: whatever is on in Stripe
-      'description': q.qty + ' × ' + q.product.name + ' (order #' + id + '), delivery ' + slotLabel,
+      'description': q.summary + ' (order #' + id + '), delivery ' + slotLabel,
       'metadata[order_id]': id,
     };
     if (email) params['receipt_email'] = email;
@@ -520,7 +521,7 @@ function finalize_(orderId) {
 
 function notify_(o) {
   const biz = settings_().business_name;
-  const summary = o.quantity + ' × ' + o.product_name + ', delivered ' + o.slot_label + '. Total ' + money_(o.total_cents) + '.';
+  const summary = orderText_(o) + ', delivered ' + o.slot_label + '. Total ' + money_(o.total_cents) + '.';
   const patch = {};
   if (o.email) {
     const ok = tryMail_(o.email, biz + ': order #' + o.id + ' confirmed',
@@ -542,7 +543,7 @@ function notify_(o) {
   // Alert you (every address in ADMIN_EMAILS).
   const admins = adminEmails_();
   if (admins.length) {
-    tryMail_(admins.join(','), 'New order #' + o.id + ': ' + o.quantity + ' × ' + o.product_name + ', ' + o.slot_label,
+    tryMail_(admins.join(','), 'New order #' + o.id + ': ' + orderText_(o) + ', ' + o.slot_label,
       orderLines_(o) + '\nPaid: ' + money_(o.total_cents) + (o.discount_code ? ' (code ' + o.discount_code + ')' : '') +
       '\nAccount: ' + o.account_type + '\n\nAll orders: ' + ADMIN_PAGE);
   }
@@ -550,7 +551,7 @@ function notify_(o) {
 
 /** The details you need to deliver an order, as plain-text lines. */
 function orderLines_(o) {
-  return '#' + o.id + '  ' + o.quantity + ' × ' + o.product_name + '\n' +
+  return '#' + o.id + '  ' + orderText_(o) + '\n' +
     o.name + ' · ' + (o.phone || 'no phone') + (o.email ? ' · ' + o.email : '') + '\n' +
     o.address + ', ' + o.zip + (o.notes ? '\nNotes: ' + o.notes : '') + '\n';
 }
@@ -601,7 +602,7 @@ function sendTomorrow_(date) {
   const admins = adminEmails_();
   if (admins.length && orders.length) {
     const bake = {};
-    orders.forEach(function (o) { bake[o.product_name] = (bake[o.product_name] || 0) + Number(o.quantity); });
+    orders.forEach(function (o) { orderItems_(o).forEach(function (l) { bake[l.name] = (bake[l.name] || 0) + l.qty; }); });
     let body = 'BAKE\n' + Object.keys(bake).map(function (k) { return '  ' + bake[k] + ' × ' + k; }).join('\n') + '\n';
     let lastSlot = '';
     orders.forEach(function (o) {
@@ -632,6 +633,7 @@ function releaseOrder_(orderId, newStatus) {
 function publicOrder_(o) {
   return {
     id: o.id, created_at: o.created_at, status: o.status, product_name: o.product_name, quantity: Number(o.quantity),
+    items: orderItems_(o).map(function (l) { return { name: l.name, qty: l.qty }; }), summary: orderText_(o),
     slot_label: o.slot_label, total_cents: Number(o.total_cents), discount_code: o.discount_code,
     has_email: !!o.email, has_phone: !!o.phone,
   };
@@ -639,13 +641,29 @@ function publicOrder_(o) {
 
 /* ===================== Pricing, slots, validation ===================== */
 
-function price_(productId, qty, code) {
-  const p = readAll_('Products').filter(function (x) { return x.id === productId && isOn_(x.active); })[0];
-  if (!p) throw new Error('That bread is not available.');
+/** Prices an order of one or more breads. Takes req.items = [{product_id, quantity}, ...]
+ *  (or the older single product_id + quantity). Every price comes from the Sheet, never from the browser. */
+function price_(req, code) {
+  let items = req.items;
+  if (typeof items === 'string') { try { items = JSON.parse(items); } catch (e) { items = null; } }
+  if (!Array.isArray(items) || !items.length) items = [{ product_id: req.product_id, quantity: req.quantity }];
+  if (items.length > 30) throw new Error('Too many breads in one order.');
+  const products = readAll_('Products').filter(function (x) { return isOn_(x.active); });
+  const merged = {}, order = [];
+  items.forEach(function (it) {
+    const id = String((it && (it.product_id || it.id)) || '');
+    const n = Math.floor(Number(it && (it.quantity || it.qty)));
+    const p = products.filter(function (x) { return x.id === id; })[0];
+    if (!p) throw new Error('One of those breads is no longer available.');
+    if (!(n >= 1)) throw new Error('Each bread needs a quantity of at least 1.');
+    if (!merged[id]) { merged[id] = { id: p.id, name: p.name, qty: 0, unit_cents: Math.round(Number(p.price_cents)) }; order.push(id); }
+    merged[id].qty += n;
+  });
+  const lines = order.map(function (id) { const l = merged[id]; l.line_cents = l.unit_cents * l.qty; return l; });
+  const qty = lines.reduce(function (t, l) { return t + l.qty; }, 0);
   const max = Number(settings_().max_quantity) || 10;
-  qty = Math.floor(Number(qty));
-  if (!(qty >= 1 && qty <= max)) throw new Error('Quantity must be between 1 and ' + max + '.');
-  const subtotal = Math.round(Number(p.price_cents)) * qty;
+  if (qty > max) throw new Error('You can order up to ' + max + ' loaves per delivery.');
+  const subtotal = lines.reduce(function (t, l) { return t + l.line_cents; }, 0);
   let discount = 0, usedCode = '';
   code = String(code || '').trim().toUpperCase();
   if (code) {
@@ -656,7 +674,18 @@ function price_(productId, qty, code) {
     discount = Math.min(discount, subtotal);
     usedCode = d.code;
   }
-  return { product: p, qty: qty, subtotal: subtotal, discount: discount, total: subtotal - discount, code: usedCode };
+  const summary = lines.map(function (l) { return l.qty + ' × ' + l.name; }).join(', ');
+  return { lines: lines, product: lines[0], qty: qty, subtotal: subtotal, discount: discount, total: subtotal - discount, code: usedCode, summary: summary };
+}
+
+/** The breads in an order: from the items column, or the older single-bread columns. */
+function orderItems_(o) {
+  if (o.items) { try { const a = JSON.parse(o.items); if (Array.isArray(a) && a.length) return a.map(function (l) { return { name: l.name, qty: Number(l.qty) }; }); } catch (e) {} }
+  return [{ name: o.product_name, qty: Number(o.quantity) }];
+}
+function orderText_(o) {
+  if (!o.items && /×/.test(o.product_name || '')) return o.product_name; // multi-bread order before the items column existed
+  return orderItems_(o).map(function (l) { return l.qty + ' × ' + l.name; }).join(', ');
 }
 
 function availableSlots_() {
