@@ -5,23 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5EFE4">
 <link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/miel.css?v=2026-12-02g">
+<script type="module" src="js/cart.js?v=2026-12-02h"></script>
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02h">
 <title>Checkout · Miel</title>
 </head>
 <body>
 <div class="page">
-<header class="top"><a class="back" href="./"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="#1D6B73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All bread</a><img class="wordmark small" src="img/miel-wordmark-teal.svg" alt="Miel"><a class="icon-btn" href="account.html" aria-label="Account"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#1D6B73" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg></a></header>
+<header class="top"><a class="back" href="./"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="#1D6B73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All bread</a><img class="wordmark small" src="img/miel-wordmark-teal.svg" alt="Miel"><span class="icons"><a class="icon-btn bag" href="order.html" data-cart-link aria-label="Your order"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 7h11l-.9 9.2a1.5 1.5 0 0 1-1.5 1.3H6.9a1.5 1.5 0 0 1-1.5-1.3z" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 7V5.5a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg><span class="bag-count" data-cart-count hidden>0</span></a><a class="icon-btn" href="account.html" aria-label="Account"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#1D6B73" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg></a></span></header>
 <p class="notice">Demo site: test payments only. No real bread will be delivered.</p>
 <div class="cap" style="margin-top:12px">Checkout</div>
 <h1 class="serif" style="font-size:34px">Your order</h1>
 <p class="msg" id="msg">Loading…</p>
 
-<fieldset>
-  <legend>Bread</legend>
-  <label>Bread <select id="product"></select></label>
-  <p id="desc" class="small muted" style="margin:0"></p>
-  <label>Quantity <input id="qty" type="number" min="1" value="1" inputmode="numeric"></label>
+<fieldset id="orderBox">
+  <legend>Breads</legend>
+  <div id="lines" class="lines"></div>
+  <p id="empty" class="small" hidden>Your order is empty. <a href="./">Choose your bread</a></p>
+  <p class="small" style="margin:10px 0 0"><a href="./" style="font-weight:500">+ Add another bread</a></p>
 </fieldset>
+
+<div id="expressBox" class="express-box" hidden>
+  <p class="small muted" style="margin:0 0 8px">Express checkout · delivers <b id="expressWhen"></b> (change below)</p>
+  <div id="express"></div>
+  <p class="or small muted"><span>or enter your details</span></p>
+</div>
 
 <fieldset>
   <legend>Who's ordering</legend>
@@ -68,23 +75,50 @@
 </div>
 
 <!-- Stripe's payment form (card, Apple Pay, Google Pay). Must load from js.stripe.com. -->
-<script src="https://js.stripe.com/v3/" async></script>
+<script src="https://js.stripe.com/v3/" async id="stripejs"></script>
 
 <script type="module">
-import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02g";
+import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02h";
 
 // Sign-in and backend calls (Firebase) load in the background, so the menu shows immediately.
-const appReady = import("./js/app.js?v=2026-12-02g");
+import { cartLines, cartCount, setQty, addToCart, chosenSlot, chooseSlot } from "./js/cart.js?v=2026-12-02h";
+const appReady = import("./js/app.js?v=2026-12-02h");
 async function api(action, data) { return (await appReady).api(action, data); }
 
-let products = [], slots = [], allowedZips = [], user = null, publishableKey = "";
+let products = [], slots = [], allowedZips = [], user = null, publishableKey = "", maxQty = 10, locked = false;
+let lastTotal = 0, express = null;
 let stripe = null, elements = null, pendingOrder = null;
 const msg = (t) => { $("msg").textContent = t; };
 
-function showProduct() {
-  const p = products.find((x) => x.id === $("product").value);
-  $("desc").textContent = p ? p.description : "";
+const lines = () => cartLines(products);
+const items = () => lines().map((l) => ({ product_id: l.p.id, quantity: l.qty }));
+const subtotal = () => lines().reduce((t, l) => t + l.p.price_cents * l.qty, 0);
+
+// The breads in this order, each with its own quantity.
+function renderLines() {
+  const ls = lines(), total = ls.reduce((t, l) => t + l.qty, 0);
+  $("empty").hidden = ls.length > 0;
+  $("pay").disabled = !ls.length;
+  $("lines").innerHTML = ls.map(({ p, qty }) => `
+    <div class="line" data-id="${esc(p.id)}">
+      ${p.photos[0] ? `<img src="${esc(p.photos[0])}" alt="">` : `<span class="ph"></span>`}
+      <div class="line-main">
+        <div class="line-top"><span class="line-name">${esc(p.name)}</span><span>${money(p.price_cents * qty)}</span></div>
+        <div class="line-bottom">
+          <div class="stepper small"><button type="button" data-step="-1" aria-label="One fewer ${esc(p.name)}">−</button><span>${qty}</span><button type="button" data-step="1" aria-label="One more ${esc(p.name)}" ${total >= maxQty ? "disabled" : ""}>+</button></div>
+          <button type="button" class="link-btn small" data-remove>Remove</button>
+        </div>
+      </div>
+    </div>`).join("");
+  $("lines").querySelectorAll(".line").forEach((row) => {
+    const id = row.dataset.id, cur = () => lines().find((l) => l.p.id === id)?.qty || 0;
+    row.querySelectorAll("[data-step]").forEach((b) => { b.onclick = () => setQty(id, cur() + Number(b.dataset.step)); });
+    row.querySelector("[data-remove]").onclick = () => setQty(id, 0);
+  });
+  if (ls.length && total >= maxQty) $("lines").insertAdjacentHTML("beforeend", `<p class="small muted" style="margin:6px 0 0">Up to ${maxQty} loaves per delivery.</p>`);
+  quote();
 }
+window.addEventListener("cartchange", () => { if (!locked && products.length) renderLines(); });
 
 function fillDates() {
   const dates = [...new Map(slots.map((s) => [s.date, s.date_label])).entries()];
@@ -98,7 +132,10 @@ function fillTimes() {
   const list = slots.filter((s) => s.date === $("date").value);
   $("time").innerHTML = list.map((s) =>
     `<option value="${esc(s.id)}">${esc(s.time_label)}</option>`).join("");
+  showWhen();
 }
+const slot = () => slots.find((s) => s.id === $("time").value);
+function showWhen() { $("expressWhen").textContent = slot() ? slot().label : "—"; }
 
 function checkZip() {
   const z = $("zip").value.trim();
@@ -107,22 +144,26 @@ function checkZip() {
 
 // Prices are worked out right here (instant). Discount codes are secret, so only those ask the backend;
 // the backend recalculates everything again when the order is placed.
-function showTotal(subtotal, discount, code) {
-  $("summary").textContent = `Subtotal ${money(subtotal)}` + (discount ? ` · ${code} −${money(discount)}` : "") +
-    ` · Total ${money(subtotal - discount)} · Delivery included`;
+function showTotal(sub, discount, code) {
+  $("summary").textContent = `Subtotal ${money(sub)}` + (discount ? ` · ${code} −${money(discount)}` : "") +
+    ` · Total ${money(sub - discount)} · Delivery included`;
+  setTotal(sub - discount);
+}
+// Keeps the Apple Pay / Google Pay amount equal to the order total.
+function setTotal(cents) {
+  lastTotal = cents;
+  if (express) express.elements.update({ amount: Math.max(50, cents) });
+  $("expressBox").hidden = !(express && express.available && cents >= 50 && lines().length);
 }
 let quoteTimer;
 function quoteSoon() { clearTimeout(quoteTimer); quoteTimer = setTimeout(quote, 300); }
 async function quote() {
-  const p = products.find((x) => x.id === $("product").value);
-  const qty = Math.max(1, Math.floor(Number($("qty").value) || 1));
-  if (p && !$("code").value.trim()) return showTotal(p.price_cents * qty, 0, "");
-  if (p) $("summary").textContent = "Checking code…";
+  if (!lines().length) { $("summary").textContent = ""; setTotal(0); return; }
+  if (!$("code").value.trim()) return showTotal(subtotal(), 0, "");
+  $("summary").textContent = "Checking code…";
   try {
-    const q = await api("quote", { product_id: $("product").value, quantity: $("qty").value, discount_code: $("code").value });
-    $("summary").textContent = `Subtotal ${money(q.subtotal_cents)}` +
-      (q.discount_cents ? ` · ${q.discount_code} −${money(q.discount_cents)}` : "") +
-      ` · Total ${money(q.total_cents)} · Delivery included`;
+    const q = await api("quote", { items: items(), discount_code: $("code").value });
+    showTotal(q.subtotal_cents, q.discount_cents, q.discount_code);
   } catch (e) {
     $("summary").textContent = e.message;
   }
@@ -138,20 +179,22 @@ function details() {
 async function init() {
   const cat = await loadMenu();
   products = cat.products; slots = cat.slots; allowedZips = cat.allowed_zips; publishableKey = cat.stripe_publishable_key;
-  $("qty").max = cat.max_quantity;
-  $("product").innerHTML = products.map((p) =>
-    `<option value="${esc(p.id)}">${esc(p.name)} (${money(p.price_cents)})</option>`).join("");
+  maxQty = cat.max_quantity || 10;
+  // Links like order.html?bread=raisin&qty=2 (Instagram) put that bread in the order once.
   const want = qs("bread");
-  if (want && products.some((p) => p.id === want)) $("product").value = want;
-  showProduct();
+  if (want && products.some((p) => p.id === want)) {
+    const n = Math.max(1, Math.floor(Number(qs("qty"))) || 1);
+    if (!cartLines(products).some((l) => l.p.id === want)) addToCart(want, n);
+  }
+  if (qs("slot")) chooseSlot(qs("slot"));
+  if (want || qs("slot")) history.replaceState(null, "", "order.html");
   fillDates();
-  const wantQty = Math.floor(Number(qs("qty")));
-  if (wantQty > 0) $("qty").value = wantQty;
-  const ws = slots.find((x) => x.id === qs("slot"));
-  if (ws) { $("date").value = ws.date; fillTimes(); $("time").value = ws.id; }
+  const ws = slots.find((x) => x.id === chosenSlot());
+  if (ws) { $("date").value = ws.date; fillTimes(); $("time").value = ws.id; showWhen(); }
   msg("");
-  quote();
-  const next = encodeURIComponent("order.html" + location.search);
+  renderLines();
+  setupExpress();
+  const next = encodeURIComponent("order.html");
   $("who").innerHTML = `Checking out as a guest. <a href="account.html?next=${next}">Sign in or create an account</a> (optional).`;
 
   // Then, in the background: is someone signed in? If so, fill in their saved details.
@@ -166,10 +209,10 @@ async function init() {
   }
 }
 
-$("product").onchange = () => { showProduct(); quote(); };
-$("qty").oninput = quoteSoon;
+$("code").oninput = quoteSoon;
 $("apply").onclick = quote;
-$("date").onchange = fillTimes;
+$("date").onchange = () => { fillTimes(); chooseSlot($("time").value); };
+$("time").onchange = () => { showWhen(); chooseSlot($("time").value); };
 $("zip").oninput = checkZip;
 $("noTime").onclick = () => { $("exception").hidden = !$("exception").hidden; };
 
@@ -177,7 +220,7 @@ $("sendRequest").onclick = async () => {
   $("sendRequest").disabled = true;
   $("reqMsg").textContent = "Sending…";
   try {
-    await api("requestException", { ...details(), product_id: $("product").value, preferred: $("preferred").value });
+    await api("requestException", { ...details(), product_id: lines().map((l) => `${l.qty}x ${l.p.id}`).join(", "), preferred: $("preferred").value });
     $("reqMsg").textContent = "Sent! We'll get back to you about that time.";
   } catch (e) {
     $("reqMsg").textContent = e.message;
@@ -186,19 +229,22 @@ $("sendRequest").onclick = async () => {
 };
 
 // While the payment form is showing, the order details are locked (the delivery time is being held).
-function lockOrder(locked) {
-  document.querySelectorAll("fieldset").forEach((f) => { if (f.id !== "paymentBox") f.disabled = locked; });
-  $("paymentBox").hidden = !locked;
+function lockOrder(on) {
+  locked = on;
+  document.querySelectorAll("fieldset").forEach((f) => { if (f.id !== "paymentBox") f.disabled = on; });
+  $("paymentBox").hidden = !on;
+  if (on) $("expressBox").hidden = true; else setTotal(lastTotal);
 }
 
 $("pay").onclick = async () => {
+  if (!lines().length) return msg("Your order is empty.");
   if (!$("time").value) return msg("Pick a delivery time, or use \"None of these times work\".");
   $("pay").disabled = true;
   msg("Holding your delivery time…");
   try {
     if (user && $("saveProfile").checked) await api("saveProfile", details());
     const r = await api("createOrder", {
-      ...details(), product_id: $("product").value, quantity: $("qty").value,
+      ...details(), items: items(),
       slot_id: $("time").value, discount_code: $("code").value,
     });
     if (r.free) { location.href = "success.html?order=" + encodeURIComponent(r.order_id); return; }
@@ -246,6 +292,55 @@ $("editOrder").onclick = async () => {
   msg("Your delivery time was released. Change anything and continue again.");
   try { slots = await api("getSlots"); fillDates(); } catch (_) {}
 };
+
+// Apple Pay / Google Pay for the whole order: the wallet supplies name, phone, email and address.
+async function setupExpress() {
+  try {
+    if (!window.Stripe) await new Promise((ok, bad) => { const s = $("stripejs"); s.addEventListener("load", ok); s.addEventListener("error", bad); });
+    stripe = stripe || Stripe(publishableKey);
+    const els = stripe.elements({ mode: "payment", amount: Math.max(50, lastTotal), currency: "usd" });
+    express = { elements: els, available: false };
+    const rate = () => ({ id: "delivery", amount: 0, displayName: "Delivery " + (slot() ? slot().label : "") });
+    const ece = els.create("expressCheckout", {
+      emailRequired: true, phoneNumberRequired: true, shippingAddressRequired: true,
+      allowedShippingCountries: ["US"], shippingRates: [rate()], buttonHeight: 50,
+      buttonType: { applePay: "buy", googlePay: "buy" },
+    });
+    ece.on("ready", (ev) => { express.available = !!ev.availablePaymentMethods; setTotal(lastTotal); });
+    ece.on("click", (ev) => {
+      if (!slot()) { msg("Pick a delivery time first."); return; }
+      ev.resolve({ shippingRates: [rate()] });
+    });
+    ece.on("shippingaddresschange", (ev) => {
+      const zip = String(ev.address.postal_code || "").slice(0, 5);
+      if (allowedZips.includes(zip)) ev.resolve({ shippingRates: [rate()] });
+      else { msg("Sorry, we only deliver in the Hamptons right now."); ev.reject(); }
+    });
+    ece.on("confirm", async (ev) => {
+      try {
+        const { error: submitError } = await els.submit();
+        if (submitError) throw submitError;
+        const ship = ev.shippingAddress || {}, a = ship.address || {}, bill = ev.billingDetails || {};
+        const r = await api("createOrder", {
+          items: items(), slot_id: $("time").value, discount_code: $("code").value, notes: $("notes").value,
+          name: ship.name || bill.name, phone: bill.phone, email: bill.email,
+          address: [a.line1, a.line2, a.city].filter(Boolean).join(", "), zip: String(a.postal_code || "").slice(0, 5),
+        });
+        if (r.free) { location.href = "success.html?order=" + encodeURIComponent(r.order_id); return; }
+        const { error, paymentIntent } = await stripe.confirmPayment({
+          elements: els, clientSecret: r.client_secret, redirect: "if_required",
+          confirmParams: { return_url: new URL("success.html", location.href).href },
+        });
+        if (error) throw error;
+        location.href = "success.html?payment_intent=" + encodeURIComponent(paymentIntent.id);
+      } catch (e) {
+        ev.paymentFailed({ reason: "fail" });
+        msg(e.message || "Payment didn't go through.");
+      }
+    });
+    ece.mount("#express");
+  } catch (_) { express = null; }
+}
 
 init().catch((e) => msg(e.message));
 </script>

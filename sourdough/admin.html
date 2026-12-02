@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5EFE4">
 <link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/miel.css?v=2026-12-02g">
+<script type="module" src="js/cart.js?v=2026-12-02h"></script>
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02h">
 <title>Admin · Miel</title>
 </head>
 <body>
 <div class="page wide">
-<header class="top"><a class="back" href="./"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="#1D6B73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All bread</a><img class="wordmark small" src="img/miel-wordmark-teal.svg" alt="Miel"><a class="icon-btn" href="account.html" aria-label="Account"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#1D6B73" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg></a></header>
+<header class="top"><a class="back" href="./"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="#1D6B73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All bread</a><img class="wordmark small" src="img/miel-wordmark-teal.svg" alt="Miel"><span class="icons"><a class="icon-btn bag" href="order.html" data-cart-link aria-label="Your order"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 7h11l-.9 9.2a1.5 1.5 0 0 1-1.5 1.3H6.9a1.5 1.5 0 0 1-1.5-1.3z" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 7V5.5a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg><span class="bag-count" data-cart-count hidden>0</span></a><a class="icon-btn" href="account.html" aria-label="Account"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#1D6B73" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg></a></span></header>
 
 <h1 class="serif">Admin</h1>
 <p>Menu, price, delivery-time and settings changes show on the public pages within about a minute.</p>
@@ -41,7 +42,7 @@
 
 </div>
 <script type="module">
-import { api, whenAuthReady, $, esc, money } from "./js/app.js?v=2026-12-02g";
+import { api, whenAuthReady, $, esc, money } from "./js/app.js?v=2026-12-02h";
 
 let data = null;
 const msg = (t) => { $("msg").textContent = t; };
@@ -119,7 +120,7 @@ function renderOrders() {
     if ((o.status === "paid" || o.status === "delivered") && o.stripe_payment_id) btns.push('<button type="button" data-act="refund">Refund</button>');
     h += `<tr data-order="${esc(o.id)}"><td>${esc(o.id)}</td><td>${esc(o.created_at)}</td><td>${esc(o.status)}</td>` +
          `<td>${esc(o.account_type)}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${esc(o.email)}</td>` +
-         `<td>${esc(o.address)}, ${esc(o.zip)}</td><td>${esc(o.quantity)} × ${esc(o.product_name)}</td>` +
+         `<td>${esc(o.address)}, ${esc(o.zip)}</td><td>${esc(/×/.test(o.product_name) ? o.product_name : o.quantity + " × " + o.product_name)}</td>` +
          `<td>${esc(o.slot_label)}</td><td>${money(o.total_cents)}${o.discount_code ? " (" + esc(o.discount_code) + ")" : ""}</td>` +
          `<td>${esc(o.notes)}</td><td>${esc(o.email_sent)} / ${esc(o.text_queued)}</td><td>${btns.join(" ")}</td></tr>`;
   }
