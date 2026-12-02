@@ -42,9 +42,21 @@ In Apps Script: **Project Settings → Script properties → Add**:
 | `STRIPE_PUBLISHABLE_KEY` | your `pk_test_...` key |
 | `FIREBASE_API_KEY` | the same `apiKey` as in `js/config.js` |
 | `ADMIN_EMAILS` | your Google email (comma-separate several) |
+| `GITHUB_TOKEN` | a fine-grained GitHub token (see below) so the backend can publish `menu.json` |
+| `SPREADSHEET_ID` | only if the script wasn't opened from the Sheet's Extensions menu: the ID in the Sheet's URL |
 | `RELAY_SECRET` | optional: any long random string, for the Mac relay |
 
 The secret key lives only here, never in the website files. The publishable key is meant to be public; the backend hands it to the order page.
+
+### Why a GitHub token: instant page loads
+Every Apps Script request takes 1–3 seconds, so the pages never wait on it for the menu. Instead the backend
+publishes `sourdough/menu.json` (breads, prices, ZIPs, open delivery times; never discount codes) to the site repo
+whenever any of that changes, checked once a minute. GitHub Pages serves it as fast as any other file. Apps Script
+is only called for discount codes, sign-in details and placing the order.
+
+Make the token at github.com/settings/personal-access-tokens/new: Repository access **Only select repositories →
+adrimayy.github.io**, Repository permissions **Contents: Read and write**. Without the token the site still works,
+just slowly (it asks the backend instead).
 
 ## 5. Deploy the backend
 1. **Deploy → New deployment → Web app.** Set Execute as **Me** and Who has access **Anyone**.

@@ -15,9 +15,9 @@
 <ul id="menu"></ul>
 
 <script type="module">
-import { api, $, esc, money } from "./js/app.js?v=2026-11-30b";
+import { loadMenu, $, esc, money } from "./js/menu.js?v=2026-12-01";
 try {
-  const cat = await api("getCatalog");
+  const cat = await loadMenu();
   $("title").textContent = cat.business_name;
   document.title = cat.business_name;
   $("menu").innerHTML = cat.products.map((p) =>

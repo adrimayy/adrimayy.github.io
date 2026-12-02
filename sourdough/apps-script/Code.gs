@@ -7,6 +7,8 @@
  *   FIREBASE_API_KEY   the apiKey from your Firebase web config
  *   ADMIN_EMAILS       comma-separated admin emails (must be a verified email, e.g. Google sign-in)
  *   RELAY_SECRET       optional: any long random string, used by the Mac text relay
+ *   GITHUB_TOKEN       fine-grained GitHub token with Contents: read and write on the site repo, so the
+ *                      backend can publish sourdough/menu.json (what makes the pages load instantly)
  *   SPREADSHEET_ID     only if this script was NOT opened from the Sheet's Extensions menu:
  *                      the long ID in the Sheet's URL (between /d/ and /edit)
  *
@@ -34,6 +36,12 @@ const DEFAULT_SETTINGS = {
   min_days_ahead: '1',  // 1 = earliest delivery is tomorrow
   max_quantity: '10',
 };
+
+// Where the static menu file is published (GitHub Pages serves it next to the pages).
+const MENU_REPO = 'adrimayy/adrimayy.github.io';
+const MENU_BRANCH = 'main';
+const MENU_PATH = 'sourdough/menu.json';
+const MENU_SHEETS = { Products: true, Slots: true, Settings: true }; // edits here may change the menu
 
 const ACTIONS = {
   // anyone
@@ -107,8 +115,11 @@ function setup() {
     append_('Discounts', { code: 'TEST10', type: 'percent', amount: 10, max_uses: '', uses: 0, active: 'TRUE' });
   }
 
-  const hasTrigger = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'reconcile'; });
-  if (!hasTrigger) ScriptApp.newTrigger('reconcile').timeBased().everyMinutes(10).create();
+  const handlers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
+  if (handlers.indexOf('reconcile') < 0) ScriptApp.newTrigger('reconcile').timeBased().everyMinutes(10).create();
+  if (handlers.indexOf('publishMenu') < 0) ScriptApp.newTrigger('publishMenu').timeBased().everyMinutes(1).create();
+  markMenuDirty_();
+  console.log('publishMenu: ' + publishMenu());
 }
 
 /* ===================== Public actions ===================== */
@@ -311,7 +322,7 @@ function adminRemoveProduct(req, user) {
   requireAdmin_(user);
   withLock_(function () {
     const p = findRow_('Products', 'id', req.id);
-    if (p) sh_('Products').deleteRow(p._row); // past orders keep the product name, so this is safe
+    if (p) deleteRow_('Products', p._row); // past orders keep the product name, so this is safe
   });
   return adminData(req, user);
 }
@@ -340,7 +351,7 @@ function adminRemoveSlot(req, user) {
     const s = findRow_('Slots', 'id', req.id);
     if (!s) return;
     if (Number(s.booked) > 0) throw new Error('This time has orders. Uncheck "Active" instead to stop new bookings.');
-    sh_('Slots').deleteRow(s._row);
+    deleteRow_('Slots', s._row);
   });
   return adminData(req, user);
 }
@@ -369,7 +380,7 @@ function adminRemoveDiscount(req, user) {
   requireAdmin_(user);
   withLock_(function () {
     const d = findRow_('Discounts', 'code', req.code);
-    if (d) sh_('Discounts').deleteRow(d._row);
+    if (d) deleteRow_('Discounts', d._row);
   });
   return adminData(req, user);
 }
@@ -608,6 +619,59 @@ function adminEmails_() {
 function requireUser_(user) { if (!user) throw new Error('Please sign in first.'); }
 function requireAdmin_(user) { requireUser_(user); if (!user.isAdmin) throw new Error('This page is for admins only.'); }
 
+/* ===================== Static menu (instant page loads) ===================== */
+
+/** The public menu the pages read: breads, prices, ZIPs, open delivery times. No discount codes. */
+function menu_() {
+  const m = getCatalog();
+  m.slots = availableSlots_().map(function (s) {
+    return { id: s.id, date: s.date, date_label: s.date_label, time_label: s.time_label, label: s.label };
+  });
+  return m;
+}
+
+function markMenuDirty_() {
+  PropertiesService.getScriptProperties().setProperty('MENU_DIRTY', '1');
+}
+
+/** Time-driven every minute (installed by setup). Republishes menu.json only when the menu actually changed:
+ *  after admin edits, when a delivery time fills up or reopens, or when a new day starts. */
+function publishMenu() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('GITHUB_TOKEN')) return 'skipped: no GITHUB_TOKEN';
+  const today = Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd');
+  if (props.getProperty('MENU_DIRTY') !== '1' && props.getProperty('MENU_DAY') === today) return 'unchanged';
+  props.setProperty('MENU_DIRTY', '0'); // cleared first, so a change made while publishing marks it again
+  SETTINGS_CACHE = null;
+  const body = JSON.stringify(menu_());
+  const hash = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, body, Utilities.Charset.UTF_8));
+  if (hash === props.getProperty('MENU_HASH')) { props.setProperty('MENU_DAY', today); return 'same'; }
+  try {
+    const out = JSON.parse(body);
+    out.published_at = now_();
+    githubPut_(MENU_PATH, JSON.stringify(out, null, 1), 'Update sourdough menu');
+  } catch (err) {
+    markMenuDirty_(); // try again next minute
+    throw err;
+  }
+  props.setProperties({ MENU_HASH: hash, MENU_DAY: today });
+  return 'published';
+}
+
+function githubPut_(path, text, message) {
+  const url = 'https://api.github.com/repos/' + MENU_REPO + '/contents/' + path;
+  const headers = { Authorization: 'Bearer ' + prop_('GITHUB_TOKEN'), Accept: 'application/vnd.github+json' };
+  const cur = UrlFetchApp.fetch(url + '?ref=' + MENU_BRANCH, { headers: headers, muteHttpExceptions: true });
+  const payload = { message: message, branch: MENU_BRANCH, content: Utilities.base64Encode(text, Utilities.Charset.UTF_8) };
+  if (cur.getResponseCode() === 200) payload.sha = JSON.parse(cur.getContentText()).sha;
+  const res = UrlFetchApp.fetch(url, {
+    method: 'put', headers: headers, contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true,
+  });
+  if (res.getResponseCode() >= 300) {
+    throw new Error('Publishing the menu to GitHub failed (' + res.getResponseCode() + '): ' + res.getContentText().slice(0, 200));
+  }
+}
+
 /* ===================== Stripe ===================== */
 
 function stripe_(method, path, params) {
@@ -687,6 +751,12 @@ function safe_(v) {
 
 function append_(name, obj) {
   sh_(name).appendRow(SHEETS[name].map(function (h) { return safe_(obj[h]); }));
+  if (MENU_SHEETS[name]) markMenuDirty_();
+}
+
+function deleteRow_(name, row) {
+  sh_(name).deleteRow(row);
+  if (MENU_SHEETS[name]) markMenuDirty_();
 }
 
 function update_(name, row, patch) {
@@ -695,6 +765,7 @@ function update_(name, row, patch) {
   const cur = range.getDisplayValues()[0];
   const next = head.map(function (h, j) { return safe_(h in patch ? patch[h] : cur[j]); });
   range.setValues([next]);
+  if (MENU_SHEETS[name]) markMenuDirty_();
 }
 
 function upsert_(name, key, obj) {
