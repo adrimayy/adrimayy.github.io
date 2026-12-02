@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5EFE4">
 <link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/miel.css?v=2026-12-02b">
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02c">
 <title>Bread · Miel</title>
 <script src="https://js.stripe.com/v3/" async id="stripejs"></script>
 </head>
@@ -45,8 +45,8 @@
   <div class="bar-row small muted"><span>No account needed · Secure payment by Stripe</span><a id="cardLink" href="#" style="font-weight:500">Pay with card</a></div>
 </div></div>
 <script type="module">
-import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02b";
-const appReady = import("./js/app.js?v=2026-12-02b");
+import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02c";
+const appReady = import("./js/app.js?v=2026-12-02c");
 async function api(action, data) { return (await appReady).api(action, data); }
 const msg = (t) => { $("msg").textContent = t; };
 
@@ -89,13 +89,15 @@ function buildGallery() {
   const imgs = (cls) => p.photos.map((src, i) =>
     `<img class="${cls}" src="${esc(src)}" alt="${esc(p.name)}, photo ${i + 1} of ${p.photos.length}" ${i ? 'loading="lazy"' : ""} draggable="false">`).join("");
   $("main").innerHTML = imgs("slide");
-  $("lbTrack").innerHTML = imgs("lb-img");
+  $("lbTrack").innerHTML = p.photos.map((src, i) =>
+    `<div class="lb-slide"><img class="lb-img" src="${esc(src)}" alt="${esc(p.name)}, photo ${i + 1} of ${p.photos.length}" draggable="false"></div>`).join("");
   $("main").classList.toggle("multi", p.photos.length > 1);
   slides($("main")).forEach((im, i) => { im.onclick = () => openLightbox(i); });
   let t; $("main").onscroll = () => { clearTimeout(t); t = setTimeout(() => markThumb(current($("main"))), 60); };
   $("lbTrack").onscroll = () => { $("lbCount").textContent = `${current($("lbTrack")) + 1} / ${p.photos.length}`; };
   $("lbClose").onclick = closeLightbox;
-  $("lightbox").onclick = (e) => { if (e.target === $("lightbox") || e.target === $("lbTrack")) closeLightbox(); };
+  // Tapping anywhere except the photo itself closes the viewer.
+  $("lightbox").onclick = (e) => { if (!e.target.closest(".lb-img")) closeLightbox(); };
   document.addEventListener("keydown", (e) => {
     if ($("lightbox").hidden) return;
     const tr = $("lbTrack"), n = p.photos.length;
