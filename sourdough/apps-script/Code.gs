@@ -34,14 +34,14 @@ const DEFAULT_SETTINGS = {
   // Hamptons-area ZIP codes. Edit this row in the Settings tab to change where you deliver.
   allowed_zips: '11930,11932,11937,11942,11946,11954,11959,11960,11962,11963,11968,11975,11976,11977,11978',
   min_days_ahead: '1',  // 1 = earliest delivery is tomorrow
-  // Weekly delivery times (bread is baked Sunday). Format: "Day HH:MM-HH:MM", separated by commas.
-  delivery_times: 'Tuesday 08:00-12:00, Monday 18:00-21:00',
+  // Weekly delivery times (the bread takes Sunday and Monday). Format: "Day HH:MM-HH:MM", separated by commas.
+  delivery_times: 'Tuesday 07:00-10:00, Tuesday 17:00-21:00',
   preferred_day: 'Tuesday',  // picked by default on the site
   delivery_capacity: '15',   // orders per delivery time; change it here or on the admin page's Slots table
   order_cutoff_day: 'Saturday',
   order_cutoff_time: '23:59',
   weeks_ahead: '4',          // how many weeks ahead are open for ordering
-  delivery_note: 'Delivered Tuesday morning or Monday night · Order by Saturday night',
+  delivery_note: 'Delivered Tuesday, 7–10am or 5–9pm · Order by Saturday night',
   max_quantity: '10',
   nightly_hour: '18', // 24-hour clock: when buyers get their night-before reminder and you get tomorrow's list
 };
@@ -122,14 +122,14 @@ function setup() {
   }
   // Earlier placeholder wording becomes the current one (wording you've written yourself is left alone).
   readAll_('Settings').forEach(function (r) {
-    if (r.key === 'delivery_note' && r.value === 'Delivered Tuesday mornings · Order by Saturday night') {
-      update_('Settings', r._row, { value: DEFAULT_SETTINGS.delivery_note }); SETTINGS_CACHE = null;
-    }
+    const old = { delivery_note: ['Delivered Tuesday mornings · Order by Saturday night', 'Delivered Tuesday morning or Monday night · Order by Saturday night'],
+                  delivery_times: ['Tuesday 08:00-12:00, Monday 18:00-21:00'] };
+    if (old[r.key] && old[r.key].indexOf(r.value) >= 0) { update_('Settings', r._row, { value: DEFAULT_SETTINGS[r.key] }); SETTINGS_CACHE = null; }
   });
-  // Stop selling old times that aren't one of the weekly delivery days (any with orders stay as they are).
-  const days = weeklyTimes_().map(function (t) { return t.weekday; });
+  // Stop selling old times that aren't one of the weekly delivery times (any with orders stay as they are).
+  const weekly = weeklyTimes_().map(function (t) { return t.weekday + ' ' + t.start; });
   readAll_('Slots').forEach(function (sl) {
-    if (isOn_(sl.active) && Number(sl.booked || 0) === 0 && days.indexOf(weekdayOf_(sl.date)) < 0) update_('Slots', sl._row, { active: 'FALSE' });
+    if (isOn_(sl.active) && Number(sl.booked || 0) === 0 && weekly.indexOf(weekdayOf_(sl.date) + ' ' + hhmm_(sl.start)) < 0) update_('Slots', sl._row, { active: 'FALSE' });
   });
   ensureWeeklySlots_();
   // The old sample "Seeded Rye" is really whole wheat: rename it once.
