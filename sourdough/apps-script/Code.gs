@@ -22,7 +22,7 @@ const SHEETS = {
   Orders:    ['id', 'created_at', 'status', 'account_type', 'uid', 'name', 'phone', 'email', 'address', 'zip',
               'product_id', 'product_name', 'quantity', 'slot_id', 'slot_label', 'discount_code',
               'subtotal_cents', 'discount_cents', 'total_cents', 'notes', 'stripe_payment_id', 'paid_at',
-              'email_sent', 'text_queued', 'reminder_sent', 'items'],
+              'email_sent', 'text_queued', 'reminder_sent', 'items', 'address_check'],
   Users:     ['uid', 'email', 'name', 'phone', 'address', 'zip', 'updated_at'],
   Requests:  ['id', 'created_at', 'status', 'uid', 'name', 'phone', 'email', 'zip', 'product_id', 'preferred', 'notes'],
   TextQueue: ['id', 'created_at', 'order_id', 'phone', 'message', 'status', 'sent_at'],
@@ -48,7 +48,7 @@ const MENU_SHEETS = { Products: true, Slots: true, Settings: true }; // edits he
 
 const ACTIONS = {
   // anyone
-  getCatalog: getCatalog, getSlots: getSlots, quote: quote,
+  getCatalog: getCatalog, getSlots: getSlots, quote: quote, checkAddress: checkAddress,
   createOrder: createOrder, confirmOrder: confirmOrder, cancelOrder: cancelOrder,
   requestException: requestException,
   // signed-in buyers
@@ -171,12 +171,16 @@ function quote(req) {
 
 function createOrder(req, user) {
   const q = price_(req, req.discount_code);
-  const zip = zip_(req.zip);
+  let zip = zip_(req.zip);
   if (zips_().indexOf(zip) < 0) throw new Error('Sorry, we only deliver in the Hamptons right now.');
   const name = clean_(req.name, 80);
-  const address = clean_(req.address, 200);
+  let address = clean_(req.address, 200);
   if (!name) throw new Error('Please add your name.');
   if (!address) throw new Error('Please add your street address.');
+  // Make sure it's a real street address in our area; save it the way the map writes it.
+  const place = checkAddress({ address: address, zip: zip });
+  if (!place.ok) throw new Error(place.error);
+  if (place.verified) { address = place.street; zip = place.zip; }
   const phone = phone_(req.phone);
   const email = email_(req.email || (user ? user.email : ''));
 
@@ -191,7 +195,7 @@ function createOrder(req, user) {
     append_('Orders', {
       id: id, created_at: now_(), status: 'pending_payment',
       account_type: user ? (user.isAdmin ? 'admin' : 'buyer') : 'guest', uid: user ? user.uid : '',
-      name: name, phone: phone, email: email, address: address, zip: zip,
+      name: name, phone: phone, email: email, address: address, zip: zip, address_check: place.verified ? 'verified' : 'not checked',
       product_id: q.lines.map(function (l) { return l.id; }).join(','), product_name: q.summary, quantity: q.qty,
       items: JSON.stringify(q.lines.map(function (l) { return { id: l.id, name: l.name, qty: l.qty, unit_cents: l.unit_cents }; })),
       slot_id: req.slot_id, slot_label: slotLabel, discount_code: q.code,
@@ -702,6 +706,48 @@ function availableSlots_() {
       return { id: s.id, date: s.date, date_label: day, time_label: time, label: day + ', ' + time,
                remaining: Number(s.capacity) - Number(s.booked || 0) };
     });
+}
+
+/** Checks a street address with Google Maps (built into Apps Script, free up to about 1,000 lookups a day).
+ *  Returns { ok, verified, street, zip, formatted } or { ok: false, error }.
+ *  If the daily limit is used up, the order still goes through, marked "not checked" in the Orders tab. */
+function checkAddress(req) {
+  const address = clean_(req.address, 200), zip = zip_(req.zip);
+  if (!address) return { ok: false, error: 'Please add your street address.' };
+  if (!/\d/.test(address)) return { ok: false, error: 'Please include the house number.' };
+  const key = 'addr:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, (address + '|' + zip).toLowerCase(), Utilities.Charset.UTF_8));
+  const cache = CacheService.getScriptCache(), hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  let res;
+  try {
+    res = Maps.newGeocoder().setRegion('us').geocode(address + ', NY ' + zip + ', USA');
+  } catch (e) {
+    console.warn('Address check skipped: ' + e.message);
+    return { ok: true, verified: false };
+  }
+  const out = judgeAddress_(res, zip);
+  cache.put(key, JSON.stringify(out), 21600);
+  return out;
+}
+function judgeAddress_(res, zip) {
+  const r = (res && res.results || [])[0];
+  const notFound = { ok: false, error: "We couldn't find that address. Check the house number and street name." };
+  if (!r || (res.status && res.status !== 'OK')) return notFound;
+  const part = function (type, short) {
+    const c = (r.address_components || []).filter(function (x) { return (x.types || []).indexOf(type) >= 0; })[0];
+    return c ? (short ? c.short_name : c.long_name) : '';
+  };
+  const number = part('street_number'), route = part('route', true), unit = part('subpremise');
+  if (!number || !route) return notFound; // only a street, town or ZIP matched, not a house
+  if (part('country', true) !== 'US') return notFound;
+  const foundZip = part('postal_code');
+  if (foundZip && zips_().indexOf(foundZip) < 0) {
+    return { ok: false, error: 'That address is in ZIP ' + foundZip + ', outside our delivery area.' };
+  }
+  const town = part('locality') || part('sublocality') || part('neighborhood') || part('administrative_area_level_3');
+  const street = number + ' ' + route + (unit ? ' #' + unit : '') + (town ? ', ' + town : '');
+  return { ok: true, verified: true, street: street, zip: foundZip || zip,
+           formatted: street + ', NY ' + (foundZip || zip), corrected_zip: !!(foundZip && foundZip !== zip) };
 }
 
 function zips_() {
