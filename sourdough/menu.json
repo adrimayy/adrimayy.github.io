@@ -32,7 +32,7 @@
    "id": "pepper-jack",
    "name": "Pepper Jack",
    "description": "Sourdough with pepper jack cheese baked in.",
-   "price_cents": 1400,
+   "price_cents": 1600,
    "ingredients": "",
    "size": "",
    "storage": "",
@@ -42,16 +42,16 @@
    ]
   },
   {
-   "id": "raisin",
-   "name": "Raisin",
-   "description": "Sourdough studded with raisins.",
-   "price_cents": 1400,
+   "id": "cranberry-walnut",
+   "name": "Cranberry Walnut",
+   "description": "Sourdough with dried cranberries and walnuts.",
+   "price_cents": 1600,
    "ingredients": "",
    "size": "",
    "storage": "",
    "photos": [
-    "img/raisin.jpg",
-    "img/raisin-loaf.jpg"
+    "img/cranberry.jpg",
+    "img/cranberry-loaf.jpg"
    ]
   }
  ],
@@ -79,58 +79,59 @@
    "id": "SDFE29192",
    "date": "2026-12-03",
    "date_label": "Thu, Dec 3",
-   "time_label": "9am–11am",
-   "label": "Thu, Dec 3, 9am–11am"
+   "time_label": "9am\u201311am",
+   "label": "Thu, Dec 3, 9am\u201311am"
   },
   {
    "id": "S0C19D259",
    "date": "2026-12-03",
    "date_label": "Thu, Dec 3",
-   "time_label": "3pm–5pm",
-   "label": "Thu, Dec 3, 3pm–5pm"
+   "time_label": "3pm\u20135pm",
+   "label": "Thu, Dec 3, 3pm\u20135pm"
   },
   {
    "id": "S5FA6DA60",
    "date": "2026-12-04",
    "date_label": "Fri, Dec 4",
-   "time_label": "9am–11am",
-   "label": "Fri, Dec 4, 9am–11am"
+   "time_label": "9am\u201311am",
+   "label": "Fri, Dec 4, 9am\u201311am"
   },
   {
    "id": "S9D28ED66",
    "date": "2026-12-04",
    "date_label": "Fri, Dec 4",
-   "time_label": "3pm–5pm",
-   "label": "Fri, Dec 4, 3pm–5pm"
+   "time_label": "3pm\u20135pm",
+   "label": "Fri, Dec 4, 3pm\u20135pm"
   },
   {
    "id": "S0CA78F2E",
    "date": "2026-12-05",
    "date_label": "Sat, Dec 5",
-   "time_label": "9am–11am",
-   "label": "Sat, Dec 5, 9am–11am"
+   "time_label": "9am\u201311am",
+   "label": "Sat, Dec 5, 9am\u201311am"
   },
   {
    "id": "S33BC9A03",
    "date": "2026-12-05",
    "date_label": "Sat, Dec 5",
-   "time_label": "3pm–5pm",
-   "label": "Sat, Dec 5, 3pm–5pm"
+   "time_label": "3pm\u20135pm",
+   "label": "Sat, Dec 5, 3pm\u20135pm"
   },
   {
    "id": "S6B7FD69D",
    "date": "2026-12-06",
    "date_label": "Sun, Dec 6",
-   "time_label": "9am–11am",
-   "label": "Sun, Dec 6, 9am–11am"
+   "time_label": "9am\u201311am",
+   "label": "Sun, Dec 6, 9am\u201311am"
   },
   {
    "id": "S88FBFEA6",
    "date": "2026-12-06",
    "date_label": "Sun, Dec 6",
-   "time_label": "3pm–5pm",
-   "label": "Sun, Dec 6, 3pm–5pm"
+   "time_label": "3pm\u20135pm",
+   "label": "Sun, Dec 6, 3pm\u20135pm"
   }
  ],
- "published_at": "2026-12-02 21:40:40"
+ "published_at": "2026-12-02 21:40:40",
+ "delivery_note": "Delivered Tuesday mornings \u00b7 Order by Saturday night"
 }
