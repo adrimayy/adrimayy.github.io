@@ -197,3 +197,14 @@ ul.plain li { padding: 2px 0; }
 .addr-msg { margin: -4px 0 0; }
 .addr-msg.good { color: var(--deep); }
 .addr-msg.bad { color: #A23B2C; }
+/* "Working on it" screen during payment */
+.busy { position: fixed; inset: 0; z-index: 90; background: rgba(245, 239, 228, .92); backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center; padding: 24px; }
+.busy[hidden] { display: none; }
+.busy-card { text-align: center; max-width: 320px; }
+.busy-card .serif { font-size: 26px; margin: 18px 0 6px; }
+.spinner { display: inline-block; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--rule);
+  border-top-color: var(--deep); animation: spin .8s linear infinite; }
+.spinner.small { width: 18px; height: 18px; border-width: 2px; vertical-align: -3px; margin-right: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
