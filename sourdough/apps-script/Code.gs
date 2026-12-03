@@ -22,7 +22,7 @@ const SHEETS = {
   Orders:    ['id', 'created_at', 'status', 'account_type', 'uid', 'name', 'phone', 'email', 'address', 'zip',
               'product_id', 'product_name', 'quantity', 'slot_id', 'slot_label', 'discount_code',
               'subtotal_cents', 'discount_cents', 'total_cents', 'notes', 'stripe_payment_id', 'paid_at',
-              'email_sent', 'text_queued', 'reminder_sent', 'items', 'address_check'],
+              'email_sent', 'text_queued', 'reminder_sent', 'items', 'address_check', 'notified'],
   Users:     ['uid', 'email', 'name', 'phone', 'address', 'zip', 'updated_at'],
   Requests:  ['id', 'created_at', 'status', 'uid', 'name', 'phone', 'email', 'zip', 'product_id', 'preferred', 'notes'],
   TextQueue: ['id', 'created_at', 'order_id', 'phone', 'message', 'status', 'sent_at'],
@@ -49,6 +49,7 @@ const MENU_SHEETS = { Products: true, Slots: true, Settings: true }; // edits he
 const ACTIONS = {
   // anyone
   getCatalog: getCatalog, getSlots: getSlots, quote: quote, checkAddress: checkAddress,
+  ping: function () { return true; }, notifyOrder: notifyOrder,
   createOrder: createOrder, confirmOrder: confirmOrder, cancelOrder: cancelOrder,
   requestException: requestException,
   // signed-in buyers
@@ -509,9 +510,13 @@ function reconcile() {
       console.error('reconcile ' + o.id + ': ' + err);
     }
   });
+  readAll_('Orders').filter(needsNotify_).forEach(function (o) {
+    try { sendNotifications_(o.id); } catch (err) { console.error('notify ' + o.id + ': ' + err); }
+  });
 }
 
-/** Marks an order paid exactly once, then sends the email and queues the text. */
+/** Marks an order paid exactly once. The emails and text go out right after, from notifyOrder
+ *  (the confirmation page calls it) or the 10-minute check, so paying isn't slowed down by email. */
 function finalize_(orderId) {
   let o = null;
   withLock_(function () {
@@ -524,7 +529,33 @@ function finalize_(orderId) {
     }
     o = cur;
   });
-  if (o) notify_(o);
+  return o;
+}
+
+/** Sends the confirmation email, text and your alert for a paid order, exactly once. */
+function notifyOrder(req) {
+  const o = req.order_id ? findRow_('Orders', 'id', String(req.order_id))
+                         : findRow_('Orders', 'stripe_payment_id', String(req.payment_intent || ''));
+  if (!o) throw new Error('Order not found.');
+  return { sent: sendNotifications_(o.id) };
+}
+function sendNotifications_(orderId) {
+  let o = null;
+  withLock_(function () {
+    const cur = findRow_('Orders', 'id', orderId);
+    if (!cur || cur.status !== 'paid' || cur.notified) return;
+    update_('Orders', cur._row, { notified: 'sending' }); // claim it so two callers can't both send
+    o = cur;
+  });
+  if (!o) return false;
+  notify_(o);
+  const row = findRow_('Orders', 'id', orderId);
+  if (row) update_('Orders', row._row, { notified: 'TRUE' });
+  return true;
+}
+/** Paid in the last two days and nothing sent yet (older orders were notified the old way). */
+function needsNotify_(o) {
+  return o.status === 'paid' && !o.notified && o.email_sent !== 'TRUE' && o.text_queued !== 'TRUE' && ageMinutes_(o.paid_at || o.created_at) < 2880;
 }
 
 function notify_(o) {
@@ -884,16 +915,19 @@ function settings_() {
 }
 
 /** The Sheet this backend uses: the one named by SPREADSHEET_ID, or the one it's attached to. */
+let SS_CACHE = null, SHEET_CACHE = {};
 function ss_() {
+  if (SS_CACHE) return SS_CACHE;
   const id = prop_('SPREADSHEET_ID', false);
-  if (id) return SpreadsheetApp.openById(id.trim());
+  if (id) return (SS_CACHE = SpreadsheetApp.openById(id.trim()));
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) throw new Error('No Sheet found. Add a SPREADSHEET_ID script property (see the comment at the top of Code.gs).');
   return ss;
 }
 
 function sh_(name) {
-  const s = ss_().getSheetByName(name);
+  if (SHEET_CACHE[name]) return SHEET_CACHE[name];
+  const s = (SHEET_CACHE[name] = ss_().getSheetByName(name));
   if (!s) throw new Error('Missing sheet "' + name + '". Run setup() first.');
   return s;
 }
