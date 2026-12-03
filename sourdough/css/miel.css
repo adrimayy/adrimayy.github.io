@@ -194,3 +194,6 @@ ul.plain li { padding: 2px 0; }
   .lb-slide { padding-left: 100px; padding-right: 100px; }
 }
 @media (min-width: 900px) { .co-side > fieldset:first-child { border-top: 0; } }
+.addr-msg { margin: -4px 0 0; }
+.addr-msg.good { color: var(--deep); }
+.addr-msg.bad { color: #A23B2C; }

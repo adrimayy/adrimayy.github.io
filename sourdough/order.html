@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5EFE4">
 <link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
-<script type="module" src="js/cart.js?v=2026-12-02i"></script>
-<link rel="stylesheet" href="css/miel.css?v=2026-12-02i">
+<script type="module" src="js/cart.js?v=2026-12-02j"></script>
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02j">
 <title>Checkout · Miel</title>
 </head>
 <body>
@@ -27,7 +27,8 @@
   <legend>Delivery · Hamptons only</legend>
   <label>ZIP code <input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
   <p id="zipMsg" class="small" style="margin:-4px 0 0;color:var(--deep)"></p>
-  <label>Street address <input id="address" autocomplete="street-address"></label>
+  <label>Street address <input id="address" autocomplete="street-address" placeholder="House number and street"></label>
+  <p id="addrMsg" class="small addr-msg" aria-live="polite" hidden></p>
   <div class="two"><label>Day <select id="date"></select></label><label>Time <select id="time"></select></label></div>
   <button type="button" class="link-btn" id="noTime">None of these times work</button>
   <div id="exception" hidden>
@@ -83,11 +84,11 @@
 <script src="https://js.stripe.com/v3/" async id="stripejs"></script>
 
 <script type="module">
-import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02i";
+import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02j";
 
 // Sign-in and backend calls (Firebase) load in the background, so the menu shows immediately.
-import { cartLines, cartCount, setQty, addToCart, chosenSlot, chooseSlot } from "./js/cart.js?v=2026-12-02i";
-const appReady = import("./js/app.js?v=2026-12-02i");
+import { cartLines, cartCount, setQty, addToCart, chosenSlot, chooseSlot } from "./js/cart.js?v=2026-12-02j";
+const appReady = import("./js/app.js?v=2026-12-02j");
 async function api(action, data) { return (await appReady).api(action, data); }
 
 let products = [], slots = [], allowedZips = [], user = null, publishableKey = "", maxQty = 10, locked = false;
@@ -145,6 +146,36 @@ function showWhen() { $("expressWhen").textContent = slot() ? slot().label : "�
 function checkZip() {
   const z = $("zip").value.trim();
   $("zipMsg").textContent = z.length < 5 ? "" : allowedZips.includes(z) ? "We deliver there." : "Sorry, Hamptons only for now.";
+  checkAddressSoon();
+}
+
+// Checks that the street address is real (and in our area) a moment after you stop typing.
+let addrTimer, addrResult = null, addrKey = "";
+const addrInput = () => `${$("address").value.trim()}|${$("zip").value.trim()}`;
+function showAddr(text, good) {
+  $("addrMsg").hidden = !text; $("addrMsg").textContent = text || "";
+  $("addrMsg").classList.toggle("good", !!good); $("addrMsg").classList.toggle("bad", !good && !!text);
+}
+function checkAddressSoon() {
+  clearTimeout(addrTimer);
+  const key = addrInput(), [a, z] = key.split("|");
+  if (key === addrKey) return;
+  addrResult = null; addrKey = "";
+  if (!/\d/.test(a) || a.length < 5 || !allowedZips.includes(z)) { showAddr(""); return; }
+  showAddr("Checking address…", true);
+  addrTimer = setTimeout(() => checkAddressNow(key), 700);
+}
+async function checkAddressNow(key = addrInput()) {
+  const [a, z] = key.split("|");
+  try {
+    const r = await api("checkAddress", { address: a, zip: z });
+    if (key !== addrInput()) return r; // they kept typing
+    addrResult = r; addrKey = key;
+    if (r.ok && r.verified) showAddr("✓ " + r.formatted, true);
+    else if (r.ok) showAddr("");
+    else showAddr(r.error, false);
+    return r;
+  } catch (e) { showAddr(""); return { ok: true }; }
 }
 
 // Prices are worked out right here (instant). Discount codes are secret, so only those ask the backend;
@@ -219,6 +250,8 @@ $("apply").onclick = quote;
 $("date").onchange = () => { fillTimes(); chooseSlot($("time").value); };
 $("time").onchange = () => { showWhen(); chooseSlot($("time").value); };
 $("zip").oninput = checkZip;
+$("address").oninput = checkAddressSoon;
+$("address").onblur = () => { if (addrInput() !== addrKey) { clearTimeout(addrTimer); checkAddressNow(); } };
 $("noTime").onclick = () => { $("exception").hidden = !$("exception").hidden; };
 
 $("sendRequest").onclick = async () => {
@@ -243,6 +276,9 @@ function lockOrder(on) {
 
 $("pay").onclick = async () => {
   if (!lines().length) return msg("Your order is empty.");
+  // Don't start payment for an address that doesn't exist (the backend checks again too).
+  const place = addrInput() === addrKey ? addrResult : $("address").value.trim() ? await checkAddressNow() : null;
+  if (place && !place.ok) { $("address").focus(); return msg(place.error); }
   if (!$("time").value) return msg("Pick a delivery time, or use \"None of these times work\".");
   $("pay").disabled = true;
   msg("Holding your delivery time…");
