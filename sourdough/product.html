@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5EFE4">
 <link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
-<script type="module" src="js/cart.js?v=2026-12-02k"></script>
-<link rel="stylesheet" href="css/miel.css?v=2026-12-02k">
+<script type="module" src="js/cart.js?v=2026-12-02l"></script>
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02l">
 <title>Bread · Miel</title>
 </head>
 <body>
@@ -47,8 +47,8 @@
   <div class="lb-count" id="lbCount"></div>
 </div>
 <script type="module">
-import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02k";
-import { addToCart, cartLines, cartCount, chosenSlot, chooseSlot } from "./js/cart.js?v=2026-12-02k";
+import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02l";
+import { addToCart, cartLines, cartCount, chosenSlot, chooseSlot } from "./js/cart.js?v=2026-12-02l";
 const msg = (t) => { $("msg").textContent = t; };
 
 let menu, p, qty = 1, addedTimer;
@@ -60,7 +60,7 @@ function render() {
   $("qty").textContent = qty;
   const s = slot();
   $("when").textContent = s ? s.label : "no times open";
-  $("totalNote").textContent = "Free delivery · No fees";
+  $("totalNote").textContent = s && s.order_by ? `Order by ${s.order_by} · Free delivery` : "Free delivery · No fees";
   if (!addedTimer) $("add").textContent = `Add to order · ${money(total())}`;
   showOrderLink();
 }

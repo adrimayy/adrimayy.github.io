@@ -34,6 +34,15 @@ const DEFAULT_SETTINGS = {
   // Hamptons-area ZIP codes. Edit this row in the Settings tab to change where you deliver.
   allowed_zips: '11930,11932,11937,11942,11946,11954,11959,11960,11962,11963,11968,11975,11976,11977,11978',
   min_days_ahead: '1',  // 1 = earliest delivery is tomorrow
+  // Weekly delivery: every Tuesday 8am–12pm, orders close Saturday 11:59pm (bread is baked Sunday).
+  delivery_weekday: 'Tuesday',
+  delivery_start: '08:00',
+  delivery_end: '12:00',
+  delivery_capacity: '15',   // orders per Tuesday; change it here or on the admin page's Slots table
+  order_cutoff_day: 'Saturday',
+  order_cutoff_time: '23:59',
+  weeks_ahead: '4',          // how many Tuesdays are open for ordering
+  delivery_note: 'Delivered Tuesday mornings · Order by Saturday night',
   max_quantity: '10',
   nightly_hour: '18', // 24-hour clock: when buyers get their night-before reminder and you get tomorrow's list
 };
@@ -112,24 +121,30 @@ function setup() {
     append_('Products', { id: 'country-loaf', name: 'Country Loaf', description: 'Classic white sourdough.', price_cents: 1400, sort: 1, active: 'TRUE' });
     append_('Products', { id: 'whole-wheat', name: 'Whole Wheat', description: 'Whole wheat sourdough.', price_cents: 1400, sort: 2, active: 'TRUE' });
   }
-  if (!readAll_('Slots').length) {
-    for (let d = 1; d <= 6; d++) {
-      const date = Utilities.formatDate(new Date(Date.now() + d * 864e5), tz_(), 'yyyy-MM-dd');
-      append_('Slots', { id: 'S' + newId_(), date: date, start: '09:00', end: '11:00', capacity: 4, booked: 0, active: 'TRUE' });
-      append_('Slots', { id: 'S' + newId_(), date: date, start: '15:00', end: '17:00', capacity: 4, booked: 0, active: 'TRUE' });
-    }
-  }
+  // Deliveries are Tuesdays only now: stop selling the old non-Tuesday times (any with orders stay as they are).
+  const wd = weekday_(settings_().delivery_weekday);
+  readAll_('Slots').forEach(function (sl) {
+    if (isOn_(sl.active) && Number(sl.booked || 0) === 0 && weekdayOf_(sl.date) !== wd) update_('Slots', sl._row, { active: 'FALSE' });
+  });
+  ensureWeeklySlots_();
   // The old sample "Seeded Rye" is really whole wheat: rename it once.
   readAll_('Products').forEach(function (p) {
     if (p.id === 'seeded-rye') update_('Products', p._row, { id: 'whole-wheat', name: 'Whole Wheat', description: 'Whole wheat sourdough.', photos: 'img/wheat-slices.jpg' });
   });
-  // Add the Pepper Jack and Raisin loaves if they aren't there yet.
+  // The "Raisin" loaf is really cranberry and walnut; it and Pepper Jack are $16 (a price you've changed yourself is left alone).
+  readAll_('Products').forEach(function (p) {
+    if (p.id === 'raisin') update_('Products', p._row, { id: 'cranberry-walnut', name: 'Cranberry Walnut',
+      description: 'Sourdough with dried cranberries and walnuts.', price_cents: Number(p.price_cents) === 1400 ? 1600 : p.price_cents,
+      photos: /raisin/.test(p.photos || '') ? 'img/cranberry.jpg|img/cranberry-loaf.jpg' : p.photos });
+    if (p.id === 'pepper-jack' && Number(p.price_cents) === 1400) update_('Products', p._row, { price_cents: 1600 });
+  });
+  // Add the Pepper Jack and Cranberry Walnut loaves if they aren't there yet.
   const ids = readAll_('Products').map(function (p) { return p.id; });
-  if (ids.indexOf('pepper-jack') < 0) append_('Products', { id: 'pepper-jack', name: 'Pepper Jack', description: 'Sourdough with pepper jack cheese baked in.', price_cents: 1400, sort: 3, active: 'TRUE' });
-  if (ids.indexOf('raisin') < 0) append_('Products', { id: 'raisin', name: 'Raisin', description: 'Sourdough studded with raisins.', price_cents: 1400, sort: 4, active: 'TRUE' });
+  if (ids.indexOf('pepper-jack') < 0) append_('Products', { id: 'pepper-jack', name: 'Pepper Jack', description: 'Sourdough with pepper jack cheese baked in.', price_cents: 1600, sort: 3, active: 'TRUE' });
+  if (ids.indexOf('cranberry-walnut') < 0) append_('Products', { id: 'cranberry-walnut', name: 'Cranberry Walnut', description: 'Sourdough with dried cranberries and walnuts.', price_cents: 1600, sort: 4, active: 'TRUE' });
   // Sample photos (files live in the site's sourdough/img folder) for the sample breads, if none set yet.
   const samplePhotos = { 'country-loaf': 'img/country-1.jpg|img/country-2.jpg|img/country-video.mp4|img/country-video-2.mp4', 'whole-wheat': 'img/wheat-slices.jpg',
-                         'pepper-jack': 'img/pepperjack.jpg|img/pepperjack-2.jpg', 'raisin': 'img/raisin.jpg|img/raisin-loaf.jpg' };
+                         'pepper-jack': 'img/pepperjack.jpg|img/pepperjack-2.jpg', 'cranberry-walnut': 'img/cranberry.jpg|img/cranberry-loaf.jpg' };
   readAll_('Products').forEach(function (p) {
     if (!p.photos && samplePhotos[p.id]) update_('Products', p._row, { photos: samplePhotos[p.id] });
   });
@@ -157,7 +172,7 @@ function getCatalog() {
                ingredients: p.ingredients, size: p.size, storage: p.storage,
                photos: String(p.photos || '').split(/[|\n]+/).map(function (x) { return x.trim(); }).filter(Boolean) };
     });
-  return { business_name: s.business_name, products: products, allowed_zips: zips_(), max_quantity: Number(s.max_quantity) || 10,
+  return { business_name: s.business_name, delivery_note: s.delivery_note || '', products: products, allowed_zips: zips_(), max_quantity: Number(s.max_quantity) || 10,
            stripe_publishable_key: publishableKey_() };
 }
 
@@ -607,6 +622,7 @@ function nightly(force) {
     if (hour !== Number(settings_().nightly_hour || 18) || props.getProperty('NIGHTLY_DAY') === today) return 'not now';
   }
   props.setProperty('NIGHTLY_DAY', today);
+  try { ensureWeeklySlots_(); } catch (e) { console.error('weekly times: ' + e); }
   const tomorrow = Utilities.formatDate(new Date(now.getTime() + 864e5), tz_(), 'yyyy-MM-dd');
   return sendTomorrow_(tomorrow);
 }
@@ -730,13 +746,55 @@ function availableSlots_() {
   const minDays = Number(settings_().min_days_ahead);
   const first = Utilities.formatDate(new Date(Date.now() + (isNaN(minDays) ? 1 : minDays) * 864e5), tz_(), 'yyyy-MM-dd');
   return readAll_('Slots')
-    .filter(function (s) { return isOn_(s.active) && s.date >= first && Number(s.capacity) - Number(s.booked || 0) > 0; })
+    .filter(function (s) { return isOn_(s.active) && s.date >= first && Number(s.capacity) - Number(s.booked || 0) > 0 && !pastCutoff_(s.date); })
     .sort(function (a, b) { return (a.date + a.start).localeCompare(b.date + b.start); })
     .map(function (s) {
       const day = dateLabel_(s.date), time = time12_(s.start) + '–' + time12_(s.end);
       return { id: s.id, date: s.date, date_label: day, time_label: time, label: day + ', ' + time,
-               remaining: Number(s.capacity) - Number(s.booked || 0) };
+               order_by: cutoffLabel_(s.date), remaining: Number(s.capacity) - Number(s.booked || 0) };
     });
+}
+
+/* ---------- Weekly schedule: deliver on one weekday, stop taking orders a few days before ---------- */
+const WEEKDAYS_ = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+function weekday_(name) { const i = WEEKDAYS_.indexOf(String(name || '').trim().toLowerCase()); return i < 0 ? 2 : i; }
+function weekdayOf_(ymd) { const p = ymd.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).getUTCDay(); }
+function addDays_(ymd, n) {
+  const p = ymd.split('-').map(Number);
+  return Utilities.formatDate(new Date(Date.UTC(p[0], p[1] - 1, p[2], 12) + n * 864e5), 'GMT', 'yyyy-MM-dd');
+}
+/** The last moment to order for a delivery date: the Saturday (order_cutoff_day) before it, at order_cutoff_time. */
+function cutoffOf_(ymd) {
+  const st = settings_();
+  const back = (weekdayOf_(ymd) - weekday_(st.order_cutoff_day || 'Saturday') + 7) % 7 || 7;
+  return { date: addDays_(ymd, -back), time: hhmm_(st.order_cutoff_time || '23:59') };
+}
+function pastCutoff_(ymd) {
+  const c = cutoffOf_(ymd);
+  return Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm') > c.date + ' ' + c.time;
+}
+function cutoffLabel_(ymd) {
+  const c = cutoffOf_(ymd);
+  const d = new Date(Date.UTC(+c.date.slice(0, 4), +c.date.slice(5, 7) - 1, +c.date.slice(8, 10), 12));
+  const day = Utilities.formatDate(d, 'GMT', 'EEEE'), md = Utilities.formatDate(d, 'GMT', 'MMM d');
+  return c.time >= '20:00' ? day + ' night (' + md + ')' : day + ' ' + time12_(c.time) + ' (' + md + ')';
+}
+/** Makes sure the next few delivery days each have an open time (runs from setup and every night). */
+function ensureWeeklySlots_() {
+  const st = settings_(), wd = weekday_(st.delivery_weekday), weeks = Math.max(1, Number(st.weeks_ahead) || 4);
+  const have = {};
+  readAll_('Slots').forEach(function (sl) { have[sl.date] = true; });
+  let d = Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd');
+  d = addDays_(d, (wd - weekdayOf_(d) + 7) % 7);
+  let added = 0;
+  for (let i = 0; i < weeks; i++, d = addDays_(d, 7)) {
+    if (have[d]) continue; // a time already exists for that day (even one you turned off)
+    append_('Slots', { id: 'S' + newId_(), date: d, start: hhmm_(st.delivery_start || '08:00'), end: hhmm_(st.delivery_end || '12:00'),
+                       capacity: Number(st.delivery_capacity) || 15, booked: 0, active: 'TRUE' });
+    added++;
+  }
+  if (added) markMenuDirty_();
+  return added;
 }
 
 /** Checks a street address with Google Maps (built into Apps Script, free up to about 1,000 lookups a day).
@@ -834,7 +892,7 @@ function requireAdmin_(user) { requireUser_(user); if (!user.isAdmin) throw new 
 function menu_() {
   const m = getCatalog();
   m.slots = availableSlots_().map(function (s) {
-    return { id: s.id, date: s.date, date_label: s.date_label, time_label: s.time_label, label: s.label };
+    return { id: s.id, date: s.date, date_label: s.date_label, time_label: s.time_label, label: s.label, order_by: s.order_by };
   });
   return m;
 }
