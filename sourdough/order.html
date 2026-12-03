@@ -5,36 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F5EFE4">
 <link rel="icon" href="img/miel-badge.svg" type="image/svg+xml">
-<script type="module" src="js/cart.js?v=2026-12-02h"></script>
-<link rel="stylesheet" href="css/miel.css?v=2026-12-02h">
+<script type="module" src="js/cart.js?v=2026-12-02i"></script>
+<link rel="stylesheet" href="css/miel.css?v=2026-12-02i">
 <title>Checkout · Miel</title>
 </head>
 <body>
-<div class="page">
+<div class="page checkout">
 <header class="top"><a class="back" href="./"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="#1D6B73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>All bread</a><img class="wordmark small" src="img/miel-wordmark-teal.svg" alt="Miel"><span class="icons"><a class="icon-btn bag" href="order.html" data-cart-link aria-label="Your order"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 7h11l-.9 9.2a1.5 1.5 0 0 1-1.5 1.3H6.9a1.5 1.5 0 0 1-1.5-1.3z" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 7V5.5a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg><span class="bag-count" data-cart-count hidden>0</span></a><a class="icon-btn" href="account.html" aria-label="Account"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#1D6B73" stroke-width="1.6"/><path d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="#1D6B73" stroke-width="1.6" stroke-linecap="round"/></svg></a></span></header>
 <div class="cap" style="margin-top:12px">Checkout</div>
 <h1 class="serif" style="font-size:34px">Your order</h1>
 <p class="msg" id="msg">Loading…</p>
 
-<fieldset id="orderBox">
-  <legend>Breads</legend>
-  <div id="lines" class="lines"></div>
-  <p id="empty" class="small" hidden>Your order is empty. <a href="./">Choose your bread</a></p>
-  <p class="small" style="margin:10px 0 0"><a href="./" style="font-weight:500">+ Add another bread</a></p>
-</fieldset>
-
-<div id="expressBox" class="express-box" hidden>
-  <p class="small muted" style="margin:0 0 8px">Express checkout · delivers <b id="expressWhen"></b> (change below)</p>
-  <div id="express"></div>
-  <p class="or small muted"><span>or enter your details</span></p>
-</div>
-
-<fieldset>
+<div class="co">
+<div class="co-main">
+<fieldset class="o-who">
   <legend>Who's ordering</legend>
   <p id="who" class="small" style="margin:4px 0"></p>
 </fieldset>
 
-<fieldset>
+<fieldset class="o-deliv">
   <legend>Delivery · Hamptons only</legend>
   <label>ZIP code <input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label>
   <p id="zipMsg" class="small" style="margin:-4px 0 0;color:var(--deep)"></p>
@@ -48,7 +37,7 @@
   </div>
 </fieldset>
 
-<fieldset>
+<fieldset class="o-contact">
   <legend>Contact</legend>
   <label>Name <input id="name" autocomplete="name"></label>
   <label>Phone, for your order text <input id="phone" type="tel" autocomplete="tel"></label>
@@ -56,8 +45,22 @@
   <label>Delivery notes <input id="notes"></label>
   <p id="saveWrap" hidden><label class="inline"><input type="checkbox" id="saveProfile" checked> Save these details to my account</label></p>
 </fieldset>
+</div>
+<aside class="co-side">
+<fieldset class="o-breads" id="orderBox">
+  <legend>Breads</legend>
+  <div id="lines" class="lines"></div>
+  <p id="empty" class="small" hidden>Your order is empty. <a href="./">Choose your bread</a></p>
+  <p class="small" style="margin:10px 0 0"><a href="./" style="font-weight:500">+ Add another bread</a></p>
+</fieldset>
 
-<fieldset>
+<div id="expressBox" class="express-box o-express" hidden>
+  <p class="small muted" style="margin:0 0 8px">Express checkout · delivers <b id="expressWhen"></b> (change below)</p>
+  <div id="express"></div>
+  <p class="or small muted"><span>or enter your details</span></p>
+</div>
+
+<fieldset class="o-total">
   <legend>Total</legend>
   <div style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1;margin:6px 0">Discount code <input id="code"></label><button type="button" class="btn outline small" id="apply" style="margin-bottom:6px">Apply</button></div>
   <p id="summary" style="margin:8px 0"></p>
@@ -65,23 +68,26 @@
   <p class="small muted" style="text-align:center">No account needed · Secure payment by Stripe</p>
 </fieldset>
 
-<fieldset id="paymentBox" hidden>
+<fieldset class="o-pay" id="paymentBox" hidden>
   <legend>Payment</legend>
   <p id="payTotal" class="small"></p>
   <div id="payment-element"></div>
   <div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="btn" style="flex:1" id="confirmPay">Pay</button><button type="button" class="btn outline" id="editOrder">Edit order</button></div>
 </fieldset>
+</aside>
+</div>
+
 </div>
 
 <!-- Stripe's payment form (card, Apple Pay, Google Pay). Must load from js.stripe.com. -->
 <script src="https://js.stripe.com/v3/" async id="stripejs"></script>
 
 <script type="module">
-import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02h";
+import { loadMenu, $, qs, esc, money } from "./js/menu.js?v=2026-12-02i";
 
 // Sign-in and backend calls (Firebase) load in the background, so the menu shows immediately.
-import { cartLines, cartCount, setQty, addToCart, chosenSlot, chooseSlot } from "./js/cart.js?v=2026-12-02h";
-const appReady = import("./js/app.js?v=2026-12-02h");
+import { cartLines, cartCount, setQty, addToCart, chosenSlot, chooseSlot } from "./js/cart.js?v=2026-12-02i";
+const appReady = import("./js/app.js?v=2026-12-02i");
 async function api(action, data) { return (await appReady).api(action, data); }
 
 let products = [], slots = [], allowedZips = [], user = null, publishableKey = "", maxQty = 10, locked = false;

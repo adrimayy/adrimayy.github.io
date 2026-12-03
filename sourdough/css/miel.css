@@ -143,3 +143,54 @@ td button { margin: 2px 0; }
 .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
 ul.plain { list-style: none; padding: 0; margin: 8px 0; }
 ul.plain li { padding: 2px 0; }
+
+/* ---------- Checkout blocks: on phones the two wrappers disappear and the blocks keep their old order ---------- */
+.co { display: flex; flex-direction: column; }
+.co-main, .co-side { display: contents; }
+.o-breads { order: 1; } .o-express { order: 2; } .o-who { order: 3; } .o-deliv { order: 4; }
+.o-contact { order: 5; } .o-total { order: 6; } .o-pay { order: 7; }
+.lb-arrow { display: none; }
+
+/* ---------- Computers and tablets in landscape ---------- */
+@media (min-width: 900px) {
+  .page { max-width: 600px; padding: 0 32px 80px; }
+  .page.home, .page.product, .page.checkout { max-width: 1120px; }
+  .top { padding-top: 22px; padding-bottom: 10px; }
+
+  /* Home: four breads per row, the delivery bar sits under them */
+  .page.home h1 { font-size: 52px; }
+  .breads { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+  .bread img { transition: transform .35s ease; }
+  .bread:hover img { transform: scale(1.02); }
+  .bread:hover .go { text-decoration: underline; }
+  .bar { position: static; background: none; border: 0; }
+  .bar-in { max-width: 1120px; padding: 28px 32px 60px; }
+
+  /* Product: photos on the left (they stay in view), details and Add to order on the right */
+  .page.product { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 56px; align-items: start; }
+  .page.product > .top { grid-column: 1 / -1; }
+  .p-media { position: sticky; top: 24px; padding-top: 8px; }
+  .p-media .gallery-main { width: 100%; margin: 0; border-radius: 8px; aspect-ratio: 4 / 5; }
+  .p-media .vid-mark { left: 12px; }
+  .p-info { padding-top: 8px !important; gap: 12px !important; }
+  .p-info h1 { font-size: 46px !important; }
+  .p-info .bar { margin-top: 6px; }
+  .p-info .bar-in { padding: 0; max-width: none; }
+
+  /* Checkout: your details on the left, the order and payment on the right */
+  .co { display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 56px; align-items: start; }
+  .co-main, .co-side { display: block; }
+  .co-main { grid-column: 1; grid-row: 1; }
+  .co-side { grid-column: 2; grid-row: 1; position: sticky; top: 24px; background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 10px; padding: 6px 22px 18px; }
+  .co-side fieldset:first-child { margin-top: 0; }
+
+  /* Photo viewer: arrow buttons for a mouse */
+  .lb-arrow { display: flex; align-items: center; justify-content: center; position: absolute; top: 50%; margin-top: -26px; z-index: 1;
+    width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--rule); background: var(--linen); color: var(--deep);
+    font-size: 30px; line-height: 1; cursor: pointer; }
+  .lb-arrow[hidden] { display: none; }
+  .lb-prev { left: 24px; } .lb-next { right: 24px; }
+  .lb-slide { padding-left: 100px; padding-right: 100px; }
+}
+@media (min-width: 900px) { .co-side > fieldset:first-child { border-top: 0; } }
