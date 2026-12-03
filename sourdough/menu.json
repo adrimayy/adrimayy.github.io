@@ -1,5 +1,5 @@
 {
- "business_name": "Sourdough (demo)",
+ "business_name": "Miel",
  "products": [
   {
    "id": "country-loaf",
@@ -9,17 +9,50 @@
    "ingredients": "",
    "size": "",
    "storage": "",
-   "photos": []
+   "photos": [
+    "img/country-1.jpg",
+    "img/country-2.jpg",
+    "img/country-video.mp4",
+    "img/country-video-2.mp4"
+   ]
   },
   {
-   "id": "seeded-rye",
-   "name": "Seeded Rye",
-   "description": "Rye sourdough with sunflower and flax.",
+   "id": "whole-wheat",
+   "name": "Whole Wheat",
+   "description": "Whole wheat sourdough.",
    "price_cents": 1400,
    "ingredients": "",
    "size": "",
    "storage": "",
-   "photos": []
+   "photos": [
+    "img/wheat-slices.jpg"
+   ]
+  },
+  {
+   "id": "pepper-jack",
+   "name": "Pepper Jack",
+   "description": "Sourdough with pepper jack cheese baked in.",
+   "price_cents": 1400,
+   "ingredients": "",
+   "size": "",
+   "storage": "",
+   "photos": [
+    "img/pepperjack.jpg",
+    "img/pepperjack-2.jpg"
+   ]
+  },
+  {
+   "id": "raisin",
+   "name": "Raisin",
+   "description": "Sourdough studded with raisins.",
+   "price_cents": 1400,
+   "ingredients": "",
+   "size": "",
+   "storage": "",
+   "photos": [
+    "img/raisin.jpg",
+    "img/raisin-loaf.jpg"
+   ]
   }
  ],
  "allowed_zips": [
@@ -99,5 +132,5 @@
    "label": "Sun, Dec 6, 3pm–5pm"
   }
  ],
- "published_at": "2026-12-02 21:37:23"
+ "published_at": "2026-12-02 21:40:40"
 }
