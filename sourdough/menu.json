@@ -1,52 +1,25 @@
 {
- "business_name": "Miel",
+ "business_name": "Sourdough (demo)",
  "products": [
   {
    "id": "country-loaf",
    "name": "Country Loaf",
    "description": "Classic white sourdough.",
    "price_cents": 1400,
-   "photos": [
-    "img/country-1.jpg",
-    "img/country-2.jpg",
-    "img/country-video.mp4",
-    "img/country-video-2.mp4"
-   ]
-  },
-  {
-   "id": "whole-wheat",
-   "name": "Whole Wheat",
-   "description": "Whole wheat sourdough.",
-   "price_cents": 1400,
-   "photos": [
-    "img/wheat-slices.jpg"
-   ]
-  },
-  {
-   "id": "pepper-jack",
-   "name": "Pepper Jack",
-   "description": "Sourdough with pepper jack cheese baked in.",
-   "price_cents": 1400,
-   "photos": [
-    "img/pepperjack.jpg",
-    "img/pepperjack-2.jpg"
-   ],
    "ingredients": "",
    "size": "",
-   "storage": ""
+   "storage": "",
+   "photos": []
   },
   {
-   "id": "raisin",
-   "name": "Raisin",
-   "description": "Sourdough studded with raisins.",
+   "id": "seeded-rye",
+   "name": "Seeded Rye",
+   "description": "Rye sourdough with sunflower and flax.",
    "price_cents": 1400,
-   "photos": [
-    "img/raisin.jpg",
-    "img/raisin-loaf.jpg"
-   ],
    "ingredients": "",
    "size": "",
-   "storage": ""
+   "storage": "",
+   "photos": []
   }
  ],
  "allowed_zips": [
@@ -73,58 +46,58 @@
    "id": "SDFE29192",
    "date": "2026-12-03",
    "date_label": "Thu, Dec 3",
-   "time_label": "9am\u201311am",
-   "label": "Thu, Dec 3, 9am\u201311am"
+   "time_label": "9am–11am",
+   "label": "Thu, Dec 3, 9am–11am"
   },
   {
    "id": "S0C19D259",
    "date": "2026-12-03",
    "date_label": "Thu, Dec 3",
-   "time_label": "3pm\u20135pm",
-   "label": "Thu, Dec 3, 3pm\u20135pm"
+   "time_label": "3pm–5pm",
+   "label": "Thu, Dec 3, 3pm–5pm"
   },
   {
    "id": "S5FA6DA60",
    "date": "2026-12-04",
    "date_label": "Fri, Dec 4",
-   "time_label": "9am\u201311am",
-   "label": "Fri, Dec 4, 9am\u201311am"
+   "time_label": "9am–11am",
+   "label": "Fri, Dec 4, 9am–11am"
   },
   {
    "id": "S9D28ED66",
    "date": "2026-12-04",
    "date_label": "Fri, Dec 4",
-   "time_label": "3pm\u20135pm",
-   "label": "Fri, Dec 4, 3pm\u20135pm"
+   "time_label": "3pm–5pm",
+   "label": "Fri, Dec 4, 3pm–5pm"
   },
   {
    "id": "S0CA78F2E",
    "date": "2026-12-05",
    "date_label": "Sat, Dec 5",
-   "time_label": "9am\u201311am",
-   "label": "Sat, Dec 5, 9am\u201311am"
+   "time_label": "9am–11am",
+   "label": "Sat, Dec 5, 9am–11am"
   },
   {
    "id": "S33BC9A03",
    "date": "2026-12-05",
    "date_label": "Sat, Dec 5",
-   "time_label": "3pm\u20135pm",
-   "label": "Sat, Dec 5, 3pm\u20135pm"
+   "time_label": "3pm–5pm",
+   "label": "Sat, Dec 5, 3pm–5pm"
   },
   {
    "id": "S6B7FD69D",
    "date": "2026-12-06",
    "date_label": "Sun, Dec 6",
-   "time_label": "9am\u201311am",
-   "label": "Sun, Dec 6, 9am\u201311am"
+   "time_label": "9am–11am",
+   "label": "Sun, Dec 6, 9am–11am"
   },
   {
    "id": "S88FBFEA6",
    "date": "2026-12-06",
    "date_label": "Sun, Dec 6",
-   "time_label": "3pm\u20135pm",
-   "label": "Sun, Dec 6, 3pm\u20135pm"
+   "time_label": "3pm–5pm",
+   "label": "Sun, Dec 6, 3pm–5pm"
   }
  ],
- "published_at": "2026-12-02 00:10:01"
+ "published_at": "2026-12-02 21:37:23"
 }
