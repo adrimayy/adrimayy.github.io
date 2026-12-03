@@ -1,6 +1,6 @@
 {
  "business_name": "Miel",
- "delivery_note": "Delivered Tuesday mornings · Order by Saturday night",
+ "delivery_note": "Delivered Tuesday morning or Monday night \u00b7 Order by Saturday night",
  "products": [
   {
    "id": "country-loaf",
@@ -80,32 +80,32 @@
    "id": "SE41DB421",
    "date": "2026-12-08",
    "date_label": "Tue, Dec 8",
-   "time_label": "8am–12pm",
-   "label": "Tue, Dec 8, 8am–12pm",
+   "time_label": "8am\u201312pm",
+   "label": "Tue, Dec 8, 8am\u201312pm",
    "order_by": "Saturday night (Dec 5)"
   },
   {
    "id": "SF789D09F",
    "date": "2026-12-15",
    "date_label": "Tue, Dec 15",
-   "time_label": "8am–12pm",
-   "label": "Tue, Dec 15, 8am–12pm",
+   "time_label": "8am\u201312pm",
+   "label": "Tue, Dec 15, 8am\u201312pm",
    "order_by": "Saturday night (Dec 12)"
   },
   {
    "id": "SB746D271",
    "date": "2026-12-22",
    "date_label": "Tue, Dec 22",
-   "time_label": "8am–12pm",
-   "label": "Tue, Dec 22, 8am–12pm",
+   "time_label": "8am\u201312pm",
+   "label": "Tue, Dec 22, 8am\u201312pm",
    "order_by": "Saturday night (Dec 19)"
   },
   {
    "id": "S40372B8C",
    "date": "2026-12-29",
    "date_label": "Tue, Dec 29",
-   "time_label": "8am–12pm",
-   "label": "Tue, Dec 29, 8am–12pm",
+   "time_label": "8am\u201312pm",
+   "label": "Tue, Dec 29, 8am\u201312pm",
    "order_by": "Saturday night (Dec 26)"
   }
  ],

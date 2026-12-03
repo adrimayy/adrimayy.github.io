@@ -34,15 +34,14 @@ const DEFAULT_SETTINGS = {
   // Hamptons-area ZIP codes. Edit this row in the Settings tab to change where you deliver.
   allowed_zips: '11930,11932,11937,11942,11946,11954,11959,11960,11962,11963,11968,11975,11976,11977,11978',
   min_days_ahead: '1',  // 1 = earliest delivery is tomorrow
-  // Weekly delivery: every Tuesday 8am–12pm, orders close Saturday 11:59pm (bread is baked Sunday).
-  delivery_weekday: 'Tuesday',
-  delivery_start: '08:00',
-  delivery_end: '12:00',
-  delivery_capacity: '15',   // orders per Tuesday; change it here or on the admin page's Slots table
+  // Weekly delivery times (bread is baked Sunday). Format: "Day HH:MM-HH:MM", separated by commas.
+  delivery_times: 'Tuesday 08:00-12:00, Monday 18:00-21:00',
+  preferred_day: 'Tuesday',  // picked by default on the site
+  delivery_capacity: '15',   // orders per delivery time; change it here or on the admin page's Slots table
   order_cutoff_day: 'Saturday',
   order_cutoff_time: '23:59',
-  weeks_ahead: '4',          // how many Tuesdays are open for ordering
-  delivery_note: 'Delivered Tuesday mornings · Order by Saturday night',
+  weeks_ahead: '4',          // how many weeks ahead are open for ordering
+  delivery_note: 'Delivered Tuesday morning or Monday night · Order by Saturday night',
   max_quantity: '10',
   nightly_hour: '18', // 24-hour clock: when buyers get their night-before reminder and you get tomorrow's list
 };
@@ -121,10 +120,16 @@ function setup() {
     append_('Products', { id: 'country-loaf', name: 'Country Loaf', description: 'Classic white sourdough.', price_cents: 1400, sort: 1, active: 'TRUE' });
     append_('Products', { id: 'whole-wheat', name: 'Whole Wheat', description: 'Whole wheat sourdough.', price_cents: 1400, sort: 2, active: 'TRUE' });
   }
-  // Deliveries are Tuesdays only now: stop selling the old non-Tuesday times (any with orders stay as they are).
-  const wd = weekday_(settings_().delivery_weekday);
+  // Earlier placeholder wording becomes the current one (wording you've written yourself is left alone).
+  readAll_('Settings').forEach(function (r) {
+    if (r.key === 'delivery_note' && r.value === 'Delivered Tuesday mornings · Order by Saturday night') {
+      update_('Settings', r._row, { value: DEFAULT_SETTINGS.delivery_note }); SETTINGS_CACHE = null;
+    }
+  });
+  // Stop selling old times that aren't one of the weekly delivery days (any with orders stay as they are).
+  const days = weeklyTimes_().map(function (t) { return t.weekday; });
   readAll_('Slots').forEach(function (sl) {
-    if (isOn_(sl.active) && Number(sl.booked || 0) === 0 && weekdayOf_(sl.date) !== wd) update_('Slots', sl._row, { active: 'FALSE' });
+    if (isOn_(sl.active) && Number(sl.booked || 0) === 0 && days.indexOf(weekdayOf_(sl.date)) < 0) update_('Slots', sl._row, { active: 'FALSE' });
   });
   ensureWeeklySlots_();
   // The old sample "Seeded Rye" is really whole wheat: rename it once.
@@ -751,7 +756,8 @@ function availableSlots_() {
     .map(function (s) {
       const day = dateLabel_(s.date), time = time12_(s.start) + '–' + time12_(s.end);
       return { id: s.id, date: s.date, date_label: day, time_label: time, label: day + ', ' + time,
-               order_by: cutoffLabel_(s.date), remaining: Number(s.capacity) - Number(s.booked || 0) };
+               order_by: cutoffLabel_(s.date), preferred: weekdayOf_(s.date) === weekday_(settings_().preferred_day || 'Tuesday'),
+               remaining: Number(s.capacity) - Number(s.booked || 0) };
     });
 }
 
@@ -779,20 +785,35 @@ function cutoffLabel_(ymd) {
   const day = Utilities.formatDate(d, 'GMT', 'EEEE'), md = Utilities.formatDate(d, 'GMT', 'MMM d');
   return c.time >= '20:00' ? day + ' night (' + md + ')' : day + ' ' + time12_(c.time) + ' (' + md + ')';
 }
-/** Makes sure the next few delivery days each have an open time (runs from setup and every night). */
+/** The weekly delivery times from Settings, e.g. "Tuesday 08:00-12:00, Monday 18:00-21:00". */
+function weeklyTimes_() {
+  const st = settings_();
+  let txt = String(st.delivery_times || '');
+  if (!txt.trim() && st.delivery_weekday) txt = st.delivery_weekday + ' ' + (st.delivery_start || '08:00') + '-' + (st.delivery_end || '12:00');
+  const out = [];
+  txt.split(/[,;\n]+/).forEach(function (part) {
+    const m = part.trim().match(/^([A-Za-z]+)\s+(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$/);
+    if (m && WEEKDAYS_.indexOf(m[1].toLowerCase()) >= 0) out.push({ weekday: weekday_(m[1]), start: hhmm_(m[2]), end: hhmm_(m[3]) });
+  });
+  return out.length ? out : [{ weekday: 2, start: '08:00', end: '12:00' }];
+}
+/** Makes sure each weekly delivery time has an open slot for the next few weeks (runs from setup and every night). */
 function ensureWeeklySlots_() {
-  const st = settings_(), wd = weekday_(st.delivery_weekday), weeks = Math.max(1, Number(st.weeks_ahead) || 4);
+  const st = settings_(), weeks = Math.max(1, Number(st.weeks_ahead) || 4);
   const have = {};
-  readAll_('Slots').forEach(function (sl) { have[sl.date] = true; });
-  let d = Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd');
-  d = addDays_(d, (wd - weekdayOf_(d) + 7) % 7);
+  readAll_('Slots').forEach(function (sl) { have[sl.date + ' ' + hhmm_(sl.start)] = true; });
+  const today = Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd');
   let added = 0;
-  for (let i = 0; i < weeks; i++, d = addDays_(d, 7)) {
-    if (have[d]) continue; // a time already exists for that day (even one you turned off)
-    append_('Slots', { id: 'S' + newId_(), date: d, start: hhmm_(st.delivery_start || '08:00'), end: hhmm_(st.delivery_end || '12:00'),
-                       capacity: Number(st.delivery_capacity) || 15, booked: 0, active: 'TRUE' });
-    added++;
-  }
+  weeklyTimes_().forEach(function (t) {
+    let d = addDays_(today, (t.weekday - weekdayOf_(today) + 7) % 7);
+    for (let i = 0; i < weeks; i++, d = addDays_(d, 7)) {
+      if (have[d + ' ' + t.start]) continue; // already there (even if you turned it off)
+      append_('Slots', { id: 'S' + newId_(), date: d, start: t.start, end: t.end,
+                         capacity: Number(st.delivery_capacity) || 15, booked: 0, active: 'TRUE' });
+      have[d + ' ' + t.start] = true;
+      added++;
+    }
+  });
   if (added) markMenuDirty_();
   return added;
 }
@@ -892,7 +913,7 @@ function requireAdmin_(user) { requireUser_(user); if (!user.isAdmin) throw new 
 function menu_() {
   const m = getCatalog();
   m.slots = availableSlots_().map(function (s) {
-    return { id: s.id, date: s.date, date_label: s.date_label, time_label: s.time_label, label: s.label, order_by: s.order_by };
+    return { id: s.id, date: s.date, date_label: s.date_label, time_label: s.time_label, label: s.label, order_by: s.order_by, preferred: s.preferred };
   });
   return m;
 }
