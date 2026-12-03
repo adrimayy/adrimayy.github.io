@@ -1,5 +1,6 @@
 {
  "business_name": "Miel",
+ "delivery_note": "Delivered Tuesday mornings · Order by Saturday night",
  "products": [
   {
    "id": "country-loaf",
@@ -76,62 +77,37 @@
  "stripe_publishable_key": "pk_test_51UhIXdRlOk79tKR7zYFylLzZZi9LrOlpOEzq8Jut4IapTgJG76miPsYQIRELTLBl16GMW3zU3y85YfApN6S63qat00IG4Bbuq5",
  "slots": [
   {
-   "id": "SDFE29192",
-   "date": "2026-12-03",
-   "date_label": "Thu, Dec 3",
-   "time_label": "9am\u201311am",
-   "label": "Thu, Dec 3, 9am\u201311am"
+   "id": "SE41DB421",
+   "date": "2026-12-08",
+   "date_label": "Tue, Dec 8",
+   "time_label": "8am–12pm",
+   "label": "Tue, Dec 8, 8am–12pm",
+   "order_by": "Saturday night (Dec 5)"
   },
   {
-   "id": "S0C19D259",
-   "date": "2026-12-03",
-   "date_label": "Thu, Dec 3",
-   "time_label": "3pm\u20135pm",
-   "label": "Thu, Dec 3, 3pm\u20135pm"
+   "id": "SF789D09F",
+   "date": "2026-12-15",
+   "date_label": "Tue, Dec 15",
+   "time_label": "8am–12pm",
+   "label": "Tue, Dec 15, 8am–12pm",
+   "order_by": "Saturday night (Dec 12)"
   },
   {
-   "id": "S5FA6DA60",
-   "date": "2026-12-04",
-   "date_label": "Fri, Dec 4",
-   "time_label": "9am\u201311am",
-   "label": "Fri, Dec 4, 9am\u201311am"
+   "id": "SB746D271",
+   "date": "2026-12-22",
+   "date_label": "Tue, Dec 22",
+   "time_label": "8am–12pm",
+   "label": "Tue, Dec 22, 8am–12pm",
+   "order_by": "Saturday night (Dec 19)"
   },
   {
-   "id": "S9D28ED66",
-   "date": "2026-12-04",
-   "date_label": "Fri, Dec 4",
-   "time_label": "3pm\u20135pm",
-   "label": "Fri, Dec 4, 3pm\u20135pm"
-  },
-  {
-   "id": "S0CA78F2E",
-   "date": "2026-12-05",
-   "date_label": "Sat, Dec 5",
-   "time_label": "9am\u201311am",
-   "label": "Sat, Dec 5, 9am\u201311am"
-  },
-  {
-   "id": "S33BC9A03",
-   "date": "2026-12-05",
-   "date_label": "Sat, Dec 5",
-   "time_label": "3pm\u20135pm",
-   "label": "Sat, Dec 5, 3pm\u20135pm"
-  },
-  {
-   "id": "S6B7FD69D",
-   "date": "2026-12-06",
-   "date_label": "Sun, Dec 6",
-   "time_label": "9am\u201311am",
-   "label": "Sun, Dec 6, 9am\u201311am"
-  },
-  {
-   "id": "S88FBFEA6",
-   "date": "2026-12-06",
-   "date_label": "Sun, Dec 6",
-   "time_label": "3pm\u20135pm",
-   "label": "Sun, Dec 6, 3pm\u20135pm"
+   "id": "S40372B8C",
+   "date": "2026-12-29",
+   "date_label": "Tue, Dec 29",
+   "time_label": "8am–12pm",
+   "label": "Tue, Dec 29, 8am–12pm",
+   "order_by": "Saturday night (Dec 26)"
   }
  ],
- "published_at": "2026-12-02 21:40:40",
- "delivery_note": "Delivered Tuesday mornings \u00b7 Order by Saturday night"
+ "published_at": "2026-12-02 22:02:12"
 }
