@@ -42,9 +42,14 @@ details.notes li { margin-bottom: .45rem; }
 .end { height: 5rem; }
 
 /* Lightbox */
-.lb { position: fixed; inset: 0; background: #000d; display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 9; cursor: zoom-out; overflow: auto; }
-.lb.on { display: flex; }
-.lb img { max-height: 100%; max-width: 100%; border-radius: 10px; }
+.lb { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: calc(72px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));
+  background: #fbfaf7e6; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: zoom-out; opacity: 0; transition: opacity .18s ease; }
+.lb[hidden] { display: none; }
+.lb.on { opacity: 1; }
+.lb img { max-width: min(100%, 1100px); max-height: 100%; object-fit: contain; border-radius: 12px; box-shadow: 0 0 0 1px #0000001a, 0 24px 60px -20px #0006; cursor: default;
+  transform: scale(.96); transition: transform .22s ease; }
+.lb.on img { transform: none; }
+@media (min-width: 700px) { .lb { padding: 80px 100px 56px; } }
 
 /* Browser with an address bar */
 .browser2 { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #0000001a, 0 30px 50px -28px #0008; }
