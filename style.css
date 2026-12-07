@@ -81,3 +81,31 @@ li { margin-bottom: .5rem; }
 li::marker { color: var(--soft); }
 body:not(.home):not(.showcase) a { text-decoration-color: #0000004d; text-underline-offset: 3px; }
 body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
+
+/* ---------- Email: copy, or pick where to write from (mail.js) ---------- */
+.links a { display: inline-flex; align-items: center; gap: .45rem; }
+.links a svg, .links a img { width: 1.05rem; height: 1.05rem; flex: none; }
+.mail-sheet { border: 0; padding: 0; width: calc(100% - 2rem); max-width: 400px; margin: auto; background: var(--paper); color: var(--ink); border-radius: var(--radius); box-shadow: 0 20px 60px #0003; }
+.mail-sheet::backdrop { background: #1b1b1f59; }
+.mail-sheet form { padding: 1.25rem 1.25rem 1.4rem; }
+@media (max-width: 600px) { .mail-sheet:not(.center) { margin: auto auto 0; width: 100%; max-width: none; border-radius: var(--radius) var(--radius) 0 0; } .mail-sheet:not(.center) form { padding-bottom: calc(1.6rem + env(safe-area-inset-bottom)); } }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .7rem; }
+.sheet-head h2 { margin: 0; font: 600 1.45rem var(--display); }
+.sheet-x { width: 40px; height: 40px; margin-right: -10px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.mail-failed { margin: 0 0 .8rem; padding: .6rem .75rem; border-radius: 10px; background: #fbefe4; color: #7a4a22; font-size: .9rem; line-height: 1.45; }
+.mail-addr { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: .95rem; }
+.mail-addr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-copy { flex: none; border: 1px solid var(--ink); background: none; color: var(--ink); border-radius: 999px; padding: .3rem .85rem; font: 500 .85rem var(--display); cursor: pointer; min-height: 34px; }
+.mail-how { margin: 1.1rem 0 .5rem; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.mail-opts { display: grid; gap: .5rem; }
+.mail-opt { display: flex; align-items: center; gap: .85rem; width: 100%; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-height: 56px; transition: border-color .15s; }
+@media (hover: hover) { .mail-opt:hover { border-color: var(--ink); } }
+.mail-opt:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mail-ico { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--c); }
+.mail-txt { display: flex; flex-direction: column; line-height: 1.3; }
+.mail-txt b { font: 500 1rem var(--display); }
+.mail-sub { font-size: .82rem; color: var(--soft); }
+.mail-remember { display: flex; align-items: center; gap: .5rem; margin: .9rem 0 0; font-size: .9rem; }
+.mail-remember input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.copy-note { display: inline-block; margin-left: .5rem; padding: .15rem .7rem; border-radius: 999px; background: var(--c); font-size: .85rem; }
+.copy-note.own-line { display: table; margin: -3.5rem auto 4rem; }
