@@ -37,6 +37,15 @@ document.querySelectorAll('.ph[data-start]').forEach((ph) => {
     });
     if (!touch) ph.addEventListener('mouseleave', () => { if (on === ph) off(); });
   });
+  // Touch screens have no hover: show each phone's hint briefly the first time it comes into view.
+  if (touch && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const ph = e.target; seen.unobserve(ph);
+      ph.classList.add('peek'); setTimeout(() => ph.classList.remove('peek'), 2200);
+    }), { threshold: 0.6 });
+    document.querySelectorAll('.ph').forEach((ph) => seen.observe(ph));
+  }
   document.addEventListener('pointerdown', (e) => { if (on && !on.contains(e.target)) off(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') off(); });
 })();
