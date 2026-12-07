@@ -113,7 +113,8 @@ details.notes li { margin-bottom: .45rem; }
 .ph.ph-app .sc .in img { height: 100%; object-fit: cover; object-position: top; }
 
 /* A browser extension's popup, hanging under its toolbar icon */
-.popup { width: min(70vw, 300px); }
+.popup { width: fit-content; max-width: min(84vw, 380px); }   /* as wide as the real popup */
+.popup .pp { display: block; width: 100%; height: auto; }
 .popup .tb { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; background: #eceef1; border-radius: 10px 10px 0 0; padding: .45rem .6rem; border: 1px solid #0000001a; border-bottom: 0; }
 .popup .tb img { width: 22px; height: 22px; }
 .popup .tb b { font: 600 .62rem/1 system-ui, sans-serif; color: #fff; background: #5f6368; border-radius: 4px; padding: .18rem .28rem; margin-left: -.7rem; margin-top: .7rem; }
