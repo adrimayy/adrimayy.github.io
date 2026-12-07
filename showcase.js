@@ -1,11 +1,21 @@
-// Tap any screenshot to see it full size; tap again to close. 
+// Tap any screenshot to see it larger: it opens gently over a calm background, with an X to close.
+// Tapping outside the picture, the X or Escape closes it.
 (function () {
-  const lb = document.createElement('div'); lb.className = 'lb'; lb.innerHTML = '<img alt="">';
+  const X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const lb = document.createElement('div'); lb.className = 'lb'; lb.hidden = true;
+  lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Picture');
+  lb.innerHTML = `<button type="button" class="pv-close" aria-label="Close">${X}</button><img alt="">`;
   document.body.appendChild(lb);
-  lb.addEventListener('click', () => lb.classList.remove('on'));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('on'); });
+  const pic = lb.querySelector('img'), close = lb.querySelector('.pv-close');
+  let opener = null;
+  const shut = () => { lb.classList.remove('on'); document.body.style.overflow = ''; setTimeout(() => { lb.hidden = true; }, 180); opener && opener.focus && opener.focus({ preventScroll: true }); };
+  lb.addEventListener('click', (e) => { if (e.target !== pic) shut(); });
+  close.addEventListener('click', shut);
+  document.addEventListener('keydown', (e) => { if (!lb.hidden && e.key === 'Escape') shut(); });
   document.querySelectorAll('[data-zoom]:not(.photos [data-zoom]) img').forEach((img) => img.addEventListener('click', () => {
-    lb.firstChild.src = img.dataset.full || img.src; lb.firstChild.alt = img.alt; lb.classList.add('on');
+    opener = img; pic.src = img.dataset.full || img.src; pic.alt = img.alt;
+    lb.hidden = false; document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => lb.classList.add('on')); close.focus({ preventScroll: true });
   }));
 })();
 // Phones that open part-way down their page
