@@ -5,100 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adog Walk — Adriano Rangel</title>
 <meta name="description" content="Adog Walk: seasonal dog walking in East Hampton, 2022–2026, by Adriano Rangel.">
-<link rel="icon" href="img/adog/sunny.png?v=1" type="image/png">
-<link rel="apple-touch-icon" href="img/adog/sunny.jpg?v=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=IBM+Plex+Mono&display=swap">
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #fff; color: #000; font: 400 15px/1.4 Inter, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  a { color: inherit; text-decoration: none; }
-  .bar { position: sticky; top: 0; z-index: 5; background: #fff; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-         padding: .5rem 1rem .45rem; border-bottom: 1px solid #000; font-size: 11px; }
-  .bar b { font-weight: 500; letter-spacing: .02em; }
-  .bar .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; }
-  .bar .mono a:hover { text-decoration: underline; }
-  h1 { margin: 3.2rem 0 2.6rem; text-align: center; font: 400 clamp(2rem, 4vw, 2.9rem)/1.1 Inter, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em; }
-  h1 span { display: block; color: #9b9b9b; }
-  .sub { text-align: center; margin: -1.6rem 1rem 2.6rem; font-size: 13px; color: #6b6b6b; }
-  .gallery { max-width: 1240px; margin: 0 auto; padding: 0 4.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; align-items: start; }
-  .col { display: flex; flex-direction: column; gap: 3rem; }
-  .gallery img { display: block; width: 100%; height: auto; background: #f4f4f4; }
-  .gallery a { cursor: zoom-in; }
-  .foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; margin-top: 4rem; padding: .5rem 1rem .6rem; border-top: 1px solid #000; font-size: 11px; }
-  .foot .r { text-align: right; } .foot a:hover { text-decoration: underline; }
-  .back { display: block; text-align: center; font-size: 11px; margin: 0 0 1.2rem; color: #9b9b9b; } .back:hover { color: #000; }
-  .lb { position: fixed; inset: 0; z-index: 10; background: #fffffff2; display: none; place-items: center; cursor: zoom-out; padding: 2rem; }
-  .lb.on { display: grid; } .lb img { max-width: 100%; max-height: calc(100vh - 4rem); }
-  @media (max-width: 700px) {
-    .gallery { padding: 0 1rem; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .col { gap: 1rem; display: contents; }
-    .gallery { display: block; columns: 2; column-gap: 1rem; }
-    .gallery a { display: block; break-inside: avoid; margin-bottom: 1rem; }
-    h1 { margin: 2.2rem 0 1.8rem; }
-  }
-</style>
+<link rel="icon" href="/favicon.png?v=1" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=2026-12-07z">
+<link rel="stylesheet" href="showcase.css?v=2026-12-07u">
 </head>
-<body>
-
-<header class="bar">
-  <a href="#"><b>ADOG WALK</b></a>
-  <span class="mono"><a href="mailto:adriano.r@columbia.edu">adriano.r@columbia.edu</a></span>
+<body class="showcase" style="--c:#f6ead9">
+<header class="top">
+  <a class="back" href="./">← All projects</a>
+  <img class="badge" src="img/adog/sunny.jpg?v=1" alt="" width="72" height="72">
+  <h1>Adog Walk</h1>
+  <p>My seasonal dog-walking business in East Hampton.</p>
 </header>
-
-<h1>Adog Walk <span>Adriano Rangel</span></h1>
-<p class="sub">Seasonal dog walking in East Hampton, June 2022 – September 2026</p>
-
-<main class="gallery">
-    <div class="col">
-      <a href="img/adog/0245-big.jpg" data-zoom><img src="img/adog/0245.jpg" width="600" height="800" alt="" loading="eager"></a>
-      <a href="img/adog/4479-big.jpg" data-zoom><img src="img/adog/4479.jpg" width="800" height="450" alt="" loading="eager"></a>
-      <a href="img/adog/2103-big.jpg" data-zoom><img src="img/adog/2103.jpg" width="800" height="600" alt="" loading="lazy"></a>
-      <a href="img/adog/2336-big.jpg" data-zoom><img src="img/adog/2336.jpg" width="800" height="600" alt="" loading="lazy"></a>
-      <a href="img/adog/7190-big.jpg" data-zoom><img src="img/adog/7190.jpg" width="600" height="800" alt="" loading="lazy"></a>
-      <a href="img/adog/2151-big.jpg" data-zoom><img src="img/adog/2151.jpg" width="600" height="800" alt="" loading="lazy"></a>
-      <a href="img/adog/2202-big.jpg" data-zoom><img src="img/adog/2202.jpg" width="800" height="600" alt="" loading="lazy"></a>
-      <a href="img/adog/1905-big.jpg" data-zoom><img src="img/adog/1905.jpg" width="800" height="600" alt="" loading="lazy"></a>
-      <a href="img/adog/2521-big.jpg" data-zoom><img src="img/adog/2521.jpg" width="800" height="600" alt="" loading="lazy"></a>
-    </div>
-    <div class="col">
-      <a href="img/adog/1701-big.jpg" data-zoom><img src="img/adog/1701.jpg" width="800" height="600" alt="" loading="eager"></a>
-      <a href="img/adog/2150-big.jpg" data-zoom><img src="img/adog/2150.jpg" width="800" height="600" alt="" loading="eager"></a>
-      <a href="img/adog/6124-big.jpg" data-zoom><img src="img/adog/6124.jpg" width="450" height="800" alt="" loading="lazy"></a>
-      <a href="img/adog/7733-big.jpg" data-zoom><img src="img/adog/7733.jpg" width="600" height="800" alt="" loading="lazy"></a>
-      <a href="img/adog/1706-big.jpg" data-zoom><img src="img/adog/1706.jpg" width="800" height="600" alt="" loading="lazy"></a>
-      <a href="img/adog/2632-big.jpg" data-zoom><img src="img/adog/2632.jpg" width="800" height="600" alt="" loading="lazy"></a>
-      <a href="img/adog/2543-big.jpg" data-zoom><img src="img/adog/2543.jpg" width="800" height="600" alt="" loading="lazy"></a>
-    </div>
-    <div class="col">
-      <a href="img/adog/0455-big.jpg" data-zoom><img src="img/adog/0455.jpg" width="600" height="800" alt="" loading="eager"></a>
-      <a href="img/adog/7989-big.jpg" data-zoom><img src="img/adog/7989.jpg" width="600" height="800" alt="" loading="eager"></a>
-      <a href="img/adog/0662-big.jpg" data-zoom><img src="img/adog/0662.jpg" width="800" height="600" alt="" loading="lazy"></a>
-      <a href="img/adog/2520-big.jpg" data-zoom><img src="img/adog/2520.jpg" width="800" height="600" alt="" loading="lazy"></a>
-      <a href="img/adog/2125-big.jpg" data-zoom><img src="img/adog/2125.jpg" width="800" height="600" alt="" loading="lazy"></a>
-      <a href="img/adog/2093-big.jpg" data-zoom><img src="img/adog/2093.jpg" width="600" height="800" alt="" loading="lazy"></a>
-      <a href="img/adog/1759-big.jpg" data-zoom><img src="img/adog/1759.jpg" width="800" height="600" alt="" loading="lazy"></a>
-      <a href="img/adog/2642-big.jpg" data-zoom><img src="img/adog/2642.jpg" width="600" height="800" alt="" loading="lazy"></a>
-    </div>
-</main>
-
-<footer class="foot">
-  <span id="clock"></span>
-  <a href="#">↑ TOP</a>
-  <span class="r">2022–2026</span>
-</footer>
-<a class="back" href="/">adrianorangel.org</a>
-
-<div class="lb" id="lb"><img alt=""></div>
-<script>
-  const clock = document.getElementById('clock');
-  const tick = () => clock.textContent = new Date().toLocaleTimeString('en-US');
-  tick(); setInterval(tick, 1000);
-  const lb = document.getElementById('lb'), big = lb.querySelector('img');
-  document.querySelectorAll('[data-zoom]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); big.src = a.href; lb.classList.add('on'); }));
-  lb.addEventListener('click', () => lb.classList.remove('on'));
-  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
-</script>
+<div class="stats"><div><b>5</b><span>summers, 2022–2026</span></div><div><b>East Hampton</b><span>beaches and trails</span></div></div>
+<div class="photos">
+  <figure data-zoom><img src="img/adog/0245.jpg" data-full="img/adog/0245-big.jpg" width="600" height="800" alt="" loading="eager"></figure>
+  <figure data-zoom><img src="img/adog/4479.jpg" data-full="img/adog/4479-big.jpg" width="800" height="450" alt="" loading="eager"></figure>
+  <figure data-zoom><img src="img/adog/2103.jpg" data-full="img/adog/2103-big.jpg" width="800" height="600" alt="" loading="eager"></figure>
+  <figure data-zoom><img src="img/adog/2336.jpg" data-full="img/adog/2336-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/7190.jpg" data-full="img/adog/7190-big.jpg" width="600" height="800" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/2151.jpg" data-full="img/adog/2151-big.jpg" width="600" height="800" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/2202.jpg" data-full="img/adog/2202-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/1905.jpg" data-full="img/adog/1905-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/2521.jpg" data-full="img/adog/2521-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/1701.jpg" data-full="img/adog/1701-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/2150.jpg" data-full="img/adog/2150-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/6124.jpg" data-full="img/adog/6124-big.jpg" width="450" height="800" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/7733.jpg" data-full="img/adog/7733-big.jpg" width="600" height="800" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/1706.jpg" data-full="img/adog/1706-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/2632.jpg" data-full="img/adog/2632-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/2543.jpg" data-full="img/adog/2543-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/0455.jpg" data-full="img/adog/0455-big.jpg" width="600" height="800" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/7989.jpg" data-full="img/adog/7989-big.jpg" width="600" height="800" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/0662.jpg" data-full="img/adog/0662-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/2520.jpg" data-full="img/adog/2520-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/2125.jpg" data-full="img/adog/2125-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/2093.jpg" data-full="img/adog/2093-big.jpg" width="600" height="800" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/1759.jpg" data-full="img/adog/1759-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
+  <figure data-zoom><img src="img/adog/2642.jpg" data-full="img/adog/2642-big.jpg" width="600" height="800" alt="" loading="lazy"></figure>
+</div>
+<div class="end"></div>
+<script src="showcase.js?v=2026-12-07u"></script>
 </body>
 </html>
