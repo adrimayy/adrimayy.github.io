@@ -131,7 +131,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .t .cover:focus-visible { outline: none; } .t:has(.cover:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 .t .go { position: absolute; top: .9rem; right: .9rem; z-index: 2; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; box-shadow: 0 2px 8px #0002; transition: background .15s, color .15s; }
 .t .go svg { width: 16px; height: 16px; } .t .go:hover { background: var(--accent); color: #fff; }
-.hero { padding: .4rem .2rem; justify-content: center; border-radius: 0; }
+.hero { padding: .4rem .2rem; justify-content: center; border-radius: 0; overflow: visible; }
 .hero .me { width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent); }
 .hero h1 { font: 600 clamp(2.1rem, 4.4vw, 2.75rem)/1.1 var(--display); letter-spacing: -.015em; margin: 1rem 0 0; }
 .hero p { font-size: 1.02rem; margin: .55rem 0 1.1rem; max-width: 31rem; }
@@ -144,9 +144,9 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .miel { container-type: size; }
 .miel .phone { position: absolute; right: 1.2rem; top: 1.6rem; width: min(46cqw, 52cqh); height: auto; filter: drop-shadow(0 22px 26px #0003); }   /* the real phone, never stretched: sized by the tile, cropped at the bottom */
 .tag { align-self: flex-start; font: 500 .72rem var(--display); color: var(--accent); background: var(--accent-tint); padding: .15rem .6rem; border-radius: 999px; }
-.earth { background: #000; color: #fff; padding: 0; }
-.earth > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.earth .cap { position: relative; margin-top: auto; padding: 2.5rem 1.1rem 1rem; background: linear-gradient(transparent, #000d); }
+.earth { background: #000; color: #fff; padding: 0; isolation: isolate; }
+.earth > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.earth .cap { margin-top: auto; padding: 2.5rem 1.1rem 1rem; background: linear-gradient(transparent, #000d); }
 .earth p { color: #ddd; } .earth .go { background: #ffffff26; color: #fff; backdrop-filter: blur(6px); }
 .atlas { background: #e4f0ec; } .atlas h2, .atlas p { padding-right: 2.4rem; }
 .atlas .shot { position: absolute; left: 1.1rem; bottom: -1.2rem; width: calc(100% + 1.4rem); height: auto; max-width: none; border-radius: 12px; box-shadow: 0 12px 30px -14px #0005; }
