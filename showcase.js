@@ -49,3 +49,11 @@ document.querySelectorAll('.ph[data-start]').forEach((ph) => {
   document.addEventListener('pointerdown', (e) => { if (on && !on.contains(e.target)) off(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') off(); });
 })();
+
+// A page's bar that only appears once you scroll to a point (data-at: where, as a share of the page's height)
+document.querySelectorAll('.ph .fx[data-at]').forEach((bar) => {
+  const box = bar.closest('.sc').querySelector('.in'), img = box.querySelector('img'), at = Number(bar.dataset.at);
+  const pad = () => parseFloat(getComputedStyle(box).paddingTop) || 0;
+  const update = () => bar.classList.toggle('up', at * img.getBoundingClientRect().height + pad() < box.scrollTop + 0.6 * box.clientHeight);
+  box.addEventListener('scroll', update, { passive: true }); img.addEventListener('load', update); window.addEventListener('resize', update); update();
+});
