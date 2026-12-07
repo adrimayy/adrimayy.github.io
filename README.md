@@ -11,9 +11,11 @@ ehhs.html      EHHS Chrome Extension and its Columbia version (how it was made)
 columbia-extension.html  Old address; sends visitors to ehhs.html#columbia
 earth-now.html Earth Now (how it was made)
 csi.html       Columbia Space Initiative
-miel.html      Miel (how it was made)
+miel.html      Miel, told as one order start to finish in real screens (showcase.css, showcase.js, img/miel/)
 img/           Tile screenshots, 800×600
 style.css      Shared styles for every page
+showcase.css   Extra styles for pages told in screens (miel.html): numbered steps, iPhones you can scroll inside
+showcase.js    Tap-to-enlarge pictures; phones that open part-way down their page
 atlas-facts.js Fills in the atlas's current counts on index.html and atlas.html
 CNAME          Custom domain for GitHub Pages
 ```

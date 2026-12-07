@@ -69,15 +69,15 @@ code { font-size: .9em; background: #0000000a; padding: .1em .35em; border-radiu
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* ---------- Project pages ---------- */
-body:not(.home) { padding-bottom: 5rem; }
-body:not(.home) > * { max-width: 40rem; margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
-body:not(.home) > p:first-child { max-width: none; margin: 0; padding-top: 1.25rem; background: var(--c); }
-body:not(.home) > p:first-child a { font: 500 .9rem var(--display); text-decoration: none; color: var(--soft); }
-body:not(.home) > p:first-child a:hover { color: var(--ink); }
-body:not(.home) > h1 { max-width: none; margin: 0 0 2.5rem; padding-top: 3rem; padding-bottom: 3rem; background: var(--c); text-align: center; font: 600 clamp(2rem, 6vw, 2.8rem)/1.1 var(--display); letter-spacing: -.015em; }
+body:not(.home):not(.showcase) { padding-bottom: 5rem; }
+body:not(.home):not(.showcase) > * { max-width: 40rem; margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+body:not(.home):not(.showcase) > p:first-child { max-width: none; margin: 0; padding-top: 1.25rem; background: var(--c); }
+body:not(.home):not(.showcase) > p:first-child a { font: 500 .9rem var(--display); text-decoration: none; color: var(--soft); }
+body:not(.home):not(.showcase) > p:first-child a:hover { color: var(--ink); }
+body:not(.home):not(.showcase) > h1 { max-width: none; margin: 0 0 2.5rem; padding-top: 3rem; padding-bottom: 3rem; background: var(--c); text-align: center; font: 600 clamp(2rem, 6vw, 2.8rem)/1.1 var(--display); letter-spacing: -.015em; }
 h2 { font: 600 1.25rem/1.3 var(--display); margin: 2.5rem auto .6rem; }
 p, ul { margin-top: 0; margin-bottom: 1.2rem; }
 li { margin-bottom: .5rem; }
 li::marker { color: var(--soft); }
-body:not(.home) a { text-decoration-color: #0000004d; text-underline-offset: 3px; }
-body:not(.home) a:hover { text-decoration-color: currentColor; }
+body:not(.home):not(.showcase) a { text-decoration-color: #0000004d; text-underline-offset: 3px; }
+body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
