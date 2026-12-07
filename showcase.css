@@ -100,3 +100,30 @@ details.notes li { margin-bottom: .45rem; }
 .ph.on .hint { opacity: 0 !important; }
 .ph:focus-visible { outline: none; }
 .ph:focus-visible::after { opacity: 1; border-color: var(--ink); }
+
+/* An app that fills the screen (no Safari bar, nothing to scroll) */
+.ph[data-static] { cursor: auto; }
+.ph.ph-app .sc .in { padding: 0; overflow: hidden !important; }
+.ph.ph-app .sc .in img { height: 100%; object-fit: cover; object-position: top; }
+
+/* A browser extension's popup, hanging under its toolbar icon */
+.popup { width: min(70vw, 300px); }
+.popup .tb { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; background: #eceef1; border-radius: 10px 10px 0 0; padding: .45rem .6rem; border: 1px solid #0000001a; border-bottom: 0; }
+.popup .tb img { width: 22px; height: 22px; }
+.popup .tb b { font: 600 .62rem/1 system-ui, sans-serif; color: #fff; background: #5f6368; border-radius: 4px; padding: .18rem .28rem; margin-left: -.7rem; margin-top: .7rem; }
+.popup .pp { width: 100%; border: 1px solid #0000001a; border-radius: 0 0 10px 10px; box-shadow: 0 18px 34px -16px #0006; }
+
+/* A real file, shown as it is */
+.code { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; width: min(84vw, 520px); box-shadow: 0 24px 40px -30px #0005; }
+.code .cn { font: 500 .78rem var(--display); color: var(--soft); padding: .55rem .9rem; border-bottom: 1px solid var(--line); background: #faf9f6; }
+.code pre { margin: 0; padding: .9rem 1rem; font: .8rem/1.55 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; color: #2a2a30; }
+.code pre b { background: #fff3c4; font-weight: 600; }
+.code table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.code th, .code td { text-align: left; padding: .42rem .7rem; border-bottom: 1px solid #efede8; white-space: nowrap; }
+.code th { font: 500 .72rem var(--display); color: var(--soft); }
+.code td:first-child, .code td:last-child, .code th:last-child { text-align: right; color: var(--soft); }
+.code td:nth-child(2) { font-weight: 600; white-space: normal; }
+.code.tbl { width: min(84vw, 560px); }
+.stats b span { font: inherit; color: inherit; display: inline; }
+.code pre { white-space: pre-wrap; word-break: break-word; }
+@media (max-width: 640px) { .step .pics figure.code { flex-basis: 100%; width: 100%; } .step .pics figure.popup { flex-basis: calc(60% - .5rem); } }
