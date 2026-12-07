@@ -80,3 +80,19 @@ details.notes li { margin-bottom: .45rem; }
 .step .pics .browser2 { width: min(84vw, 620px); }
 .step .pics { align-items: flex-end; }
 @media (max-width: 640px) { .step::before { display: none; } .step .pics { grid-column: 1 / -1; } .step .pics figure { flex: 0 0 calc(50% - .5rem); } .step .pics .dev { width: 100%; } .step .pics figure:has(.browser2), .step .pics figure:has(img[src*=bread]) { flex-basis: 100%; } .step .pics img[src*=bread] { width: 100% !important; } }
+
+/* Click (or tap) a phone to scroll it; until then the page scrolls past it as usual */
+.ph { cursor: pointer; }
+.ph .sc .in { overflow-y: hidden; }
+.ph.on { cursor: auto; }
+.ph.on .sc .in { overflow-y: auto; overscroll-behavior: contain; }
+.ph::after { content: ""; position: absolute; inset: -5px; border-radius: 17.5% / 8.7%; border: 3px solid var(--accent); opacity: 0; transition: opacity .15s; pointer-events: none; z-index: 5; }
+.ph.on::after { opacity: 1; }
+.ph .hint { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: 4; pointer-events: none;
+  font: 500 .74rem/1 var(--display); color: #fff; background: #1b1b1fd0; padding: .42rem .7rem; border-radius: 999px; white-space: nowrap;
+  opacity: 0; transition: opacity .15s; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ph:hover .hint, .ph:focus-visible .hint { opacity: 1; }
+.ph.on .hint { opacity: 0 !important; }
+.ph:focus-visible { outline: none; }
+.ph:focus-visible::after { opacity: 1; border-color: var(--ink); }
+@media (hover: none) { .ph .hint { opacity: .9; } }

@@ -17,3 +17,26 @@ document.querySelectorAll('.ph[data-start]').forEach((ph) => {
   if (img.complete) go(); else img.addEventListener('load', go);
   window.addEventListener('resize', go);
 });
+// Phones scroll only once you click or tap them, so the page never gets stuck on one.
+// They let go when the pointer leaves (mouse), when you tap elsewhere (touch), or on Escape.
+(() => {
+  const touch = matchMedia('(hover: none)').matches;
+  let on = null;
+  const off = () => { if (on) { on.classList.remove('on'); on = null; } };
+  document.querySelectorAll('.ph').forEach((ph) => {
+    ph.tabIndex = 0;
+    ph.setAttribute('role', 'button');
+    ph.setAttribute('aria-label', (touch ? 'Tap' : 'Click') + ' to scroll this screen');
+    const h = document.createElement('span'); h.className = 'hint'; h.textContent = touch ? 'Tap to scroll' : 'Click to scroll';
+    ph.appendChild(h);
+    const go = () => { if (on === ph) return; off(); on = ph; ph.classList.add('on'); };
+    ph.addEventListener('click', go);
+    ph.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); on === ph ? off() : go(); ph.querySelector('.in').focus?.(); }
+      if (on === ph && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); ph.querySelector('.in').scrollBy(0, e.key === 'ArrowDown' ? 80 : -80); }
+    });
+    if (!touch) ph.addEventListener('mouseleave', () => { if (on === ph) off(); });
+  });
+  document.addEventListener('pointerdown', (e) => { if (on && !on.contains(e.target)) off(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') off(); });
+})();
