@@ -7,12 +7,12 @@
 <meta name="description" content="How I built the EHHS Chrome Extension, shown in real screens: the popup, the bell timer, the editor and snow days.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css?v=2026-12-07m">
-<link rel="stylesheet" href="showcase.css?v=2026-12-07d">
+<link rel="stylesheet" href="showcase.css?v=2026-12-07e">
 </head>
 <body class="showcase" style="--c:#e3ebfa">
 <header class="top">
   <a class="back" href="./">← All projects</a>
-  <img class="badge" src="img/ehhs/icon.png?v=2026-12-07d" alt="">
+  <img class="badge" src="img/ehhs/icon.png?v=2026-12-07e" alt="">
   <h1>EHHS Chrome Extension</h1>
   <p>School links and a period timer for East Hampton High School.</p>
   <div class="btns"><a class="solid" href="https://chromewebstore.google.com/detail/blcpgphidnljbfgncoaafbjhokeanaic">Open</a><a href="https://github.com/adrimayy/EHHS-Chrome-Extension-v0.5.7">Code</a></div>
@@ -20,19 +20,19 @@
 </header>
 <div class="stats"><div><b>117</b><span>school links</span></div><div><b>15 min</b><span>for a snow day to reach everyone</span></div><div><b>1.6 MB</b><span>package</span></div><div><b>9</b><span>bell schedules</span></div></div>
 <div class="story">
-<div class="step"><div class="num">1</div><div><h3>Open the popup <small>school links, one click away</small></h3></div><div class="pics"><figure class="popup" data-zoom><div class="tb"><img src="img/ehhs/icon.png?v=2026-12-07d" alt=""><b>29m</b></div><img class="pp" src="img/ehhs/popup.png?v=2026-12-07d" alt="The popup: a grid of school links, with 29 minutes left in the period" loading="lazy"></figure></div></div>
-<div class="step"><div class="num">2</div><div><h3>Watch the bell <small>time left, always on the icon</small></h3></div><div class="pics"><figure data-zoom><div class="browser2"><div class="bar"><i></i><i></i><i></i><span>EHHS Chrome Extension  ·  schedule</span></div><img src="img/ehhs/clock.jpg?v=2026-12-07d" alt="Today&#x27;s bells with the current period highlighted and 29 minutes left" loading="lazy"></div></figure></div></div>
-<div class="step"><div class="num">3</div><div><h3>Make it yours <small>drag, hide, add your own</small></h3></div><div class="pics"><figure data-zoom><div class="browser2"><div class="bar"><i></i><i></i><i></i><span>EHHS Chrome Extension  ·  settings</span></div><img src="img/ehhs/options.jpg?v=2026-12-07d" alt="The editor: settings, the home screen you arrange, and the App Library of 105 more links" loading="lazy"></div></figure></div></div>
+<div class="step"><div class="num">1</div><div><h3>Open the popup <small>school links, one click away</small></h3></div><div class="pics"><figure class="popup" data-zoom><div class="tb"><img src="img/ehhs/icon.png?v=2026-12-07e" alt=""><b>29m</b></div><img class="pp" src="img/ehhs/popup.png?v=2026-12-07e" alt="The popup: a grid of school links, with 29 minutes left in the period" loading="lazy"></figure></div></div>
+<div class="step"><div class="num">2</div><div><h3>Watch the bell <small>time left, always on the icon</small></h3></div><div class="pics"><figure data-zoom><div class="browser2"><div class="bar"><i></i><i></i><i></i><span>EHHS Chrome Extension  ·  schedule</span></div><img src="img/ehhs/clock.jpg?v=2026-12-07e" alt="Today&#x27;s bells with the current period highlighted and 29 minutes left" loading="lazy"></div></figure></div></div>
+<div class="step"><div class="num">3</div><div><h3>Make it yours <small>drag, hide, add your own</small></h3></div><div class="pics"><figure data-zoom><div class="browser2"><div class="bar"><i></i><i></i><i></i><span>EHHS Chrome Extension  ·  settings</span></div><img src="img/ehhs/options.jpg?v=2026-12-07e" alt="The editor: settings, the home screen you arrange, and the App Library of 105 more links" loading="lazy"></div></figure></div></div>
 <div class="step"><div class="num">4</div><div><h3>Snow day? One line <small>every student&#x27;s timer switches</small></h3></div><div class="pics"><figure class="code"><div class="cn">announcements.json</div><pre>{
   "days": [
     <b>{ "date": "2026-12-08",
       "schedule": "delay2",
       "message": "Snow" }</b>
   ]
-}</pre></figure><figure class="popup" data-zoom><div class="tb"><img src="img/ehhs/icon.png?v=2026-12-07d" alt=""><b>58s</b></div><img class="pp" src="img/ehhs/popup-snow.png?v=2026-12-07d" alt="The popup on a snow day: Today: 2-hour delay" loading="lazy"></figure></div></div>
+}</pre></figure><figure class="popup" data-zoom><div class="tb"><img src="img/ehhs/icon.png?v=2026-12-07e" alt=""><b>58s</b></div><img class="pp" src="img/ehhs/popup-snow.png?v=2026-12-07e" alt="The popup on a snow day: Today: 2-hour delay" loading="lazy"></figure></div></div>
 </div>
 <details class="notes"><summary>What I learned</summary><ul><li>Chrome wakes an extension on its own schedule, so the badge counts 30 seconds ahead and sleeps at night and over breaks.</li><li>Links, bells and the calendar live in plain data files, and a check script catches typos, so a teacher can update it without reading the code.</li><li>Future school years are estimated from rules that held in every past one, so the timer keeps working after I graduate.</li><li>I cut the package from 8.7 MB to 1.6 MB and dropped a permission it didn't need.</li><li>In college I rebuilt it around my Columbia schedule: a college week has no bells, so it shows Now and Next instead.</li></ul></details>
 <div class="end"></div>
-<script src="showcase.js?v=2026-12-07d"></script>
+<script src="showcase.js?v=2026-12-07e"></script>
 </body>
 </html>
