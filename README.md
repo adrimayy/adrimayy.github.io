@@ -28,7 +28,7 @@ The atlas publishes its own counts with each release, in [`data/facts.json`](htt
 ## Adding a project
 
 1. Copy one of the project pages, such as `songdeck.html`, and rewrite it. Keep the same three parts: what it is, why I made it, and how it works or what I learned.
-2. Add a tile for it in `index.html`: copy a `<a class="card">`, put a real screenshot of the project in `img/` (or, until there is one, a short line of large text, like the songdeck tile), pick a soft background color for `--bg`, and use the same color as `--c` on the project page's `<body>`. If the project has something working online, the name links to that and a second link, "How it was made", goes to its page here. Otherwise the name links to its page here.
+2. Add a tile for it in `index.html`: copy a `<div class="card">`, put a real screenshot of the project in `img/` (or, until there is one, a short line of large text, like the songdeck tile), pick a soft background color for `--bg`, and use the same color as `--c` on the project page's `<body>`. The picture and text link to the working project if there is one, otherwise to its page here. Under them go the buttons: "Open" (dark) for the working project, and "How I built it" for its page here. A tile shows only the buttons it has.
 3. Commit and push to `main`. GitHub Pages updates in about a minute.
 
 No build step. Open any page in a browser to preview it.
