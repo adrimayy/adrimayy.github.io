@@ -88,11 +88,12 @@ details.notes li { margin-bottom: .45rem; }
 .ph.on .sc .in { overflow-y: auto; overscroll-behavior: contain; }
 .ph::after { content: ""; position: absolute; inset: -5px; border-radius: 17.5% / 8.7%; border: 3px solid var(--accent); opacity: 0; transition: opacity .15s; pointer-events: none; z-index: 5; }
 .ph.on::after { opacity: 1; }
-.ph .hint { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: 4; pointer-events: none;
-  font: 500 .74rem/1 var(--display); color: #fff; background: #1b1b1fd0; padding: .42rem .7rem; border-radius: 999px; white-space: nowrap;
-  opacity: 0; transition: opacity .15s; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.ph:hover .hint, .ph:focus-visible .hint { opacity: 1; }
+/* The hint sits just under the phone, never over its screen. It shows while the cursor is on a
+   phone; on touch screens it shows for a moment as each phone scrolls into view. */
+.ph .hint { position: absolute; left: 50%; top: 100%; margin-top: .55rem; transform: translate(-50%, -3px); z-index: 4; pointer-events: none;
+  font: 500 .72rem/1 var(--display); color: var(--soft); background: #fff; border: 1px solid var(--line); padding: .38rem .65rem; border-radius: 999px; white-space: nowrap;
+  opacity: 0; transition: opacity .2s, transform .2s; }
+.ph:hover .hint, .ph:focus-visible .hint, .ph.peek .hint { opacity: 1; transform: translate(-50%, 0); }
 .ph.on .hint { opacity: 0 !important; }
 .ph:focus-visible { outline: none; }
 .ph:focus-visible::after { opacity: 1; border-color: var(--ink); }
-@media (hover: none) { .ph .hint { opacity: .9; } }
