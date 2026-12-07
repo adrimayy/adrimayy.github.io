@@ -115,3 +115,62 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .mail-ico:has(img) { background: #fff; border: 1px solid var(--line); }
 
 ::selection { background: #78c9b966; }
+
+/* ---------- Home: bento ---------- */
+.bento { max-width: 1120px; margin: 0 auto; padding: 3rem 1.5rem 4rem; display: grid; gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 150px;
+  grid-template-areas: "hero hero miel miel" "hero hero miel miel" "earth atlas miel miel" "earth atlas ehhs song" "earth csi vocab hi"; }
+.hero { grid-area: hero; } .miel { grid-area: miel; } .earth { grid-area: earth; } .atlas { grid-area: atlas; }
+.ehhs { grid-area: ehhs; } .song { grid-area: song; } .csi { grid-area: csi; } .vocab { grid-area: vocab; } .hi { grid-area: hi; }
+.t { position: relative; overflow: hidden; border-radius: 22px; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; transition: transform .2s ease, box-shadow .2s ease; }
+.t h2 { font: 600 1.12rem/1.25 var(--display); margin: 0; }
+.t p { margin: .25rem 0 0; color: var(--soft); font-size: .88rem; line-height: 1.4; }
+.t .cover { color: inherit; text-decoration: none; }
+.t .cover::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }   /* the whole tile opens the story */
+.t:has(.cover):hover { transform: translateY(-3px); box-shadow: 0 16px 30px -18px #0006; }
+.t .cover:focus-visible { outline: none; } .t:has(.cover:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.t .go { position: absolute; top: .9rem; right: .9rem; z-index: 2; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; box-shadow: 0 2px 8px #0002; transition: background .15s, color .15s; }
+.t .go svg { width: 16px; height: 16px; } .t .go:hover { background: var(--accent); color: #fff; }
+.hero { padding: .4rem .2rem; justify-content: center; border-radius: 0; }
+.hero .me { width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent); }
+.hero h1 { font: 600 clamp(2.1rem, 4.4vw, 2.75rem)/1.1 var(--display); letter-spacing: -.015em; margin: 1rem 0 0; }
+.hero p { font-size: 1.02rem; margin: .55rem 0 1.1rem; max-width: 31rem; }
+.hero .links { padding: 0; justify-content: flex-start; gap: .45rem; }
+.hero .links a { font-size: .88rem; padding: .42rem .95rem; }
+.miel { background: #f5ead8; padding: 1.5rem; }
+.miel h2 { font-size: 1.7rem; margin-top: .7rem; } .miel p { max-width: 14rem; }
+.miel .stats { margin: 1.3rem 0 0; display: flex; flex-direction: column; gap: .65rem; }
+.miel .stats dt { font: 600 1.5rem/1 var(--display); } .miel .stats dd { margin: .15rem 0 0; font-size: .8rem; color: var(--soft); }
+.miel .phone { position: absolute; right: 1.4rem; top: 2.4rem; width: 44%; height: calc(100% + 40px); object-fit: cover; object-position: top; border-radius: 30px; border: 7px solid #1b1b1f; box-shadow: 0 24px 44px -22px #0007; }
+.tag { align-self: flex-start; font: 500 .72rem var(--display); color: var(--accent); background: var(--accent-tint); padding: .15rem .6rem; border-radius: 999px; }
+.earth { background: #000; color: #fff; padding: 0; }
+.earth > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.earth .cap { position: relative; margin-top: auto; padding: 2.5rem 1.1rem 1rem; background: linear-gradient(transparent, #000d); }
+.earth p { color: #ddd; } .earth .go { background: #ffffff26; color: #fff; backdrop-filter: blur(6px); }
+.atlas { background: #e4f0ec; } .atlas h2, .atlas p { padding-right: 2.4rem; }
+.atlas .shot { position: absolute; left: 1.1rem; bottom: -1.2rem; width: calc(100% + 1.4rem); height: auto; max-width: none; border-radius: 12px; box-shadow: 0 12px 30px -14px #0005; }
+.small { flex-direction: row; align-items: center; gap: .9rem; }
+.small .ico { width: 60px; height: 60px; flex: none; border-radius: 14px; object-fit: contain; background: #fff; padding: 6px; }
+.small .ico.type { display: grid; place-items: center; font: 600 .95rem var(--display); padding: 0; }
+.small p { font-size: .8rem; }
+.ehhs { background: #e3ebfa; } .song { background: #fbe4ec; } .song .ico { color: #b3305f; }
+.csi { background: #e9e4f5; } .csi .ico { border-radius: 50%; padding: 0; background: none; }
+.vocab { background: #e2f3e9; } .vocab .ico { color: #24784b; }
+.hi { background: var(--accent); color: #fff; justify-content: center; }
+.hi p { color: #ffffffd9; } .hi .mail { margin-top: .5rem; font: 500 .85rem var(--display); color: #fff; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.hero .copy-note.own-line { margin: .7rem 0 0; }
+.hi .copy-note { display: table; margin: .5rem 0 0; background: #ffffff26; color: #fff; }
+@media (max-width: 900px) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 130px; padding-top: 2rem;
+    grid-template-areas: "hero hero" "hero hero" "miel miel" "miel miel" "miel miel" "earth atlas" "earth atlas" "ehhs song" "csi vocab" "hi hi"; }
+  .hero { padding: 0; } .hero .me { width: 64px; height: 64px; }
+  .small { flex-direction: column; align-items: flex-start; gap: .5rem; } .small .ico { width: 44px; height: 44px; } .small p { display: none; }
+  .ehhs, .song, .csi, .vocab { padding: .9rem; }
+}
+@media (max-width: 520px) {
+  .bento { grid-auto-rows: 118px; grid-template-areas: "hero hero" "hero hero" "hero hero" "miel miel" "miel miel" "miel miel" "earth atlas" "earth atlas" "ehhs song" "csi vocab" "hi hi"; }
+  .miel { padding: 1.2rem; } .miel h2 { font-size: 1.45rem; } .miel p { max-width: 50%; font-size: .82rem; } .miel .stats { gap: .45rem; } .miel .stats dt { font-size: 1.2rem; }
+  .miel .phone { width: 42%; right: 1rem; top: 1.4rem; border-width: 5px; border-radius: 22px; }
+  .atlas .shot { display: none; } .atlas p { font-size: .8rem; } .earth p { display: none; }
+  .t h2 { font-size: 1rem; }
+}

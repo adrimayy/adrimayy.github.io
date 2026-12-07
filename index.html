@@ -10,90 +10,74 @@
 <link rel="icon" href="/favicon.png?v=1" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=2026-12-07t">
+<link rel="stylesheet" href="style.css?v=2026-12-07u">
 <script defer src="atlas-facts.js"></script>
 <script defer src="mail.js?v=2026-12-07b"></script>
 </head>
 <body class="home">
 
-<header class="masthead">
-  <img class="me" src="img/me.jpg?v=1" alt="" width="84" height="84">
-  <h1>Adriano Rangel</h1>
-  <p>CS @ Columbia, Class of 2029. Here's what I've <b>built</b>.</p>
-</header>
+<main class="bento">
 
-<main class="grid">
+  <header class="t hero">
+    <img class="me" src="img/me.jpg?v=1" alt="" width="84" height="84">
+    <h1>Adriano Rangel</h1>
+    <p>CS at Columbia, class of 2029. I build software people actually use: a bakery's whole ordering business, a live globe of the Earth, a school's Chrome extension.</p>
+    <nav class="links" aria-label="Contact">
+      <a href="mailto:adriano.r@columbia.edu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m4 7.5 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Email</a>
+      <a href="https://github.com/adrimayy"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a href="https://www.linkedin.com/in/adriano-rangel/"><img src="img/logos/linkedin.png?v=2026-12-07" alt="">LinkedIn</a>
+    </nav>
+  </header>
 
-  <div class="card" style="--bg:#e4f0ec">
-    <a href="https://www.adrianorangel.org/where-should-adriano-live/" tabindex="-1">
-      <div class="art"><img src="img/atlas.jpg" alt="The atlas's map, with countries and cities colored by how well they fit someone's answers" width="960" height="720"></div>
-      <h2>Where should you live?</h2>
-      <p>Scores <span data-fact="countries">174</span> countries and <span data-fact="cities">744</span> cities on what you care about.</p>
-    </a>
-    <div class="btns"><a class="solid" href="https://www.adrianorangel.org/where-should-adriano-live/">Open</a><a href="atlas.html">How I built it</a></div>
-  </div>
+  <article class="t miel">
+    <span class="tag">Live business</span>
+    <h2><a class="cover" href="miel.html">Miel</a></h2>
+    <p>Ordering, payments and delivery for my mom's sourdough in the Hamptons.</p>
+    <dl class="stats"><div><dt>$0</dt><dd>server cost</dd></div><div><dt>50</dt><dd>checkout tests</dd></div><div><dt>EN · ES</dt><dd>everywhere</dd></div></dl>
+    <img class="phone" src="img/home/miel-phone.jpg?v=1" alt="Miel's home page on a phone: Bread, made slowly" width="402" height="874">
+    <a class="go" href="https://mielhamptons.com/" aria-label="Open Miel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </article>
 
-  <div class="card" style="--bg:#000">
-    <a href="https://www.adrianorangel.org/earth-now/" tabindex="-1">
-      <div class="art bleed"><img src="img/earth-now.jpg" alt="The Earth as rendered by Earth Now" width="800" height="600"></div>
-      <h2>Earth Now</h2>
-      <p>The Earth as your eye would see it from space, right now. Works offline.</p>
-    </a>
-    <div class="btns"><a class="solid" href="https://www.adrianorangel.org/earth-now/">Open</a><a href="earth-now.html">How I built it</a></div>
-  </div>
+  <article class="t earth">
+    <img src="img/home/earth.jpg?v=1" alt="North America at noon from 36,000 km, as Earth Now draws it" width="804" height="1748" loading="lazy">
+    <div class="cap"><h2><a class="cover" href="earth-now.html">Earth Now</a></h2><p>The Earth from space, right now, all the way down to the street.</p></div>
+    <a class="go" href="https://www.adrianorangel.org/earth-now/" aria-label="Open Earth Now"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </article>
 
-  <div class="card" style="--bg:#e3ebfa">
-    <a href="https://chromewebstore.google.com/detail/blcpgphidnljbfgncoaafbjhokeanaic" tabindex="-1">
-      <div class="art"><img src="img/ehhs.jpg" alt="The EHHS extension's popup: a grid of school links" width="572" height="916" loading="lazy"></div>
-      <h2>EHHS Chrome Extension</h2>
-      <p>School links and a period timer for East Hampton High School, on the Chrome Web Store. I later rebuilt it around my Columbia class schedule.</p>
-    </a>
-    <div class="btns"><a class="solid" href="https://chromewebstore.google.com/detail/blcpgphidnljbfgncoaafbjhokeanaic">Open</a><a href="ehhs.html">How I built it</a></div>
-  </div>
+  <article class="t atlas">
+    <h2><a class="cover" href="atlas.html">Where should you live?</a></h2>
+    <p>Scores <span data-fact="countries">174</span> countries and <span data-fact="cities">744</span> cities on what you care about.</p>
+    <img class="shot" src="img/home/atlas.jpg?v=1" alt="The atlas on a laptop: filters, ranking and map" width="900" height="562" loading="lazy">
+    <a class="go" href="https://www.adrianorangel.org/where-should-adriano-live/" aria-label="Open the atlas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </article>
 
-  <div class="card" style="--bg:#51a8b1">
-    <a href="https://mielhamptons.com/" tabindex="-1">
-      <div class="art bleed"><img src="img/miel.jpg" alt="Miel's logo: the word Miel in white script on teal" width="840" height="630" loading="lazy"></div>
-      <h2>Miel</h2>
-      <p>The ordering site for my mom's sourdough, delivered in the Hamptons: storefront, payments and her whole delivery workflow, with no server to pay for.</p>
-    </a>
-    <div class="btns"><a class="solid" href="https://mielhamptons.com/">Open</a><a href="miel.html">How I built it</a></div>
-  </div>
+  <article class="t small ehhs">
+    <img class="ico" src="img/ehhs/icon.png" alt="" width="64" height="64" loading="lazy">
+    <div><h2><a class="cover" href="ehhs.html">EHHS Extension</a></h2><p>School links and a period timer, on the Chrome Web Store.</p></div>
+  </article>
 
-  <div class="card" style="--bg:#e9e4f5">
-    <a href="csi.html" tabindex="-1">
-      <div class="art logo"><img src="img/csi-outreach.png" alt="CSI Outreach's patch: a pencil rocket flying past an apple planet" width="480" height="480" loading="lazy"></div>
-      <h2>Columbia Space Initiative</h2>
-      <p>Outreach co-director: space-science programs for kids.</p>
-    </a>
-    <div class="btns"><a href="csi.html">What I do</a></div>
-  </div>
+  <article class="t small song">
+    <span class="ico type">10 s</span>
+    <div><h2><a class="cover" href="songdeck.html">songdeck</a></h2><p>Spotify playlists into flashcards for naming songs from their intros.</p></div>
+  </article>
 
-  <div class="card" style="--bg:#fbe4ec; --fg:#b3305f">
-    <a href="songdeck.html" tabindex="-1">
-      <div class="art type"><b>10 sec</b><span>to name the song</span></div>
-      <h2>songdeck</h2>
-      <p>Turns Spotify playlists into flashcards for naming songs from their intros.</p>
-    </a>
-    <div class="btns"><a href="songdeck.html">How I built it</a></div>
-  </div>
+  <article class="t small csi">
+    <img class="ico" src="img/csi-outreach.png" alt="" width="64" height="64" loading="lazy">
+    <div><h2><a class="cover" href="csi.html">Columbia Space Initiative</a></h2><p>Outreach co-director: space science for kids.</p></div>
+  </article>
 
-  <div class="card" style="--bg:#e2f3e9; --fg:#24784b">
-    <a href="vocab.html" tabindex="-1">
-      <div class="art type"><b>EN · ES</b><span>one rung at a time</span></div>
-      <h2>Vocab ladders</h2>
-      <p>Leveled flashcard decks for English (CS-flavored) and Spanish words.</p>
-    </a>
-    <div class="btns"><a href="vocab.html">How I built it</a></div>
-  </div>
+  <article class="t small vocab">
+    <span class="ico type">EN·ES</span>
+    <div><h2><a class="cover" href="vocab.html">Vocab ladders</a></h2><p>Leveled flashcard decks for English and Spanish.</p></div>
+  </article>
+
+  <aside class="t hi">
+    <h2>Say hi</h2>
+    <p>Open to a software engineering internship, summer 2027.</p>
+    <a class="mail" href="mailto:adriano.r@columbia.edu">adriano.r@columbia.edu</a>
+  </aside>
 
 </main>
-
-<footer class="links">
-  <a href="mailto:adriano.r@columbia.edu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m4 7.5 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Email</a>
-  <a href="https://github.com/adrimayy"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-  <a href="https://www.linkedin.com/in/adriano-rangel/"><img src="img/logos/linkedin.png?v=2026-12-07" alt="">LinkedIn</a>
-</footer>
 
 </body>
 </html>
