@@ -5,7 +5,7 @@
   lb.addEventListener('click', () => lb.classList.remove('on'));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('on'); });
   document.querySelectorAll('[data-zoom] img').forEach((img) => img.addEventListener('click', () => {
-    lb.firstChild.src = img.src; lb.firstChild.alt = img.alt; lb.classList.add('on');
+    lb.firstChild.src = img.dataset.full || img.src; lb.firstChild.alt = img.alt; lb.classList.add('on');
   }));
 })();
 // Phones that open part-way down their page
