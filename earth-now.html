@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth Now — Adriano Rangel-Guzman</title>
+<meta name="description" content="How I built Earth Now: the Earth as the naked eye would see it from space at this moment, on a phone, with or without internet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=2026-12-06c">
+</head>
+<body style="--c:#dfe3ea">
+<p><a href="./">← All projects</a></p>
+
+<h1>Earth Now</h1>
+<p>The Earth as your own eye would see it from space at this moment, in a web app for the phone that keeps working with no internet. The Sun, Moon, stars and planets are where they really are, the clouds are this hour's, and there are no labels, lines or buttons. One finger turns the globe, two fingers zoom, twist and tilt it, and a double-tap on the Moon takes you there.</p>
+<p><a href="https://www.adrianorangel.org/earth-now/">Open it</a> · <a href="https://github.com/adrimayy/earth-now">Code</a></p>
+
+<h2>Why</h2>
+<p>I wanted to hold the planet as it looks right now, not a map of it. Most globes exaggerate mountains, brighten the night side and draw borders. My rule for this one was that nothing appears unless a person with 20/20 vision would see it from that spot.</p>
+
+<h2>How it works</h2>
+<ul>
+  <li><b>One page, no engine.</b> The whole app is a single HTML file that draws with WebGL shaders I wrote for it, plus a small file that keeps it working offline. There is no framework and no build step.</li>
+  <li><b>The sky is computed.</b> The positions of the Sun, Moon, planets and stars are worked out from the time, and the day and night sides follow from them. I checked them against a professional ephemeris, and they agree to about a tenth of a degree or better.</li>
+  <li><b>An eye, not a camera.</b> Brightness and color go through a model of human vision: the eye adapts to what it's looking at, loses color and sharpness in the dark, and is dazzled by the Sun. Stars only show when nothing bright is in view.</li>
+  <li><b>True scale.</b> Mountains are not exaggerated. The atmosphere, cloud heights, city lights, lightning, the aurora and the Sun's glint on the sea are all drawn at their real size and brightness, and the Moon has its real relief.</li>
+  <li><b>This hour's clouds.</b> A Python job on GitHub Actions builds a cloud map every hour from NOAA's public mosaic of weather satellites, with NOAA's weather model filling in what satellites can't see: the poles, and low cloud at night. It also estimates how high each cloud top is from how cold it reads.</li>
+  <li><b>Clouds that look like their kind.</b> The map only says how much cloud is in each 10 km spot and how high it is. From those two numbers the app tells the cloud families apart and draws each its own way: streaky cirrus, clumpy cumulus, flat stratus, tall storm tops.</li>
+  <li><b>Sharper ground, streamed.</b> Up close, the app can stream Sentinel-2 satellite photos for the spot you're looking at, down to 10 m a pixel, fetching only the tiles that are on screen.</li>
+  <li><b>Offline.</b> With no connection the app keeps the last clouds it received for 36 hours, then switches to a stored cloud map carried slowly by the winds.</li>
+</ul>
+
+<h2>What I learned</h2>
+<ul>
+  <li><b>Compare it to the real thing.</b> Most fixes started with me holding the app next to a real satellite picture or an astronaut's account and finding a difference: a ring where clouds stopped around each pole, an aurora that was grey when it should be pale green, a Moon with the wrong tint.</li>
+  <li><b>A heat picture is not a cloud map.</b> The first cloud feed I used was an infrared image, and it couldn't tell cloud from ground colder than about −7 °C, which in winter is most land north of 40°. That's why I built my own pipeline, which compares each place to its own clear-sky look from the past week.</li>
+  <li><b>Two sources never agree by default.</b> The weather model's cloud was much fainter than the satellites', which caused the ring at the poles. The fix was to rank both sets of values where they overlap and give each model value the satellite value of the same rank.</li>
+  <li><b>Photos are colored for display.</b> The streamed satellite photos made deserts nearly pure red and farmland nearly black. So the app never uses their color directly. It uses only how each pixel differs from the photo's own 5 km average, on top of the app's calibrated colors.</li>
+  <li><b>Load the small version first.</b> The first picture now draws from a 2.7 MB starter set while the full maps arrive in the background. On a 20 Mbit/s connection that took the first view from about 6.9 seconds to 1.7.</li>
+  <li><b>Scheduled jobs need a backup.</b> GitHub's own hourly schedule proved unreliable, so a separate timer starts the cloud job.</li>
+</ul>
+
+<h2>What it can't do yet</h2>
+<p>The night side is less exact than the day side, cloud near the poles is a forecast and not an observation, and from the lowest altitude the eye would resolve about 4 m, which no free imagery of the whole Earth reaches. The full list of limits is in the <a href="https://github.com/adrimayy/earth-now#readme">readme</a>.</p>
+</body>
+</html>

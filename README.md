@@ -7,8 +7,9 @@ index.html     Name, one-line intro, a tile per project with a screenshot of it,
 atlas.html     Where should you live? (how it was made)
 songdeck.html  songdeck (how it was made)
 vocab.html     Vocab ladders (how they were made)
-ehhs.html      EHHS Chrome Extension
-columbia-extension.html  Columbia extension (Chrome and Firefox)
+ehhs.html      EHHS Chrome Extension and its Columbia version (how it was made)
+columbia-extension.html  Old address; sends visitors to ehhs.html#columbia
+earth-now.html Earth Now (how it was made)
 csi.html       Columbia Space Initiative
 miel.html      Miel (how it was made)
 img/           Tile screenshots, 800×600
