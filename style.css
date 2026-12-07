@@ -1,6 +1,7 @@
 /* Shared by every page. The home page adds class="home"; project pages set --c to their tile's color. */
 :root {
-  --ink: #1b1b1f; --soft: #66666e; --line: #e7e5df; --paper: #fbfaf7; --c: #eeeeee;
+  --ink: #1b1b1f; --soft: #66666e;
+  --accent: #0f7a6c; --accent-tint: #e2f3ef;   /* brand teal, from the portrait */ --line: #e7e5df; --paper: #fbfaf7; --c: #eeeeee;
   --display: Fredoka, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --radius: 16px;
 }
@@ -11,8 +12,10 @@ code { font-size: .9em; background: #0000000a; padding: .1em .35em; border-radiu
 
 /* ---------- Home ---------- */
 .masthead { max-width: 1080px; margin: 0 auto; padding: 5rem 1.5rem 3rem; text-align: center; }
+.masthead .me { display: block; width: 84px; height: 84px; margin: 0 auto 1.1rem; border-radius: 50%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent); }
 .masthead h1 { font: 600 clamp(2rem, 5.5vw, 3rem)/1.1 var(--display); letter-spacing: -.015em; margin: 0; }
 .masthead p { margin: .75rem 0 0; color: var(--soft); font-size: 1.05rem; }
+.masthead p b { color: var(--accent); font-weight: 600; }
 
 .grid { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; display: grid; gap: 2.5rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr)); }
 .card { text-decoration: none; display: flex; flex-direction: column; }
@@ -34,11 +37,11 @@ code { font-size: .9em; background: #0000000a; padding: .1em .35em; border-radiu
 .card h2 { font: 600 1.1rem/1.3 var(--display); margin: .9rem 0 .25rem; }
 .card p { margin: 0; color: var(--soft); font-size: .92rem; line-height: 1.45; }
 .card:focus-visible { outline: none; }
-.card:focus-visible .art { outline: 2px solid var(--ink); outline-offset: 3px; }
+.card:focus-visible .art { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .links { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; padding: 4.5rem 1.5rem 5rem; }
 .links a { font: 500 .95rem var(--display); text-decoration: none; padding: .5rem 1.15rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; transition: border-color .15s, transform .15s; }
-.links a:hover { border-color: var(--ink); transform: translateY(-1px); }
+.links a:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
 
 /* Each tile: the picture and text open the project (or its page here); the buttons under it say where each one goes */
 .card > a:first-child { display: flex; flex-direction: column; text-decoration: none; }
@@ -46,9 +49,9 @@ code { font-size: .9em; background: #0000000a; padding: .1em .35em; border-radiu
 .card > a:first-child:hover .art { transform: translateY(-4px); box-shadow: inset 0 0 0 1px #0000000d, 0 14px 28px -14px #00000059; }
 .card .btns { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; padding-top: .75rem; }
 .card .btns a { font: 500 .85rem var(--display); text-decoration: none; padding: .36rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; transition: border-color .15s, transform .15s; }
-.card .btns a:hover { border-color: var(--ink); transform: translateY(-1px); }
-.card .btns a.solid { background: var(--ink); border-color: var(--ink); color: #fff; }
-.card .btns a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.card .btns a:hover { border-color: var(--accent); transform: translateY(-1px); }
+.card .btns a.solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+.card .btns a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Phones: two tiles per row */
 @media (max-width: 560px) {
@@ -73,7 +76,7 @@ body:not(.home):not(.showcase) { padding-bottom: 5rem; }
 body:not(.home):not(.showcase) > * { max-width: 40rem; margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
 body:not(.home):not(.showcase) > p:first-child { max-width: none; margin: 0; padding-top: 1.25rem; background: var(--c); }
 body:not(.home):not(.showcase) > p:first-child a { font: 500 .9rem var(--display); text-decoration: none; color: var(--soft); }
-body:not(.home):not(.showcase) > p:first-child a:hover { color: var(--ink); }
+body:not(.home):not(.showcase) > p:first-child a:hover { color: var(--accent); }
 body:not(.home):not(.showcase) > h1 { max-width: none; margin: 0 0 2.5rem; padding-top: 3rem; padding-bottom: 3rem; background: var(--c); text-align: center; font: 600 clamp(2rem, 6vw, 2.8rem)/1.1 var(--display); letter-spacing: -.015em; }
 h2 { font: 600 1.25rem/1.3 var(--display); margin: 2.5rem auto .6rem; }
 p, ul { margin-top: 0; margin-bottom: 1.2rem; }
@@ -95,18 +98,20 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .mail-failed { margin: 0 0 .8rem; padding: .6rem .75rem; border-radius: 10px; background: #fbefe4; color: #7a4a22; font-size: .9rem; line-height: 1.45; }
 .mail-addr { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: .95rem; }
 .mail-addr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mail-copy { flex: none; border: 1px solid var(--ink); background: none; color: var(--ink); border-radius: 999px; padding: .3rem .85rem; font: 500 .85rem var(--display); cursor: pointer; min-height: 34px; }
+.mail-copy { flex: none; border: 1px solid var(--accent); background: none; color: var(--accent); border-radius: 999px; padding: .3rem .85rem; font: 500 .85rem var(--display); cursor: pointer; min-height: 34px; }
 .mail-how { margin: 1.1rem 0 .5rem; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
 .mail-opts { display: grid; gap: .5rem; }
 .mail-opt { display: flex; align-items: center; gap: .85rem; width: 100%; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-height: 56px; transition: border-color .15s; }
-@media (hover: hover) { .mail-opt:hover { border-color: var(--ink); } }
-.mail-opt:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.mail-ico { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--c); }
+@media (hover: hover) { .mail-opt:hover { border-color: var(--accent); } }
+.mail-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mail-ico { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--accent-tint); color: var(--accent); }
 .mail-txt { display: flex; flex-direction: column; line-height: 1.3; }
 .mail-txt b { font: 500 1rem var(--display); }
 .mail-sub { font-size: .82rem; color: var(--soft); }
 .mail-remember { display: flex; align-items: center; gap: .5rem; margin: .9rem 0 0; font-size: .9rem; }
-.mail-remember input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
-.copy-note { display: inline-block; margin-left: .5rem; padding: .15rem .7rem; border-radius: 999px; background: var(--c); font-size: .85rem; }
+.mail-remember input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.copy-note { display: inline-block; margin-left: .5rem; padding: .15rem .7rem; border-radius: 999px; background: var(--accent-tint); color: var(--accent); font-size: .85rem; }
 .copy-note.own-line { display: table; margin: -3.5rem auto 4rem; }
 .mail-ico:has(img) { background: #fff; border: 1px solid var(--line); }
+
+::selection { background: #78c9b966; }
