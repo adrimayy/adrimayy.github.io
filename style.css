@@ -201,3 +201,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .also { max-width: 1120px; margin: .2rem auto 1.2rem; padding: 0 1.5rem; color: var(--soft); font-size: .9rem; }
 .also a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; } .also a:hover { color: var(--accent); }
 @media (max-width: 900px) { .also { margin: .4rem auto 2.5rem; } }
+@media (max-width: 520px) {   /* four buttons as an even 2×2 block instead of three and a straggler */
+  .hero .links { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .hero .links a { justify-content: center; padding: .55rem .5rem; font-size: .92rem; }
+}
