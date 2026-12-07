@@ -40,12 +40,15 @@ code { font-size: .9em; background: #0000000a; padding: .1em .35em; border-radiu
 .links a { font: 500 .95rem var(--display); text-decoration: none; padding: .5rem 1.15rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; transition: border-color .15s, transform .15s; }
 .links a:hover { border-color: var(--ink); transform: translateY(-1px); }
 
-/* A tile whose name opens the live project, with a second link to its page here */
+/* Each tile: the picture and text open the project (or its page here); the buttons under it say where each one goes */
 .card > a:first-child { display: flex; flex-direction: column; text-decoration: none; }
-.card > a:first-child:focus-visible { outline: none; }
-.card > a:first-child:focus-visible .art { outline: 2px solid var(--ink); outline-offset: 3px; }
-.card .how { align-self: flex-start; margin-top: .45rem; font: 500 .85rem var(--display); color: var(--soft); text-decoration: underline; text-decoration-color: #0000004d; text-underline-offset: 3px; }
-.card .how:hover { color: var(--ink); text-decoration-color: currentColor; }
+.card:hover .art { transform: none; box-shadow: inset 0 0 0 1px #0000000d; }
+.card > a:first-child:hover .art { transform: translateY(-4px); box-shadow: inset 0 0 0 1px #0000000d, 0 14px 28px -14px #00000059; }
+.card .btns { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; padding-top: .75rem; }
+.card .btns a { font: 500 .85rem var(--display); text-decoration: none; padding: .36rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; transition: border-color .15s, transform .15s; }
+.card .btns a:hover { border-color: var(--ink); transform: translateY(-1px); }
+.card .btns a.solid { background: var(--ink); border-color: var(--ink); color: #fff; }
+.card .btns a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* Phones: two tiles per row */
 @media (max-width: 560px) {
@@ -57,7 +60,8 @@ code { font-size: .9em; background: #0000000a; padding: .1em .35em; border-radiu
   .card .art.type span { font-size: .75rem; }
   .card h2 { font-size: .98rem; margin-top: .65rem; }
   .card p { font-size: .8rem; }
-  .card .how { font-size: .78rem; }
+  .card .btns { gap: .3rem; padding-top: .55rem; }
+  .card .btns a { font-size: .76rem; padding: .3rem .62rem; }
 }
 /* Icon tiles: a drawn icon instead of a screenshot */
 .card .art.icon { padding: 10%; }
