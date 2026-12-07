@@ -1,5 +1,5 @@
 /* Project pages told as a story of real screens (miel.html). Loaded after style.css; uses its colours and fonts. */
-:root { --accent: #1d6b73; }
+/* --accent: the brand teal, set in style.css */
 body.showcase { padding-bottom: 0; }
 body.showcase img { display: block; max-width: 100%; height: auto; }
 /* Top band: back link, name, one line, buttons */
@@ -10,7 +10,8 @@ body.showcase img { display: block; max-width: 100%; height: auto; }
 .top p { margin: .45rem auto 0; color: var(--soft); max-width: 30rem; }
 .btns { display: flex; gap: .45rem; justify-content: center; flex-wrap: wrap; margin-top: 1.1rem; }
 .btns a { font: 500 .9rem var(--display); text-decoration: none; padding: .45rem 1.05rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
-.btns a.solid { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btns a.solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btns a:not(.solid):hover { border-color: var(--accent); }
 
 /* Stack + numbers: small pills, no sentences */
 .chips { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; margin: 1rem auto 0; max-width: 40rem; }
@@ -73,7 +74,7 @@ details.notes li { margin-bottom: .45rem; }
 .step::before { content: ""; position: absolute; left: 1.55rem; top: 3.2rem; bottom: .3rem; width: 2px; background: var(--line); }
 .step:last-child::before { display: none; }
 .num { width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--c); display: grid; place-items: center; font: 600 1.2rem var(--display); }
-.step.b .num { background: #e3f0f1; color: var(--accent); }
+.step.b .num { background: var(--accent-tint); color: var(--accent); }
 .step h3 { font: 600 1.25rem/1.2 var(--display); margin: .2rem 0 .1rem; }
 .step h3 small { font: 500 .8rem var(--display); color: var(--soft); margin-left: .35rem; }
 .step .who { font: 600 .68rem var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
