@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miel — Adriano Rangel-Guzman</title>
+<meta name="description" content="How I built Miel, the ordering site for my mom's sourdough: storefront, payments, and the baker's whole workflow, with no server to pay for.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=2026-12-06a">
+</head>
+<body style="--c:#f6ead9">
+<p><a href="./">← All projects</a></p>
+
+<h1>Miel</h1>
+<p>The ordering site for my mom's sourdough, delivered in the Hamptons. A customer mixes breads into one order, picks a Tuesday delivery time, and pays with a card, Apple Pay or Google Pay. My mom runs everything else from one admin page and a nightly email, in Spanish. The whole thing is a static site, a Google Apps Script and a Google Sheet, so there is no server to pay for.</p>
+<p><a href="https://mielhamptons.com/">Open it</a> · <a href="https://github.com/adrimayy/miel">Code</a></p>
+
+<h2>Why</h2>
+<p>My mom bakes sourdough and was taking orders by text, one conversation at a time. She needed a way to take orders and payment without learning new software, and I wanted it to feel like a proper shop while costing nothing to run beyond the card fees and the domain.</p>
+
+<h2>What a customer gets</h2>
+<ul>
+  <li><b>A short checkout.</b> One page with as few fields as I could manage: address suggestions limited to the area we deliver to, delivery times that close when they fill up, discount codes, saved cards for people with an account, and a one-tap "order again" for returning customers.</li>
+  <li><b>Weekly orders.</b> A customer can make an order repeat every week and skip or stop it from a link, without signing in.</li>
+  <li><b>Accounts that are optional.</b> Guests can order and look an order up later. Signing in with Google, a password or an emailed link adds order history and saved cards.</li>
+  <li><b>English and Spanish.</b> The site, the emails and the texts all follow the customer's language.</li>
+  <li><b>Emails that match the site.</b> Confirmation, a reminder the night before, delivered, cancelled and refunded, sent from the shop's own domain.</li>
+</ul>
+
+<h2>What the baker gets</h2>
+<ul>
+  <li><b>A nightly email.</b> Each evening she gets tomorrow's bake list and the delivery stops in order, with one button that opens the whole route in Apple Maps.</li>
+  <li><b>Texts already written.</b> Buttons open Messages with the reminder, "on my way" or thank-you text filled in, in the customer's language, so she only has to press send.</li>
+  <li><b>One admin page.</b> Orders to deliver, refunds, delivery times and how many orders each can take, discount codes, weekly orders, and requests for times we don't normally offer.</li>
+  <li><b>Orders paid outside the site.</b> When someone pays her by Zelle or cash, she can enter the order herself and it shows up in the same lists and emails.</li>
+  <li><b>The menu is a spreadsheet.</b> She changes a bread's price or turns one off in the Google Sheet and the site updates within a minute.</li>
+</ul>
+
+<h2>How it works</h2>
+<ul>
+  <li><b>Front end.</b> Plain HTML, CSS and JavaScript modules on GitHub Pages, with no framework and no build step.</li>
+  <li><b>Back end.</b> One Google Apps Script, about 2,400 lines, behind a single web address. It checks who is signed in with Firebase, talks to Stripe, sends email through Resend, and reads and writes the Sheet, which is the database.</li>
+  <li><b>Payments.</b> Stripe's payment form is embedded in my own checkout page so I control the layout. The total is always worked out on the back end, never trusted from the browser, and a job every ten minutes matches Stripe's record of payments against the Sheet in case a customer closes the tab mid-payment.</li>
+  <li><b>No double-booking.</b> Each delivery time has a capacity, and orders are taken under a lock so two people can't claim the last spot.</li>
+  <li><b>Menu as a file.</b> The script publishes the Sheet's menu to the repository as JSON, so the storefront loads without waiting on the back end.</li>
+  <li><b>Search.</b> Each bread has its own title, description and structured data, and the sitemap rewrites itself when the menu changes.</li>
+</ul>
+
+<h2>What I learned</h2>
+<ul>
+  <li><b>Defaults can work against you.</b> Stripe's one-click checkout was texting sign-in codes to customers who never asked for one, because I was handing it their phone number. I stopped passing it, then rebuilt saved cards on Stripe's customer records so returning customers still get a fast checkout.</li>
+  <li><b>A spreadsheet is a real database only if you make it one.</b> Sheets quietly reformats phone numbers, dates and IDs, so every column is forced to plain text.</li>
+  <li><b>Don't hard-code the schedule.</b> "Delivered every Tuesday" was written in a dozen places. Now every mention of a day or a cutoff is built from the delivery settings, so changing the schedule is a spreadsheet edit.</li>
+  <li><b>Cache versions have to move together.</b> Updating the version tag on pages but not on the scripts they import made browsers load two copies of the same module, each with its own state. Every release now bumps both.</li>
+  <li><b>Test the money paths without real money.</b> I run the real back-end code against stand-ins for Stripe and Sheets, and Playwright clicks through checkout in 50 scripted cases. I also ran an accessibility checker over every page and fixed what it found.</li>
+  <li><b>The code is the smaller half.</b> Getting a business ready to sell also meant verified email sending, payouts and identity checks, a Google listing, and New York's home-baker registration, which decides what can be on the menu at all.</li>
+</ul>
+</body>
+</html>
