@@ -40,6 +40,13 @@ code { font-size: .9em; background: #0000000a; padding: .1em .35em; border-radiu
 .links a { font: 500 .95rem var(--display); text-decoration: none; padding: .5rem 1.15rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; transition: border-color .15s, transform .15s; }
 .links a:hover { border-color: var(--ink); transform: translateY(-1px); }
 
+/* A tile whose name opens the live project, with a second link to its page here */
+.card > a:first-child { display: flex; flex-direction: column; text-decoration: none; }
+.card > a:first-child:focus-visible { outline: none; }
+.card > a:first-child:focus-visible .art { outline: 2px solid var(--ink); outline-offset: 3px; }
+.card .how { align-self: flex-start; margin-top: .45rem; font: 500 .85rem var(--display); color: var(--soft); text-decoration: underline; text-decoration-color: #0000004d; text-underline-offset: 3px; }
+.card .how:hover { color: var(--ink); text-decoration-color: currentColor; }
+
 /* Phones: two tiles per row */
 @media (max-width: 560px) {
   .masthead { padding: 3.25rem 1rem 2rem; }
@@ -50,6 +57,7 @@ code { font-size: .9em; background: #0000000a; padding: .1em .35em; border-radiu
   .card .art.type span { font-size: .75rem; }
   .card h2 { font-size: .98rem; margin-top: .65rem; }
   .card p { font-size: .8rem; }
+  .card .how { font-size: .78rem; }
 }
 /* Icon tiles: a drawn icon instead of a screenshot */
 .card .art.icon { padding: 10%; }

@@ -10,6 +10,7 @@ vocab.html     Vocab ladders (how they were made)
 ehhs.html      EHHS Chrome Extension
 columbia-extension.html  Columbia extension (Chrome and Firefox)
 csi.html       Columbia Space Initiative
+miel.html      Miel (how it was made)
 img/           Tile screenshots, 800×600
 style.css      Shared styles for every page
 atlas-facts.js Fills in the atlas's current counts on index.html and atlas.html
