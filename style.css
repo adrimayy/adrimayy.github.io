@@ -117,8 +117,8 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 ::selection { background: #78c9b966; }
 
 /* ---------- Home: bento ---------- */
-.bento { max-width: 1120px; margin: 0 auto; padding: 3rem 1.5rem 4rem; display: grid; gap: 14px;
-  grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 150px;
+.bento { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.5rem 1rem; display: grid; gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(124px, calc((100dvh - 1.5rem - 56px - 4.15rem) / 5), 170px);   /* the whole page fits the window */
   grid-template-areas: "hero hero miel miel" "hero hero miel miel" "earth atlas miel miel" "earth atlas ehhs song" "earth csi vocab hi"; }
 .hero { grid-area: hero; } .miel { grid-area: miel; } .earth { grid-area: earth; } .atlas { grid-area: atlas; }
 .ehhs { grid-area: ehhs; } .song { grid-area: song; } .csi { grid-area: csi; } .vocab { grid-area: vocab; } .hi { grid-area: hi; }
@@ -132,8 +132,8 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .t .go { position: absolute; top: .9rem; right: .9rem; z-index: 2; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; box-shadow: 0 2px 8px #0002; transition: background .15s, color .15s; }
 .t .go svg { width: 16px; height: 16px; } .t .go:hover { background: var(--accent); color: #fff; }
 .hero { padding: .4rem .2rem; justify-content: center; border-radius: 0; overflow: visible; }
-.hero .me { width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent); }
-.hero h1 { font: 600 clamp(2.1rem, 4.4vw, 2.75rem)/1.1 var(--display); letter-spacing: -.015em; margin: 1rem 0 0; }
+.hero .me { width: 68px; height: 68px; border-radius: 50%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent); }
+.hero h1 { font: 600 clamp(2.1rem, 4.4vw, 2.75rem)/1.1 var(--display); letter-spacing: -.015em; margin: .75rem 0 0; }
 .hero p { font-size: 1.02rem; margin: .55rem 0 1.1rem; max-width: 31rem; }
 .hero .links { padding: 0; justify-content: flex-start; gap: .45rem; }
 .hero .links a { font-size: .88rem; padding: .42rem .95rem; }
@@ -180,6 +180,6 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
   .t h2 { font-size: 1rem; }
 }
 
-.also { max-width: 1120px; margin: -2.2rem auto 4rem; padding: 0 1.5rem; color: var(--soft); font-size: .9rem; }
+.also { max-width: 1120px; margin: .2rem auto 1.2rem; padding: 0 1.5rem; color: var(--soft); font-size: .9rem; }
 .also a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; } .also a:hover { color: var(--accent); }
-@media (max-width: 900px) { .also { margin-top: -2rem; } }
+@media (max-width: 900px) { .also { margin: .4rem auto 2.5rem; } }
