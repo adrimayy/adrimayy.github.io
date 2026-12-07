@@ -135,3 +135,27 @@ details.notes li { margin-bottom: .45rem; }
 .photos img { display: block; width: 100%; height: auto; border-radius: 14px; background: #eee; cursor: zoom-in; transition: transform .2s ease; }
 @media (hover: hover) { .photos img:hover { transform: translateY(-2px); } }
 @media (max-width: 640px) { .photos { columns: 2; column-gap: 10px; padding: 0 .9rem; } .photos figure { margin-bottom: 10px; } .photos img { border-radius: 10px; } }
+
+/* Photo viewer (Adog Walk / dog walking), after Miel's bread photos */
+.pv { position: fixed; inset: 0; z-index: 20; background: var(--paper); display: flex; flex-direction: column; cursor: zoom-out; }
+.pv[hidden] { display: none; }
+.pv-track { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+.pv-track::-webkit-scrollbar { display: none; }
+.pv-slide { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; scroll-snap-align: center; scroll-snap-stop: always;
+  padding: calc(72px + env(safe-area-inset-top)) 24px calc(64px + env(safe-area-inset-bottom)); }
+.pv-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; box-shadow: 0 10px 34px #0002; cursor: default; touch-action: pan-x pinch-zoom; }
+.pv-close, .pv-arrow { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; transition: border-color .15s, color .15s, opacity .15s; }
+.pv-close { top: max(14px, env(safe-area-inset-top)); right: 16px; width: 44px; height: 44px; }
+.pv-close:hover, .pv-arrow:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.pv-close:focus:not(:focus-visible), .pv-arrow:focus:not(:focus-visible) { outline: none; }
+.pv-count { position: absolute; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); text-align: center; color: var(--soft);
+  font: 500 .8rem var(--display); letter-spacing: .12em; pointer-events: none; }
+.pv-arrow { display: none; }
+@media (hover: hover) and (min-width: 700px) {
+  .pv-arrow { display: flex; top: 50%; margin-top: -26px; width: 52px; height: 52px; }
+  .pv-arrow:disabled { opacity: .3; cursor: default; }
+  .pv-prev { left: 24px; } .pv-next { right: 24px; }
+  .pv-slide { padding-left: 100px; padding-right: 100px; }
+}
+.photos img:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
