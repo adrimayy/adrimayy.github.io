@@ -179,3 +179,6 @@ details.notes li { margin-bottom: .45rem; }
 .step .pics .win { width: min(84vw, 640px); margin: 0; }
 .step .pics .win img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px #0000001a, 0 30px 50px -28px #0008; cursor: zoom-in; }
 @media (max-width: 640px) { .step .pics figure.win { flex-basis: 100%; } }
+
+.step .pics .land { width: min(100%, 600px); margin: 0; } .step .pics .land img { width: 100%; height: auto; display: block; filter: drop-shadow(0 22px 26px #0000002e); }
+@media (max-width: 640px) { .step .pics .land { flex-basis: 100%; } }
