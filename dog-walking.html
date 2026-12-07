@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css?v=2026-12-07a7">
-<link rel="stylesheet" href="showcase.css?v=2026-12-07v10">
+<link rel="stylesheet" href="showcase.css?v=2026-12-07v11">
 </head>
 <body class="showcase" style="--c:#f6ead9">
 <header class="top">
@@ -55,7 +55,26 @@
   <figure data-zoom><img src="img/adog/1759.jpg" data-full="img/adog/1759-big.jpg" width="800" height="600" alt="" loading="lazy"></figure>
   <figure data-zoom><img src="img/adog/2642.jpg" data-full="img/adog/2642-big.jpg" width="600" height="800" alt="" loading="lazy"></figure>
 </div>
+<script>
+/* Lay the photos into columns right away, from each photo's known size, so they never shuffle while loading. */
+(function () {
+  var box = document.currentScript.previousElementSibling, figs = [].slice.call(box.querySelectorAll('figure'));
+  figs.forEach(function (f, i) { f.querySelector('img').dataset.i = i; });
+  function lay() {
+    var n = innerWidth <= 640 ? 2 : 3; if (box.dataset.n == n) return; box.dataset.n = n;
+    var cols = [], h = [];
+    for (var k = 0; k < n; k++) { var c = document.createElement('div'); c.className = 'col'; cols.push(c); h.push(0); }
+    figs.forEach(function (f) {
+      var im = f.querySelector('img'), s = 0;
+      for (var k = 1; k < n; k++) if (h[k] < h[s] - 0.01) s = k;
+      cols[s].appendChild(f); h[s] += im.getAttribute('height') / im.getAttribute('width');
+    });
+    box.replaceChildren.apply(box, cols);
+  }
+  lay(); addEventListener('resize', lay);
+})();
+</script>
 <div class="end"></div>
-<script src="showcase.js?v=2026-12-07v8"></script>
+<script src="showcase.js?v=2026-12-07v9"></script>
 </body>
 </html>

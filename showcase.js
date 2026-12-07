@@ -72,7 +72,7 @@ document.querySelectorAll('.ph .fx[data-at]').forEach((bar) => {
 // the rest, like the bread photos on Miel. Tap outside the photo, the X or Escape to close.
 (() => {
   const box = document.querySelector('.photos'); if (!box) return;
-  const imgs = [...box.querySelectorAll('img')], n = imgs.length;
+  const imgs = [...box.querySelectorAll('img')].sort((a, b) => (a.dataset.i || 0) - (b.dataset.i || 0)), n = imgs.length;   // photo order, not column order
   const X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const A = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const v = document.createElement('div');
