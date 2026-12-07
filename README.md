@@ -4,12 +4,12 @@ My personal site, a grid of colorful project tiles. Plain HTML, one stylesheet a
 
 ```
 index.html     Name, one-line intro, a tile per project with a screenshot of it, contact links
-atlas.html     Where should you live? (how it was made)
-songdeck.html  songdeck (how it was made)
+atlas.html     Where should you live?, told in real screens (img/atlas/)
+songdeck.html  songdeck, told in its real Anki cards (img/songdeck/)
 vocab.html     Vocab ladders (how they were made)
-ehhs.html      EHHS Chrome Extension and its Columbia version (how it was made)
+ehhs.html      EHHS Chrome Extension, told in real screens (img/ehhs/)
 columbia-extension.html  Old address; sends visitors to ehhs.html#columbia
-earth-now.html Earth Now (how it was made)
+earth-now.html Earth Now, told in real renders (img/earth-now/)
 csi.html       Columbia Space Initiative
 miel.html      Miel, told as one order start to finish in real screens (showcase.css, showcase.js, img/miel/)
 img/           Tile screenshots, 800×600

@@ -23,7 +23,7 @@ document.querySelectorAll('.ph[data-start]').forEach((ph) => {
   const touch = matchMedia('(hover: none)').matches;
   let on = null;
   const off = () => { if (on) { on.classList.remove('on'); on = null; } };
-  document.querySelectorAll('.ph').forEach((ph) => {
+  document.querySelectorAll('.ph:not([data-static])').forEach((ph) => {
     ph.tabIndex = 0;
     ph.setAttribute('role', 'button');
     ph.setAttribute('aria-label', (touch ? 'Tap' : 'Click') + ' to scroll this screen');
@@ -44,7 +44,7 @@ document.querySelectorAll('.ph[data-start]').forEach((ph) => {
       const ph = e.target; seen.unobserve(ph);
       ph.classList.add('peek'); setTimeout(() => ph.classList.remove('peek'), 2200);
     }), { threshold: 0.6 });
-    document.querySelectorAll('.ph').forEach((ph) => seen.observe(ph));
+    document.querySelectorAll('.ph:not([data-static])').forEach((ph) => seen.observe(ph));
   }
   document.addEventListener('pointerdown', (e) => { if (on && !on.contains(e.target)) off(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') off(); });

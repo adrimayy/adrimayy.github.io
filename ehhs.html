@@ -4,45 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EHHS Chrome Extension — Adriano Rangel-Guzman</title>
-<meta name="description" content="How I built the EHHS Chrome Extension: school links and a period timer for East Hampton High School, later rebuilt around my Columbia class schedule.">
+<meta name="description" content="How I built the EHHS Chrome Extension, shown in real screens: the popup, the bell timer, the editor and snow days.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css?v=2026-12-06d">
+<link rel="stylesheet" href="showcase.css?v=2026-12-07a">
 </head>
-<body style="--c:#e3ebfa">
-<p><a href="./">← All projects</a></p>
-
-<h1>EHHS Chrome Extension</h1>
-<p>A Chrome extension for East Hampton High School students: a home screen of school links in the toolbar, plus a timer on the icon that shows how many minutes are left in the period. I built it in high school with Urban Reininger as part of the school's Coding and Computer Science curriculum, and I still maintain it. In college I rebuilt it around my own Columbia class schedule.</p>
-<p><a href="https://chromewebstore.google.com/detail/blcpgphidnljbfgncoaafbjhokeanaic">Open it</a> · <a href="https://github.com/adrimayy/EHHS-Chrome-Extension">Code</a></p>
-
-<h2>Why</h2>
-<p>Students juggled the grade portal, Classroom, guidance forms and a dozen study sites through bookmarks and searches. Having them one click away, with the period's time left always visible, saves that hunting all day.</p>
-
-<h2>How it works</h2>
-<ul>
-  <li><b>A home screen you arrange.</b> The popup is a grid of links that students rearrange like an iPhone home screen: hold to jiggle, drag to move, tap − to remove. An App Library holds the rest of the 117 links, with search, subject filters and custom links with uploaded icons.</li>
-  <li><b>A period timer that follows the bells.</b> The icon counts down the period and passing time from the school's bell schedules, including homeroom days, delays and early dismissal. It follows the district calendar, so it only runs on days students are in school.</li>
-  <li><b>Snow days without a release.</b> A teacher posts a delay or closing in one JSON file on GitHub, and every student's timer switches to the right bells within about 15 minutes. A new version through the Web Store would take hours or days.</li>
-  <li><b>Updates that respect what students chose.</b> When the link list changes, new links reach everyone's App Library and dead ones leave it, without undoing anyone's own arrangement or renamed links.</li>
-  <li><b>Links worth having.</b> I went through every link, removed dead and duplicate ones, and added things students need but don't search for, such as the counseling office's forms and local support services.</li>
-</ul>
-
-<h2>What I learned</h2>
-<ul>
-  <li><b>The browser decides when your code runs.</b> Chrome wakes an extension on its own schedule, so the badge counts 30 seconds ahead (<i>4m</i> means at most four minutes left). It sets exact alarms during school hours and none at night or over breaks. An earlier version woke every minute all year.</li>
-  <li><b>Make it maintainable by someone else.</b> Links, bells and the calendar live in plain data files, and an <code>npm run check</code> script catches typos, missing logos and calendar mistakes, so a teacher can update it without reading the code.</li>
-  <li><b>Plan for the years after you leave.</b> The calendar came from the district's adopted calendars, and future school years are estimated from rules that held in every past one, so the timer doesn't stop working in September.</li>
-  <li><b>Smaller is better.</b> I cut the package from 8.7 MB to 1.6 MB and dropped a permission it didn't need.</li>
-</ul>
-
-<h2 id="columbia">The Columbia version</h2>
-<p>A college week has no bell schedule: every day is different, with long gaps between classes in different buildings. So I rebuilt the extension for myself. It keeps only the links I open often; anything I'd open once a semester stays a bookmark.</p>
-<ul>
-  <li><b>Now / Next.</b> The popup opens with the class I'm in or the one coming up: its room, the time left, and that class's own links.</li>
-  <li><b>A timer on the icon.</b> It counts down the class I'm in and the hour before the next one, and stays quiet on weekends and breaks.</li>
-  <li><b>One file per semester.</b> Classes, rooms and the term's dates live in one data file, so a new semester means editing that file and nothing else.</li>
-  <li><b>Chrome and Firefox from one folder.</b> Chrome runs an extension's background code as a service worker and Firefox runs it as an event page. Listing both in the manifest lets the same folder pass Mozilla's validator and run in Chrome.</li>
-</ul>
-<p>Most of the rebuild was deciding what to keep. The home screen, editing page and link syncing carried over as they were. The bell schedules, snow-day posting and 117-link catalog came out.</p>
+<body class="showcase" style="--c:#e3ebfa">
+<header class="top">
+  <a class="back" href="./">← All projects</a>
+  <img class="badge" src="img/ehhs/icon.png?v=2026-12-07a" alt="">
+  <h1>EHHS Chrome Extension</h1>
+  <p>School links and a period timer for East Hampton High School.</p>
+  <div class="btns"><a class="solid" href="https://chromewebstore.google.com/detail/blcpgphidnljbfgncoaafbjhokeanaic">Open</a><a href="https://github.com/adrimayy/EHHS-Chrome-Extension-v0.5.7">Code</a></div>
+  <div class="chips"><span><img src="img/logos/html.svg" alt="" width="32" height="32">HTML</span><span><img src="img/logos/css.svg" alt="" width="32" height="32">CSS</span><span><img src="img/logos/javascript.png" alt="" width="32" height="32">JavaScript</span><span><img src="img/logos/chrome.svg" alt="" width="32" height="32">Chrome</span><span><img src="img/logos/nodejs.svg" alt="" width="32" height="32">Node.js</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2088FF" d="M10.984 13.836a.5.5 0 0 1-.353-.146l-.745-.743a.5.5 0 1 1 .706-.708l.392.391 1.181-1.18a.5.5 0 0 1 .708.707l-1.535 1.533a.504.504 0 0 1-.354.146zm9.353-.147l1.534-1.532a.5.5 0 0 0-.707-.707l-1.181 1.18-.392-.391a.5.5 0 1 0-.706.708l.746.743a.497.497 0 0 0 .706-.001zM4.527 7.452l2.557-1.585A1 1 0 0 0 7.09 4.17L4.533 2.56A1 1 0 0 0 3 3.406v3.196a1.001 1.001 0 0 0 1.527.85zm2.03-2.436L4 6.602V3.406l2.557 1.61zM24 12.5c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3h-2.08a3.503 3.503 0 0 1-3.46 3 3.502 3.502 0 0 1-3.46-3h-.558c-.972 0-1.85-.399-2.482-1.042V17c0 1.654 1.346 3 3 3h.04c.244-1.693 1.7-3 3.46-3 1.93 0 3.5 1.57 3.5 3.5S13.43 24 11.5 24a3.502 3.502 0 0 1-3.46-3H8c-2.206 0-4-1.794-4-4V9.899A5.008 5.008 0 0 1 0 5c0-2.757 2.243-5 5-5s5 2.243 5 5a5.005 5.005 0 0 1-4.952 4.998A2.482 2.482 0 0 0 7.482 12h.558c.244-1.693 1.7-3 3.46-3a3.502 3.502 0 0 1 3.46 3h2.08a3.503 3.503 0 0 1 3.46-3c1.93 0 3.5 1.57 3.5 3.5zm-15 8c0 1.378 1.122 2.5 2.5 2.5s2.5-1.122 2.5-2.5-1.122-2.5-2.5-2.5S9 19.122 9 20.5zM5 9c2.206 0 4-1.794 4-4S7.206 1 5 1 1 2.794 1 5s1.794 4 4 4zm9 3.5c0-1.378-1.122-2.5-2.5-2.5S9 11.122 9 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm9 0c0-1.378-1.122-2.5-2.5-2.5S18 11.122 18 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm-13 8a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm12 0c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3.002c-.007.001-.013.005-.021.005l-.506.017h-.017a.5.5 0 0 1-.016-.999l.506-.017c.018-.002.035.006.052.007A3.503 3.503 0 0 1 20.5 17c1.93 0 3.5 1.57 3.5 3.5zm-1 0c0-1.378-1.122-2.5-2.5-2.5S18 19.122 18 20.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5z"/></svg>GitHub Actions</span></div>
+</header>
+<div class="stats"><div><b>117</b><span>school links</span></div><div><b>15 min</b><span>for a snow day to reach everyone</span></div><div><b>1.6 MB</b><span>package</span></div><div><b>9</b><span>bell schedules</span></div></div>
+<div class="story">
+<div class="step"><div class="num">1</div><div><h3>Open the popup <small>school links, one click away</small></h3></div><div class="pics"><figure class="popup" data-zoom><div class="tb"><img src="img/ehhs/icon.png?v=2026-12-07a" alt=""><b>29m</b></div><img class="pp" src="img/ehhs/popup.png?v=2026-12-07a" alt="The popup: a grid of school links, with 29 minutes left in the period" loading="lazy"></figure></div></div>
+<div class="step"><div class="num">2</div><div><h3>Watch the bell <small>time left, always on the icon</small></h3></div><div class="pics"><figure data-zoom><div class="browser2"><div class="bar"><i></i><i></i><i></i><span>EHHS Chrome Extension  ·  schedule</span></div><img src="img/ehhs/clock.jpg?v=2026-12-07a" alt="Today&#x27;s bells with the current period highlighted and 29 minutes left" loading="lazy"></div></figure></div></div>
+<div class="step"><div class="num">3</div><div><h3>Make it yours <small>drag, hide, add your own</small></h3></div><div class="pics"><figure data-zoom><div class="browser2"><div class="bar"><i></i><i></i><i></i><span>EHHS Chrome Extension  ·  settings</span></div><img src="img/ehhs/options.jpg?v=2026-12-07a" alt="The editor: settings, the home screen you arrange, and the App Library of 105 more links" loading="lazy"></div></figure></div></div>
+<div class="step"><div class="num">4</div><div><h3>Snow day? One line <small>every student&#x27;s timer switches</small></h3></div><div class="pics"><figure class="code"><div class="cn">announcements.json</div><pre>{
+  "days": [
+    <b>{ "date": "2026-12-08",
+      "schedule": "delay2",
+      "message": "Snow" }</b>
+  ]
+}</pre></figure><figure class="popup" data-zoom><div class="tb"><img src="img/ehhs/icon.png?v=2026-12-07a" alt=""><b>58s</b></div><img class="pp" src="img/ehhs/popup-snow.png?v=2026-12-07a" alt="The popup on a snow day: Today: 2-hour delay" loading="lazy"></figure></div></div>
+</div>
+<details class="notes"><summary>What I learned</summary><ul><li>Chrome wakes an extension on its own schedule, so the badge counts 30 seconds ahead and sleeps at night and over breaks.</li><li>Links, bells and the calendar live in plain data files, and a check script catches typos, so a teacher can update it without reading the code.</li><li>Future school years are estimated from rules that held in every past one, so the timer keeps working after I graduate.</li><li>I cut the package from 8.7 MB to 1.6 MB and dropped a permission it didn't need.</li><li>In college I rebuilt it around my Columbia schedule: a college week has no bells, so it shows Now and Next instead.</li></ul></details>
+<div class="end"></div>
+<script src="showcase.js?v=2026-12-07a"></script>
 </body>
 </html>
