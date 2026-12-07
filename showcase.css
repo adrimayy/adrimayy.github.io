@@ -26,6 +26,10 @@ body.showcase img { display: block; max-width: 100%; height: auto; }
 .stats div { text-align: center; }
 .stats b { display: block; font: 600 1.6rem/1 var(--display); }
 .stats span { font-size: .78rem; color: var(--soft); }
+.hard { max-width: 40rem; margin: 2.25rem auto 0; padding: 1.1rem 1.35rem; border-radius: 18px; background: #ffffffb3; box-shadow: 0 0 0 1px #0000000d; }
+.hard span { display: block; font: 600 .72rem var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--accent, #0f7a6c); margin-bottom: .35rem; }
+.hard p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink, #1b1b1f); }
+@media (max-width: 640px) { .hard { margin: 1.75rem 1rem 0; } }
 
 
 figure { margin: 0; }
