@@ -8,7 +8,9 @@ body.showcase img { display: block; max-width: 100%; height: auto; }
 .top .badge { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto .8rem; box-shadow: 0 8px 20px -10px #0006; }
 .top h1 { font: 600 clamp(2rem, 6vw, 2.8rem)/1.05 var(--display); margin: 0; letter-spacing: -.015em; }
 .top p { margin: .45rem auto 0; color: var(--soft); max-width: 30rem; }
-.top h1.logo { margin: -.4rem 0 -.6rem; line-height: 0; } .top h1.logo img { display: inline-block; width: auto; height: clamp(96px, 16vw, 130px); }
+.top h1.logo { margin: -.4rem 0 1.1rem; line-height: 0; display: flex; flex-direction: column; align-items: center; }
+.top h1.logo img { display: block; width: auto; height: clamp(96px, 16vw, 130px); }
+.top h1.logo span { font: 600 12.5px/1 Mulish, system-ui, sans-serif; letter-spacing: .42em; margin: 4px -.42em 0 0; text-transform: uppercase; color: #1d6b73; }   /* as on mielhamptons.com */
 .top .badge.sq { border-radius: 20px; background: #fff; padding: 8px; object-fit: contain; }
 .top.dark { background: #000; color: #fff; } .top.dark .btns a:not(.solid), .top.dark .chips span { color: var(--ink); } .top.dark .chips span { background: #fff; } .top.dark p, .top.dark .back { color: #ffffffb0; } .top.dark .back:hover { color: #fff; } .top.dark .badge { box-shadow: 0 0 40px -6px #7fb4ff55; }
 .btns { display: flex; gap: .45rem; justify-content: center; flex-wrap: wrap; margin-top: 1.1rem; }
