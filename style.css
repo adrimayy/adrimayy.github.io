@@ -109,3 +109,4 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .mail-remember input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .copy-note { display: inline-block; margin-left: .5rem; padding: .15rem .7rem; border-radius: 999px; background: var(--c); font-size: .85rem; }
 .copy-note.own-line { display: table; margin: -3.5rem auto 4rem; }
+.mail-ico:has(img) { background: #fff; border: 1px solid var(--line); }
