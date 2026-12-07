@@ -60,6 +60,8 @@ details.notes li { margin-bottom: .45rem; }
 .ph .sbar { top: 90.008%; }
 .ph .mtop { top: 6.484%; }
 .ph .mbar { top: 90.389%; }
+/* a page's own fixed bar (like "Add to order"), sitting just above Safari's buttons */
+.ph .fx { top: auto; bottom: 9.4%; }
 .scrollhint { text-align: center; font: 500 .85rem var(--display); color: var(--soft); margin: 1.4rem 0 0; }
 
 /* The story: numbered steps, each with the real screens */
