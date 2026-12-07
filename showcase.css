@@ -14,7 +14,8 @@ body.showcase img { display: block; max-width: 100%; height: auto; }
 
 /* Stack + numbers: small pills, no sentences */
 .chips { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; margin: 1rem auto 0; max-width: 40rem; }
-.chips span { font: 500 .78rem var(--display); padding: .22rem .65rem; border-radius: 999px; background: #ffffffb3; color: var(--soft); border: 1px solid #0000000d; }
+.chips svg { width: .95rem; height: .95rem; flex: none; }
+.chips span { display: inline-flex; align-items: center; gap: .35rem; font: 500 .78rem var(--display); padding: .22rem .65rem .22rem .5rem; border-radius: 999px; background: #ffffffb3; color: var(--soft); border: 1px solid #0000000d; }
 .stats { display: flex; justify-content: center; gap: clamp(1.25rem, 5vw, 3rem); flex-wrap: wrap; margin: 2rem auto 0; }
 .stats div { text-align: center; }
 .stats b { display: block; font: 600 1.6rem/1 var(--display); }
