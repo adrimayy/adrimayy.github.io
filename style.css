@@ -141,7 +141,8 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .miel h2 { font-size: 1.7rem; margin-top: .7rem; } .miel p { max-width: 14rem; }
 .miel .stats { margin: 1.3rem 0 0; display: flex; flex-direction: column; gap: .65rem; }
 .miel .stats dt { font: 600 1.5rem/1 var(--display); } .miel .stats dd { margin: .15rem 0 0; font-size: .8rem; color: var(--soft); }
-.miel .phone { position: absolute; right: 1.4rem; top: 2.4rem; width: 44%; height: calc(100% + 40px); object-fit: cover; object-position: top; border-radius: 30px; border: 7px solid #1b1b1f; box-shadow: 0 24px 44px -22px #0007; }
+.miel { container-type: size; }
+.miel .phone { position: absolute; right: 1.2rem; top: 1.6rem; width: min(46cqw, 52cqh); height: auto; filter: drop-shadow(0 22px 26px #0003); }   /* the real phone, never stretched: sized by the tile, cropped at the bottom */
 .tag { align-self: flex-start; font: 500 .72rem var(--display); color: var(--accent); background: var(--accent-tint); padding: .15rem .6rem; border-radius: 999px; }
 .earth { background: #000; color: #fff; padding: 0; }
 .earth > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -170,7 +171,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 @media (max-width: 520px) {
   .bento { grid-auto-rows: 118px; grid-template-areas: "hero hero" "hero hero" "hero hero" "miel miel" "miel miel" "miel miel" "earth atlas" "earth atlas" "ehhs song" "csi vocab" "hi hi"; }
   .miel { padding: 1.2rem; } .miel h2 { font-size: 1.45rem; } .miel p { max-width: 50%; font-size: .82rem; } .miel .stats { gap: .45rem; } .miel .stats dt { font-size: 1.2rem; }
-  .miel .phone { width: 42%; right: 1rem; top: 1.4rem; border-width: 5px; border-radius: 22px; }
+  .miel .phone { right: .9rem; top: 1.1rem; }
   .atlas .shot { display: none; } .atlas p { font-size: .8rem; } .earth p { display: none; }
   .t h2 { font-size: 1rem; }
 }
