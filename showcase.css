@@ -62,6 +62,9 @@ details.notes li { margin-bottom: .45rem; }
 .ph .mbar { top: 90.389%; }
 /* a page's own fixed bar (like "Add to order"), sitting just above Safari's buttons */
 .ph .fx { top: auto; bottom: 9.4%; }
+/* the home page's order bar slides up once the breads come into view, as on the real site */
+.ph .fx.tuck { transform: translateY(40%); opacity: 0; transition: transform .3s ease, opacity .3s ease; }
+.ph .fx.tuck.up { transform: none; opacity: 1; }
 .scrollhint { text-align: center; font: 500 .85rem var(--display); color: var(--soft); margin: 1.4rem 0 0; }
 
 /* The story: numbered steps, each with the real screens */
