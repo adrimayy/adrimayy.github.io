@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css"><style>
+.wrap{max-width:1000px;margin:0 auto;padding:5rem 1.5rem 4rem}
+.intro{font:500 clamp(1.6rem,3.6vw,2.4rem)/1.25 var(--display);max-width:48rem;margin:0 0 3.5rem}
+.intro em{font-style:normal;color:var(--accent)}.intro img{display:inline-block;width:1.35em;height:1.35em;border-radius:50%;vertical-align:-.3em;margin-right:.15em}
+.list a{display:grid;grid-template-columns:1fr 1.4fr auto;gap:1.5rem;align-items:baseline;padding:1.15rem 0;border-top:1px solid var(--line);position:relative}
+.list a:last-child{border-bottom:1px solid var(--line)}
+.list b{font:600 1.5rem var(--display)}.list span{color:var(--soft)}.list i{font-style:normal;font:500 .8rem var(--display);color:var(--soft)}
+.list a.hot b{color:var(--accent)}
+.list a.hot .peek{opacity:1}
+.peek{position:absolute;right:7rem;top:50%;transform:translate(0,-50%) rotate(-3deg);width:200px;height:300px;object-fit:cover;object-position:top;border:5px solid #1b1b1f;border-radius:12px;box-shadow:0 18px 40px -14px #0006;opacity:0;pointer-events:none;z-index:2}
+.foot{margin-top:3rem;display:flex;gap:1.4rem;font:500 1rem var(--display)}.foot a{border-bottom:2px solid var(--tint)}
+@media(max-width:700px){.list a{grid-template-columns:1fr;gap:.2rem}.list i{display:none}.peek{display:none}}
+</style></head><body><div class="wrap">
+<p class="intro"><img src="../img/me.jpg">I'm Adriano Rangel, a CS student at Columbia. I build <em>small, real things</em>: a bakery's whole ordering system, the Earth as it looks right now, a map of where you should live.</p>
+<div class="list">
+<a class="hot"><b>Miel</b><span>Ordering and delivery for my mom's sourdough</span><i>Live business</i><img class="peek" src="../img/miel/scr-home.jpg" style="width:150px"></a>
+<a><b>Earth Now</b><span>The Earth from space, this hour</span><i>WebGL</i></a>
+<a><b>Where should you live?</b><span>174 countries and 744 cities, scored on you</span><i>Data</i></a>
+<a><b>EHHS Extension</b><span>School links and a period timer</span><i>Chrome</i></a>
+<a><b>songdeck</b><span>Name songs from their intros</span><i>Python</i></a>
+<a><b>Vocab ladders</b><span>Leveled English and Spanish decks</span><i>Anki</i></a>
+<a><b>Columbia Space Initiative</b><span>Outreach co-director</span><i>Leadership</i></a>
+</div>
+<div class="foot"><a>Email</a><a>Résumé</a><a>GitHub</a><a>LinkedIn</a></div>
+</div></body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css"><style>
+.wrap{max-width:1120px;margin:0 auto;padding:3rem 1.5rem 4rem}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:150px;gap:14px}
+.t{border-radius:22px;overflow:hidden;position:relative;background:#fff;border:1px solid var(--line);padding:1.1rem 1.2rem;display:flex;flex-direction:column}
+.t h3{font-size:1.15rem}.t p{margin:.2rem 0 0;color:var(--soft);font-size:.88rem;line-height:1.4}
+.hero{grid-column:span 2;grid-row:span 2;background:var(--paper);border:0;padding:.4rem .2rem;justify-content:center}
+.hero h1{font-size:2.6rem;margin-top:.9rem}.hero p{font-size:1.05rem;color:var(--soft);margin:.5rem 0 1.1rem;max-width:30rem}
+.hero .row{display:flex;gap:.45rem;flex-wrap:wrap}
+.miel{grid-column:span 2;grid-row:span 3;background:#f5ead8;border:0;padding:1.4rem}
+.miel .ph{position:absolute;right:1.2rem;bottom:-30px;width:46%;height:86%;object-fit:cover;object-position:top;border-radius:26px;border:6px solid #1b1b1f;box-shadow:0 20px 40px -20px #0006}
+.miel .stats{display:flex;flex-direction:column;gap:.5rem;margin-top:1.2rem}.miel .stats b{font:600 1.5rem var(--display);display:block;line-height:1}.miel .stats span{font-size:.8rem;color:var(--soft)}
+.earth{grid-row:span 3;background:#000;color:#fff;border:0;padding:0}.earth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.earth .cap{position:relative;margin-top:auto;padding:1rem 1.1rem;background:linear-gradient(transparent,#000c)}.earth p{color:#ddd}
+.atlas{grid-row:span 2;background:#e4f0ec;border:0}.atlas img{position:absolute;left:1rem;right:-2rem;bottom:-1rem;border-radius:12px;box-shadow:0 10px 30px -12px #0004}
+.ehhs{background:#e3ebfa;border:0}.song{background:#fbe4ec;border:0}.csi{background:#e9e4f5;border:0}.vocab{background:#e2f3e9;border:0}
+.small{flex-direction:row;align-items:center;gap:.9rem}.small img{width:64px;height:64px;object-fit:cover;border-radius:14px;flex:none}
+.go{position:absolute;top:1rem;right:1rem;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.9rem;box-shadow:0 2px 6px #0002}
+.earth .go{background:#ffffff22;color:#fff}
+@media(max-width:700px){.bento{grid-template-columns:1fr 1fr;grid-auto-rows:120px}.hero,.miel{grid-column:span 2}.hero{grid-row:span 3}.earth,.atlas{grid-column:span 1}}
+</style></head><body><div class="wrap"><div class="bento">
+<div class="t hero"><img class="me" src="../img/me.jpg"><h1>Adriano Rangel</h1><p>CS at Columbia, class of 2029. I build software people actually use: a bakery's whole ordering business, a live globe of the Earth, a school's Chrome extension.</p>
+<div class="row"><a class="pill solid">Résumé</a><a class="pill">Email</a><a class="pill">GitHub</a><a class="pill">LinkedIn</a></div></div>
+<a class="t miel"><span class="tag" style="align-self:flex-start">Live business</span><h3 style="font-size:1.6rem;margin-top:.7rem">Miel</h3><p style="max-width:15rem">Ordering, payments and delivery for my mom's sourdough.</p>
+<div class="stats"><div><b>$0</b><span>server cost</span></div><div><b>50</b><span>checkout tests</span></div><div><b>EN · ES</b><span>everywhere</span></div></div><img class="ph" src="../img/miel/scr-home.jpg"><span class="go">↗</span></a>
+<a class="t earth"><img src="../img/earth-now/sf-1.jpg"><div class="cap"><h3>Earth Now</h3><p>The Earth from space, right now, down to the street.</p></div><span class="go">↗</span></a>
+<a class="t atlas"><h3>Where should you live?</h3><p>174 countries, 744 cities, scored on you.</p><img src="../img/atlas/desk.jpg"><span class="go">↗</span></a>
+<a class="t small ehhs"><img src="../img/ehhs/icon.png" style="object-fit:contain;background:#fff;padding:6px"><div><h3>EHHS Extension</h3><p>On the Chrome Web Store</p></div></a>
+<a class="t small song"><div style="width:64px;height:64px;border-radius:14px;background:#fff;display:grid;place-items:center;font:600 .95rem var(--display);color:#b3305f;flex:none">10 s</div><div><h3>songdeck</h3><p>Name songs from their intros</p></div></a>
+<a class="t small csi"><img src="../img/csi-outreach.png" style="object-fit:contain"><div><h3>CSI Outreach</h3><p>Co-director, space for kids</p></div></a>
+<a class="t small vocab"><div style="width:64px;height:64px;border-radius:14px;background:#fff;display:grid;place-items:center;font:600 1rem var(--display);color:#24784b;flex:none">EN·ES</div><div><h3>Vocab ladders</h3><p>Leveled Anki decks</p></div></a>
+</div></div></body></html>

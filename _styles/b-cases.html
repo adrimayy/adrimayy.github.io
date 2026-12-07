@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css"><style>
+.top{max-width:1000px;margin:0 auto;padding:4rem 1.5rem 2.5rem;display:flex;gap:1.4rem;align-items:center}
+.top h1{font-size:2.3rem}.top p{margin:.3rem 0 .9rem;color:var(--soft);max-width:36rem}.top .row{display:flex;gap:.45rem;flex-wrap:wrap}
+.case{max-width:1000px;margin:0 auto 1.5rem;padding:0 1.5rem}
+.c{display:grid;grid-template-columns:1.1fr 1fr;gap:2.5rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:26px;padding:2.2rem;overflow:hidden}
+.c.flip .art{order:2}
+.art{border-radius:18px;height:300px;display:flex;align-items:flex-end;justify-content:center;gap:12px;overflow:hidden;padding:24px 20px 0}
+.art img{width:150px;height:260px;object-fit:cover;object-position:top;border-radius:20px 20px 0 0;border:5px solid #1b1b1f;border-bottom:0;box-shadow:0 10px 30px -10px #0005}
+.art.wide img{width:100%;height:auto;border:0;border-radius:12px 12px 0 0}
+.c h2{font-size:1.8rem;margin:.6rem 0 .4rem}.c p{color:var(--soft);margin:0 0 1.2rem}
+.st{display:flex;gap:1.6rem;margin-bottom:1.3rem}.st b{font:600 1.35rem var(--display);display:block;line-height:1.1}.st span{font-size:.78rem;color:var(--soft)}
+.row{display:flex;gap:.45rem}
+.more{max-width:1000px;margin:2.5rem auto 4rem;padding:0 1.5rem}.more h3{font-size:1rem;color:var(--soft);margin-bottom:.8rem}
+.ml{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.ml a{background:#fff;border:1px solid var(--line);border-radius:16px;padding:1rem}.ml b{font:600 1rem var(--display);display:block}.ml span{font-size:.82rem;color:var(--soft)}
+@media(max-width:700px){.top{flex-direction:column;text-align:center}.top .row{justify-content:center}.c{grid-template-columns:1fr;padding:1.2rem;gap:1.2rem}.c.flip .art{order:0}.art{height:220px}.ml{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header class="top"><img class="me" src="../img/me.jpg" style="width:96px;height:96px"><div><h1>Adriano Rangel</h1><p>Software engineer in training: CS at Columbia, class of 2029. Three things I built that real people use, and how.</p><div class="row"><a class="pill solid">Résumé</a><a class="pill">Email</a><a class="pill">GitHub</a><a class="pill">LinkedIn</a></div></div></header>
+<section class="case"><div class="c"><div class="art" style="background:#f5ead8"><img src="../img/miel/scr-home.jpg"><img src="../img/miel/scr-order.jpg" style="margin-bottom:-30px"></div>
+<div><span class="tag">Live business · 2026</span><h2>Miel</h2><p>The whole ordering business for my mom's sourdough: storefront, Stripe payments, emails and her delivery workflow.</p>
+<div class="st"><div><b>$0</b><span>server cost</span></div><div><b>2,400</b><span>lines of back end</span></div><div><b>50</b><span>checkout tests</span></div></div>
+<div class="row"><a class="pill solid">Read the case study</a><a class="pill">mielhamptons.com ↗</a></div></div></div></section>
+<section class="case"><div class="c flip"><div class="art" style="background:#000"><img src="../img/earth-now/sf-1.jpg"><img src="../img/earth-now/sf-9.jpg" style="margin-bottom:-30px"></div>
+<div><span class="tag">WebGL · 2026</span><h2>Earth Now</h2><p>The Earth exactly as it looks from space this hour, with real clouds, zooming down to 10 m a pixel.</p>
+<div class="st"><div><b>1</b><span>HTML file</span></div><div><b>hourly</b><span>real clouds</span></div><div><b>1.7 s</b><span>to first view</span></div></div>
+<div class="row"><a class="pill solid">Read the case study</a><a class="pill">Open ↗</a></div></div></div></section>
+<section class="case"><div class="c"><div class="art wide" style="background:#e4f0ec"><img src="../img/atlas/desk.jpg"></div>
+<div><span class="tag">Data · 2026</span><h2>Where should you live?</h2><p>A quiz and a world map that score every country and city on what you care about, with honest error bars.</p>
+<div class="st"><div><b>174</b><span>countries</span></div><div><b>744</b><span>cities</span></div><div><b>120×</b><span>re-scored for ranges</span></div></div>
+<div class="row"><a class="pill solid">Read the case study</a><a class="pill">Open ↗</a></div></div></div></section>
+<section class="more"><h3>More</h3><div class="ml"><a><b>EHHS Extension</b><span>Chrome Web Store</span></a><a><b>songdeck</b><span>Songs from their intros</span></a><a><b>Vocab ladders</b><span>Leveled Anki decks</span></a><a><b>CSI Outreach</b><span>Co-director</span></a></div></section>
+</body></html>
