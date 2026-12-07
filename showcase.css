@@ -1,0 +1,79 @@
+/* Project pages told as a story of real screens (miel.html). Loaded after style.css; uses its colours and fonts. */
+:root { --accent: #1d6b73; }
+body.showcase { padding-bottom: 0; }
+body.showcase img { display: block; max-width: 100%; height: auto; }
+/* Top band: back link, name, one line, buttons */
+.top { background: var(--c); padding: 1.1rem 1.25rem 2.25rem; text-align: center; }
+.top .back { display: block; text-align: left; max-width: 1100px; margin: 0 auto 1.5rem; font: 500 .9rem var(--display); text-decoration: none; color: var(--soft); }
+.top .badge { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto .8rem; box-shadow: 0 8px 20px -10px #0006; }
+.top h1 { font: 600 clamp(2rem, 6vw, 2.8rem)/1.05 var(--display); margin: 0; letter-spacing: -.015em; }
+.top p { margin: .45rem auto 0; color: var(--soft); max-width: 30rem; }
+.btns { display: flex; gap: .45rem; justify-content: center; flex-wrap: wrap; margin-top: 1.1rem; }
+.btns a { font: 500 .9rem var(--display); text-decoration: none; padding: .45rem 1.05rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
+.btns a.solid { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* Stack + numbers: small pills, no sentences */
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; margin: 1rem auto 0; max-width: 40rem; }
+.chips span { font: 500 .78rem var(--display); padding: .22rem .65rem; border-radius: 999px; background: #ffffffb3; color: var(--soft); border: 1px solid #0000000d; }
+.stats { display: flex; justify-content: center; gap: clamp(1.25rem, 5vw, 3rem); flex-wrap: wrap; margin: 2rem auto 0; }
+.stats div { text-align: center; }
+.stats b { display: block; font: 600 1.6rem/1 var(--display); }
+.stats span { font-size: .78rem; color: var(--soft); }
+
+
+figure { margin: 0; }
+figcaption { font: 500 .85rem/1.3 var(--display); color: var(--soft); text-align: center; margin-top: .7rem; }
+[data-zoom] { cursor: zoom-in; }
+/* Notes: tucked away, one line each */
+details.notes { max-width: 40rem; margin: 3.5rem auto 0; padding: 0 1.25rem; }
+details.notes summary { font: 600 1rem var(--display); cursor: pointer; text-align: center; list-style: none; color: var(--soft); }
+details.notes summary::-webkit-details-marker { display: none; }
+details.notes summary::after { content: " +"; }
+details.notes[open] summary::after { content: " –"; }
+details.notes ul { margin: 1rem 0 0; padding-left: 1.1rem; color: var(--soft); font-size: .93rem; }
+details.notes li { margin-bottom: .45rem; }
+.end { height: 5rem; }
+
+/* Lightbox */
+.lb { position: fixed; inset: 0; background: #000d; display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 9; cursor: zoom-out; overflow: auto; }
+.lb.on { display: flex; }
+.lb img { max-height: 100%; max-width: 100%; border-radius: 10px; }
+
+/* Browser with an address bar */
+.browser2 { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px #0000001a, 0 30px 50px -28px #0008; }
+.browser2 .bar { height: 38px; background: #ececef; display: flex; align-items: center; gap: 7px; padding: 0 12px; border-bottom: 1px solid #0000001a; }
+.browser2 .bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; flex: none; } .browser2 .bar i:nth-child(2) { background: #febc2e; } .browser2 .bar i:nth-child(3) { background: #28c840; }
+.browser2 .bar span { flex: 1; max-width: 420px; margin: 0 auto; height: 24px; border-radius: 7px; background: #fff; display: flex; align-items: center; justify-content: center; gap: 6px; font: 500 12.5px -apple-system, system-ui, sans-serif; color: #333; }
+.browser2 .bar span svg { height: 11px; }
+
+/* ---------- Scrolling iPhone: real iPhone 17 Pro frame over a screen you can scroll ---------- */
+.ph { position: relative; aspect-ratio: 1406 / 2822; filter: drop-shadow(0 22px 26px #0000002e); }
+.ph > .bz { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.ph .sc { position: absolute; left: 7.1124%; top: 3.5436%; width: 85.775%; height: 92.913%; border-radius: 14% / 6.5%; overflow: hidden; background: var(--sbg, #f5efe4); z-index: 1; }
+.ph .sc .in { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ph .sc .in::-webkit-scrollbar { display: none; }
+.ph .sc .in img { display: block; width: 100%; height: auto; border-radius: 0; }
+.ph.ph-safari .sc .in { padding: 15.42% 0 21.7%; }
+.ph .ov { position: absolute; left: 0; width: 100%; height: auto; pointer-events: none; z-index: 2; border-radius: 0; }
+.ph .st { top: 0; }
+.ph .sbar { top: 90.008%; }
+.ph .mtop { top: 6.484%; }
+.ph .mbar { top: 90.389%; }
+.scrollhint { text-align: center; font: 500 .85rem var(--display); color: var(--soft); margin: 1.4rem 0 0; }
+
+/* The story: numbered steps, each with the real screens */
+.story { max-width: 1100px; margin: 3rem auto 0; padding: 0 1.25rem; }
+.step { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 0 1rem; position: relative; padding-bottom: 3rem; }
+.step::before { content: ""; position: absolute; left: 1.55rem; top: 3.2rem; bottom: .3rem; width: 2px; background: var(--line); }
+.step:last-child::before { display: none; }
+.num { width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--c); display: grid; place-items: center; font: 600 1.2rem var(--display); }
+.step.b .num { background: #e3f0f1; color: var(--accent); }
+.step h3 { font: 600 1.25rem/1.2 var(--display); margin: .2rem 0 .1rem; }
+.step h3 small { font: 500 .8rem var(--display); color: var(--soft); margin-left: .35rem; }
+.step .who { font: 600 .68rem var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+.step .pics { grid-column: 2; display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; align-items: flex-start; }
+.step .pics .dev { width: min(44vw, 270px); }
+.step .pics .mail { width: min(84vw, 380px); }
+.step .pics .browser2 { width: min(84vw, 620px); }
+.step .pics { align-items: flex-end; }
+@media (max-width: 640px) { .step::before { display: none; } .step .pics { grid-column: 1 / -1; } .step .pics figure { flex: 0 0 calc(50% - .5rem); } .step .pics .dev { width: 100%; } .step .pics figure:has(.browser2), .step .pics figure:has(img[src*=bread]) { flex-basis: 100%; } .step .pics img[src*=bread] { width: 100% !important; } }

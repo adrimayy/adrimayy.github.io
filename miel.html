@@ -4,56 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Miel — Adriano Rangel-Guzman</title>
-<meta name="description" content="How I built Miel, the ordering site for my mom's sourdough: storefront, payments, and the baker's whole workflow, with no server to pay for.">
+<meta name="description" content="How I built Miel, the ordering site for my mom's sourdough, shown as one order from start to finish in real screens.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=2026-12-06c">
+<link rel="stylesheet" href="style.css?v=2026-12-06d">
+<link rel="stylesheet" href="showcase.css?v=2026-12-06d">
 </head>
-<body style="--c:#f6ead9">
-<p><a href="./">← All projects</a></p>
-
-<h1>Miel</h1>
-<p>The ordering site for my mom's sourdough, delivered in the Hamptons. A customer mixes breads into one order, picks a Tuesday delivery time, and pays with a card, Apple Pay or Google Pay. My mom runs everything else from one admin page and a nightly email, in Spanish. The whole thing is a static site, a Google Apps Script and a Google Sheet, so there is no server to pay for.</p>
-<p><a href="https://mielhamptons.com/">Open it</a> · <a href="https://github.com/adrimayy/miel">Code</a></p>
-
-<h2>Why</h2>
-<p>My mom bakes sourdough and was taking orders by text, one conversation at a time. She needed a way to take orders and payment without learning new software, and I wanted it to feel like a proper shop while costing nothing to run beyond the card fees and the domain.</p>
-
-<h2>What a customer gets</h2>
-<ul>
-  <li><b>A short checkout.</b> One page with as few fields as I could manage: address suggestions limited to the area we deliver to, delivery times that close when they fill up, discount codes, saved cards for people with an account, and a one-tap "order again" for returning customers.</li>
-  <li><b>Weekly orders.</b> A customer can make an order repeat every week and skip or stop it from a link, without signing in.</li>
-  <li><b>Accounts that are optional.</b> Guests can order and look an order up later. Signing in with Google, a password or an emailed link adds order history and saved cards.</li>
-  <li><b>English and Spanish.</b> The site, the emails and the texts all follow the customer's language.</li>
-  <li><b>Emails that match the site.</b> Confirmation, a reminder the night before, delivered, cancelled and refunded, sent from the shop's own domain.</li>
-</ul>
-
-<h2>What the baker gets</h2>
-<ul>
-  <li><b>A nightly email.</b> Each evening she gets tomorrow's bake list and the delivery stops in order, with one button that opens the whole route in Apple Maps.</li>
-  <li><b>Texts already written.</b> Buttons open Messages with the reminder, "on my way" or thank-you text filled in, in the customer's language, so she only has to press send.</li>
-  <li><b>One admin page.</b> Orders to deliver, refunds, delivery times and how many orders each can take, discount codes, weekly orders, and requests for times we don't normally offer.</li>
-  <li><b>Orders paid outside the site.</b> When someone pays her by Zelle or cash, she can enter the order herself and it shows up in the same lists and emails.</li>
-  <li><b>The menu is a spreadsheet.</b> She changes a bread's price or turns one off in the Google Sheet and the site updates within a minute.</li>
-</ul>
-
-<h2>How it works</h2>
-<ul>
-  <li><b>Front end.</b> Plain HTML, CSS and JavaScript modules on GitHub Pages, with no framework and no build step.</li>
-  <li><b>Back end.</b> One Google Apps Script, about 2,400 lines, behind a single web address. It checks who is signed in with Firebase, talks to Stripe, sends email through Resend, and reads and writes the Sheet, which is the database.</li>
-  <li><b>Payments.</b> Stripe's payment form is embedded in my own checkout page so I control the layout. The total is always worked out on the back end, never trusted from the browser, and a job every ten minutes matches Stripe's record of payments against the Sheet in case a customer closes the tab mid-payment.</li>
-  <li><b>No double-booking.</b> Each delivery time has a capacity, and orders are taken under a lock so two people can't claim the last spot.</li>
-  <li><b>Menu as a file.</b> The script publishes the Sheet's menu to the repository as JSON, so the storefront loads without waiting on the back end.</li>
-  <li><b>Search.</b> Each bread has its own title, description and structured data, and the sitemap rewrites itself when the menu changes.</li>
-</ul>
-
-<h2>What I learned</h2>
-<ul>
-  <li><b>Defaults can work against you.</b> Stripe's one-click checkout was texting sign-in codes to customers who never asked for one, because I was handing it their phone number. I stopped passing it, then rebuilt saved cards on Stripe's customer records so returning customers still get a fast checkout.</li>
-  <li><b>A spreadsheet is a real database only if you make it one.</b> Sheets quietly reformats phone numbers, dates and IDs, so every column is forced to plain text.</li>
-  <li><b>Don't hard-code the schedule.</b> "Delivered every Tuesday" was written in a dozen places. Now every mention of a day or a cutoff is built from the delivery settings, so changing the schedule is a spreadsheet edit.</li>
-  <li><b>Cache versions have to move together.</b> Updating the version tag on pages but not on the scripts they import made browsers load two copies of the same module, each with its own state. Every release now bumps both.</li>
-  <li><b>Test the money paths without real money.</b> I run the real back-end code against stand-ins for Stripe and Sheets, and Playwright clicks through checkout in 50 scripted cases. I also ran an accessibility checker over every page and fixed what it found.</li>
-  <li><b>The code is the smaller half.</b> Getting a business ready to sell also meant verified email sending, payouts and identity checks, a Google listing, and New York's home-baker registration, which decides what can be on the menu at all.</li>
-</ul>
+<body class="showcase" style="--c:#f6ead9">
+<header class="top">
+  <a class="back" href="./">← All projects</a>
+  <img class="badge" src="img/miel/miel-badge.svg" alt="Miel's logo">
+  <h1>Miel</h1>
+  <p>The ordering site for my mom's sourdough.</p>
+  <div class="btns"><a class="solid" href="https://mielhamptons.com/">Open</a><a href="https://github.com/adrimayy/miel">Code</a></div>
+  <div class="chips"><span>HTML · CSS · JS</span><span>Google Apps Script</span><span>Google Sheets</span><span>Stripe</span><span>Firebase Auth</span><span>Resend</span><span>GitHub Pages</span></div>
+</header>
+<div class="stats">
+  <div><b>$0</b><span>server cost</span></div>
+  <div><b>2,400</b><span>lines of back end</span></div>
+  <div><b>50</b><span>checkout tests</span></div>
+  <div><b>EN · ES</b><span>everywhere</span></div>
+</div>
+<p class="scrollhint">Scroll inside any phone.</p>
+<div class="story">
+<div class="step c"><div class="num">1</div><div><div class="who">Customer</div><h3>Finds the bread <small>from Instagram</small></h3></div><div class="pics"><figure class="dev"><div class="ph ph-safari" data-start="0"><div class="sc" style="--sbg:#f5efe4"><div class="in"><img src="img/miel/scr-home.jpg" alt="Miel storefront in Safari on an iPhone" loading="lazy"></div><img class="ov st" src="img/miel/status-cream.png" alt=""><img class="ov sbar" src="img/miel/safari-bar.png" alt=""></div><img class="bz" src="img/miel/bezel.png" alt=""></div></figure><figure class="dev"><div class="ph ph-safari" data-start="0"><div class="sc" style="--sbg:#f5efe4"><div class="in"><img src="img/miel/scr-product.jpg" alt="A bread's page" loading="lazy"></div><img class="ov st" src="img/miel/status-cream.png" alt=""><img class="ov sbar" src="img/miel/safari-bar.png" alt=""></div><img class="bz" src="img/miel/bezel.png" alt=""></div></figure></div></div>
+<div class="step c"><div class="num">2</div><div><div class="who">Customer</div><h3>Orders <small>no account needed</small></h3></div><div class="pics"><figure class="dev"><div class="ph ph-safari" data-start="0"><div class="sc" style="--sbg:#f5efe4"><div class="in"><img src="img/miel/scr-order.jpg" alt="Checkout with two breads" loading="lazy"></div><img class="ov st" src="img/miel/status-cream.png" alt=""><img class="ov sbar" src="img/miel/safari-bar.png" alt=""></div><img class="bz" src="img/miel/bezel.png" alt=""></div></figure><figure class="dev"><div class="ph ph-safari" data-start="0.43"><div class="sc" style="--sbg:#f5efe4"><div class="in"><img src="img/miel/scr-order.jpg" alt="Delivery address, time and total" loading="lazy"></div><img class="ov st" src="img/miel/status-cream.png" alt=""><img class="ov sbar" src="img/miel/safari-bar.png" alt=""></div><img class="bz" src="img/miel/bezel.png" alt=""></div></figure></div></div>
+<div class="step c"><div class="num">3</div><div><div class="who">Customer</div><h3>Gets a receipt</h3></div><div class="pics"><figure class="dev"><div class="ph ph-mail" data-start="0"><div class="sc" style="--sbg:#fff"><div class="in"><img src="img/miel/scr-mail-confirmed.jpg" alt="Order confirmation email in Apple Mail" loading="lazy"></div><img class="ov st" src="img/miel/status-white.png" alt=""><img class="ov mtop" src="img/miel/mail-top.png" alt=""><img class="ov mbar" src="img/miel/mail-bar.png" alt=""></div><img class="bz" src="img/miel/bezel.png" alt=""></div></figure><figure class="dev"><div class="ph ph-safari" data-start="0"><div class="sc" style="--sbg:#f5efe4"><div class="in"><img src="img/miel/scr-view.jpg" alt="The order page, where it can be changed or cancelled" loading="lazy"></div><img class="ov st" src="img/miel/status-cream.png" alt=""><img class="ov sbar" src="img/miel/safari-bar.png" alt=""></div><img class="bz" src="img/miel/bezel.png" alt=""></div></figure></div></div>
+<div class="step b"><div class="num">4</div><div><div class="who">Baker</div><h3>Sees it Monday night</h3></div><div class="pics"><figure data-zoom><div class="browser2"><div class="bar"><i></i><i></i><i></i><span><svg viewBox="0 0 10 13"><path d="M2 5V3.5a3 3 0 0 1 6 0V5h.5c.8 0 1.5.7 1.5 1.5v5c0 .8-.7 1.5-1.5 1.5h-7C.7 13 0 12.3 0 11.5v-5C0 5.7.7 5 1.5 5H2Zm1.3 0h3.4V3.5a1.7 1.7 0 0 0-3.4 0V5Z"/></svg>mielhamptons.com/admin.html</span></div><img src="img/miel/admin.jpg" alt="Admin orders" loading="lazy"></div></figure><figure class="dev"><div class="ph ph-safari" data-start="0"><div class="sc" style="--sbg:#f5efe4"><div class="in"><img src="img/miel/scr-admin-phone.jpg" alt="Admin page on her phone" loading="lazy"></div><img class="ov st" src="img/miel/status-cream.png" alt=""><img class="ov sbar" src="img/miel/safari-bar.png" alt=""></div><img class="bz" src="img/miel/bezel.png" alt=""></div></figure></div></div>
+<div class="step b"><div class="num">5</div><div><div class="who">Baker</div><h3>Gets the bake list <small>the night before</small></h3></div><div class="pics"><figure class="dev"><div class="ph ph-mail" data-start="0"><div class="sc" style="--sbg:#fff"><div class="in"><img src="img/miel/scr-mail-baker.jpg" alt="Nightly bake list and delivery route email" loading="lazy"></div><img class="ov st" src="img/miel/status-white.png" alt=""><img class="ov mtop" src="img/miel/mail-top.png" alt=""><img class="ov mbar" src="img/miel/mail-bar.png" alt=""></div><img class="bz" src="img/miel/bezel.png" alt=""></div></figure></div></div>
+<div class="step b"><div class="num">6</div><div><div class="who">Baker</div><h3>Sends the reminders <small>one tap each</small></h3></div><div class="pics"><figure class="dev"><div class="ph ph-safari" data-start="0"><div class="sc" style="--sbg:#f5efe4"><div class="in"><img src="img/miel/scr-text.jpg" alt="A reminder text ready to send" loading="lazy"></div><img class="ov st" src="img/miel/status-cream.png" alt=""><img class="ov sbar" src="img/miel/safari-bar.png" alt=""></div><img class="bz" src="img/miel/bezel.png" alt=""></div></figure><figure class="dev"><div class="ph ph-mail" data-start="0"><div class="sc" style="--sbg:#fff"><div class="in"><img src="img/miel/scr-mail-tomorrow.jpg" alt="Night-before reminder email" loading="lazy"></div><img class="ov st" src="img/miel/status-white.png" alt=""><img class="ov mtop" src="img/miel/mail-top.png" alt=""><img class="ov mbar" src="img/miel/mail-bar.png" alt=""></div><img class="bz" src="img/miel/bezel.png" alt=""></div></figure></div></div>
+<div class="step c"><div class="num">7</div><div><div class="who">Customer</div><h3>Bread at the door <small>Tuesday</small></h3></div><div class="pics"><figure data-zoom><img src="img/miel/bread.jpg" alt="A Miel loaf tied with twine" style="width:min(84vw,380px);border-radius:14px"></figure></div></div>
+</div>
+<details class="notes"><summary>What I learned</summary><ul>
+  <li>Stripe's one-click checkout texted sign-in codes to people who never asked. I stopped passing it phone numbers and built saved cards myself.</li>
+  <li>Google Sheets quietly rewrites phone numbers and dates, so every column is forced to plain text.</li>
+  <li>The delivery day was typed in a dozen places. Now it all comes from one setting.</li>
+  <li>Playwright clicks through checkout in 50 cases against stand-ins for Stripe and Sheets.</li>
+</ul></details>
+<div class="end"></div>
+<script src="showcase.js?v=2026-12-06d"></script>
 </body>
 </html>
