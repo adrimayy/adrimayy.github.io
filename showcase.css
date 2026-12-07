@@ -145,11 +145,12 @@ details.notes li { margin-bottom: .45rem; }
 @media (max-width: 640px) { .step .pics figure.code { flex-basis: 100%; width: 100%; } .step .pics figure.popup { flex-basis: calc(60% - .5rem); } }
 
 /* Photo pages (Adog Walk): a masonry of real photos, each opens full size */
-.photos { max-width: 1100px; margin: 2.5rem auto 0; padding: 0 1.25rem; columns: 3; column-gap: 14px; }
-.photos figure { margin: 0 0 14px; break-inside: avoid; }
+.photos { max-width: 1100px; margin: 2.5rem auto 0; padding: 0 1.25rem; display: flex; align-items: flex-start; gap: 14px; }   /* columns are laid out once, before the first paint: no reshuffle */
+.photos .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.photos figure { margin: 0; }
 .photos img { display: block; width: 100%; height: auto; border-radius: 14px; background: #eee; cursor: zoom-in; transition: transform .2s ease; }
 @media (hover: hover) { .photos img:hover { transform: translateY(-2px); } }
-@media (max-width: 640px) { .photos { columns: 2; column-gap: 10px; padding: 0 .9rem; } .photos figure { margin-bottom: 10px; } .photos img { border-radius: 10px; } }
+@media (max-width: 640px) { .photos { gap: 10px; padding: 0 .9rem; } .photos .col { gap: 10px; } .photos img { border-radius: 10px; } }
 
 /* Photo viewer (Adog Walk / dog walking), after Miel's bread photos */
 .pv { position: fixed; inset: 0; z-index: 20; background: var(--paper); display: flex; flex-direction: column; cursor: zoom-out; }
