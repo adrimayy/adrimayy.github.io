@@ -199,6 +199,19 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 }
 
 /* Fun facts page */
+.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-bottom: 1rem; }
+.filters button { font: 500 .88rem var(--display); padding: .35rem .85rem; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.filters button:hover:not([aria-pressed="true"]) { border-color: var(--accent); }
+.loves { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; padding-left: 1.5rem; }
+.loves li { margin: 0; }
+.loves a { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem; font-size: .92rem; text-decoration: none !important; color: var(--ink); background: var(--chip); }
+.loves a::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--dot); flex: none; }
+.loves a:hover { outline: 1px solid var(--dot); }
+.loves [data-type=youtube] { --chip: #fde7e5; --dot: #e3342f; } .loves [data-type=podcast] { --chip: #efe6fb; --dot: #8a4fd6; }
+.loves [data-type=book] { --chip: #fdf0d6; --dot: #c98a12; } .loves [data-type=museum] { --chip: var(--accent-tint); --dot: var(--accent); }
+.filters button[data-f=youtube]::before, .filters button[data-f=podcast]::before, .filters button[data-f=book]::before, .filters button[data-f=museum]::before { content: ""; display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; margin-right: .4rem; vertical-align: .08em; }
+.filters [data-f=youtube]::before { background: #e3342f; } .filters [data-f=podcast]::before { background: #8a4fd6; } .filters [data-f=book]::before { background: #c98a12; } .filters [data-f=museum]::before { background: var(--accent); }
 .goodreads { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-bottom: 1.2rem; min-height: 1px; }
 .goodreads .gr_grid_container { display: contents; }
 .goodreads .gr_grid_book_container { float: none !important; width: auto !important; height: auto !important; overflow: visible !important; margin: 0 !important; }
