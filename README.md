@@ -11,6 +11,7 @@ ehhs.html      EHHS Chrome Extension, told in real screens (img/ehhs/)
 columbia-extension.html  Old address; sends visitors to ehhs.html#columbia
 earth-now.html Earth Now, told in real renders (img/earth-now/)
 csi.html       Columbia Space Initiative
+fun-facts.html Fun facts: places I've been, astronauts I've met (photos go in img/astronauts/)
 miel.html      Miel, told as one order start to finish in real screens (showcase.css, showcase.js, img/miel/)
 img/           Tile screenshots, 800×600
 style.css      Shared styles for every page
