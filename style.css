@@ -199,6 +199,14 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 }
 
 /* Fun facts page */
+.goodreads { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 1rem .8rem; margin-bottom: 1.2rem; }
+.goodreads .gr_grid_container { display: contents; }
+.goodreads .gr_grid_book_container { float: none !important; width: auto !important; height: auto !important; overflow: visible !important; margin: 0 !important; }
+.goodreads a { display: block; }
+.goodreads img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; box-shadow: 0 6px 14px -8px #0008; transition: transform .2s ease; }
+.goodreads a:hover img { transform: translateY(-3px); }
+.goodreads noscript, .goodreads br { display: none; }
+@media (max-width: 760px) { .goodreads { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem .5rem; } }
 .covers { list-style: none; display: grid; gap: 1.1rem .9rem; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 .pods { --n: 4; max-width: 52rem !important; } .lists { --n: 5; } .yt { --n: 7; } .museums { --n: 2; max-width: 44rem !important; }
 .yt img { border-radius: 50%; } .museums img { aspect-ratio: 4 / 3; }
