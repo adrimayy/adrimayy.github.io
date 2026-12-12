@@ -214,6 +214,8 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .covers li { margin: 0; } .covers li[hidden] { display: none; }
 .covers a { display: block; text-decoration: none !important; color: inherit; }
 .covers img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--line); transition: transform .2s ease, box-shadow .2s ease; }
+.covers .blank { display: block; width: 100%; aspect-ratio: 1; background: var(--accent-tint); transition: transform .2s ease; }
+.covers a:hover .blank { transform: translateY(-3px); }
 .covers a:hover img { transform: translateY(-3px); box-shadow: 0 16px 30px -18px #0006; }
 .covers b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .5rem; font: 600 .92rem/1.25 var(--display); }
 .covers a:hover b { color: var(--accent); }
