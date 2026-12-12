@@ -211,6 +211,7 @@ body.fun-page { text-align: center; } body.fun-page > p:first-child { text-align
 .astronauts a { display: block; text-decoration: none; color: inherit; }
 .astronauts .face { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; background: var(--accent-tint); color: var(--accent); font: 600 2.4rem var(--display); overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
 .astronauts .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.astronauts .face img.book { inset: auto 12px 14px auto; width: 25%; height: auto; aspect-ratio: auto; object-fit: contain; box-shadow: 0 6px 14px -4px #000a; transform: rotate(3deg); outline: 1px solid #ffffff55; }
 .astronauts a:hover .face { transform: translateY(-3px); box-shadow: 0 16px 30px -18px #0006; }
 .astronauts b { display: block; margin-top: .55rem; font: 600 1rem/1.25 var(--display); }
 .astronauts a:hover b { color: var(--accent); }
