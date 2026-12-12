@@ -18,7 +18,7 @@
 <link rel="icon" href="/favicon.png?v=1" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2026-12-12d">
+<link rel="stylesheet" href="style.css?v=2026-12-12e">
 </head>
 <body class="fun-page" style="--c:#fdecc8">
 <p><a href="./">← All projects</a></p>
@@ -42,8 +42,6 @@
 <div class="filters" role="group" aria-label="Filter by type">
   <button type="button" data-f="all" aria-pressed="true">All</button>
   <button type="button" data-f="youtube" aria-pressed="false">YouTube</button>
-  <button type="button" data-f="podcast" aria-pressed="false">Podcasts</button>
-  <button type="button" data-f="book" aria-pressed="false">Books</button>
   <button type="button" data-f="museum" aria-pressed="false">Museums</button>
 </div>
 <ul class="loves">
@@ -61,26 +59,6 @@
   <li data-type="youtube"><a href="https://www.youtube.com/@OverSimplified" target="_blank" rel="noopener">OverSimplified</a></li>
   <li data-type="youtube"><a href="https://www.youtube.com/@Psych2go" target="_blank" rel="noopener">Psych2Go</a></li>
   <li data-type="youtube"><a href="https://www.youtube.com/@duolingo" target="_blank" rel="noopener">Duolingo</a></li>
-  <li data-type="podcast"><a href="https://open.spotify.com/search/Crash%20Course%20Pods%3A%20The%20Universe/podcasts" target="_blank" rel="noopener">Crash Course Pods: The Universe</a></li>
-  <li data-type="podcast"><a href="https://open.spotify.com/search/StarTalk%20Radio/podcasts" target="_blank" rel="noopener">StarTalk Radio</a></li>
-  <li data-type="podcast"><a href="https://open.spotify.com/search/Reply%20All/podcasts" target="_blank" rel="noopener">Reply All</a></li>
-  <li data-type="podcast"><a href="https://open.spotify.com/search/The%20Daily/podcasts" target="_blank" rel="noopener">The Daily</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=Starry%20Messenger" target="_blank" rel="noopener">Starry Messenger</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=A%20Brief%20History%20of%20Time" target="_blank" rel="noopener">A Brief History of Time</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=1984" target="_blank" rel="noopener">1984</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=The%20Diary%20of%20a%20Young%20Girl" target="_blank" rel="noopener">The Diary of a Young Girl</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=All%20the%20Light%20We%20Cannot%20See" target="_blank" rel="noopener">All the Light We Cannot See</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=How%20to%20Not%20Die%20Alone" target="_blank" rel="noopener">How to Not Die Alone</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=The%20War%20of%20Art" target="_blank" rel="noopener">The War of Art</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=Ultralearning" target="_blank" rel="noopener">Ultralearning</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=How%20to%20Win%20Friends%20and%20Influence%20People" target="_blank" rel="noopener">How to Win Friends and Influence People</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=Atomic%20Habits" target="_blank" rel="noopener">Atomic Habits</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=A%20Thousand%20Splendid%20Suns" target="_blank" rel="noopener">A Thousand Splendid Suns</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=Thinking%2C%20Fast%20and%20Slow" target="_blank" rel="noopener">Thinking, Fast and Slow</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=Educated" target="_blank" rel="noopener">Educated</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=The%20Nature%20of%20Code" target="_blank" rel="noopener">The Nature of Code</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=Why%20We%20Sleep" target="_blank" rel="noopener">Why We Sleep</a></li>
-  <li data-type="book"><a href="https://www.goodreads.com/search?q=The%20Power%20of%20Latino%20Leadership" target="_blank" rel="noopener">The Power of Latino Leadership</a></li>
   <li data-type="museum"><a href="https://www.guildhall.org/" target="_blank" rel="noopener">Guild Hall</a></li>
   <li data-type="museum"><a href="https://www.mna.inah.gob.mx/" target="_blank" rel="noopener">Museo Nacional de Antropología</a></li>
 </ul>
@@ -90,6 +68,146 @@ document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.loves li').forEach(li => li.hidden = b.dataset.f !== 'all' && li.dataset.type !== b.dataset.f);
 });
 </script>
+
+<h2>Podcasts</h2>
+<ul class="covers pods">
+  <li><a href="https://open.spotify.com/show/5sdOcHY6d4Q6slJ7PCu5Oc" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67656300005f1fbb29b7db6423998217e56363" alt="" loading="lazy"><b>Crash Course Pods: The Universe</b></a></li>
+  <li><a href="https://open.spotify.com/show/1mNsuXfG95Lf76YQeVMuo1" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67656300005f1fffba4908eaf71ef8e8ec742c" alt="" loading="lazy"><b>StarTalk</b></a></li>
+  <li><a href="https://open.spotify.com/show/7gozmLqbcbr6PScMjc0Zl4" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67656300005f1fb8d998a58b08ab9eca2c1b11" alt="" loading="lazy"><b>Reply All</b></a></li>
+  <li><a href="https://open.spotify.com/show/3IM0lmZxpFAY7CwMuv9H4g" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67656300005f1fc209144b2c67a524fcbaa70c" alt="" loading="lazy"><b>The Daily</b></a></li>
+</ul>
+
+<h2>My playlists</h2>
+<ul class="covers lists" id="playlists">
+  <li><a href="https://open.spotify.com/playlist/0YHe0XQp0Z3VjlmYoLAyah" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cb85974a9d6ce6bb47dab99c3" alt="" loading="lazy"><b>Ouu shi tihihi</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/1OLLFy2pMveD5xKBSIpj51" target="_blank" rel="noopener"><img src="https://mosaic.scdn.co/300/ab67616d00001e020672b0f8756ae2af86e8a5ceab67616d00001e024b7fbb849ed845ddedcce346ab67616d00001e025f572e568e655f60778f7b45ab67616d00001e028c3ef4b93cdfc38c008fd874" alt="" loading="lazy"><b>GYM!</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/2f2ReALjPxWg59yzoDoeYc" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cd097e788a0b2bd29f6f22eee" alt="" loading="lazy"><b>WISHLIST: Mariachi Los Leones</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/6xCiE9XVZSbmGvX1fHC8AO" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c01e20f0ee4e0fc018e2110af" alt="" loading="lazy"><b>Mariachi Leones de Columbia</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/5EDZbjHtujkVeEnoWfNoc2" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ca26823acd3729abd8a04522c" alt="" loading="lazy"><b>Guitar songs I want to learn</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/4tvoTvJUacPNBG8Jxix9xK" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c3c2801ac273d634d205ef7f7" alt="" loading="lazy"><b>Guitar song(s) I&#x27;m learning</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/12y8HaAITtxQTrcg87jL2i" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cc56a92b775c17d3352879481" alt="" loading="lazy"><b>Guitar songs I can play</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/0Ie9l8CKn43AWauXkcqkh4" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c9d24243eee8223997892830c" alt="" loading="lazy"><b>GeoGuessr</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/085epJShqRQvuiOKecII3j" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c79b17a5f1e2ce45760ff5b98" alt="" loading="lazy"><b>Top Songs 2026</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/44thcSN84i213MbBNb0UM3" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c338f9ea8cf6947f040dc15d0" alt="" loading="lazy"><b>Top Songs 2025</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/61XrKrpOljPrgdoe8WioOM" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c5f2863a276e449bf965c2c89" alt="" loading="lazy"><b>Top Songs 2023</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/3u99mOV805QqrZdkN1kLNw" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c3bb027f5bca0c6df3b9f8f3a" alt="" loading="lazy"><b>Top Songs 2022</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/7fTMXD6cP1c8tKoqYeeoKF" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c0afff4f8f812b473bd0505fa" alt="" loading="lazy"><b>Top Songs 2024</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/75rtbQNMagVliQ9fSpPGjY" target="_blank" rel="noopener"><img src="https://mosaic.scdn.co/300/ab67616d00001e0217db13c5730433ca2f0088e0ab67616d00001e02941dd3b3343d9cb9329d37bfab67616d00001e02a520a167a62d5548cdb53101ab67616d00001e02c50b7d96737041f4bfd844d6" alt="" loading="lazy"><b>CSI Epic DJ Rotation Engineering Formal 2026</b></a></li>
+  <li><a href="https://open.spotify.com/playlist/6wwqefI6XnkWgVa6ggSCik" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ca0157e7aa825d32e7a5fd327" alt="" loading="lazy"><b>songs that will play at every college party - without fail</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5QTJZhV7U6ncwU6Y7bujpg" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c8acbf6354f67c136ebf69770" alt="" loading="lazy"><b>Boing boing boing</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2DNKjOG3drgWIV7wliXzRs" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c22287457ee3ef3418777c9fc" alt="" loading="lazy"><b>Cuntiest K-Pop</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5vqWtvPkaJLlFMfmNyyU6y" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c65e16b685a72849dc53e1306" alt="" loading="lazy"><b>‘26</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6Id3Be1Po5trEzddDtgAZK" target="_blank" rel="noopener"><img src="https://mosaic.scdn.co/300/ab67616d00001e020d6a25382a1cafe199d6a2b0ab67616d00001e02324dc54486253453ce70cd7eab67616d00001e02778de06fac0c616417b49b6cab67616d00001e02fe724fd5950b22129fa1386d" alt="" loading="lazy"><b>Deep Focus</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2kOKHImTHQ4Gpfex9TVWT1" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c6fe4e822e407e9f57e6393ba" alt="" loading="lazy"><b>Baroque Classics</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/4DmLJhlfgYb4ernmX90CEJ" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c009cc5b901e26e6c237330d2" alt="" loading="lazy"><b>nostalgia</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/61jozIo8aZIjo4yqwlAQEZ" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c2ecba68478e65d592983f3b7" alt="" loading="lazy"><b>Similar songs</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0g8kq4Zju4smu8W5CDCrHF" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cb4d2914455b94c11eb7603e2" alt="" loading="lazy"><b>Homework Playlist</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/14YQtbhB9B1dMZhXDCIW6M" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cf4f062d639ae5ceaaebe1138" alt="" loading="lazy"><b>Brown Noise 🟫</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/14u0PdYSxLxVQ7EiX33Ru6" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c0f495735fdc39aa8b767bb71" alt="" loading="lazy"><b>✨Musicals✨</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0zHox6sQWDb10AoVvt024U" target="_blank" rel="noopener"><img src="https://mosaic.scdn.co/300/ab67616d00001e025597dc66a5d954fca364f264ab67616d00001e02561bebcde13f57644b5550b2ab67616d00001e0260a89b781c62ffe2136e4396ab67616d00001e0288e3cda6d29b2552d4d6bc43" alt="" loading="lazy"><b>S Tier Conan</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6wD8mEIOiwfk8U1eAY240k" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c751d8c8441063340cfc26a74" alt="" loading="lazy"><b>All of Olivia Dean</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/3I8QXekDMMhzh6f8bqpNxF" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c829f500085b73436d74a9ca6" alt="" loading="lazy"><b>All of The Favors</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/4AAdNf4Z98TWMbAj5CqoNJ" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ca5055802c4e6f95e576b21f0" alt="" loading="lazy"><b>All of Dominic Fike</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6MMTQRfVafCEWR0Hf2DG3d" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c0db9aa871346460c3304dfe2" alt="" loading="lazy"><b>All of Derik Fein</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0Ba9ldBBGWc3NNwqwASn3w" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c12eb1aecd65332edb727e4b2" alt="" loading="lazy"><b>All of Coldplay</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6F4t6Xs27z8rPM3Z9uDtWT" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c079d59ebac37810b1d2ceeac" alt="" loading="lazy"><b>All of Sufjan Stevens</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5hxCnAiWLc4QivLTDNmpeW" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c4068da0dedd5a9f831ec2339" alt="" loading="lazy"><b>All of Elton John</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0Xam9xH07bNYyQ5jD3NnUl" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c2387f4fcb4c32a557b2d4f08" alt="" loading="lazy"><b>All of Linkin Park</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5QcHTiCD9NQvSeTw8B5Xle" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cfc4a70eb359274407c26e352" alt="" loading="lazy"><b>All of Daniel Caesar</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0azuv4woVtLbfU0UsrIses" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c683f8e454114fbd98ed3d25f" alt="" loading="lazy"><b>All of berlioz</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5QoUWdiwJtLTL70wvxd20k" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c8d0b1692099e35aa9b551523" alt="" loading="lazy"><b>All of Gregory Alan Isakov</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1Q1XjVeVZwZa1JNPUsBmBD" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c868c9862444b7ab1f635e948" alt="" loading="lazy"><b>All of The Paper Kites</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/4XhaC5vIQdz44I0Wu09eBM" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c28b08867d84fcf341d9df8b8" alt="" loading="lazy"><b>All of KATSEYE</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0QZD2CfBGknjoInRWfggVr" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c95982a0b632131226066cdf7" alt="" loading="lazy"><b>All of NewJeans</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0CrdoRGGSwZBSuuJ50Fhim" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c0d35b26e96b5bd4e0575c169" alt="" loading="lazy"><b>Anticipated Vinyls</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0NNuNvBNDa1C7LEBfjpk1g" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cb9fc24cd3ff8c88f7e75959e" alt="" loading="lazy"><b>Vinyl Collection</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/7n4fU2xBu8yItSa1ZAhmbG" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cf4350a61ffb1ad943d19d10e" alt="" loading="lazy"><b>All of EPIC</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2R32dLbXunOiMvykn652QC" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c9532aa76aecaa08dd1037374" alt="" loading="lazy"><b>All of Peter McPoland</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0Hk0gNEDuKza1Pz6p42RyH" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c7fede4a74a26406e5e15d670" alt="" loading="lazy"><b>All of Hozier</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1gUuCA0wQj9k1VavJR0swK" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c2ca2c5e8fa7f469ed8838790" alt="" loading="lazy"><b>All of TV Girl</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/3tTesu3eJB4Mh8MgN1qOXw" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cd1c65384edf23f96771b76a1" alt="" loading="lazy"><b>All of NMIXX</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/3xmnGV7uq6gdrc0HOTh1hG" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c4c53bcdb872840b752046d20" alt="" loading="lazy"><b>All of beabadoobee</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2HtGWM6oHJmIPK8PgybxGf" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c8b75e10284d8aeff544b9455" alt="" loading="lazy"><b>All of Kendrick Lamar</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2WCO0KJRPRlvYlDxnVz6kf" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c063016aa3e2d5fd60c677e7d" alt="" loading="lazy"><b>All of Steve Lacy</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2lg7YewUjWvIgQ5oHqT6BE" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c6231bbd2925898f8b2fe908c" alt="" loading="lazy"><b>All of Frank Ocean</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1zZv3ESM8HwwA6ImbIEbqu" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cea3e151d5cc666a130798615" alt="" loading="lazy"><b>All of Lola Young</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/4u8Izvv3aHo6vaiQBz2Kf0" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c52f7e9d33117d3db2ab4bd2f" alt="" loading="lazy"><b>All of The Strokes</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/71Ol9OGMF3XqbWcHNb8Pp7" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c346ae1106da7eeb80ca2e8e0" alt="" loading="lazy"><b>All of Laufey</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1vaFxvB3TKEK6Lpp7oYBhq" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c8b933b4cfe67deae8e9b8208" alt="" loading="lazy"><b>All of Shawn Mendes</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/73dJFPS1yqwdEzeHaUzaM0" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c5166ae4563d45b293843482b" alt="" loading="lazy"><b>All of The Smiths</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/3n54mSsC9Dz6Q1t07srJ4S" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ce4652646b17dfec7516f5d73" alt="" loading="lazy"><b>All of Bruno Mars</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0SQ3TB9t8RndYy5c6PEk1l" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c01e0952ffcf8698a40901ee8" alt="" loading="lazy"><b>All of Stray Kids</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1Q6BI11c7R1A3SmNBkNwe4" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c81891d68eea5d66b507d137a" alt="" loading="lazy"><b>All of girl in red</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0RvFZB2J5eWhF3MV7MW6A1" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ca4ebc6233c300f84f68f6600" alt="" loading="lazy"><b>All of wave to earth</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/139EEQBejmlyJ8d0E6s0MJ" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ca1749bcb2e55ce6738deb34f" alt="" loading="lazy"><b>All of The Neighbourhood</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2emQmYxUxf8EmDY772aKHO" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c2ca65cc54ae296a4a95abe1a" alt="" loading="lazy"><b>All of Radiohead</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5b8BvsAY7Rw0EuM6v024lq" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c1adda1c9cb1a8b89fa8c57a7" alt="" loading="lazy"><b>All of sombr</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2rLPAnrFatmdRYTszZNY4S" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c2c783495ac45e82bd55545a1" alt="" loading="lazy"><b>All of FINNEAS</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/7b5Gb5MDDwNy5EOJEHkd35" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c44028c3b6944ac9d0439726e" alt="" loading="lazy"><b>All of Ashe</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2OLrk6xnSipDj8gAww0ldO" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cc9eb8486037703043bff7abd" alt="" loading="lazy"><b>All of Arctic Monkeys</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6JOrDolS5vLgJTD1EyAd36" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c04d432f610c88c7522a92eb6" alt="" loading="lazy"><b>All of Wasia Project</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/59IwcvUM3uOCoeK1ehv3fZ" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ca3a28842da446ab6b477e225" alt="" loading="lazy"><b>All of Olivia Rodrigo</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5kZnLbhnDmlFET73cmYNpF" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c2d250a990a9341cd4fbf32fd" alt="" loading="lazy"><b>All of Conan Gray</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2ZWPYRkQSWeCKj5qslLtGb" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c4f37d482a4678cb3c7e4c234" alt="" loading="lazy"><b>All of The Backseat Lovers</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1uwt41EqqOfKgv775z8Inc" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cba698efa261a93d2041c0731" alt="" loading="lazy"><b>All of Tyler, The Creator</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1pzfKiZncr7BAoataLioRL" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c2a0869d09e32813d0e5a9111" alt="" loading="lazy"><b>All of Malcolm Todd</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/4jCi6Ie6lJDWRQAiZRAU0P" target="_blank" rel="noopener"><img src="https://mosaic.scdn.co/300/ab67616d00001e022be2920f420f892abddf12daab67616d00001e023232535317260a8a95c376bbab67616d00001e027c16b2e4db66773ec256e8cdab67616d00001e02b0bf76d12fe0c9e32df950e6" alt="" loading="lazy"><b>C-Pop 🇨🇳🇹🇼🇸🇬</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6XHeJ8XQTNkW9xAZbvc7i4" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cdcb7cdd6ddc97d57e8b6d1ca" alt="" loading="lazy"><b>K-POP 🇰🇷</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0P0IvbxGDsBM9RWQX7CyId" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c9f45d232e410d16e0cc93d56" alt="" loading="lazy"><b>Variété française 🇫🇷</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6BT9zaB8MSzw09ruK1QU9W" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c1df53cc25b9b313bfd12889a" alt="" loading="lazy"><b>Mi Raíz</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6Qv8qnhjArQ1Calks1t5mj" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c00dba396117c6b4cf6e91fdd" alt="" loading="lazy"><b>J-POP 🇯🇵</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1BxXwLSsoNCQvhebu702xk" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c9dc319c8686c39ed96c6b8cf" alt="" loading="lazy"><b>Everything Everywhere All at Once</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0KF7EdFxXlq5DNZ4wGJ58S" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c9aabf412514400916fe26576" alt="" loading="lazy"><b>Vocal Repertoire, Technique</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5iN2yvvQYm7XNpwX5gAwkJ" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cd388e3dc25f0e6d1eca68a00" alt="" loading="lazy"><b>🔥</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/368sOalxzpj3xplki2ZkXL" target="_blank" rel="noopener"><img src="https://mosaic.scdn.co/300/ab67616d00001e0260a89b781c62ffe2136e4396ab67616d00001e029939165f617ebca847c4ac10ab67616d00001e02b10014efcdcf38a435b54908ab67616d00001e02e4a138c09307a4692bd38ee2" alt="" loading="lazy"><b>MAY 14 ‘26</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6rvKtIFwZSm7sgwEDPYrqo" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c8c295d08a13592310a639525" alt="" loading="lazy"><b>Bruno</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/3Yz8uJSAbQxasGp5L60ctb" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67616d00001e0241f774f54a779a0b62788378" alt="" loading="lazy"><b>4 Deluxe!</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0dKnHPgKul6Ay3RV1W3aeR" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c58d79f45c68561f283e5a15f" alt="" loading="lazy"><b>MY Govball ‘26</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2UA0y8RSxRbLXyMkRjKTjt" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c2498c9e8f5715353bfe8360a" alt="" loading="lazy"><b>GOVBALL &#x27;26 (Saturday)</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/7qEFimxfh6ijcx1o5HcPIu" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cab8eecefcfdfceac512adae5" alt="" loading="lazy"><b>STANDARD: Waltz</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/35B3wqrPHN3aCddAdAbIBC" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c8ee4bc3ff6a293f39a08f9d8" alt="" loading="lazy"><b>STANDARD: Tango</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/3LYoAgxAZwGuQFCxuQqc1U" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c2790a79d5576b4834d748c0e" alt="" loading="lazy"><b>STANDARD: Quickstep</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5vCrM2Pmxb8goqyeG4y6pk" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cbb2098bf7ebf42e718f29530" alt="" loading="lazy"><b>LATIN: Cha Cha</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6yvE55viaa9ZPsP9LOefeX" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c9e561dbaa9134327d4b9728a" alt="" loading="lazy"><b>LATIN: Rumba</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/07K8k3svUHOe9bfV1gVAjD" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c0917533b3494dcc739ac59a8" alt="" loading="lazy"><b>LATIN: Jive</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/0OoUeUDsHjNyvNYPfT9IjC" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cd5227a3404c37cec925e8b1f" alt="" loading="lazy"><b>FEBRUARY 27TH ‘26</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1LlNmzQZDRwgk6QmPlv9k1" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c4cb8e88826e8d2efd4a1928a" alt="" loading="lazy"><b>December 2025</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1FBnqUGHc9kG68u8wHolC1" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cb24fe0f56a522e90defad35e" alt="" loading="lazy"><b>May 23, 2025</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/441Gi6mAZJc2MHtm7Jfumj" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c3d84a2646dbb374d9548e00e" alt="" loading="lazy"><b>Nov 2024 - Jul 2025</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2XlVuBuIFdF1mgRBT04buH" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c63c44e8d140f3b70f37d1eb6" alt="" loading="lazy"><b>Jun - Sep, 2025</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2nBBPZHC7i87uDCmB4d2G8" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c8c6f856f5a8eb75209a458df" alt="" loading="lazy"><b>October 2022</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5qCMpuwp040k2cZovSx7um" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c244768d650c82ddb788b682c" alt="" loading="lazy"><b>Feb 2024 - Aug 2025</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/3GsYZyoVgfAnocOpzwvx9k" target="_blank" rel="noopener"><img src="https://mosaic.scdn.co/300/ab67616d00001e0235322a6baa66737c33f60881ab67616d00001e028e05741c1f98bab13a61ba36ab67616d00001e02c2504e80ba2f258697ab2954ab67616d00001e02d0e95342098bd9a564af1c69" alt="" loading="lazy"><b>Playlist in a Bottle 2023</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/3rpUitpQz3x3YtND3Il4pW" target="_blank" rel="noopener"><img src="https://mosaic.scdn.co/300/ab67616d00001e0271bdd42995c7b1ee2951ca5dab67616d00001e028f7e42962f018f2ff6ddb1ffab67616d00001e02987466cc3363ea26094ca3c4ab67616d00001e02bd4c237c04735257dd64c510" alt="" loading="lazy"><b>Playlist in a Bottle 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1Vj4cgqkOvjv4JdyetYDS8" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c5bc436f3ecb16c1984d5eed3" alt="" loading="lazy"><b>Top Songs (2022-2025)</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2F5A35mzaJkew79HwJKUMX" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c4d7fe328b8237d0c4ebbd5ca" alt="" loading="lazy"><b>✨💤</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6lAmYySqamWXS4ZlnlO1IX" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cb867f5e2140859569b7a863c" alt="" loading="lazy"><b>Amos Audtion</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/4CtV7HVqZTLy3YUbIGiNzW" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ca014033429e85640023ee8c6" alt="" loading="lazy"><b>Nov 2024 - Jan 2025</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2CO7VgViR9NDoinLPEDvzc" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ccb8e02259f9e1778817b8046" alt="" loading="lazy"><b>Sep 2020 - Jun 2025</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6uFMLTCZdSbkYf22VpfXgl" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cc82475066338aae0f32891ee" alt="" loading="lazy"><b>October 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/29zl7LvqjIa8eF43DL9Lj3" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cb7005851f5670e427deb83e2" alt="" loading="lazy"><b>September 2024 - January 2025</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/4APly4nyZzcmH4Q8chTQEd" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ce68d9b16d477bd901a93b7e2" alt="" loading="lazy"><b>BEASTARS Openings/Endings - Seasons 1,  2, 3</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/4iJPkilxIVhOfLydASqs19" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cc1a881cf23269987751fc53a" alt="" loading="lazy"><b>September 30, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2D8TYkpIRsFtPDK8fxxI3I" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c7c3bdf1b7d53d0d9b2da62da" alt="" loading="lazy"><b>September 15, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2UJ5exA6CcSmqMVMREzaSi" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c3d4774dbfe7ac393d5c2c505" alt="" loading="lazy"><b>March 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6N0ixWY0I5sr7ERNDU5ceh" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cfc1ec45d811cf7bb087db4d3" alt="" loading="lazy"><b>Feb &amp; Mar, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2Wb6KOguXLRKCpdZlmemjQ" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c11344c026d7b8cfbb534798d" alt="" loading="lazy"><b>June 29, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5FtZn8nVctxS7ylYF3dgGg" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ca379391d6bfef0b59469fa1a" alt="" loading="lazy"><b>Feb &amp; Mar, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/35qqqRTmG65zWdupfYyaAW" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72ce255be5584972a5e528f479a" alt="" loading="lazy"><b>May - Aug, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/5zFMknHPSZLEBRGB7cnAsE" target="_blank" rel="noopener"><img src="https://mosaic.scdn.co/300/ab67616d00001e020c8ac83035e9588e8ad34b90ab67616d00001e0274c732f8aa0e0ccbb3d17d96ab67616d00001e02c89991543fdf82ca7374bd7bab67616d00001e02c8fad28da38a5376372362e6" alt="" loading="lazy"><b>Mar - May, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/3zLYIAFNMhCj6jeBON2ADv" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c27ed46e052371a53b0d96980" alt="" loading="lazy"><b>May 17, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/4aYMKKyAUV9XgTHwHBrvCS" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cb3643c0d3ad94d95a0ce2240" alt="" loading="lazy"><b>May 17, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/3ns0Ee8VaivG80IQG0FY79" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cc992d50fa6650efa5afc16a5" alt="" loading="lazy"><b>Feb - May, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/7eZ5ToNmbVLl9GbAjhFcWP" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c9f5258ad3ff806f4d8ca3219" alt="" loading="lazy"><b>Feb - May, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1Qb2V8iH2qKXcRIIuGapjT" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cf1f28b96284c15d86f148670" alt="" loading="lazy"><b>Jan &amp; Feb, 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2W6bUFPzlUHe9cwiQlrddP" target="_blank" rel="noopener"><img src="https://mosaic.scdn.co/300/ab67616d00001e026e7bb273ff9cb1de1e1d4d0aab67616d00001e026ee35072df1af802cca09918ab67616d00001e028f7e42962f018f2ff6ddb1ffab67616d00001e02de9b0077d3f714ab2d7a88b2" alt="" loading="lazy"><b>January 2024</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/08uXFjVJWLkAbzRHyiR3SB" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c26419448fe1180cbd5179a0c" alt="" loading="lazy"><b>December 2023</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/6ScS2mlEAFfoZG77uR8VyM" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72cf35d85abcc7b9917bd1b5de8" alt="" loading="lazy"><b>June 2023</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/1n29enwSWJVeY0BiiHTrKS" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c67e12e0f55c49281927db037" alt="" loading="lazy"><b>Feb - Nov, 2023</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/36UlcGZaMTU0IvJPHjpdWj" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c09449edf1bfb0a3ba31c5cd0" alt="" loading="lazy"><b>Aug - Dec, 2023</b></a></li>
+  <li hidden><a href="https://open.spotify.com/playlist/2Lr71Jlw0YnKd8FKx2kqYI" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c7c19be8cf3ded7d85ddceabd" alt="" loading="lazy"><b>Feb - Aug, 2022</b></a></li>
+</ul>
+<p><button type="button" class="maplink more" onclick="document.querySelectorAll('#playlists [hidden]').forEach(li => li.hidden = false); this.remove()">Show all 127</button></p>
 
 <h2>Books I've read</h2>
 <!-- Goodreads grid widget: covers from my "read" shelf, newest first -->
