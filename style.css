@@ -200,7 +200,9 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 
 /* Fun facts page */
 .covers { list-style: none; display: grid; gap: 1.1rem .9rem; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-.pods { --n: 4; max-width: 52rem !important; } .lists { --n: 5; }
+.pods { --n: 4; max-width: 52rem !important; } .lists { --n: 5; } .yt { --n: 7; } .museums { --n: 2; max-width: 44rem !important; }
+.yt img { border-radius: 50%; } .museums img { aspect-ratio: 4 / 3; }
+.credit { font-size: .75rem; color: var(--soft); margin-top: .6rem; }
 .covers li { margin: 0; } .covers li[hidden] { display: none; }
 .covers a { display: block; text-decoration: none !important; color: inherit; }
 .covers img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--line); transition: transform .2s ease, box-shadow .2s ease; }
@@ -208,25 +210,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .covers b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .5rem; font: 600 .92rem/1.25 var(--display); }
 .covers a:hover b { color: var(--accent); }
 .more { border: 0; cursor: pointer; }
-@media (max-width: 760px) { .pods { --n: 2; } .lists { --n: 3; gap: .9rem .6rem; } .covers b { font-size: .82rem; } }
-.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-bottom: 1rem; }
-.filters button { font: 500 .88rem var(--display); padding: .35rem .85rem; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
-.filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.filters button:hover:not([aria-pressed="true"]) { border-color: var(--accent); }
-.loves { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; padding-left: 1.5rem; }
-.loves li { margin: 0; }
-.loves a { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem; font-size: .92rem; text-decoration: none !important; color: var(--ink); background: var(--chip); }
-.loves a::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--dot); flex: none; }
-.loves a:hover { outline: 1px solid var(--dot); }
-.loves [data-type=youtube] { --chip: #fde7e5; --dot: #e3342f; } .loves [data-type=museum] { --chip: var(--accent-tint); --dot: var(--accent); }
-.filters button[data-f=youtube]::before, .filters button[data-f=podcast]::before, .filters button[data-f=book]::before, .filters button[data-f=museum]::before { content: ""; display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; margin-right: .4rem; vertical-align: .08em; }
-.filters [data-f=youtube]::before { background: #e3342f; } .filters [data-f=podcast]::before { background: #8a4fd6; } .filters [data-f=book]::before { background: #c98a12; } .filters [data-f=museum]::before { background: var(--accent); }
-.goodreads { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-bottom: 1.2rem; min-height: 1px; }
-.goodreads .gr_grid_container { display: contents; }
-.goodreads .gr_grid_book_container { float: none !important; width: auto !important; height: auto !important; overflow: visible !important; margin: 0 !important; }
-.goodreads img { display: block; height: 120px; width: auto; box-shadow: 0 6px 14px -8px #0008; transition: transform .2s ease; }
-.goodreads a:hover img { transform: translateY(-3px); }
-.goodreads noscript, .goodreads br { display: none; }
+@media (max-width: 760px) { .yt { --n: 4; } .museums { --n: 1; } .pods { --n: 2; } .lists { --n: 3; gap: .9rem .6rem; } .covers b { font-size: .82rem; } }
 .map { display: block; width: 100%; height: 420px; border: 0; margin-bottom: 1.2rem; }
 .fun-page > .map { max-width: 52rem; }
 .maplink { display: inline-block; background: var(--ink); color: #fff; padding: .5rem .95rem; font: 500 .9rem var(--display); text-decoration: none; }
