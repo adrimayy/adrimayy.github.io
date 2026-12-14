@@ -244,3 +244,71 @@ body.fun-page { text-align: center; } body.fun-page > p:first-child { text-align
   .hero .links { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
   .hero .links a { justify-content: center; padding: .55rem .5rem; font-size: .92rem; }
 }
+
+/* ---------- Home: two big projects, the rest as a list ---------- */
+/* one tile colour, minor projects as text */
+.miel, .atlas { background: #f1ede6; }
+.more { grid-area: more; padding: .4rem .2rem; align-self: center; }
+.more h2 { font: 600 .8rem var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--soft); margin: 0 0 .5rem; }
+.more ul { list-style: none; margin: 0; padding: 0; }
+.more li { border-top: 1px solid var(--line); }
+.more li a { display: flex; align-items: center; gap: .85rem; padding: .6rem 0; color: inherit; text-decoration: none; }
+.more .ico { width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: #fff; object-fit: contain; box-shadow: inset 0 0 0 1px var(--line); font: 600 1.05rem var(--display); }
+.more img.ico { object-fit: cover; } .more .ico.bare { background: none; box-shadow: none; object-fit: contain; }
+.more .ico svg { width: 22px; height: 22px; }
+.more b { display: block; font: 600 1rem/1.3 var(--display); color: var(--ink); } .more a:hover b { color: var(--accent); }
+.more small { display: block; font-size: .9rem; line-height: 1.4; color: var(--soft); }
+.more .ask { margin: .9rem 0 0; padding-top: .9rem; border-top: 1px solid var(--line); font-size: .95rem; }
+.more .ask a { color: var(--accent); text-underline-offset: 3px; white-space: nowrap; }
+
+/* one tile colour, minor projects as text */
+.miel, .atlas { background: #f1ede6; }
+.more { grid-area: more; padding: .4rem .2rem; align-self: center; }
+.more h2 { font: 600 .8rem var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--soft); margin: 0 0 .5rem; }
+.more ul { list-style: none; margin: 0; padding: 0; }
+.more li { border-top: 1px solid var(--line); }
+.more li a { display: flex; align-items: center; gap: .85rem; padding: .6rem 0; color: inherit; text-decoration: none; }
+.more .ico { width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: #fff; object-fit: contain; box-shadow: inset 0 0 0 1px var(--line); font: 600 1.05rem var(--display); }
+.more img.ico { object-fit: cover; } .more .ico.bare { background: none; box-shadow: none; object-fit: contain; }
+.more .ico svg { width: 22px; height: 22px; }
+.more b { display: block; font: 600 1rem/1.3 var(--display); color: var(--ink); } .more a:hover b { color: var(--accent); }
+.more small { display: block; font-size: .9rem; line-height: 1.4; color: var(--soft); }
+.more .ask { margin: .9rem 0 0; padding-top: .9rem; border-top: 1px solid var(--line); font-size: .95rem; }
+.more .ask a { color: var(--accent); text-underline-offset: 3px; white-space: nowrap; }
+
+/* Miel and Earth Now dominate, page scrolls */
+.bento { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; grid-template-areas: "hero hero hero" "miel miel earth" "atlas more more"; row-gap: 14px; }
+.hero { padding: 1.5rem .2rem 1.2rem; }
+.miel, .earth { height: 640px; }
+.miel { padding: 2.2rem; } .miel h2 { font-size: 2.6rem; } .miel p { font-size: 1.1rem; max-width: 17rem; }
+.miel .phone { right: 2.2rem; top: 2.2rem; width: min(46cqw, 96cqh); }
+.earth h2 { font-size: 1.6rem; } .earth p { font-size: 1rem; }
+.atlas { height: 340px; }
+.more { align-self: start; padding: 0 0 0 1rem; }
+@media (max-width: 900px) {
+  .bento { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "miel" "earth" "atlas" "more"; }
+  .miel { height: 385px; padding: 1.4rem; } .miel h2 { font-size: 1.9rem; } .miel p { font-size: .95rem; max-width: 46cqw; }
+  .miel .phone { right: 1.1rem; top: 1.3rem; width: min(50cqw, 96cqh); }
+  .earth { height: 470px; } .earth p { display: block; }
+  .atlas { height: 280px; } .more { padding: 0; }
+}
+.miel, .atlas { background: var(--accent-tint); } .tag { background: #fff; }
+/* hidden object buttons */
+/* pin: its tip stays on New York however the photo is cropped (cover, position 30% 62%) */
+.earth { container-type: size; --oy: .62; --u: .949; --v: .4287; --dw: max(100cqw, 100cqh * 0.45995); --dh: max(100cqh, 100cqw * 2.17413); }
+.pin { position: absolute; z-index: 3; width: 30px; left: calc((100cqw - var(--dw)) * .30 + var(--dw) * var(--u)); top: calc((100cqh - var(--dh)) * var(--oy) + var(--dh) * var(--v));
+  transform: translate(-93.6%, -98.5%); transform-origin: 93.6% 98.5%; filter: drop-shadow(2px 4px 3px #0008); transition: transform .2s ease; }
+.pin img, .ball img { display: block; width: 100%; height: auto; }
+.pin:hover { transform: translate(-93.6%, -98.5%) rotate(-10deg); }
+/* ball: sits on the top edge of the atlas tile, rolls in from the tile's left edge */
+.ball { --d: 46px; --run: 213px; --turn: 531deg; grid-area: atlas; z-index: 3; position: relative; align-self: start; justify-self: start; width: var(--d); margin: calc(1px - var(--d)) 0 0 190px; animation: ball-in 1.5s cubic-bezier(.22,.7,.3,1) .5s backwards; }
+.ball::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -2px; height: 5px; background: radial-gradient(closest-side, #0000004d, transparent); z-index: -1; }
+.ball img { animation: ball-spin 1.5s cubic-bezier(.22,.7,.3,1) .5s backwards; transition: transform .4s ease; }
+.ball:hover img { transform: rotate(-40deg); } .ball { transition: translate .4s ease; } .ball:hover { translate: -16px 0; }
+@keyframes ball-in { from { transform: translateX(calc(-1 * var(--run))); } 82% { transform: translateX(4px); } to { transform: none; } }
+@keyframes ball-spin { from { transform: rotate(calc(-1 * var(--turn))); } 82% { transform: rotate(10deg); } to { transform: none; } }
+@media (max-width: 900px) { .ball { --d: 40px; --run: 280px; --turn: 802deg; justify-self: end; margin: calc(1px - var(--d)) 16px 0 0; } }
+@media (prefers-reduced-motion: reduce) { .ball, .ball img { animation: none; } }
+.earth > img { object-position: 30% calc(var(--oy) * 100%); }
+@media (min-width: 521px) and (max-width: 900px) { .earth { --oy: .4; } }   /* wide tile: keep New York in the crop */
+@media (max-width: 520px) { .miel .phone { width: min(58cqw, 104cqh); } .miel p { max-width: 36cqw; } }
