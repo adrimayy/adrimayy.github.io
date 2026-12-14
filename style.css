@@ -301,14 +301,24 @@ body.fun-page { text-align: center; } body.fun-page > p:first-child { text-align
 .pin img, .ball img { display: block; width: 100%; height: auto; }
 .pin:hover { transform: translate(-93.6%, -98.5%) rotate(-10deg); }
 /* ball: sits on the top edge of the atlas tile, rolls in from the tile's left edge */
-.ball { --d: 46px; --run: 213px; --turn: 531deg; grid-area: atlas; z-index: 3; position: relative; align-self: start; justify-self: start; width: var(--d); margin: calc(1px - var(--d)) 0 0 190px; animation: ball-in 1.5s cubic-bezier(.22,.7,.3,1) .5s backwards; }
+.ball { --d: 46px; --run: 213px; --turn: 531deg; grid-area: atlas; z-index: 3; position: relative; align-self: start; justify-self: start; width: var(--d); margin: calc(1px - var(--d)) 0 0 190px; }
 .ball::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -2px; height: 5px; background: radial-gradient(closest-side, #0000004d, transparent); z-index: -1; }
-.ball img { animation: ball-spin 1.5s cubic-bezier(.22,.7,.3,1) .5s backwards; transition: transform .4s ease; }
+.ball img { transition: transform .4s ease; }
 .ball:hover img { transform: rotate(-40deg); } .ball { transition: translate .4s ease; } .ball:hover { translate: -16px 0; }
 @keyframes ball-in { from { transform: translateX(calc(-1 * var(--run))); } 82% { transform: translateX(4px); } to { transform: none; } }
 @keyframes ball-spin { from { transform: rotate(calc(-1 * var(--turn))); } 82% { transform: rotate(10deg); } to { transform: none; } }
 @media (max-width: 900px) { .ball { --d: 40px; --run: 280px; --turn: 802deg; justify-self: end; margin: calc(1px - var(--d)) 16px 0 0; } }
-@media (prefers-reduced-motion: reduce) { .ball, .ball img { animation: none; } }
+/* both objects wait until they scroll into view (home.js adds .in), then play once */
+.wait .ball:not(.in), .wait .pin:not(.in) { opacity: 0; }
+.ball.in { animation: ball-in 1.5s cubic-bezier(.22,.7,.3,1) .15s backwards; } .ball.in img { animation: ball-spin 1.5s cubic-bezier(.22,.7,.3,1) .15s backwards; }
+.pin.in { animation: pin-in .9s .25s backwards; }
+@keyframes pin-in {   /* drops from above, sticks, wobbles to rest */
+  from { translate: 14px -90px; rotate: 16deg; opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.4); }
+  20% { opacity: 1; }
+  55% { translate: 0 3px; rotate: 0deg; animation-timing-function: ease-out; }
+  70% { translate: 0 0; rotate: -9deg; } 84% { rotate: 5deg; } 94% { rotate: -2deg; }
+  to { translate: 0 0; rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { .ball.in, .ball.in img, .pin.in { animation: none; } }
 .earth > img { object-position: 30% calc(var(--oy) * 100%); }
 @media (min-width: 521px) and (max-width: 900px) { .earth { --oy: .4; } }   /* wide tile: keep New York in the crop */
 @media (max-width: 520px) { .miel .phone { width: min(58cqw, 104cqh); } .miel p { max-width: 36cqw; } }
