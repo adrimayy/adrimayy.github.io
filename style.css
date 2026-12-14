@@ -208,7 +208,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .goodreads noscript, .goodreads br { display: none; }
 @media (max-width: 760px) { .goodreads { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem .5rem; } }
 .covers { list-style: none; display: grid; gap: 1.1rem .9rem; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-.pods { --n: 7; } .lists { --n: 8; } .yt { --n: 10; } .museums { --n: 7; }
+.pods { --n: 7; } .lists { --n: 8; } .yt { --n: 10; } .museums { --n: 4; }
 .yt img { border-radius: 50%; } .museums img, .museums .blank { aspect-ratio: 4 / 3; }
 .credit { font-size: .75rem; color: var(--soft); margin-top: .6rem; }
 .covers li { margin: 0; } .covers li[hidden] { display: none; }
