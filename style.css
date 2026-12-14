@@ -219,7 +219,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .covers a:hover img { transform: translateY(-3px); box-shadow: 0 16px 30px -18px #0006; }
 .covers b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .4rem; font: 600 .8rem/1.25 var(--display); }
 .covers a:hover b { color: var(--accent); }
-.more { border: 0; cursor: pointer; }
+.showall { border: 0; cursor: pointer; margin-top: .4rem; }
 @media (max-width: 760px) { .yt { --n: 5; } .museums { --n: 3; } .pods { --n: 4; } .lists { --n: 4; gap: .9rem .6rem; } .covers b { font-size: .82rem; } }
 /* The My Maps embed: its black title bar is pushed up out of the box and clipped (bar is ~68px tall) */
 .mapbox { --h: 440px; height: var(--h); overflow: hidden; margin: 0 auto 1.2rem; }
