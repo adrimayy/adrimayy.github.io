@@ -305,7 +305,7 @@ body.fun-page { text-align: center; } body.fun-page > p:first-child { text-align
 .ball { --d: 46px; --run: 213px; --turn: 531deg; grid-area: atlas; z-index: 3; position: relative; align-self: start; justify-self: start; width: var(--d); margin: calc(1px - var(--d)) 0 0 190px; }
 .ball::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -2px; height: 5px; background: radial-gradient(closest-side, #0000004d, transparent); z-index: -1; }
 .ball img { transition: transform .4s ease; }
-.ball { border-radius: 50%; -webkit-tap-highlight-color: transparent; outline: none; }   /* tapping shows a circle, not a square */
+.ball, .ball img { border-radius: 50%; -webkit-tap-highlight-color: transparent; outline: none; -webkit-touch-callout: none; }   /* tapping shows a circle, not a square */
 .ball:focus-visible, .ball:active { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent); }
 .ball:hover img { transform: rotate(-40deg); } .ball { transition: translate .4s ease; } .ball:hover { translate: -16px 0; }
 @keyframes ball-in { from { transform: translateX(calc(-1 * var(--run))); } 82% { transform: translateX(4px); } to { transform: none; } }
