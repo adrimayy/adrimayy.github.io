@@ -70,22 +70,21 @@ if (el) {
     ['Madrid', 40.417, -3.704],
     ['Accra', 5.603, -0.187], ['Cape Coast', 5.106, -1.247],      // Ghana: Accra + the Cape Coast castles
     ['Hanoi', 21.028, 105.854], ['Hội An', 15.880, 108.338], ['Ho Chi Minh City', 10.776, 106.701], // Vietnam: north to south by train
-    ['Singapore', 1.290, 103.852],                                 // a 4-5 day stop on an Asia trip
-    // long-term trips, each on its own
-    ['Istanbul', 41.008, 28.978], ['Cappadocia', 38.643, 34.829],  // Turkey: Istanbul + a short flight to Cappadocia
-    ['Prague', 50.075, 14.438], ['Budapest', 47.498, 19.040],     // Czechia + Hungary: one train trip
+    ['Singapore', 1.290, 103.852],                                 // a stopover on the way home from Asia
+    // later trips, each on its own
+    ['Istanbul', 41.008, 28.978],                                  // Turkey: a free stopover on the way to India
     ['Cusco', -13.532, -71.968], ['Lima', -12.046, -77.043],      // Peru: Cusco/Machu Picchu + Lima
-    ['Buenos Aires', -34.604, -58.382],                            // Argentina: a week in Buenos Aires
+    ['Santiago', -33.449, -70.669], ['San Pedro de Atacama', -22.911, -68.200], // Chile: the darkest skies on Earth
     ['Yogyakarta', -7.797, 110.371], ['Ubud', -8.507, 115.263],   // Indonesia: Java + Bali
     ['Sydney', -33.869, 151.209], ['Melbourne', -37.814, 144.963] // Australia
   ];
-  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Prague', 'Budapest', 'Cusco', 'Buenos Aires', 'Yogyakarta', 'Sydney']);
+  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'San Pedro de Atacama', 'Yogyakarta', 'Sydney']);
   for (const [name, lat, lng] of wantCities)
     places.push({ name, lat, lng, want: true, rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
   const visited = new Set(['USA', 'CAN', 'MEX', 'PRI', 'FRA', 'DEU', 'CHE', 'ITA', 'VAT']);
-  const wishlist = new Set(['CHN', 'IND', 'BRA', 'KOR', 'TWN', 'EGY', 'JPN', 'ECU', 'COL', 'ESP', 'SGP', 'GHA', 'VNM', 'TUR', 'CZE', 'HUN', 'PER', 'ARG', 'IDN', 'AUS']);
+  const wishlist = new Set(['CHN', 'IND', 'BRA', 'KOR', 'TWN', 'EGY', 'JPN', 'ECU', 'COL', 'ESP', 'SGP', 'GHA', 'VNM', 'TUR', 'PER', 'CHL', 'IDN', 'AUS']);
   const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', border: 'rgba(95,105,100,.5)' };
 
   const canvas = document.createElement('canvas');
