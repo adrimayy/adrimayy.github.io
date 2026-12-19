@@ -165,8 +165,13 @@ if (el) {
     const Ex = pe ? (pe[0] - x) * k : 1, Ey = pe ? (pe[1] - y) * k : 0;
     const Nx = pn ? (pn[0] - x) * k : 0, Ny = pn ? (pn[1] - y) * k : -1;
     const up = 5 * s / R;                     // height of the head above the surface
-    const hx = x + s * (Ex * pin.dx - Nx * pin.dy) + (x - W / 2) * up;
-    const hy = y + s * (Ey * pin.dx - Ny * pin.dy) + (y - H / 2) * up;
+    // The crowd fan only matters when zoomed out. As you zoom in, pins spread apart on
+    // their own, so each needle eases back to a short, tidy lean (same direction). This
+    // depends only on the zoom level, so pins never wobble.
+    const L = Math.hypot(pin.dx, pin.dy) || 1, Lz = Math.max(11, L / Math.pow(zoom, .8));
+    const dx = pin.dx / L * Lz, dy = pin.dy / L * Lz;
+    const hx = x + s * (Ex * dx - Nx * dy) + (x - W / 2) * up;
+    const hy = y + s * (Ey * dx - Ny * dy) + (y - H / 2) * up;
     ctx.globalAlpha = o.fade;
     // a thicker steel needle: darker edge with a bright core so it reads as metal
     const w = Math.max(1.6, 1.7 * s);
@@ -363,7 +368,7 @@ if (el) {
       // the most important places may sit on top of neighbouring pins, never on other names
       const key = h.p.rank < 4;
       let done = false;
-      for (const g of [r + 3, r + 14]) {
+      for (const g of [r + 3]) {                 // names sit right next to their pin, never floating away
         const spots = [
           [hx + g, hy - th / 2], [hx - g - w, hy - th / 2],
           [hx - w / 2, hy - r - 2 - th - (g - r - 3)], [hx - w / 2, hy + r + 2 + (g - r - 3)]
@@ -371,6 +376,7 @@ if (el) {
         for (const [lx, ly] of spots) {
           const b = [lx - 2, ly - 1, lx + w + 2, ly + th + 1];
           if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) continue;
+          if (hx < 0 || hx > W || hy < 0 || hy > H) continue;   // pin head off screen: no orphan name
           if (over(b, labels) || (!key && over(b, pins, h.own))) continue;
           ctx.globalAlpha = h.fade;
           ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
