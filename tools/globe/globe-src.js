@@ -263,12 +263,10 @@ if (el) {
     const [lang, t] = title.startsWith('es:') ? ['es', title.slice(3)] : ['en', title];
     const pageUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}`;
     card.innerHTML = '';
-    const close = document.createElement('button'); close.type = 'button'; close.className = 'gc-x'; close.setAttribute('aria-label', 'Close'); close.textContent = '×';
-    close.onclick = hideCard;
     const h = document.createElement('strong'); h.textContent = name;
     const pEl = document.createElement('p'); pEl.textContent = 'Loading…';
     const a = document.createElement('a'); a.href = pageUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read on Wikipedia →';
-    card.append(close, h, pEl, a);
+    card.append(h, pEl, a);
     const docked = W < 600;
     card.classList.toggle('docked', docked);
     (docked ? dock : el).append(card);
@@ -544,9 +542,18 @@ if (el) {
       dirty = true;
     } else if (e.pointerType === 'mouse') label(e);
   });
+  // double tap (or double click): zoom in one step toward that spot
+  let lastTap = { t: 0, x: 0, y: 0 };
   canvas.addEventListener('pointerup', e => {
     dragging = false;
     if (moved) return;
+    const bx = canvas.getBoundingClientRect(), tx = e.clientX - bx.left, ty = e.clientY - bx.top, now = performance.now();
+    if (now - lastTap.t < 320 && Math.hypot(tx - lastTap.x, ty - lastTap.y) < 30) {
+      lastTap = { t: 0, x: 0, y: 0 }; spinning = false; tip.style.opacity = 0;
+      setZoom(zoom * 1.5, [tx, ty]);
+      return;
+    }
+    lastTap = { t: now, x: tx, y: ty };
     const w = label(e, true);
     if (w) {
       tip.style.opacity = 0; spinning = false;
