@@ -50,7 +50,7 @@ if (el) {
   // leaning slightly as if pressed into a board. The needle tip sits on the place.
   const TILT = -0.38;
   function drawPin(x, y, fade) {
-    const s = Math.max(.75, R0 / 200) * Math.min(1.35, Math.sqrt(zoom) * .85 + .15);
+    const s = Math.max(1, R0 / 150) * Math.min(1.35, Math.sqrt(zoom) * .85 + .15);
     ctx.save();
     ctx.globalAlpha = fade;
     ctx.translate(x, y); ctx.rotate(TILT); ctx.scale(s, s);
