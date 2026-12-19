@@ -223,6 +223,51 @@ if (el) {
   // zoom, keeping the spot under the cursor (or between two fingers) in place
   // (or, during a two-finger gesture, keep the spot first touched under the fingers'
   // midpoint, so moving both fingers also pans the globe)
+  // Wikipedia: tap or click a pin, a visited state or any country for a small card with
+  // the article's photo and first lines (fetched live from Wikipedia's summary API), plus
+  // a link to the full article. Titles that differ from the label are listed here; an
+  // "es:" prefix means the article lives on Spanish Wikipedia.
+  const WIKI = {"p": {"East Hampton": "East Hampton, New York", "New York": "New York City", "Albany": "Albany, New York", "Binghamton": "Binghamton, New York", "Rochester": "Rochester, New York", "Syracuse": "Syracuse, New York", "Washington": "Washington, D.C.", "Berlin": "Berlin, New Hampshire", "Lakewood": "Lakewood, Pennsylvania", "Orlando": "Orlando, Florida", "McAllen": "McAllen, Texas", "St-Tite": "Saint-Tite", "San Juan": "San Juan, Puerto Rico", "Puebla": "Puebla (city)", "Veracruz": "Veracruz (city)", "Córdoba": "Córdoba, Veracruz", "Álamo": "Álamo Temapache", "El Naranjo": "El Naranjo, San Luis Potosí", "Cascada de Tamul": "es:Cascada de Tamul", "College Park": "College Park, Maryland", "Allentown": "Allentown, Pennsylvania", "Windsor": "Windsor, New Jersey", "Newark": "Newark, New Jersey", "East Rutherford": "East Rutherford, New Jersey", "New London": "New London, Connecticut", "Montauk": "Montauk, New York", "Amagansett": "Amagansett, New York", "Sag Harbor": "Sag Harbor, New York", "Wainscott": "Wainscott, New York", "Sagaponack": "Sagaponack, New York", "Bridgehampton": "Bridgehampton, New York", "Water Mill": "Water Mill, New York", "Southampton": "Southampton (village), New York", "Hampton Bays": "Hampton Bays, New York", "Riverhead": "Riverhead, New York", "Patchogue": "Patchogue, New York", "Farmingville": "Farmingville, New York", "Bay Shore": "Bay Shore, New York", "Brentwood": "Brentwood, New York", "West Islip": "West Islip, New York", "Flushing": "Flushing, Queens", "Oceanside": "Oceanside, New York", "Haines Falls": "Haines Falls, New York"}, "s": {"Lombardia": "Lombardy", "New York": "New York (state)", "Québec": "Quebec", "District of Columbia": "Washington, D.C.", "Bern": "Canton of Bern", "Distrito Federal": "Mexico City"}, "c": {"Akrotiri Sovereign Base Area": "Akrotiri and Dhekelia", "Aland": "Åland", "Baykonur Cosmodrome": "Baikonur Cosmodrome", "Dhekelia Sovereign Base Area": "Akrotiri and Dhekelia", "Georgia": "Georgia (country)", "Guinea Bissau": "Guinea-Bissau", "Hong Kong S.A.R.": "Hong Kong", "Indian Ocean Territories": "Australian Indian Ocean Territories", "Ireland": "Republic of Ireland", "Macau S.A.R": "Macau", "Macedonia": "North Macedonia", "Republic of Serbia": "Serbia", "S. Sudan": "South Sudan", "Saint Barthelemy": "Saint Barthélemy", "Saint Martin": "Collectivity of Saint Martin", "South Georgia and the Islands": "South Georgia and the South Sandwich Islands", "Spratly Is.": "Spratly Islands", "Swaziland": "Eswatini", "US Naval Base Guantanamo Bay": "Guantanamo Bay Naval Base", "United Republic of Tanzania": "Tanzania", "United States of America": "United States", "Vatican": "Vatican City", "French Guiana": "French Guiana"}};
+  const wikiTitle = (kind, name) => WIKI[kind][name] || name;
+  const wikiCache = new Map();
+  const card = document.createElement('div'); card.className = 'globe-card'; card.hidden = true; el.append(card);
+  card.addEventListener('pointerdown', e => e.stopPropagation());
+  function hideCard() { card.hidden = true; }
+  async function showCard(title, name, x, y) {
+    const [lang, t] = title.startsWith('es:') ? ['es', title.slice(3)] : ['en', title];
+    const pageUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}`;
+    card.innerHTML = '';
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'gc-x'; close.setAttribute('aria-label', 'Close'); close.textContent = '×';
+    close.onclick = hideCard;
+    const h = document.createElement('strong'); h.textContent = name;
+    const pEl = document.createElement('p'); pEl.textContent = 'Loading…';
+    const a = document.createElement('a'); a.href = pageUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read on Wikipedia →';
+    card.append(close, h, pEl, a);
+    card.hidden = false;
+    // keep the card inside the globe box, beside the tap
+    const cw = Math.min(260, W - 16);
+    card.style.width = cw + 'px';
+    card.style.left = Math.max(8, Math.min(W - cw - 8, x + 12)) + 'px';
+    card.style.top = Math.max(8, Math.min(H - 200, y - 40)) + 'px';
+    const key = lang + ':' + t;
+    let s = wikiCache.get(key);
+    if (!s) {
+      try {
+        const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g, '_'))}`);
+        s = r.ok ? await r.json() : null;
+      } catch { s = null; }
+      wikiCache.set(key, s);
+    }
+    if (card.hidden || !card.contains(pEl)) return;          // closed or replaced meanwhile
+    if (s && s.thumbnail) {
+      const img = document.createElement('img'); img.src = s.thumbnail.source; img.alt = ''; img.loading = 'lazy';
+      card.insertBefore(img, h);
+    }
+    const text = s && s.extract ? s.extract : '';
+    pEl.textContent = text.length > 170 ? text.slice(0, text.lastIndexOf(' ', 165)) + '…' : (text || 'Open the article on Wikipedia.');
+    card.style.top = Math.max(8, Math.min(H - card.offsetHeight - 8, y - 40)) + 'px';
+  }
+
   function setZoom(z, at, geo) {
     lastMove = performance.now();
     const before = geo || (at && proj.rotate(rot).invert(at));
@@ -394,7 +439,7 @@ if (el) {
 
   // drag to spin
   let dragging = false, moved = false, sx = 0, sy = 0, r0 = rot.slice();
-  canvas.addEventListener('pointerdown', e => { if (touches.size > 1) return; dragging = true; moved = false; sx = e.clientX; sy = e.clientY; r0 = rot.slice(); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', e => { if (touches.size > 1) return; dragging = true; hideCard(); moved = false; sx = e.clientX; sy = e.clientY; r0 = rot.slice(); canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
     if (dragging && touches.size < 2) {
       const dx = e.clientX - sx, dy = e.clientY - sy;
@@ -405,20 +450,29 @@ if (el) {
       dirty = true;
     } else if (e.pointerType === 'mouse') label(e);
   });
-  canvas.addEventListener('pointerup', e => { dragging = false; if (!moved) label(e, true); });
+  canvas.addEventListener('pointerup', e => {
+    dragging = false;
+    if (moved) return;
+    const w = label(e, true);
+    if (w) {
+      tip.style.opacity = 0; spinning = false;
+      const b = canvas.getBoundingClientRect();
+      showCard(w[0], w[1], e.clientX - b.left, e.clientY - b.top);
+    } else hideCard();
+  });
   canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') tip.style.opacity = 0; });
   canvas.addEventListener('pointercancel', () => { dragging = false; });
 
   function label(e, tap) {
     const b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-    let text = '', ax = x, ay = y, side = false, want = false;
+    let text = '', ax = x, ay = y, side = false, want = false, wiki = null;
     for (let i = hits.length - 1; i >= 0; i--) {
       const [hx, hy, r, tx, ty, k] = hits[i].head;
       // the head, or anywhere along the needle down to the tip
       const onHead = (x - hx) ** 2 + (y - hy) ** 2 <= (r + (tap ? 8 : 3)) ** 2;
       const t = Math.max(0, Math.min(1, ((x - hx) * (tx - hx) + (y - hy) * (ty - hy)) / ((tx - hx) ** 2 + (ty - hy) ** 2)));
       const onNeedle = Math.hypot(x - (hx + t * (tx - hx)), y - (hy + t * (ty - hy))) <= (tap ? 12 : 6) * Math.max(k * 8, 1);
-      if (onHead || onNeedle) { text = shown.has(hits[i].p.name) ? ' ' : hits[i].p.name; ax = hx + r + 3; ay = hy; side = true; want = !!hits[i].p.want; break; }
+      if (onHead || onNeedle) { text = shown.has(hits[i].p.name) ? ' ' : hits[i].p.name; ax = hx + r + 3; ay = hy; side = true; want = !!hits[i].p.want; wiki = [wikiTitle('p', hits[i].p.name), hits[i].p.name]; break; }
     }
     if (!text && (x - W / 2) ** 2 + (y - H / 2) ** 2 < R * R) {  // inside the sphere
       const ll = proj.invert([x, y]);
@@ -428,6 +482,7 @@ if (el) {
         const admin = f.properties.adm0_a3 === 'FRA' && overseas[unit] || f.properties.admin;
         text = s === 'state' ? (unit === admin ? admin : `${unit}, ${admin}`) + ' · been'
           : admin + (s === 'been' ? ' · been' : s === 'want' ? ' · want to go' : '');
+        wiki = s === 'state' && unit !== admin ? [wikiTitle('s', unit), unit] : [wikiTitle('c', admin), admin];
       }
     }
     const pinHit = text === ' ';
@@ -439,6 +494,7 @@ if (el) {
     tip.style.left = ax + 'px'; tip.style.top = (side ? ay : ay - 10) + 'px';
     canvas.style.cursor = text || pinHit ? 'pointer' : 'grab';
     if (tap && text && spinning) spinning = false;
+    return wiki;
   }
 
   // only load the map and animate while the globe is on screen
