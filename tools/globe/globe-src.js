@@ -477,7 +477,10 @@ if (el) {
   // zoom: wheel / trackpad pinch, two-finger pinch, and +/- buttons
   const zbox = document.createElement('div'); zbox.className = 'globe-zoom';
   const zin = document.createElement('button'), zout = document.createElement('button');
-  zin.type = zout.type = 'button'; zin.textContent = '+'; zout.textContent = '−';
+  zin.type = zout.type = 'button';
+  // drawn as SVG, not text, so the + and − sit exactly in the middle of the circle on every font
+  const icon = d => `<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="${d}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`;
+  zin.innerHTML = icon('M2 7h10M7 2v10'); zout.innerHTML = icon('M2 7h10');
   zin.setAttribute('aria-label', 'Zoom in'); zout.setAttribute('aria-label', 'Zoom out');
   zin.onclick = () => { spinning = false; setZoom(zoom * 1.5); };
   zout.onclick = () => setZoom(zoom / 1.5);

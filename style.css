@@ -227,7 +227,9 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .globe-hint-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(20,30,28,.78); color: #fff; padding: .45rem .9rem; border-radius: 6px; font: 500 .85rem var(--display); pointer-events: none; opacity: 0; transition: opacity .2s; }
 .globe-hint-pop.on { opacity: 1; }
 .globe-zoom { position: absolute; left: 0; right: 0; bottom: -2.5rem; display: flex; justify-content: center; gap: .4rem; }
-.globe-zoom button { touch-action: manipulation; width: 2rem; height: 2rem; border: 1px solid #c9d6d1; border-radius: 50%; background: var(--paper); color: var(--ink); font: 600 1.1rem/1 var(--display); cursor: pointer; padding: 0; }
+.globe-zoom button { touch-action: manipulation; display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid #c9d6d1; border-radius: 50%; background: var(--paper); color: var(--ink); font: 600 1.1rem/1 var(--display); cursor: pointer; padding: 0; }
+
+.globe-zoom svg { display: block; }
 .globe-zoom button:disabled { opacity: .35; cursor: default; }
 .globe-float { position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .12s; font: 500 11px Barlow, system-ui, sans-serif; color: #2f3b37; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 3px #fff; }
 .globe-float.side { transform: translate(0, -50%); }
