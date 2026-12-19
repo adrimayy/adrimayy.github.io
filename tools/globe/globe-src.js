@@ -439,7 +439,7 @@ if (el) {
 
   // drag to spin
   let dragging = false, moved = false, sx = 0, sy = 0, r0 = rot.slice();
-  canvas.addEventListener('pointerdown', e => { if (touches.size > 1) return; dragging = true; hideCard(); moved = false; sx = e.clientX; sy = e.clientY; r0 = rot.slice(); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', e => { if (touches.size > 1) return; dragging = true; hideCard(); moved = false; sx = e.clientX; sy = e.clientY; r0 = rot.slice(); try { canvas.setPointerCapture(e.pointerId); } catch {} });
   canvas.addEventListener('pointermove', e => {
     if (dragging && touches.size < 2) {
       const dx = e.clientX - sx, dy = e.clientY - sy;
