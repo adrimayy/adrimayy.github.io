@@ -242,7 +242,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .flagrows { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 3rem; margin: .2rem auto 1.6rem; }
 .flagrows h3 { font-size: .9rem; margin: 0 0 .5rem; }
 .dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .4em; vertical-align: -.02em; }
-.dot.been { background: #5f9b45; } .dot.want { background: #f2b84b; }
+.dot.been { background: #5f9b45; } .dot.want { background: #f2b84b; } .dot.later { background: #f6dcaa; box-shadow: inset 0 0 0 1px #e0bd76; }
 .flags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; }
 .flags li a { display: contents; color: inherit; text-decoration: none; }
 .flags li:hover span:last-child { color: var(--ink); text-decoration: underline; }

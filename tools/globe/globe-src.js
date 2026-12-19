@@ -3,7 +3,7 @@
 // Drag to spin; click the globe, then scroll to zoom (or pinch, or use +/-). City names show next to pins wherever they fit;
 // hover or tap a pin or a country for any name that's hidden.
 // Earth palette: blue sea, gray land = not yet, light green = a country I've been to,
-// darker green = the states/regions I've been to, gold = want to visit. Red pins.
+// darker green = the states/regions I've been to, gold = planning to go, pale gold = someday.
 import { geoOrthographic, geoPath, geoDistance, geoContains, geoCentroid, geoBounds, geoArea } from 'd3-geo';
 import { feature } from 'topojson-client';
 
@@ -80,13 +80,16 @@ if (el) {
     ['Sydney', -33.869, 151.209], ['Melbourne', -37.814, 144.963] // Australia
   ];
   const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Budapest', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'Buenos Aires', 'Yogyakarta', 'Sydney']);
+  // trips with a date (the rest are someday)
+  const planCities = new Set(['Madrid', 'Budapest', 'Medellín', 'Quito', 'Taipei', 'Tokyo', 'Osaka', 'Seoul', 'Busan']);
   for (const [name, lat, lng] of wantCities)
-    places.push({ name, lat, lng, want: true, rank: firsts.has(name) ? 30 : 110 });
+    places.push({ name, lat, lng, want: true, later: !planCities.has(name), rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
   const visited = new Set(['USA', 'CAN', 'MEX', 'PRI', 'FRA', 'DEU', 'CHE', 'ITA', 'VAT']);
-  const wishlist = new Set(['CHN', 'IND', 'BRA', 'KOR', 'TWN', 'EGY', 'JPN', 'ECU', 'COL', 'ESP', 'SGP', 'GHA', 'VNM', 'TUR', 'PER', 'ARG', 'IDN', 'AUS', 'HUN']);
-  const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', border: 'rgba(95,105,100,.5)' };
+  const wishlist = new Set(['ESP', 'HUN', 'COL', 'ECU', 'TWN', 'JPN', 'KOR']);
+  const someday = new Set(['TUR', 'EGY', 'IND', 'CHN', 'VNM', 'SGP', 'ARG', 'GHA', 'BRA', 'PER', 'IDN', 'AUS']);
+  const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', later: '#f6dcaa', border: 'rgba(95,105,100,.5)' };
 
   const canvas = document.createElement('canvas');
   const tip = document.createElement('span');
@@ -181,7 +184,7 @@ if (el) {
     const dx = pin.dx / L * Lz, dy = pin.dy / L * Lz;
     const hx = x + s * (Ex * dx - Nx * dy) + (x - W / 2) * up;
     const hy = y + s * (Ey * dx - Ny * dy) + (y - H / 2) * up;
-    ctx.globalAlpha = o.fade;
+    ctx.globalAlpha = o.fade * (o.p.later ? .6 : 1);   // someday pins are fainter
     // a thicker steel needle: darker edge with a bright core so it reads as metal
     const w = Math.max(1.6, 1.7 * s);
     ctx.lineCap = 'round';
@@ -231,7 +234,7 @@ if (el) {
   function status(f) {
     const a = f.properties.adm0_a3;
     if (a === 'FRA' && overseas[f.properties.unit]) return 'land';
-    return visited.has(a) ? (f.properties.v ? 'state' : 'been') : wishlist.has(a) ? 'want' : 'land';
+    return visited.has(a) ? (f.properties.v ? 'state' : 'been') : wishlist.has(a) ? 'want' : someday.has(a) ? 'later' : 'land';
   }
 
   // zoom, keeping the spot under the cursor (or between two fingers) in place
@@ -326,7 +329,7 @@ if (el) {
     const ctr = [-rot[0], -rot[1]], view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05;
     const onScreen = list => zoom > 1.05 ? list.filter(f => geoDistance(f.c, ctr) < view + f.rad) : list;
     proj.clipExtent(zoom > 1.05 ? [[-20, -20], [W + 20, H + 20]] : null);
-    const shapes = { land: new Path2D(), been: new Path2D(), state: new Path2D(), want: new Path2D() };
+    const shapes = { land: new Path2D(), been: new Path2D(), state: new Path2D(), want: new Path2D(), later: new Path2D() };
     for (const f of onScreen(m.areas)) path.context(shapes[status(f)])(f);
     const lines = new Path2D(); path.context(lines); for (const f of onScreen(m.lines)) path(f);
     path.context(ctx);
@@ -334,6 +337,7 @@ if (el) {
     ctx.fillStyle = C.been; ctx.fill(shapes.been);
     ctx.fillStyle = C.beenState; ctx.fill(shapes.state);
     ctx.fillStyle = C.want; ctx.fill(shapes.want);
+    ctx.fillStyle = C.later; ctx.fill(shapes.later);
     ctx.strokeStyle = C.border; ctx.lineWidth = .6; ctx.stroke(lines);
     // state and province lines fade in as you zoom, so the zoomed-out globe stays clean
     const sa = Math.max(0, Math.min(1, (zoom - 1.15) / .6));
@@ -542,7 +546,7 @@ if (el) {
         const { unit } = f.properties, s = status(f);
         const admin = f.properties.adm0_a3 === 'FRA' && overseas[unit] || f.properties.admin;
         text = s === 'state' ? (unit === admin ? admin : `${unit}, ${admin}`) + ' · been'
-          : admin + (s === 'been' ? ' · been' : s === 'want' ? ' · want to go' : '');
+          : admin + (s === 'been' ? ' · been' : s === 'want' ? ' · planning to go' : s === 'later' ? ' · someday' : '');
         wiki = s === 'state' && unit !== admin ? [wikiTitle('s', unit), unit] : [wikiTitle('c', admin), admin];
       }
     }
