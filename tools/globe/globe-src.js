@@ -353,42 +353,67 @@ if (el) {
   // already showing first, so they don't flicker), try right / left / above / below
   // the pin head, and skip a name if every spot would overlap another label or pin.
   // Zooming in spreads pins apart, so more names appear.
+  // Names: every visible pin gets its name if there is any room. First choice is right
+  // beside the pin; if that's taken, the name moves a little way out (up to ~55 px) and a
+  // thin leader line ties it back to its pin, so nothing floats loose. Names never overlap
+  // each other or other pins' heads; only when there is truly no room is a name skipped.
   function drawLabels() {
     const fs = Math.round(Math.max(11, Math.min(13, R0 / 26)));
     ctx.font = `500 ${fs}px Barlow, system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
-    const pins = hits.map(h => { const [hx, hy, r] = h.head; return [hx - r, hy - r, hx + r, hy + r]; });
+    const pins = hits.map(h => { const [hx, hy, r] = h.head; return [hx - r - 1, hy - r - 1, hx + r + 1, hy + r + 1]; });
     const labels = []; labelHits = [];
     const over = (b, list, skip) => list.some(o => o !== skip && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-    const order = hits.map((h, i) => ({ ...h, own: pins[i] })).filter(h => h.fade > .5).sort((a, b) =>
-      (a.p.rank - b.p.rank) || (shown.has(b.p.name) - shown.has(a.p.name)));
-    const next = new Set();
-    for (const h of order) {
+    const order = hits.map((h, i) => ({ ...h, own: pins[i] }))
+      .filter(h => h.fade > .5 && h.head[0] >= 0 && h.head[0] <= W && h.head[1] >= 0 && h.head[1] <= H)
+      .sort((a, b) => (a.p.rank - b.p.rank) || (shown.has(b.p.name) - shown.has(a.p.name)));
+    const next = new Set(), placed = [];
+    const fits = (h, lx, ly, w, th) => {
+      const b = [lx - 2, ly - 1, lx + w + 2, ly + th + 1];
+      if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) return null;
+      if (over(b, labels) || over(b, pins, h.own)) return null;
+      return b;
+    };
+    const place = (h, lx, ly, w, th, lead) => {
+      const b = fits(h, lx, ly, w, th); if (!b) return false;
+      labels.push(b); placed.push({ h, lx, ly, th, lead, b }); next.add(h.p.name); return true;
+    };
+    const left = [];
+    for (const h of order) {                       // pass 1: right beside the pin
+      const [hx, hy, r] = h.head, w = ctx.measureText(h.p.name).width, th = fs + 2, g = r + 3;
+      const ok = place(h, hx + g, hy - th / 2, w, th) || place(h, hx - g - w, hy - th / 2, w, th) ||
+        place(h, hx - w / 2, hy - r - 2 - th, w, th) || place(h, hx - w / 2, hy + r + 2, w, th);
+      if (!ok) left.push(h);
+    }
+    const u = fs / 12;
+    for (const h of left) {                        // pass 2: a short way out, with a leader line
       const [hx, hy, r] = h.head, w = ctx.measureText(h.p.name).width, th = fs + 2;
-      // the most important places may sit on top of neighbouring pins, never on other names
-      const key = h.p.rank < 4;
-      let done = false;
-      for (const g of [r + 3]) {                 // names sit right next to their pin, never floating away
-        const spots = [
-          [hx + g, hy - th / 2], [hx - g - w, hy - th / 2],
-          [hx - w / 2, hy - r - 2 - th - (g - r - 3)], [hx - w / 2, hy + r + 2 + (g - r - 3)]
-        ];
-        for (const [lx, ly] of spots) {
-          const b = [lx - 2, ly - 1, lx + w + 2, ly + th + 1];
-          if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) continue;
-          if (hx < 0 || hx > W || hy < 0 || hy > H) continue;   // pin head off screen: no orphan name
-          if (over(b, labels) || (!key && over(b, pins, h.own))) continue;
-          ctx.globalAlpha = h.fade;
-          ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
-          ctx.strokeText(h.p.name, lx, ly + th / 2);
-          ctx.fillStyle = h.p.want ? '#7a5200' : '#2f3b37'; ctx.fillText(h.p.name, lx, ly + th / 2);
-          ctx.globalAlpha = 1;
-          labels.push(b); labelHits.push({ b, h }); next.add(h.p.name); done = true;
-          break;
+      let ok = false;
+      for (const d of [20 * u, 32 * u, 46 * u]) {
+        for (let k = 0; k < 8 && !ok; k++) {
+          const ang = k * Math.PI / 4, cx = hx + Math.cos(ang) * d, cy = hy + Math.sin(ang) * d;
+          const c = Math.cos(ang), lx = c > .3 ? cx : c < -.3 ? cx - w : cx - w / 2;
+          ok = place(h, lx, cy - th / 2, w, th, [cx, cy]);
         }
-        if (done) break;
+        if (ok) break;
       }
     }
+    // leader lines first, under the names
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    for (const { h, lead } of placed) if (lead) {
+      const [hx, hy, r] = h.head, ang = Math.atan2(lead[1] - hy, lead[0] - hx);
+      ctx.globalAlpha = h.fade;
+      ctx.beginPath(); ctx.moveTo(hx + Math.cos(ang) * (r + 1), hy + Math.sin(ang) * (r + 1)); ctx.lineTo(lead[0], lead[1]); ctx.stroke();
+    }
+    ctx.lineJoin = 'round';
+    for (const { h, lx, ly, th, b } of placed) {
+      ctx.globalAlpha = h.fade;
+      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
+      ctx.strokeText(h.p.name, lx, ly + th / 2);
+      ctx.fillStyle = h.p.want ? '#7a5200' : '#2f3b37'; ctx.fillText(h.p.name, lx, ly + th / 2);
+      labelHits.push({ b, h });
+    }
+    ctx.globalAlpha = 1;
     shown = next;
   }
 
