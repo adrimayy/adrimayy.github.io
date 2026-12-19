@@ -66,10 +66,10 @@ if (el) {
     ['Cairo', 30.044, 31.236], ['Luxor', 25.687, 32.640],         // Egypt: pyramids + temples, overnight sleeper train
     ['Rio de Janeiro', -22.907, -43.173],                          // Brazil: Iguazu is a ~22 h bus, so just Rio
     ['Quito', -0.180, -78.468],
-    ['Bogotá', 4.711, -74.072],
+    ['Medellín', 6.244, -75.581],
     ['Madrid', 40.417, -3.704]
   ];
-  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Bogotá', 'Madrid']);
+  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid']);
   for (const [name, lat, lng] of wantCities)
     places.push({ name, lat, lng, want: true, rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
