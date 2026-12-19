@@ -29,14 +29,15 @@ if (el) {
 
   // the best cities to visit in each country on my want-to-visit list (gold pins);
   // the first city of each country gets label priority over the others
+  // cities for about a week in each country on my want-to-visit list (gold pins)
   const wantCities = [
-    ['Tokyo', 35.676, 139.650], ['Kyoto', 35.012, 135.768], ['Osaka', 34.694, 135.502],
-    ['Seoul', 37.567, 126.978], ['Busan', 35.180, 129.076],
+    ['Tokyo', 35.676, 139.650], ['Kyoto', 35.012, 135.768],
+    ['Seoul', 37.567, 126.978],
     ['Taipei', 25.033, 121.565],
-    ['Beijing', 39.904, 116.407], ['Shanghai', 31.230, 121.474], ["Xi'an", 34.341, 108.940],
-    ['Delhi', 28.614, 77.209], ['Agra', 27.176, 78.008], ['Jaipur', 26.912, 75.787],
+    ['Beijing', 39.904, 116.407], ['Shanghai', 31.230, 121.474],
+    ['Delhi', 28.614, 77.209], ['Agra', 27.176, 78.008],
     ['Cairo', 30.044, 31.236], ['Luxor', 25.687, 32.640],
-    ['Rio de Janeiro', -22.907, -43.173], ['Foz do Iguaçu', -25.547, -54.588]
+    ['Rio de Janeiro', -22.907, -43.173]
   ];
   const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro']);
   for (const [name, lat, lng] of wantCities)
@@ -52,7 +53,7 @@ if (el) {
   tip.className = 'globe-float';
   el.append(canvas, tip);
   const ctx = canvas.getContext('2d');
-  const proj = geoOrthographic().clipAngle(90).precision(0.8);
+  const proj = geoOrthographic().clipAngle(90).precision(1);
   const path = geoPath(proj, ctx);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -94,7 +95,6 @@ if (el) {
     return fs;
   }
   let lastMove = 0;
-  setInterval(() => { if (zoom >= 1.4 && detail && performance.now() - lastMove > 160 && performance.now() - lastMove < 400) dirty = true; }, 120);
 
   function setZoom(z) {
     lastMove = performance.now();
@@ -111,10 +111,9 @@ if (el) {
     og.addColorStop(0, C.ocean1); og.addColorStop(1, C.ocean2);
     ctx.fillStyle = og; ctx.beginPath(); path({ type: 'Sphere' }); ctx.fill();
     ctx.restore();
-    // countries: coarse map when zoomed out (fast), detailed map once you zoom in;
-    // one fill per color and one stroke for all borders
-    // while moving, draw the light map; the detailed one fills in a moment after you stop
-    let list = zoom >= 1.4 && detail && performance.now() - lastMove > 160 ? detail : coarse;
+    // countries: the detailed map (simplified 50m) as soon as it has loaded, at every
+    // zoom and while moving, so nothing pops; one fill per color, one stroke for borders
+    let list = detail || coarse;
     if (zoom > 1.05) {                 // skip countries that are off screen
       const view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05, ctr = [-rot[0], -rot[1]];
       list = list.filter(f => geoDistance(f.c, ctr) < view + f.rad);
