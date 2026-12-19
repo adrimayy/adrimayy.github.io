@@ -114,7 +114,7 @@ if (el) {
   let layoutFor = 0;                       // R0 the layout was solved for
 
   function solvePins() {
-    const s = Math.max(.75, R0 / 230), r = 4.6 * s, gap = 1.6 * s;
+    const s = Math.max(.75, R0 / 230), r = 4.2 * s, gap = -1.2 * s;   // heads may just touch, like real pins
     // flat local coordinates at zoom 1 (good enough for spacing pins)
     const pts = places.map(p => {
       const h = hash(p.name);
@@ -124,11 +124,11 @@ if (el) {
     for (const o of pts) {
       // crowd around this pin decides how far it fans out, and in which direction
       let cx = 0, cy = 0, n = 0;
-      for (const q of pts) if (q !== o) { const d = Math.hypot(q.x - o.x, q.y - o.y); if (d < 45 * s) { cx += q.x; cy += q.y; n++; } }
+      for (const q of pts) if (q !== o) { const d = Math.hypot(q.x - o.x, q.y - o.y); if (d < 30 * s) { cx += q.x; cy += q.y; n++; } }
       const jitter = (((o.h >>> 8) % 61) - 30) * Math.PI / 180;
       let ang = jitter * .9;                                    // lone pins: lean up to ±27°
       if (n) ang = Math.atan2(o.x - cx / n, -(o.y - cy / n)) + jitter * .5;
-      o.L = (13 + ((o.h >>> 16) % 7)) * s * (1 + Math.min(n, 12) * .12);
+      o.L = (12 + ((o.h >>> 16) % 6)) * s * (1 + Math.min(n, 10) * .05);
       o.hx = o.x + Math.sin(ang) * o.L; o.hy = o.y - Math.cos(ang) * o.L;
     }
     for (let it = 0; it < 300; it++) {                          // gently push heads apart
@@ -143,7 +143,7 @@ if (el) {
       }
       for (const o of pts) {                                    // keep each head on a needle of sane length
         const vx = o.hx - o.x, vy = o.hy - o.y, L = Math.hypot(vx, vy) || 1;
-        const Lc = Math.max(11 * s, Math.min(70 * s, L));
+        const Lc = Math.max(10 * s, Math.min(34 * s, L));   // short fans, so crowds stay compact
         o.hx = o.x + vx / L * Lc; o.hy = o.y + vy / L * Lc;
       }
       if (!moved) break;
@@ -154,7 +154,7 @@ if (el) {
 
   function drawPin(o) {
     const s = pinScale(), [x, y] = o.xy, pin = o.p.pin;
-    const hx = x + pin.dx * s, hy = y + pin.dy * s, r = 4.6 * s;
+    const hx = x + pin.dx * s, hy = y + pin.dy * s, r = 4.2 * s;
     ctx.globalAlpha = o.fade;
     ctx.strokeStyle = 'rgba(150,158,156,.95)'; ctx.lineWidth = Math.max(.8, .9 * s); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(hx, hy); ctx.stroke();
@@ -359,6 +359,11 @@ if (el) {
       setZoom(zoom0 * spread() / pinch0, [(a.x + b.x) / 2 - bx.left, (a.y + b.y) / 2 - bx.top]);
     }
   });
+  // keep two-finger gestures for the globe: otherwise the phone zooms the page or
+  // scrolls and cancels the pinch halfway
+  canvas.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) el.addEventListener(ev, e => e.preventDefault());
   const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch0 = 0; };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
 
@@ -377,6 +382,7 @@ if (el) {
   });
   canvas.addEventListener('pointerup', e => { dragging = false; if (!moved) label(e, true); });
   canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') tip.style.opacity = 0; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
 
   function label(e, tap) {
     const b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
