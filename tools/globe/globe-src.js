@@ -386,7 +386,9 @@ if (el) {
       if (!ok) left.push(h);
     }
     const u = fs / 12;
-    for (const h of left) {                        // pass 2: a short way out, with a leader line
+    // pass 2 only once you're zoomed in; zoomed out, names that don't fit stay hidden so
+    // the view doesn't shuffle while the globe turns
+    for (const h of zoom >= 3 ? left : []) {     // pass 2: a short way out, with a leader line
       const [hx, hy, r] = h.head, w = ctx.measureText(h.p.name).width, th = fs + 2;
       let ok = false;
       for (const d of [20 * u, 32 * u, 46 * u]) {
