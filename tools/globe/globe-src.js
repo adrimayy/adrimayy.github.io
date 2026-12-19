@@ -100,91 +100,68 @@ if (el) {
 
   // the home page's teal push-pin photo, turned upright (img/globe-pin.png, 66x128),
   // drawn so its needle tip (32,127) sits exactly on the place
-  // Pins: a mix of round map pins (ball head on a needle) and push-pins, red for places
-  // I've been, gold for places I want to go. Each place gets its own look and lean from a
-  // hash of its name, so the board looks hand-pinned; a small layout pass then tilts and
-  // stretches pins in a cluster so their heads don't cover each other. The needle tip
-  // always stays exactly on the place.
+  // Pins: round-head map pins in mixed colors, like a wall map stuck full of pins
+  // (gold = places I want to go, so gold isn't used for the others). Every pin's lean and
+  // needle length is worked out ONCE, when the globe is sized: lone pins get a short,
+  // slightly tilted needle; pins in a crowd fan out on longer needles until no two heads
+  // overlap. After that the pins never move on their own: they keep the same angle and
+  // length while you spin and zoom, and the needle tip always sits exactly on the place.
   const loadImg = src => { const i = new Image(); i.onload = () => { dirty = true; }; i.src = new URL(src, import.meta.url).href; return i; };
-  const IMG = {
-    ball: { red: loadImg('img/pins/ball-red.png'), gold: loadImg('img/pins/ball-gold.png') },
-    push: { red: loadImg('img/pins/push-red.png'), gold: loadImg('img/pins/push-gold.png'), w: 59, h: 150, tip: [29.3, 149.8] },
-    push2: { red: loadImg('img/pins/push2-red.png'), gold: loadImg('img/pins/push2-gold.png'), w: 66, h: 150, tip: [32.7, 149.8] }
-  };
+  const COLORS = ['red', 'blue', 'green', 'white', 'black', 'orange', 'pink', 'purple', 'sky'];
+  const BALL = Object.fromEntries([...COLORS, 'gold'].map(c => [c, loadImg(`img/pins/ball-${c}.png`)]));
   const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
-  const pinState = new Map();
-  function pinFor(p) {
-    let st = pinState.get(p.name);
-    if (!st) {
-      const h = hash(p.name), t = h % 100;
-      const type = t < 55 ? 'ball' : t < 80 ? 'push' : 'push2';
-      const a0 = (((h >>> 8) % 51) - 25) * Math.PI / 180;      // lean between -25° and 25°
-      const lf0 = .8 + ((h >>> 16) % 45) / 100;                 // needle length 0.8x to 1.25x
-      st = { type, a0, lf0 };
-      pinState.set(p.name, st);
-    }
-    return st;
-  }
   const pinScale = () => Math.max(.75, R0 / 230) * Math.min(1.4, Math.sqrt(zoom) * .8 + .2);
+  let layoutFor = 0;                       // R0 the layout was solved for
 
-  // place every visible pin's head: start from where it was last frame, push overlapping
-  // heads apart, then pull each back onto its needle (angle within ±70°, length in range)
-  function layoutPins(list) {
-    const s = pinScale();
-    for (const o of list) {
-      const st = o.st = pinFor(o.p);
-      o.r = st.type === 'ball' ? 5.2 * s : 5.4 * s;
-      o.L0 = st.type === 'ball' ? 17 * s : 18.5 * s;
-      // start every frame from the pin's own lean and length, so the result depends only
-      // on where the pins are now (no pins left stretched after you zoom back out)
-      const L = o.L0 * (st.type === 'ball' ? st.lf0 : 1);
-      o.hx = o.xy[0] + Math.sin(st.a0) * L; o.hy = o.xy[1] - Math.cos(st.a0) * L;
+  function solvePins() {
+    const s = Math.max(.75, R0 / 230), r = 4.6 * s, gap = 1.6 * s;
+    // flat local coordinates at zoom 1 (good enough for spacing pins)
+    const pts = places.map(p => {
+      const h = hash(p.name);
+      return { p, h, x: R0 * p.lng * Math.PI / 180 * Math.cos(p.lat * Math.PI / 180), y: -R0 * p.lat * Math.PI / 180,
+               color: p.want ? 'gold' : COLORS[h % COLORS.length] };
+    });
+    for (const o of pts) {
+      // crowd around this pin decides how far it fans out, and in which direction
+      let cx = 0, cy = 0, n = 0;
+      for (const q of pts) if (q !== o) { const d = Math.hypot(q.x - o.x, q.y - o.y); if (d < 45 * s) { cx += q.x; cy += q.y; n++; } }
+      const jitter = (((o.h >>> 8) % 61) - 30) * Math.PI / 180;
+      let ang = jitter * .9;                                    // lone pins: lean up to ±27°
+      if (n) ang = Math.atan2(o.x - cx / n, -(o.y - cy / n)) + jitter * .5;
+      o.L = (13 + ((o.h >>> 16) % 7)) * s * (1 + Math.min(n, 12) * .12);
+      o.hx = o.x + Math.sin(ang) * o.L; o.hy = o.y - Math.cos(ang) * o.L;
     }
-    const gap = 1.5 * s;
-    for (let it = 0; it < 14; it++) {
-      let moved = false;
-      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-        const A = list[i], B = list[j];
+    for (let it = 0; it < 300; it++) {                          // gently push heads apart
+      let moved = 0;
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        const A = pts[i], B = pts[j];
         let dx = B.hx - A.hx, dy = B.hy - A.hy, d = Math.hypot(dx, dy);
-        const min = A.r + B.r + gap;
-        if (d >= min) continue;
-        if (d < .01) { dx = (i % 2 ? 1 : -1); dy = 0; d = 1; }
-        const push = (min - d) / 2 + .1;
-        A.hx -= dx / d * push; A.hy -= dy / d * push; B.hx += dx / d * push; B.hy += dy / d * push;
-        moved = true;
+        const min = 2 * r + gap; if (d >= min) continue;
+        if (d < .01) { dx = 1; dy = 0; d = 1; }
+        const m = (min - d) * .5;
+        A.hx -= dx / d * m; A.hy -= dy / d * m; B.hx += dx / d * m; B.hy += dy / d * m; moved++;
       }
-      for (const o of list) {
-        let vx = o.hx - o.xy[0], vy = o.hy - o.xy[1];
-        const lim = o.st.type === 'ball' ? 1.3 : .75;   // push-pins lean less, or they look like they fell over
-        let a = Math.atan2(vx, -vy); a = Math.max(-lim, Math.min(lim, a));
-        let L = Math.hypot(vx, vy);
-        L = o.st.type === 'ball' ? Math.max(o.L0 * .6, Math.min(o.L0 * 2.6, L)) : o.L0;
-        o.hx = o.xy[0] + Math.sin(a) * L; o.hy = o.xy[1] - Math.cos(a) * L;
-        o.a = a; o.L = L;
+      for (const o of pts) {                                    // keep each head on a needle of sane length
+        const vx = o.hx - o.x, vy = o.hy - o.y, L = Math.hypot(vx, vy) || 1;
+        const Lc = Math.max(11 * s, Math.min(70 * s, L));
+        o.hx = o.x + vx / L * Lc; o.hy = o.y + vy / L * Lc;
       }
       if (!moved) break;
     }
+    for (const o of pts) { o.p.pin = { dx: (o.hx - o.x) / s, dy: (o.hy - o.y) / s, color: o.color }; }
+    layoutFor = R0;
   }
 
   function drawPin(o) {
-    const s = pinScale(), col = o.p.want ? 'gold' : 'red', [x, y] = o.xy;
+    const s = pinScale(), [x, y] = o.xy, pin = o.p.pin;
+    const hx = x + pin.dx * s, hy = y + pin.dy * s, r = 4.6 * s;
     ctx.globalAlpha = o.fade;
-    if (o.st.type === 'ball') {
-      const g = ctx.createLinearGradient(x - s, 0, x + s, 0);
-      g.addColorStop(0, '#7d8684'); g.addColorStop(.5, '#e9eded'); g.addColorStop(1, '#6f7876');
-      ctx.strokeStyle = '#9aa3a1'; ctx.lineWidth = 1.1 * s; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(o.hx, o.hy); ctx.stroke();
-      const img = IMG.ball[col], d = o.r * 2.15;
-      if (img.complete && img.naturalWidth) ctx.drawImage(img, o.hx - d / 2, o.hy - d / 2, d, d);
-    } else {
-      const P = IMG[o.st.type], img = P[col], k = (o.L0 / .78) / P.h;
-      if (img.complete && img.naturalWidth) {
-        ctx.save(); ctx.translate(x, y); ctx.rotate(o.a);
-        ctx.drawImage(img, -P.tip[0] * k, -P.tip[1] * k, P.w * k, P.h * k);
-        ctx.restore();
-      }
-    }
+    ctx.strokeStyle = 'rgba(150,158,156,.95)'; ctx.lineWidth = Math.max(.8, .9 * s); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(hx, hy); ctx.stroke();
+    const img = BALL[pin.color], d = r * 2.15;
+    if (img.complete && img.naturalWidth) ctx.drawImage(img, hx - d / 2, hy - d / 2, d, d);
     ctx.globalAlpha = 1;
+    o.hx = hx; o.hy = hy; o.r = r;
   }
 
   let hits = [];
@@ -284,8 +261,8 @@ if (el) {
     const vis = places.map(p => ({ p, d: geoDistance([p.lng, p.lat], center) }))
       .filter(o => o.d < Math.PI / 2 - .02)
       .map(o => ({ ...o, xy: proj([o.p.lng, o.p.lat]), fade: Math.min(1, (Math.PI / 2 - o.d) / .25) }));
-    layoutPins(vis);
-    vis.sort((a, b) => a.hy - b.hy).forEach(drawPin);
+    if (layoutFor !== R0) solvePins();
+    vis.sort((a, b) => (a.xy[1] + a.p.pin.dy) - (b.xy[1] + b.p.pin.dy)).forEach(drawPin);
     const ks = pinScale();
     hits = vis.map(o => ({ p: o.p, fade: o.fade, head: [o.hx, o.hy, o.r, o.xy[0], o.xy[1], ks / 8] }));
     drawLabels();
