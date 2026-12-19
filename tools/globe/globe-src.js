@@ -361,7 +361,7 @@ if (el) {
     if (layoutFor !== R0) solvePins();
     vis.sort((a, b) => a.xy[1] - b.xy[1]).forEach(drawPin);
     const ks = pinScale();
-    hits = vis.map(o => ({ p: o.p, fade: o.fade, head: [o.hx, o.hy, o.r, o.xy[0], o.xy[1], ks / 8] }));
+    hits = vis.map(o => ({ p: o.p, fade: o.fade, d: o.d, head: [o.hx, o.hy, o.r, o.xy[0], o.xy[1], ks / 8] }));
     drawLabels();
   }
 
@@ -373,63 +373,92 @@ if (el) {
   // beside the pin; if that's taken, the name moves a little way out (up to ~55 px) and a
   // thin leader line ties it back to its pin, so nothing floats loose. Names never overlap
   // each other or other pins' heads; only when there is truly no room is a name skipped.
-  function drawLabels() {
+  // City names: which names show, and on which side of their pin, is worked out ONCE per
+  // zoom step on a flat map (like the pin layout), never from the current view. So a name
+  // that shows at the start keeps showing as the globe turns (it only fades at the edge of
+  // the globe), and a name that's hidden stays hidden until you zoom in a step.
+  let labelCache = null;
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { labelCache = null; dirty = true; });
+  const labelFont = () => {
     const fs = Math.round(Math.max(11, Math.min(13, R0 / 26)));
-    ctx.font = `500 ${fs}px Barlow, system-ui, sans-serif`;
-    ctx.textBaseline = 'middle';
-    const pins = hits.map(h => { const [hx, hy, r] = h.head; return [hx - r - 1, hy - r - 1, hx + r + 1, hy + r + 1]; });
-    const labels = []; labelHits = [];
+    return [fs, `500 ${fs}px Barlow, system-ui, sans-serif`];
+  };
+  function labelLayout() {
+    const zb = Math.pow(1.5, Math.round(Math.log(zoom) / Math.log(1.5)));   // zoom step
+    const key = R0 + '|' + zb;
+    if (labelCache && labelCache.key === key) return labelCache.map;
+    const [fs, font] = labelFont(); ctx.font = font;
+    const s = Math.max(.75, R0 / 230) * Math.min(1.4, Math.sqrt(zb) * .8 + .2), r = 4.2 * s;
+    const th = fs + 2, g = r + 3, u = fs / 12, K = R0 * zb * Math.PI / 180;
+    const pts = places.filter(p => p.pin).map(p => {
+      const x = K * p.lng * Math.cos(p.lat * Math.PI / 180), y = -K * p.lat;
+      const L = Math.hypot(p.pin.dx, p.pin.dy) || 1, Lz = Math.max(11, L / Math.pow(zb, .8));
+      const hx = x + s * p.pin.dx / L * Lz, hy = y + s * p.pin.dy / L * Lz;
+      return { p, hx, hy, w: ctx.measureText(p.name).width, own: [hx - r - 1, hy - r - 1, hx + r + 1, hy + r + 1] };
+    });
+    const pins = pts.map(o => o.own), labels = [], map = new Map();
     const over = (b, list, skip) => list.some(o => o !== skip && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-    const order = hits.map((h, i) => ({ ...h, own: pins[i] }))
-      .filter(h => h.fade > .5 && h.head[0] >= 0 && h.head[0] <= W && h.head[1] >= 0 && h.head[1] <= H)
-      .sort((a, b) => (a.p.rank - b.p.rank) || (shown.has(b.p.name) - shown.has(a.p.name)));
-    const next = new Set(), placed = [];
-    const fits = (h, lx, ly, w, th) => {
-      const b = [lx - 2, ly - 1, lx + w + 2, ly + th + 1];
-      if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) return null;
-      if (over(b, labels) || over(b, pins, h.own)) return null;
-      return b;
+    const place = (o, lx, ly, lead, overPins) => {
+      const b = [lx - 2, ly - 1, lx + o.w + 2, ly + th + 1];
+      if (over(b, labels) || (!overPins && over(b, pins, o.own))) return false;
+      labels.push(b);
+      map.set(o.p.name, { ox: lx - o.hx, oy: ly - o.hy, w: o.w, lead: lead && [lead[0] - o.hx, lead[1] - o.hy] });
+      return true;
     };
-    const place = (h, lx, ly, w, th, lead) => {
-      const b = fits(h, lx, ly, w, th); if (!b) return false;
-      labels.push(b); placed.push({ h, lx, ly, th, lead, b }); next.add(h.p.name); return true;
-    };
-    const left = [];
-    for (const h of order) {                       // pass 1: right beside the pin
-      const [hx, hy, r] = h.head, w = ctx.measureText(h.p.name).width, th = fs + 2, g = r + 3;
-      const ok = place(h, hx + g, hy - th / 2, w, th) || place(h, hx - g - w, hy - th / 2, w, th) ||
-        place(h, hx - w / 2, hy - r - 2 - th, w, th) || place(h, hx - w / 2, hy + r + 2, w, th);
-      if (!ok) left.push(h);
+    const order = pts.slice().sort((a, b) => a.p.rank - b.p.rank), left = [];
+    for (const o of order) {                       // pass 1: right beside the pin (nudged up or down if needed)
+      const { hx, hy, w } = o, spots = [];
+      for (const dy of [0, -.6, .6, -1.1, 1.1]) spots.push([hx + g, hy - th / 2 + dy * th], [hx - g - w, hy - th / 2 + dy * th]);
+      spots.push([hx - w / 2, hy - r - 2 - th], [hx - w / 2, hy + r + 2]);
+      let ok = spots.some(([lx, ly]) => place(o, lx, ly));
+      // the key cities (home, NYC, capitals...) always get a name, even over a crowd of pins
+      if (!ok && o.p.rank < 18) ok = spots.some(([lx, ly]) => place(o, lx, ly, null, true));
+      if (!ok) left.push(o);
     }
-    const u = fs / 12;
-    // pass 2 only once you're zoomed in; zoomed out, names that don't fit stay hidden so
-    // the view doesn't shuffle while the globe turns
-    for (const h of zoom >= 3 ? left : []) {     // pass 2: a short way out, with a leader line
-      const [hx, hy, r] = h.head, w = ctx.measureText(h.p.name).width, th = fs + 2;
+    for (const o of zb >= 3 ? left : []) {        // pass 2 (zoomed in): a short way out, with a leader line
       let ok = false;
       for (const d of [20 * u, 32 * u, 46 * u]) {
         for (let k = 0; k < 8 && !ok; k++) {
-          const ang = k * Math.PI / 4, cx = hx + Math.cos(ang) * d, cy = hy + Math.sin(ang) * d;
-          const c = Math.cos(ang), lx = c > .3 ? cx : c < -.3 ? cx - w : cx - w / 2;
-          ok = place(h, lx, cy - th / 2, w, th, [cx, cy]);
+          const ang = k * Math.PI / 4, cx = o.hx + Math.cos(ang) * d, cy = o.hy + Math.sin(ang) * d;
+          const c = Math.cos(ang), lx = c > .3 ? cx : c < -.3 ? cx - o.w : cx - o.w / 2;
+          ok = place(o, lx, cy - th / 2, [cx, cy]);
         }
         if (ok) break;
       }
     }
+    labelCache = { key, map };
+    return map;
+  }
+
+  function drawLabels() {
+    const lay = labelLayout(), [fs, font] = labelFont(), th = fs + 2;
+    ctx.font = font; ctx.textBaseline = 'middle';
+    labelHits = [];
+    const next = new Set(), placed = [];
+    for (const h of hits) {
+      // names fade out over the last ~30° before the edge, where the globe squeezes them together
+      const a = Math.min(1, Math.max(0, (Math.PI / 2 - .08 - h.d) / .45));
+      const L = lay.get(h.p.name); if (!L || a <= .02) continue;
+      const [hx, hy] = h.head, lx = hx + L.ox, ly = hy + L.oy;
+      const b = [lx - 2, ly - 1, lx + L.w + 2, ly + th + 1];
+      if (b[2] < 0 || b[0] > W || b[3] < 0 || b[1] > H) continue;
+      placed.push({ h, a, lx, ly, b, lead: L.lead && [hx + L.lead[0], hy + L.lead[1]] });
+      next.add(h.p.name);
+    }
     // leader lines first, under the names
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.85)';
-    for (const { h, lead } of placed) if (lead) {
+    for (const { h, a, lead } of placed) if (lead) {
       const [hx, hy, r] = h.head, ang = Math.atan2(lead[1] - hy, lead[0] - hx);
-      ctx.globalAlpha = h.fade;
+      ctx.globalAlpha = a;
       ctx.beginPath(); ctx.moveTo(hx + Math.cos(ang) * (r + 1), hy + Math.sin(ang) * (r + 1)); ctx.lineTo(lead[0], lead[1]); ctx.stroke();
     }
     ctx.lineJoin = 'round';
-    for (const { h, lx, ly, th, b } of placed) {
-      ctx.globalAlpha = h.fade;
+    for (const { h, a, lx, ly, b } of placed) {
+      ctx.globalAlpha = a;
       ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
       ctx.strokeText(h.p.name, lx, ly + th / 2);
       ctx.fillStyle = h.p.want ? '#7a5200' : '#2f3b37'; ctx.fillText(h.p.name, lx, ly + th / 2);
-      labelHits.push({ b, h });
+      if (a > .5) labelHits.push({ b, h });
     }
     ctx.globalAlpha = 1;
     shown = next;
