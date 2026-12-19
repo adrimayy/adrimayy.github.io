@@ -1,6 +1,7 @@
 // Fun facts: a lightweight spinning globe (d3-geo on a canvas, no WebGL),
 // with a 3D-looking teal pin on every place I've been.
-// Drag to spin, scroll or pinch to zoom; hover or tap a pin or a country for its name.
+// Drag to spin, scroll or pinch to zoom. City names show next to pins wherever they fit;
+// hover or tap a pin or a country for any name that's hidden.
 // Countries I've been to are teal, the ones I want to visit are gold.
 import { geoOrthographic, geoPath, geoDistance, geoContains } from 'd3-geo';
 import { feature } from 'topojson-client';
@@ -20,6 +21,12 @@ if (el) {
   ].map(([name, lat, lng]) => ({ name, lat, lng }));
 
 
+
+  // label priority: these names win space first when labels would collide
+  const rank = ['East Hampton', 'New York', 'Mexico City', 'Tampico', 'Paris', 'Rome', 'San Francisco', 'Montreal',
+    'Boston', 'Washington', 'Guadalajara', 'Monterrey', 'Milan', 'Bern', 'Orlando', 'San Juan', 'Puebla', 'Veracruz'];
+  places.forEach(p => { const i = rank.indexOf(p.name); p.rank = i < 0 ? 100 : i; });
+  let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
   const visited = new Set(['840', '124', '484', '630', '250', '276', '756', '380', '336']);
   const wishlist = new Set(['156', '356', '076', '410', '158', '818', '392']);
@@ -95,7 +102,46 @@ if (el) {
       .filter(o => o.d < Math.PI / 2 - .02)
       .map(o => ({ ...o, xy: proj([o.p.lng, o.p.lat]) }))
       .sort((a, b) => a.xy[1] - b.xy[1])
-      .map(o => ({ p: o.p, head: drawPin(o.xy[0], o.xy[1], Math.min(1, (Math.PI / 2 - o.d) / .25)) }));
+      .map(o => ({ p: o.p, fade: Math.min(1, (Math.PI / 2 - o.d) / .25), head: drawPin(o.xy[0], o.xy[1], Math.min(1, (Math.PI / 2 - o.d) / .25)) }));
+    drawLabels();
+  }
+
+  // Always-on labels with collision avoidance: place names by priority (labels
+  // already showing first, so they don't flicker), try right / left / above / below
+  // the pin head, and skip a name if every spot would overlap another label or pin.
+  // Zooming in spreads pins apart, so more names appear.
+  function drawLabels() {
+    const fs = Math.round(Math.max(11, Math.min(13, R0 / 26)));
+    ctx.font = `500 ${fs}px Barlow, system-ui, sans-serif`;
+    ctx.textBaseline = 'middle';
+    const boxes = hits.map(h => { const [hx, hy, r] = h.head; return [hx - r, hy - r, hx + r, hy + r]; });
+    const order = hits.filter(h => h.fade > .5).sort((a, b) =>
+      (shown.has(b.p.name) - shown.has(a.p.name)) || (a.p.rank - b.p.rank));
+    const next = new Set();
+    for (const h of order) {
+      const [hx, hy, r] = h.head, w = ctx.measureText(h.p.name).width, th = fs + 2, g = r + 3;
+      const spots = [
+        [hx + g, hy - th / 2], [hx - g - w, hy - th / 2],
+        [hx - w / 2, hy - r - 2 - th], [hx - w / 2, hy + r + 2]
+      ];
+      for (const [lx, ly] of spots) {
+        const b = [lx - 2, ly - 1, lx + w + 2, ly + th + 1];
+        if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) continue;
+        // ignore the label's own pin head when testing
+        const own = [hx - r, hy - r, hx + r, hy + r];
+        const clash = boxes.some(o => o !== own && !(o[0] === own[0] && o[1] === own[1]) &&
+          b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+        if (clash) continue;
+        ctx.globalAlpha = h.fade;
+        ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
+        ctx.strokeText(h.p.name, lx, ly + th / 2);
+        ctx.fillStyle = '#1b544c'; ctx.fillText(h.p.name, lx, ly + th / 2);
+        ctx.globalAlpha = 1;
+        boxes.push(b); next.add(h.p.name);
+        break;
+      }
+    }
+    shown = next;
   }
 
   let last = 0;
@@ -158,17 +204,19 @@ if (el) {
       const onHead = (x - hx) ** 2 + (y - hy) ** 2 <= (r + (tap ? 8 : 3)) ** 2;
       const t = Math.max(0, Math.min(1, ((x - hx) * (tx - hx) + (y - hy) * (ty - hy)) / ((tx - hx) ** 2 + (ty - hy) ** 2)));
       const onNeedle = Math.hypot(x - (hx + t * (tx - hx)), y - (hy + t * (ty - hy))) <= (tap ? 12 : 6) * Math.max(k * 8, 1);
-      if (onHead || onNeedle) { text = hits[i].p.name; ax = tx; ay = ty; break; }
+      if (onHead || onNeedle) { text = shown.has(hits[i].p.name) ? '' : hits[i].p.name; ax = tx; ay = ty; if (!text) text = ' '; break; }
     }
     if (!text && (x - W / 2) ** 2 + (y - H / 2) ** 2 < R * R) {  // inside the sphere
       const ll = proj.invert([x, y]);
       const f = ll && countries.find(f => geoContains(f, ll));
       if (f) text = f.properties.name + (visited.has(f.id) ? ' · been' : wishlist.has(f.id) ? ' · want to go' : '');
     }
+    const pinHit = text === ' ';
+    if (pinHit) text = '';
     tip.textContent = text;
     tip.style.opacity = text ? 1 : 0;
     tip.style.left = ax + 'px'; tip.style.top = (ay - (ax === x && ay === y ? 14 : 6)) + 'px';
-    canvas.style.cursor = text ? 'pointer' : 'grab';
+    canvas.style.cursor = text || pinHit ? 'pointer' : 'grab';
     if (tap && text && spinning) spinning = false;
   }
 
@@ -180,6 +228,11 @@ if (el) {
       fetch(new URL('countries.json', import.meta.url)).then(r => r.json()).then(t => {
         countries = feature(t, t.objects.countries).features;
         dirty = true;
+        // then swap in the more detailed map (50m) once it arrives
+        return fetch(new URL('countries-detail.json', import.meta.url)).then(r => r.json()).then(d => {
+          countries = feature(d, d.objects.countries).features;
+          dirty = true;
+        });
       });
     }
   }, { rootMargin: '400px' }).observe(el);
