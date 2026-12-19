@@ -337,7 +337,7 @@ body.fun-page { text-align: center; } body.fun-page > p:first-child { text-align
 /* hidden object buttons */
 /* pin: its tip stays on New York however the photo is cropped (cover, position 30% 62%) */
 .earth { container-type: size; --oy: .62; --u: .949; --v: .4287; --dw: max(100cqw, 100cqh * 0.45995); --dh: max(100cqh, 100cqw * 2.17413); }
-.pin { position: absolute; z-index: 3; width: 30px; left: calc((100cqw - var(--dw)) * .30 + var(--dw) * var(--u)); top: calc((100cqh - var(--dh)) * var(--oy) + var(--dh) * var(--v));
+.pin { position: absolute; z-index: 3; width: 36px; left: calc((100cqw - var(--dw)) * .30 + var(--dw) * var(--u)); top: calc((100cqh - var(--dh)) * var(--oy) + var(--dh) * var(--v));
   transform: translate(-93.6%, -98.5%); transform-origin: 93.6% 98.5%; filter: drop-shadow(2px 4px 3px #0008); transition: transform .2s ease; }
 .pin img, .ball img { display: block; width: 100%; height: auto; }
 .pin:hover { transform: translate(-93.6%, -98.5%) rotate(-10deg); }
