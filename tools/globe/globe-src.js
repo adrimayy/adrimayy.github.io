@@ -153,8 +153,18 @@ if (el) {
   }
 
   function drawPin(o) {
-    const s = pinScale(), [x, y] = o.xy, pin = o.p.pin;
-    const hx = x + pin.dx * s, hy = y + pin.dy * s, r = 4.2 * s;
+    const s = pinScale(), [x, y] = o.xy, pin = o.p.pin, r = 4.2 * s;
+    // The pin's lean is fixed to the map, not the screen: turn its east/north offset into
+    // screen space using the globe's local directions at the tip, so the pin turns and
+    // foreshortens with the land under it, plus a little height out of the surface.
+    const e = .5 * Math.PI / 180, cl = Math.max(.05, Math.cos(o.p.lat * Math.PI / 180));
+    const pe = proj([o.p.lng + e / cl, o.p.lat]), pn = proj([o.p.lng, o.p.lat + e]);
+    const k = 1 / (e * R);                    // screen px per px of offset at this zoom
+    const Ex = pe ? (pe[0] - x) * k : 1, Ey = pe ? (pe[1] - y) * k : 0;
+    const Nx = pn ? (pn[0] - x) * k : 0, Ny = pn ? (pn[1] - y) * k : -1;
+    const up = 5 * s / R;                     // height of the head above the surface
+    const hx = x + s * (Ex * pin.dx - Nx * pin.dy) + (x - W / 2) * up;
+    const hy = y + s * (Ey * pin.dx - Ny * pin.dy) + (y - H / 2) * up;
     ctx.globalAlpha = o.fade;
     // a thicker steel needle: darker edge with a bright core so it reads as metal
     const w = Math.max(1.6, 1.7 * s);
@@ -269,7 +279,7 @@ if (el) {
       .filter(o => o.d < Math.PI / 2 - .02)
       .map(o => ({ ...o, xy: proj([o.p.lng, o.p.lat]), fade: Math.min(1, (Math.PI / 2 - o.d) / .25) }));
     if (layoutFor !== R0) solvePins();
-    vis.sort((a, b) => (a.xy[1] + a.p.pin.dy) - (b.xy[1] + b.p.pin.dy)).forEach(drawPin);
+    vis.sort((a, b) => a.xy[1] - b.xy[1]).forEach(drawPin);
     const ks = pinScale();
     hits = vis.map(o => ({ p: o.p, fade: o.fade, head: [o.hx, o.hy, o.r, o.xy[0], o.xy[1], ks / 8] }));
     drawLabels();
