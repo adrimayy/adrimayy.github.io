@@ -253,32 +253,25 @@ if (el) {
   const WIKI = {"p": {"East Hampton": "East Hampton, New York", "New York": "New York City", "Albany": "Albany, New York", "Binghamton": "Binghamton, New York", "Rochester": "Rochester, New York", "Syracuse": "Syracuse, New York", "Washington": "Washington, D.C.", "Berlin": "Berlin, New Hampshire", "Lakewood": "Lakewood, Pennsylvania", "Orlando": "Orlando, Florida", "McAllen": "McAllen, Texas", "St-Tite": "Saint-Tite", "San Juan": "San Juan, Puerto Rico", "Puebla": "Puebla (city)", "Veracruz": "Veracruz (city)", "Córdoba": "Córdoba, Veracruz", "Álamo": "Álamo Temapache", "El Naranjo": "El Naranjo, San Luis Potosí", "Cascada de Tamul": "es:Cascada de Tamul", "College Park": "College Park, Maryland", "Allentown": "Allentown, Pennsylvania", "Windsor": "Windsor, New Jersey", "Newark": "Newark, New Jersey", "East Rutherford": "East Rutherford, New Jersey", "New London": "New London, Connecticut", "Montauk": "Montauk, New York", "Amagansett": "Amagansett, New York", "Sag Harbor": "Sag Harbor, New York", "Wainscott": "Wainscott, New York", "Sagaponack": "Sagaponack, New York", "Bridgehampton": "Bridgehampton, New York", "Water Mill": "Water Mill, New York", "Southampton": "Southampton (village), New York", "Hampton Bays": "Hampton Bays, New York", "Riverhead": "Riverhead, New York", "Patchogue": "Patchogue, New York", "Farmingville": "Farmingville, New York", "Bay Shore": "Bay Shore, New York", "Brentwood": "Brentwood, New York", "West Islip": "West Islip, New York", "Flushing": "Flushing, Queens", "Oceanside": "Oceanside, New York", "Haines Falls": "Haines Falls, New York", "Mountain View": "Mountain View, California", "San Mateo": "San Mateo, California", "Tannersville": "Tannersville, Pennsylvania", "San Luis Potosí": "San Luis Potosí (city)", "Valencia": "Valencia", "Toledo": "Toledo, Spain"}, "s": {"Lombardia": "Lombardy", "New York": "New York (state)", "Québec": "Quebec", "District of Columbia": "Washington, D.C.", "Bern": "Canton of Bern", "Distrito Federal": "Mexico City"}, "c": {"Akrotiri Sovereign Base Area": "Akrotiri and Dhekelia", "Aland": "Åland", "Baykonur Cosmodrome": "Baikonur Cosmodrome", "Dhekelia Sovereign Base Area": "Akrotiri and Dhekelia", "Georgia": "Georgia (country)", "Guinea Bissau": "Guinea-Bissau", "Hong Kong S.A.R.": "Hong Kong", "Indian Ocean Territories": "Australian Indian Ocean Territories", "Ireland": "Republic of Ireland", "Macau S.A.R": "Macau", "Macedonia": "North Macedonia", "Republic of Serbia": "Serbia", "S. Sudan": "South Sudan", "Saint Barthelemy": "Saint Barthélemy", "Saint Martin": "Collectivity of Saint Martin", "South Georgia and the Islands": "South Georgia and the South Sandwich Islands", "Spratly Is.": "Spratly Islands", "Swaziland": "Eswatini", "US Naval Base Guantanamo Bay": "Guantanamo Bay Naval Base", "United Republic of Tanzania": "Tanzania", "United States of America": "United States", "Vatican": "Vatican City", "French Guiana": "French Guiana"}};
   const wikiTitle = (kind, name) => WIKI[kind][name] || name;
   const wikiCache = new Map();
-  const card = document.createElement('div'); card.className = 'globe-card'; card.hidden = true; el.append(card);
-  // on phones the card sits in a strip under the globe instead of on top of it, so the
-  // whole globe stays tappable and you can go from one pin to the one next door
-  const dock = document.createElement('div'); dock.className = 'globe-dock'; el.after(dock);
-  card.addEventListener('pointerdown', e => e.stopPropagation());
-  function hideCard() { card.hidden = true; }
-  async function showCard(title, name, x, y) {
+  // A fixed slot under the globe: a photo on the left, the name, the first lines and a link
+  // on the right. It's there (empty) before anything is tapped, and keeps the same size
+  // filled, so the page never jumps.
+  const info = document.createElement('div'); info.className = 'globe-info'; info.setAttribute('aria-live', 'polite');
+  info.innerHTML = '<div class="gi-photo"></div><div class="gi-text"><span class="gi-bar"></span><span class="gi-bar"></span><span class="gi-bar"></span></div>';
+  el.after(info);
+  const hideCard = () => {};
+  let infoReq = 0;
+  async function showCard(title, name) {
     const [lang, t] = title.startsWith('es:') ? ['es', title.slice(3)] : ['en', title];
     const pageUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}`;
-    card.innerHTML = '';
+    const req = ++infoReq;
+    const photo = document.createElement('div'); photo.className = 'gi-photo';
+    const text = document.createElement('div'); text.className = 'gi-text';
     const h = document.createElement('strong'); h.textContent = name;
     const pEl = document.createElement('p'); pEl.textContent = 'Loading…';
-    const a = document.createElement('a'); a.href = pageUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read on Wikipedia →';
-    card.append(h, pEl, a);
-    const docked = W < 600;
-    card.classList.toggle('docked', docked);
-    (docked ? dock : el).append(card);
-    card.hidden = false;
-    if (docked) { card.style.width = card.style.left = card.style.top = ''; }
-    else {
-      // keep the card inside the globe box, beside the tap
-      const cw = Math.min(260, W - 16);
-      card.style.width = cw + 'px';
-      card.style.left = Math.max(8, Math.min(W - cw - 8, x + 12)) + 'px';
-      card.style.top = Math.max(8, Math.min(H - 200, y - 40)) + 'px';
-    }
+    const a = document.createElement('a'); a.href = pageUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Wikipedia ↗';
+    text.append(h, pEl, a);
+    info.replaceChildren(photo, text); info.classList.add('on');
     const key = lang + ':' + t;
     let s = wikiCache.get(key);
     if (!s) {
@@ -288,15 +281,13 @@ if (el) {
       } catch { s = null; }
       wikiCache.set(key, s);
     }
-    if (card.hidden || !card.contains(pEl)) return;          // closed or replaced meanwhile
+    if (req !== infoReq) return;                 // another place was tapped meanwhile
     if (s && s.thumbnail) {
-      const img = document.createElement('img'); img.src = s.thumbnail.source; img.alt = ''; img.loading = 'lazy';
-      card.insertBefore(img, h);
+      const img = document.createElement('img'); img.src = s.thumbnail.source; img.alt = '';
+      photo.append(img);
     }
-    const text = s && s.extract ? s.extract : '';
-    const max = docked ? 120 : 170;
-    pEl.textContent = text.length > max ? text.slice(0, text.lastIndexOf(' ', max - 5)) + '…' : (text || 'Open the article on Wikipedia.');
-    if (!docked) card.style.top = Math.max(8, Math.min(H - card.offsetHeight - 8, y - 40)) + 'px';
+    const ex = s && s.extract ? s.extract : '';
+    pEl.textContent = ex.length > 130 ? ex.slice(0, ex.lastIndexOf(' ', 125)) + '…' : (ex || 'Open the article on Wikipedia.');
   }
 
   function setZoom(z, at, geo) {
@@ -558,7 +549,7 @@ if (el) {
     if (w) {
       tip.style.opacity = 0; spinning = false;
       const b = canvas.getBoundingClientRect();
-      showCard(w[0], w[1], e.clientX - b.left, e.clientY - b.top);
+      showCard(w[0], w[1]);
     } else hideCard();
   });
   canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') tip.style.opacity = 0; });
