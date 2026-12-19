@@ -22,6 +22,7 @@ if (el) {
     ["Playa del Carmen",20.629,-87.073],
     ["College Park",38.981,-76.937],
     ["Allentown",40.608,-75.49],
+    ["Windsor",40.243,-74.586],
     ["Newark",40.736,-74.172],
     ["East Rutherford",40.834,-74.097],
     ["New London",41.356,-72.1],
