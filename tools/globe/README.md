@@ -5,7 +5,7 @@ Source for /globe.js (the Fun facts globe). Edit globe-src.js, then rebuild:
 
 Map data: /globe-lite.json (zoomed out) and /globe-detail.json (2x zoom and in) are built
 with build-map.sh from Natural Earth's ne_10m_admin_1_states_provinces.geojson and a
-places.geojson of the visited pins (npm i mapshaper):
+tools/globe/places.geojson of the visited pins, copied next to the script (npm i mapshaper):
 
     bash build-map.sh 1% globe-lite.json
     bash build-map.sh 3% globe-detail.json
