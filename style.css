@@ -222,7 +222,9 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .showall { border: 0; cursor: pointer; margin-top: .4rem; }
 @media (max-width: 760px) { .yt { --n: 5; } .museums { --n: 3; } .pods { --n: 4; } .lists { --n: 4; gap: .9rem .6rem; } .covers b { font-size: .82rem; } }
 /* Globe of places I've been (globe.js) */
-.globe { height: 460px; margin: 0 auto; cursor: grab; touch-action: pan-y; }
+.globe { position: relative; height: 460px; margin: 0 auto; }
+.globe canvas { display: block; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.globe-float { position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .12s; }
 .globe:active { cursor: grabbing; }
 .globe-hint { font-size: .78rem; color: var(--soft); margin: .2rem 0 1.2rem; }
 .globe-pin { position: relative; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; line-height: 0; outline: none; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); -webkit-tap-highlight-color: transparent; }
