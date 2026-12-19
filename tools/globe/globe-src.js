@@ -196,8 +196,11 @@ if (el) {
   let lastMove = 0;
 
   // land / been (country) / state (a state I've been to) / want
+  // France's overseas regions count as their own places, not as "been to France"
+  const overseas = { 'Guyane française': 'French Guiana', 'Martinique': 'Martinique', 'Guadeloupe': 'Guadeloupe', 'Réunion': 'Réunion', 'Mayotte': 'Mayotte' };
   function status(f) {
     const a = f.properties.adm0_a3;
+    if (a === 'FRA' && overseas[f.properties.unit]) return 'land';
     return visited.has(a) ? (f.properties.v ? 'state' : 'been') : wishlist.has(a) ? 'want' : 'land';
   }
 
@@ -399,7 +402,8 @@ if (el) {
       const ll = proj.invert([x, y]);
       const f = ll && (cur || lite).areas.find(f => geoContains(f, ll));
       if (f) {
-        const { unit, admin } = f.properties, s = status(f);
+        const { unit } = f.properties, s = status(f);
+        const admin = f.properties.adm0_a3 === 'FRA' && overseas[unit] || f.properties.admin;
         text = s === 'state' ? (unit === admin ? admin : `${unit}, ${admin}`) + ' · been'
           : admin + (s === 'been' ? ' · been' : s === 'want' ? ' · want to go' : '');
       }
