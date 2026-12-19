@@ -157,8 +157,8 @@ if (el) {
     // The pin's lean is fixed to the map, not the screen: turn its east/north offset into
     // screen space using the globe's local directions at the tip, so the pin turns and
     // foreshortens with the land under it, plus a little height out of the surface.
-    const e = .5 * Math.PI / 180, cl = Math.max(.05, Math.cos(o.p.lat * Math.PI / 180));
-    const pe = proj([o.p.lng + e / cl, o.p.lat]), pn = proj([o.p.lng, o.p.lat + e]);
+    const deg = .5, e = deg * Math.PI / 180, cl = Math.max(.05, Math.cos(o.p.lat * Math.PI / 180));
+    const pe = proj([o.p.lng + deg / cl, o.p.lat]), pn = proj([o.p.lng, o.p.lat + deg]);
     const k = 1 / (e * R);                    // screen px per px of offset at this zoom
     const Ex = pe ? (pe[0] - x) * k : 1, Ey = pe ? (pe[1] - y) * k : 0;
     const Nx = pn ? (pn[0] - x) * k : 0, Ny = pn ? (pn[1] - y) * k : -1;
