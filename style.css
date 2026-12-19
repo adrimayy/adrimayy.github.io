@@ -259,7 +259,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .globe-card.docked p { margin-bottom: .3rem; font-size: .8rem; }
 .flags li { display: flex; flex-direction: column; align-items: center; gap: .2rem; font-size: .68rem; color: var(--soft); width: 4.2rem; }
 .flagpin { width: 2.4rem !important; height: 1.6rem; line-height: 1.6rem; border-radius: 3px; background-size: cover; }
-@media (max-width: 760px) { .globe { height: 340px; margin-bottom: 2.8rem; } .globe-zoom { bottom: -2.5rem; right: .5rem; flex-direction: row; } }
+@media (max-width: 760px) { .globe { height: 340px; margin-bottom: 2.8rem; } .globe-zoom { bottom: -2.5rem; right: auto; left: 50%; transform: translateX(-50%); flex-direction: row; } }
 .fun-page > .map { max-width: 52rem; }
 .maplink { display: inline-block; background: var(--ink); color: #fff; padding: .5rem .95rem; font: 500 .9rem var(--display); text-decoration: none; }
 .maplink:hover { background: var(--accent); }
