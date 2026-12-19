@@ -180,7 +180,7 @@ if (el) {
     o.hx = hx; o.hy = hy; o.r = r;
   }
 
-  let hits = [];
+  let hits = [], labelHits = [];   // labelHits: where each city name was drawn, so names are clickable too
   // centroid and angular radius of each country, for quick off-screen culling
   // Simplifying split shapes that cross the date line (Russia, Fiji) can flip their winding,
   // which makes them "contain" the whole planet; flip any polygon bigger than a hemisphere back.
@@ -353,7 +353,7 @@ if (el) {
     ctx.font = `500 ${fs}px Barlow, system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
     const pins = hits.map(h => { const [hx, hy, r] = h.head; return [hx - r, hy - r, hx + r, hy + r]; });
-    const labels = [];
+    const labels = []; labelHits = [];
     const over = (b, list, skip) => list.some(o => o !== skip && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
     const order = hits.map((h, i) => ({ ...h, own: pins[i] })).filter(h => h.fade > .5).sort((a, b) =>
       (a.p.rank - b.p.rank) || (shown.has(b.p.name) - shown.has(a.p.name)));
@@ -377,7 +377,7 @@ if (el) {
           ctx.strokeText(h.p.name, lx, ly + th / 2);
           ctx.fillStyle = h.p.want ? '#7a5200' : '#2f3b37'; ctx.fillText(h.p.name, lx, ly + th / 2);
           ctx.globalAlpha = 1;
-          labels.push(b); next.add(h.p.name); done = true;
+          labels.push(b); labelHits.push({ b, h }); next.add(h.p.name); done = true;
           break;
         }
         if (done) break;
@@ -476,10 +476,19 @@ if (el) {
   function label(e, tap) {
     const b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
     let text = '', ax = x, ay = y, side = false, want = false, wiki = null;
-    for (let i = hits.length - 1; i >= 0; i--) {
+    // a city name counts as its pin
+    const pad = tap ? 6 : 2;
+    for (const { b: lb, h: lh } of labelHits) {
+      if (x >= lb[0] - pad && x <= lb[2] + pad && y >= lb[1] - pad && y <= lb[3] + pad) {
+        const [hx, hy, r] = lh.head;
+        text = ' '; ax = hx + r + 3; ay = hy; side = true; want = !!lh.p.want; wiki = [wikiTitle('p', lh.p.name), lh.p.name];
+        break;
+      }
+    }
+    for (let i = hits.length - 1; i >= 0 && !text; i--) {
       const [hx, hy, r, tx, ty, k] = hits[i].head;
       // the head, or anywhere along the needle down to the tip
-      const onHead = (x - hx) ** 2 + (y - hy) ** 2 <= (r + (tap ? 8 : 3)) ** 2;
+      const onHead = (x - hx) ** 2 + (y - hy) ** 2 <= (r + (tap ? 12 : 3)) ** 2;
       const t = Math.max(0, Math.min(1, ((x - hx) * (tx - hx) + (y - hy) * (ty - hy)) / ((tx - hx) ** 2 + (ty - hy) ** 2)));
       const onNeedle = Math.hypot(x - (hx + t * (tx - hx)), y - (hy + t * (ty - hy))) <= (tap ? 12 : 6) * Math.max(k * 8, 1);
       if (onHead || onNeedle) { text = shown.has(hits[i].p.name) ? ' ' : hits[i].p.name; ax = hx + r + 3; ay = hy; side = true; want = !!hits[i].p.want; wiki = [wikiTitle('p', hits[i].p.name), hits[i].p.name]; break; }
