@@ -224,6 +224,8 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 /* Globe of places I've been (globe.js) */
 .globe { position: relative; height: 460px; margin: 0 auto; }
 .globe canvas { display: block; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.globe-hint-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(20,30,28,.78); color: #fff; padding: .45rem .9rem; border-radius: 6px; font: 500 .85rem var(--display); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.globe-hint-pop.on { opacity: 1; }
 .globe-zoom { position: absolute; right: .6rem; bottom: .6rem; display: flex; flex-direction: column; gap: .3rem; }
 .globe-zoom button { width: 2rem; height: 2rem; border: 1px solid #c9d6d1; border-radius: 50%; background: var(--paper); color: var(--ink); font: 600 1.1rem/1 var(--display); cursor: pointer; padding: 0; }
 .globe-zoom button:disabled { opacity: .35; cursor: default; }

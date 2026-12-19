@@ -1,6 +1,6 @@
 // Fun facts: a lightweight spinning globe (d3-geo on a canvas, no WebGL),
 // with a 3D-looking teal pin on every place I've been.
-// Drag to spin, scroll or pinch to zoom. City names show next to pins wherever they fit;
+// Drag to spin; click the globe, then scroll to zoom (or pinch, or use +/-). City names show next to pins wherever they fit;
 // hover or tap a pin or a country for any name that's hidden.
 // Earth palette: blue sea, gray land = not yet, light green = a country I've been to,
 // darker green = the states/regions I've been to, gold = want to visit. Red pins.
@@ -245,7 +245,18 @@ if (el) {
   zin.onclick = () => { spinning = false; setZoom(zoom * 1.5); };
   zout.onclick = () => setZoom(zoom / 1.5);
   zbox.append(zin, zout); el.append(zbox);
+  // Scroll-to-zoom only works after you click the globe, so scrolling the page past it
+  // never gets stuck. Clicking anywhere else (or leaving it) turns it off again.
+  let armed = false;
+  const hint = document.createElement('div'); hint.className = 'globe-hint-pop';
+  hint.textContent = 'Click the globe to zoom'; el.append(hint);
+  let hintT = 0;
+  const showHint = () => { hint.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => hint.classList.remove('on'), 1400); };
+  canvas.addEventListener('pointerdown', () => { armed = true; el.classList.add('armed'); hint.classList.remove('on'); });
+  document.addEventListener('pointerdown', e => { if (!el.contains(e.target)) { armed = false; el.classList.remove('armed'); } });
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { armed = false; el.classList.remove('armed'); } });
   canvas.addEventListener('wheel', e => {
+    if (!armed && !e.ctrlKey) { showHint(); return; }   // let the page scroll
     e.preventDefault(); spinning = false; tip.style.opacity = 0;
     setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0025)));
   }, { passive: false });
