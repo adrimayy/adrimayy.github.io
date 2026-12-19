@@ -4,7 +4,7 @@
 // hover or tap a pin or a country for any name that's hidden.
 // Countries I've been to are teal (the states/regions I've been to a shade darker),
 // the ones I want to visit are gold.
-import { geoOrthographic, geoPath, geoDistance, geoContains, geoCentroid, geoBounds } from 'd3-geo';
+import { geoOrthographic, geoPath, geoDistance, geoContains, geoCentroid, geoBounds, geoArea } from 'd3-geo';
 import { feature } from 'topojson-client';
 
 const el = document.getElementById('globe');
@@ -87,8 +87,27 @@ if (el) {
 
   let hits = [];
   // centroid and angular radius of each country, for quick off-screen culling
+  // Simplifying split shapes that cross the date line (Russia, Fiji) can flip their winding,
+  // which makes them "contain" the whole planet; flip any polygon bigger than a hemisphere back.
+  function rewind(f) {
+    const g = f.geometry; if (!g) return;
+    const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+    for (const rings of polys)
+      if (geoArea({ type: 'Polygon', coordinates: rings }) > 2 * Math.PI) rings.forEach(r => r.reverse());
+  }
   function prep(fs) {
     for (const f of fs) {
+      rewind(f);
+      // the simplified maps can come out with rings wound the wrong way, which on a sphere
+      // means "everything except this country" (Russia covered the whole globe); flip those
+      const g = f.geometry;
+      if (g && /Polygon/.test(g.type)) {
+        const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+        for (const poly of polys) {
+          const one = { type: 'Polygon', coordinates: poly };
+          if (geoArea(one) > 2 * Math.PI) poly.forEach(ring => ring.reverse());
+        }
+      }
       f.c = geoCentroid(f);
       const [[x0, y0], [x1, y1]] = geoBounds(f);
       f.rad = x1 < x0 ? Math.PI : Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(q => geoDistance(q, f.c)));
