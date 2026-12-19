@@ -266,6 +266,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .astronauts { list-style: none; display: grid; gap: 1.2rem 1rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 body.fun-page.fun-page > ul.astronauts { max-width: 46rem; }
 body.fun-page.fun-page > * { max-width: 64rem; }   /* wide enough for the row of portraits */
+body.fun-page.fun-page > .globe { padding-left: 0; padding-right: 0; }   /* the canvas fills the box; side padding pushed it off-centre */
 body.fun-page { text-align: center; } body.fun-page > p:first-child { text-align: left; }
 @media (max-width: 760px) { .astronauts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem .8rem; }  }
 .astronauts li { margin: 0; }
