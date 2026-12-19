@@ -26,6 +26,21 @@ if (el) {
   const rank = ['East Hampton', 'New York', 'Mexico City', 'Tampico', 'Paris', 'Rome', 'San Francisco', 'Montreal',
     'Boston', 'Washington', 'Guadalajara', 'Monterrey', 'Milan', 'Bern', 'Orlando', 'San Juan', 'Puebla', 'Veracruz'];
   places.forEach(p => { const i = rank.indexOf(p.name); p.rank = i < 0 ? 100 : i; });
+
+  // the best cities to visit in each country on my want-to-visit list (gold pins);
+  // the first city of each country gets label priority over the others
+  const wantCities = [
+    ['Tokyo', 35.676, 139.650], ['Kyoto', 35.012, 135.768], ['Osaka', 34.694, 135.502],
+    ['Seoul', 37.567, 126.978], ['Busan', 35.180, 129.076],
+    ['Taipei', 25.033, 121.565],
+    ['Beijing', 39.904, 116.407], ['Shanghai', 31.230, 121.474], ["Xi'an", 34.341, 108.940],
+    ['Delhi', 28.614, 77.209], ['Agra', 27.176, 78.008], ['Jaipur', 26.912, 75.787],
+    ['Cairo', 30.044, 31.236], ['Luxor', 25.687, 32.640],
+    ['Rio de Janeiro', -22.907, -43.173], ['Foz do Iguaçu', -25.547, -54.588]
+  ];
+  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro']);
+  for (const [name, lat, lng] of wantCities)
+    places.push({ name, lat, lng, want: true, rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
   const visited = new Set(['840', '124', '484', '630', '250', '276', '756', '380', '336']);
@@ -34,14 +49,14 @@ if (el) {
 
   const canvas = document.createElement('canvas');
   const tip = document.createElement('span');
-  tip.className = 'globe-tip globe-float';
+  tip.className = 'globe-float';
   el.append(canvas, tip);
   const ctx = canvas.getContext('2d');
   const proj = geoOrthographic().clipAngle(90).precision(0.8);
   const path = geoPath(proj, ctx);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let countries = [], coarse = [], detail = null, W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
+  let countries = [], coarse = [], detail = null, states = [], W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
 
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -55,10 +70,9 @@ if (el) {
 
   // the home page's teal push-pin photo, turned upright (img/globe-pin.png, 66x128),
   // drawn so its needle tip (32,127) sits exactly on the place
-  const pinImg = new Image();
-  pinImg.onload = () => { dirty = true; };
-  pinImg.src = new URL('img/globe-pin.png', import.meta.url).href;
-  function drawPin(x, y, fade) {
+  const loadImg = src => { const i = new Image(); i.onload = () => { dirty = true; }; i.src = new URL(src, import.meta.url).href; return i; };
+  const pinTeal = loadImg('img/globe-pin.png'), pinGold = loadImg('img/globe-pin-gold.png');
+  function drawPin(x, y, fade, pinImg) {
     const h = Math.max(15, R0 / 11) * Math.min(1.5, Math.sqrt(zoom) * .8 + .2), k = h / 128;
     const left = x - 32 * k, top = y - 127 * k;
     if (pinImg.complete && pinImg.naturalWidth) {
@@ -112,6 +126,16 @@ if (el) {
     }
     ctx.beginPath(); for (const f of list) path(f);
     ctx.strokeStyle = C.border; ctx.lineWidth = .6; ctx.stroke();
+    // state and province lines (US, Mexico, Canada, and the other countries I've been to or want to visit)
+    if (states.length) {
+      let sl = states;
+      if (zoom > 1.05) {
+        const view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05, ctr = [-rot[0], -rot[1]];
+        sl = sl.filter(f => geoDistance(f.c, ctr) < view + f.rad);
+      }
+      ctx.beginPath(); for (const f of sl) path(f);
+      ctx.strokeStyle = 'rgba(70,110,100,.28)'; ctx.lineWidth = zoom > 2 ? .6 : .4; ctx.stroke();
+    }
     proj.clipExtent(null);
     // shading so the sphere reads as round
     const sg = ctx.createRadialGradient(W / 2 - R * .3, H / 2 - R * .35, R * .2, W / 2, H / 2, R * 1.02);
@@ -123,7 +147,7 @@ if (el) {
       .filter(o => o.d < Math.PI / 2 - .02)
       .map(o => ({ ...o, xy: proj([o.p.lng, o.p.lat]) }))
       .sort((a, b) => a.xy[1] - b.xy[1])
-      .map(o => ({ p: o.p, fade: Math.min(1, (Math.PI / 2 - o.d) / .25), head: drawPin(o.xy[0], o.xy[1], Math.min(1, (Math.PI / 2 - o.d) / .25)) }));
+      .map(o => ({ p: o.p, fade: Math.min(1, (Math.PI / 2 - o.d) / .25), head: drawPin(o.xy[0], o.xy[1], Math.min(1, (Math.PI / 2 - o.d) / .25), o.p.want ? pinGold : pinTeal) }));
     drawLabels();
   }
 
@@ -158,7 +182,7 @@ if (el) {
           ctx.globalAlpha = h.fade;
           ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
           ctx.strokeText(h.p.name, lx, ly + th / 2);
-          ctx.fillStyle = '#1b544c'; ctx.fillText(h.p.name, lx, ly + th / 2);
+          ctx.fillStyle = h.p.want ? '#7a5200' : '#1b544c'; ctx.fillText(h.p.name, lx, ly + th / 2);
           ctx.globalAlpha = 1;
           labels.push(b); next.add(h.p.name); done = true;
           break;
@@ -223,14 +247,14 @@ if (el) {
 
   function label(e, tap) {
     const b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-    let text = '', ax = x, ay = y;
+    let text = '', ax = x, ay = y, side = false, want = false;
     for (let i = hits.length - 1; i >= 0; i--) {
       const [hx, hy, r, tx, ty, k] = hits[i].head;
       // the head, or anywhere along the needle down to the tip
       const onHead = (x - hx) ** 2 + (y - hy) ** 2 <= (r + (tap ? 8 : 3)) ** 2;
       const t = Math.max(0, Math.min(1, ((x - hx) * (tx - hx) + (y - hy) * (ty - hy)) / ((tx - hx) ** 2 + (ty - hy) ** 2)));
       const onNeedle = Math.hypot(x - (hx + t * (tx - hx)), y - (hy + t * (ty - hy))) <= (tap ? 12 : 6) * Math.max(k * 8, 1);
-      if (onHead || onNeedle) { text = shown.has(hits[i].p.name) ? '' : hits[i].p.name; ax = tx; ay = ty; if (!text) text = ' '; break; }
+      if (onHead || onNeedle) { text = shown.has(hits[i].p.name) ? ' ' : hits[i].p.name; ax = hx + r + 3; ay = hy; side = true; want = !!hits[i].p.want; break; }
     }
     if (!text && (x - W / 2) ** 2 + (y - H / 2) ** 2 < R * R) {  // inside the sphere
       const ll = proj.invert([x, y]);
@@ -241,7 +265,9 @@ if (el) {
     if (pinHit) text = '';
     tip.textContent = text;
     tip.style.opacity = text ? 1 : 0;
-    tip.style.left = ax + 'px'; tip.style.top = (ay - (ax === x && ay === y ? 14 : 6)) + 'px';
+    tip.classList.toggle('side', side);
+    tip.classList.toggle('want', want);
+    tip.style.left = ax + 'px'; tip.style.top = (side ? ay : ay - 10) + 'px';
     canvas.style.cursor = text || pinHit ? 'pointer' : 'grab';
     if (tap && text && spinning) spinning = false;
   }
@@ -259,6 +285,10 @@ if (el) {
           detail = prep(feature(d, d.objects.countries).features);
           countries = detail;          // hit-testing uses the detailed shapes
           dirty = true;
+          return fetch(new URL('states.json', import.meta.url)).then(r => r.json()).then(s => {
+            states = prep(feature(s, s.objects[Object.keys(s.objects)[0]]).features);
+            dirty = true;
+          });
         });
       });
     }
