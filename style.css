@@ -240,7 +240,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .flagrows { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 3rem; margin: .2rem auto 1.6rem; }
 .flagrows h3 { font-size: .9rem; margin: 0 0 .5rem; }
 .dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .4em; vertical-align: -.02em; }
-.dot.been { background: #8fcfc1; } .dot.want { background: #f1cd86; }
+.dot.been { background: #5aa898; } .dot.want { background: #f1cd86; }
 .flags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; }
 .flags li { display: flex; flex-direction: column; align-items: center; gap: .2rem; font-size: .68rem; color: var(--soft); width: 4.2rem; }
 .flagpin { width: 2.4rem !important; height: 1.6rem; line-height: 1.6rem; border-radius: 3px; background-size: cover; }

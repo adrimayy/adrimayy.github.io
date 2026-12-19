@@ -47,7 +47,7 @@ if (el) {
 
   const visited = new Set(['840', '124', '484', '630', '250', '276', '756', '380', '336']);
   const wishlist = new Set(['156', '356', '076', '410', '158', '818', '392']);
-  const C = { beenState: '#5aa898', ocean1: '#eef8f5', ocean2: '#c9e2dc', land: '#fbfaf7', been: '#8fcfc1', want: '#f1cd86', border: 'rgba(120,150,142,.55)', pin: '#2e7d72', pinDark: '#1b544c', pinLight: '#7cc4b6' };
+  const C = { beenState: '#5aa898', ocean1: '#eef8f5', ocean2: '#c9e2dc', land: '#fbfaf7', been: '#c6e7df', want: '#f1cd86', border: 'rgba(120,150,142,.55)', pin: '#2e7d72', pinDark: '#1b544c', pinLight: '#7cc4b6' };
 
   const canvas = document.createElement('canvas');
   const tip = document.createElement('span');
