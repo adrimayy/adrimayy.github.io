@@ -47,8 +47,8 @@ if (el) {
     places.push({ name, lat, lng, want: true, rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
-  const visited = new Set(['840', '124', '484', '630', '250', '276', '756', '380', '336']);
-  const wishlist = new Set(['156', '356', '076', '410', '158', '818', '392', '218', '170']);
+  const visited = new Set(['USA', 'CAN', 'MEX', 'PRI', 'FRA', 'DEU', 'CHE', 'ITA', 'VAT']);
+  const wishlist = new Set(['CHN', 'IND', 'BRA', 'KOR', 'TWN', 'EGY', 'JPN', 'ECU', 'COL']);
   const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', border: 'rgba(95,105,100,.5)' };
 
   const canvas = document.createElement('canvas');
@@ -60,7 +60,7 @@ if (el) {
   const path = geoPath(proj, ctx);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let countries = [], coarse = [], detail = null, states = [], vstates = [], W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
+  let lite = null, fine = null, W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
 
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -118,6 +118,12 @@ if (el) {
   }
   let lastMove = 0;
 
+  // land / been (country) / state (a state I've been to) / want
+  function status(f) {
+    const a = f.properties.adm0_a3;
+    return visited.has(a) ? (f.properties.v ? 'state' : 'been') : wishlist.has(a) ? 'want' : 'land';
+  }
+
   function setZoom(z) {
     lastMove = performance.now();
     zoom = Math.max(1, Math.min(8, z)); R = R0 * zoom; proj.scale(R); dirty = true;
@@ -133,42 +139,28 @@ if (el) {
     og.addColorStop(0, C.ocean1); og.addColorStop(1, C.ocean2);
     ctx.fillStyle = og; ctx.beginPath(); path({ type: 'Sphere' }); ctx.fill();
     ctx.restore();
-    // countries: a dense 50m-based map at every zoom (12% of the points when zoomed out,
-    // 30% from 2x in); the choice depends only on zoom, never on movement, so nothing
-    // pops while you drag. Each country is projected once per frame into one of three
-    // Path2D shapes (land / been / want), then filled and outlined.
-    let list = zoom >= 2 && detail ? detail : coarse;
-    if (zoom > 1.05) {                 // skip countries that are off screen
-      const view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05, ctr = [-rot[0], -rot[1]];
-      list = list.filter(f => geoDistance(f.c, ctr) < view + f.rad);
-    }
+    // One map, built from Natural Earth's 10m states/provinces so country fills, visited
+    // states, coastlines, country borders and state lines all share the exact same edges
+    // (no slivers between them). Two levels of detail, picked by zoom only (never by
+    // movement), so nothing pops while dragging.
+    const m = zoom >= 2 && fine ? fine : lite;
+    const ctr = [-rot[0], -rot[1]], view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05;
+    const onScreen = list => zoom > 1.05 ? list.filter(f => geoDistance(f.c, ctr) < view + f.rad) : list;
     proj.clipExtent(zoom > 1.05 ? [[-20, -20], [W + 20, H + 20]] : null);
-    const shapes = { land: new Path2D(), been: new Path2D(), want: new Path2D() };
-    for (const f of list) path.context(shapes[visited.has(f.id) ? 'been' : wishlist.has(f.id) ? 'want' : 'land'])(f);
+    const shapes = { land: new Path2D(), been: new Path2D(), state: new Path2D(), want: new Path2D() };
+    for (const f of onScreen(m.areas)) path.context(shapes[status(f)])(f);
+    const lines = new Path2D(); path.context(lines); for (const f of onScreen(m.lines)) path(f);
     path.context(ctx);
     ctx.fillStyle = C.land; ctx.fill(shapes.land);
     ctx.fillStyle = C.been; ctx.fill(shapes.been);
+    ctx.fillStyle = C.beenState; ctx.fill(shapes.state);
     ctx.fillStyle = C.want; ctx.fill(shapes.want);
-    // states / regions I've been to, a shade darker than the country
-    if (vstates.length) {
-      const vs = new Path2D(); path.context(vs);
-      for (const f of vstates) if (zoom <= 1.05 || geoDistance(f.c, [-rot[0], -rot[1]]) < Math.PI / 2 + f.rad) path(f);
-      path.context(ctx);
-      ctx.fillStyle = C.beenState; ctx.fill(vs);
-    }
-    ctx.strokeStyle = C.border; ctx.lineWidth = .6;
-    ctx.stroke(shapes.land); ctx.stroke(shapes.been); ctx.stroke(shapes.want);
-    // state and province lines (US, Mexico, Canada, and the other countries I've been to or want to visit)
-    // they fade in as you zoom, so the zoomed-out globe stays clean and fast
+    ctx.strokeStyle = C.border; ctx.lineWidth = .6; ctx.stroke(lines);
+    // state and province lines fade in as you zoom, so the zoomed-out globe stays clean
     const sa = Math.max(0, Math.min(1, (zoom - 1.15) / .6));
-    if (states.length && sa > 0) {
-      let sl = states;
-      if (zoom > 1.05) {
-        const view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05, ctr = [-rot[0], -rot[1]];
-        sl = sl.filter(f => geoDistance(f.c, ctr) < view + f.rad);
-      }
-      const lines = new Path2D(); path.context(lines); for (const f of sl) path(f); path.context(ctx);
-      ctx.strokeStyle = `rgba(80,95,90,${(.3 * sa).toFixed(3)})`; ctx.lineWidth = zoom > 2 ? .6 : .4; ctx.stroke(lines);
+    if (sa > 0) {
+      const sl = new Path2D(); path.context(sl); for (const f of onScreen(m.states)) path(f); path.context(ctx);
+      ctx.strokeStyle = `rgba(80,95,90,${(.32 * sa).toFixed(3)})`; ctx.lineWidth = zoom > 2 ? .6 : .4; ctx.stroke(sl);
     }
     proj.clipExtent(null);
     // shading so the sphere reads as round
@@ -231,7 +223,7 @@ if (el) {
   function frame(t) {
     if (visible) {
       if (spinning && !dragging) { rot[0] += (last ? Math.min(t - last, 50) : 16) * 0.006; dirty = true; }
-      if (dirty && countries.length) { draw(); dirty = false; }
+      if (dirty && lite) { draw(); dirty = false; }
     }
     last = t;
     requestAnimationFrame(frame);
@@ -303,10 +295,12 @@ if (el) {
     }
     if (!text && (x - W / 2) ** 2 + (y - H / 2) ** 2 < R * R) {  // inside the sphere
       const ll = proj.invert([x, y]);
-      const f = ll && countries.find(f => geoContains(f, ll));
-      const st = ll && vstates.find(s => geoContains(s, ll));
-      if (st) text = `${st.properties.name}, ${f ? f.properties.name : ''} · been`.replace(',  ·', ' ·');
-      else if (f) text = f.properties.name + (visited.has(f.id) ? ' · been' : wishlist.has(f.id) ? ' · want to go' : '');
+      const f = ll && (fine || lite).areas.find(f => geoContains(f, ll));
+      if (f) {
+        const { unit, admin } = f.properties, s = status(f);
+        text = s === 'state' ? (unit === admin ? admin : `${unit}, ${admin}`) + ' · been'
+          : admin + (s === 'been' ? ' · been' : s === 'want' ? ' · want to go' : '');
+      }
     }
     const pinHit = text === ' ';
     if (pinHit) text = '';
@@ -322,32 +316,14 @@ if (el) {
   // only load the map and animate while the globe is on screen
   new IntersectionObserver(([en]) => {
     visible = en.isIntersecting;
-    if (visible && !countries.length && !el.dataset.loading) {
+    if (visible && !lite && !el.dataset.loading) {
       el.dataset.loading = 1;
-      fetch(new URL('countries.json', import.meta.url)).then(r => r.json()).then(t => {
-        countries = coarse = prep(feature(t, t.objects.countries).features);
-        dirty = true;
-        fetch(new URL('visited-states.json', import.meta.url)).then(r => r.json()).then(v => {
-          vstates = prep(feature(v, v.objects[Object.keys(v.objects)[0]]).features);
-          dirty = true;
-        });
-        // then swap in the more detailed map (50m) once it arrives
-        return fetch(new URL('countries-detail.json', import.meta.url)).then(r => r.json()).then(d => {
-          detail = prep(feature(d, d.objects.countries).features);
-          countries = detail;          // hit-testing uses the detailed shapes
-          dirty = true;
-          return fetch(new URL('states.json', import.meta.url)).then(r => r.json()).then(s => {
-            // one MultiLineString per country: far fewer features to draw each frame
-            const by = {};
-            for (const f of feature(s, s.objects[Object.keys(s.objects)[0]]).features) {
-              const k = f.properties.ADM0_A3, g = f.geometry; if (!g) continue;
-              (by[k] ||= []).push(...(g.type === 'LineString' ? [g.coordinates] : g.coordinates));
-            }
-            states = prep(Object.values(by).map(c => ({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: c } })));
-            dirty = true;
-          });
-        });
+      const load = file => fetch(new URL(file, import.meta.url)).then(r => r.json()).then(t => {
+        const L = k => t.objects[k] ? prep(feature(t, t.objects[k]).features) : [];
+        return { areas: L('areas'), lines: [...L('borders'), ...L('coast')], states: L('states') };
       });
+      load('globe-lite.json').then(m => { lite = m; dirty = true; return load('globe-detail.json'); })
+        .then(m => { fine = m; dirty = true; });
     }
   }, { rootMargin: '400px' }).observe(el);
 

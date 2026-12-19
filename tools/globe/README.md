@@ -3,6 +3,14 @@ Source for /globe.js (the Fun facts globe). Edit globe-src.js, then rebuild:
     npm i d3-geo@3 topojson-client@3 esbuild
     npx esbuild globe-src.js --bundle --minify --format=esm --outfile=../../globe.js
 
-/countries.json is world-atlas countries-50m simplified to 12% (zoomed out); /countries-detail.json is countries-50m at 30% (from 2x zoom). Both made with mapshaper, `land` removed.
-/states.json: Natural Earth 10m admin-1 lines for the visited and want-to-visit countries, simplified with mapshaper (2.5%).
-/visited-states.json: Natural Earth 10m admin-1 states containing a visited place (France and Italy dissolved to regions), simplified 8%. Rebuild it if places change.
+Map data: /globe-lite.json (zoomed out) and /globe-detail.json (2x zoom and in) are built
+with build-map.sh from Natural Earth's ne_10m_admin_1_states_provinces.geojson and a
+places.geojson of the visited pins (npm i mapshaper):
+
+    bash build-map.sh 1% globe-lite.json
+    bash build-map.sh 3% globe-detail.json
+
+Everything comes from one shared topology, so country fills, visited states (v=1, any
+state containing a pin), coastlines, country borders and state lines line up exactly.
+France and Italy are grouped by region; countries outside the list in build-map.sh are
+dissolved to one shape each. Rebuild when places or the country lists change.
