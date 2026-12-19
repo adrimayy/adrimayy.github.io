@@ -58,7 +58,7 @@ if (el) {
   // the first city of each country gets label priority over the others
   // cities for about a week in each country on my want-to-visit list (gold pins)
   const wantCities = [
-    ['Tokyo', 35.681, 139.767], ['Kyoto', 35.012, 135.768],      // Japan: the classic first week
+    ['Tokyo', 35.681, 139.767], ['Osaka', 34.694, 135.502],      // Japan: Tokyo + Osaka (Kyoto as a day trip)
     ['Seoul', 37.567, 126.978], ['Busan', 35.180, 129.076],       // South Korea: 2.5 h apart by KTX
     ['Taipei', 25.033, 121.565],                                   // Taiwan: a week in Taipei with day trips
     ['Beijing', 39.904, 116.407], ['Shanghai', 31.230, 121.474],  // China: 4.5 h apart by high-speed rail
@@ -70,16 +70,16 @@ if (el) {
     ['Madrid', 40.417, -3.704],
     ['Budapest', 47.498, 19.040],                                  // Hungary: a few days from Madrid
     ['Accra', 5.603, -0.187], ['Cape Coast', 5.106, -1.247],      // Ghana: Accra + the Cape Coast castles
-    ['Hanoi', 21.028, 105.854], ['Hội An', 15.880, 108.338], ['Ho Chi Minh City', 10.776, 106.701], // Vietnam: north to south by train
+    ['Hanoi', 21.028, 105.854], ['Ho Chi Minh City', 10.776, 106.701], // Vietnam: north to south by train
     ['Singapore', 1.290, 103.852],                                 // a stopover on the way home from Asia
     // later trips, each on its own
     ['Istanbul', 41.008, 28.978],                                  // Turkey: a free stopover on the way to India
     ['Cusco', -13.532, -71.968], ['Lima', -12.046, -77.043],      // Peru: Cusco/Machu Picchu + Lima
-    ['Santiago', -33.449, -70.669], ['San Pedro de Atacama', -22.911, -68.200], // Chile: the darkest skies on Earth
+    ['Santiago', -33.449, -70.669],                                // Chile
     ['Yogyakarta', -7.797, 110.371], ['Ubud', -8.507, 115.263],   // Indonesia: Java + Bali
     ['Sydney', -33.869, 151.209], ['Melbourne', -37.814, 144.963] // Australia
   ];
-  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Budapest', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'San Pedro de Atacama', 'Yogyakarta', 'Sydney']);
+  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Budapest', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'Santiago', 'Yogyakarta', 'Sydney']);
   for (const [name, lat, lng] of wantCities)
     places.push({ name, lat, lng, want: true, rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
