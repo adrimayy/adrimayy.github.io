@@ -38,15 +38,17 @@ if (el) {
     ['Beijing', 39.904, 116.407], ['Shanghai', 31.230, 121.474],
     ['Delhi', 28.614, 77.209], ['Agra', 27.176, 78.008],
     ['Cairo', 30.044, 31.236], ['Luxor', 25.687, 32.640],
-    ['Rio de Janeiro', -22.907, -43.173]
+    ['Rio de Janeiro', -22.907, -43.173],
+    ['Quito', -0.180, -78.468],
+    ['Bogotá', 4.711, -74.072]
   ];
-  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro']);
+  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Bogotá']);
   for (const [name, lat, lng] of wantCities)
     places.push({ name, lat, lng, want: true, rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
   const visited = new Set(['840', '124', '484', '630', '250', '276', '756', '380', '336']);
-  const wishlist = new Set(['156', '356', '076', '410', '158', '818', '392']);
+  const wishlist = new Set(['156', '356', '076', '410', '158', '818', '392', '218', '170']);
   const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', border: 'rgba(95,105,100,.5)' };
 
   const canvas = document.createElement('canvas');
