@@ -120,7 +120,7 @@ if (el) {
       const type = t < 55 ? 'ball' : t < 80 ? 'push' : 'push2';
       const a0 = (((h >>> 8) % 51) - 25) * Math.PI / 180;      // lean between -25° and 25°
       const lf0 = .8 + ((h >>> 16) % 45) / 100;                 // needle length 0.8x to 1.25x
-      st = { type, a0, lf0, a: a0, lf: lf0 };
+      st = { type, a0, lf0 };
       pinState.set(p.name, st);
     }
     return st;
@@ -135,13 +135,13 @@ if (el) {
       const st = o.st = pinFor(o.p);
       o.r = st.type === 'ball' ? 5.2 * s : 5.4 * s;
       o.L0 = st.type === 'ball' ? 17 * s : 18.5 * s;
-      // drift back toward the pin's own lean so lone pins keep their character
-      st.a += (st.a0 - st.a) * .12; st.lf += (st.lf0 - st.lf) * .12;
-      const L = o.L0 * (st.type === 'ball' ? st.lf : 1);
-      o.hx = o.xy[0] + Math.sin(st.a) * L; o.hy = o.xy[1] - Math.cos(st.a) * L;
+      // start every frame from the pin's own lean and length, so the result depends only
+      // on where the pins are now (no pins left stretched after you zoom back out)
+      const L = o.L0 * (st.type === 'ball' ? st.lf0 : 1);
+      o.hx = o.xy[0] + Math.sin(st.a0) * L; o.hy = o.xy[1] - Math.cos(st.a0) * L;
     }
     const gap = 1.5 * s;
-    for (let it = 0; it < 10; it++) {
+    for (let it = 0; it < 14; it++) {
       let moved = false;
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
         const A = list[i], B = list[j];
@@ -155,15 +155,15 @@ if (el) {
       }
       for (const o of list) {
         let vx = o.hx - o.xy[0], vy = o.hy - o.xy[1];
-        let a = Math.atan2(vx, -vy); a = Math.max(-1.22, Math.min(1.22, a));
+        const lim = o.st.type === 'ball' ? 1.3 : .75;   // push-pins lean less, or they look like they fell over
+        let a = Math.atan2(vx, -vy); a = Math.max(-lim, Math.min(lim, a));
         let L = Math.hypot(vx, vy);
-        L = o.st.type === 'ball' ? Math.max(o.L0 * .6, Math.min(o.L0 * 2.2, L)) : o.L0;
+        L = o.st.type === 'ball' ? Math.max(o.L0 * .6, Math.min(o.L0 * 2.6, L)) : o.L0;
         o.hx = o.xy[0] + Math.sin(a) * L; o.hy = o.xy[1] - Math.cos(a) * L;
         o.a = a; o.L = L;
       }
       if (!moved) break;
     }
-    for (const o of list) { o.st.a = o.a; if (o.st.type === 'ball') o.st.lf = o.L / o.L0; }
   }
 
   function drawPin(o) {
