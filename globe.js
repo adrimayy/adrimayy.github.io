@@ -47,6 +47,7 @@ if (el) {
     .customThreeObjectUpdate((obj, d) => {
       const c = globe.getCoords(d.lat, d.lng, 0.006);
       obj.position.set(c.x, c.y, c.z);
+      obj.scale.setScalar(1.9);
       const out = new THREE.Vector3(c.x, c.y, c.z).normalize();
       obj.quaternion.setFromUnitVectors(up, out);
       // turn the white dot toward the camera side of the pin
