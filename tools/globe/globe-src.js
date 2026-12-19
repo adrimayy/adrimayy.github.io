@@ -70,6 +70,7 @@ if (el) {
     ['Quito', -0.180, -78.468],
     ['Medellín', 6.244, -75.581],
     ['Madrid', 40.417, -3.704],
+    ['Vienna', 48.208, 16.373],                                    // Austria: Dec 26-28
     ['Budapest', 47.498, 19.040],                                  // Hungary: a few days from Madrid
     ['Accra', 5.603, -0.187], ['Cape Coast', 5.106, -1.247],      // Ghana: Accra + the Cape Coast castles
     ['Hanoi', 21.028, 105.854], ['Ho Chi Minh City', 10.776, 106.701], // Vietnam: north to south by train
@@ -81,15 +82,15 @@ if (el) {
     ['Yogyakarta', -7.797, 110.371], ['Ubud', -8.507, 115.263],   // Indonesia: Java + Bali
     ['Sydney', -33.869, 151.209], ['Melbourne', -37.814, 144.963] // Australia
   ];
-  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Budapest', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'Buenos Aires', 'Yogyakarta', 'Sydney']);
+  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Vienna', 'Budapest', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'Buenos Aires', 'Yogyakarta', 'Sydney']);
   // trips with a date (the rest are someday)
-  const planCities = new Set(['Madrid', 'Budapest', 'Medellín', 'Quito', 'Taipei', 'Tokyo', 'Osaka', 'Seoul', 'Busan']);
+  const planCities = new Set(['Madrid', 'Vienna', 'Budapest', 'Medellín', 'Quito', 'Taipei', 'Tokyo', 'Osaka', 'Seoul', 'Busan']);
   for (const [name, lat, lng] of wantCities)
     places.push({ name, lat, lng, want: true, later: !planCities.has(name), rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
   const visited = new Set(['USA', 'CAN', 'MEX', 'PRI', 'FRA', 'DEU', 'CHE', 'ITA', 'VAT']);
-  const wishlist = new Set(['ESP', 'HUN', 'COL', 'ECU', 'TWN', 'JPN', 'KOR']);
+  const wishlist = new Set(['ESP', 'AUT', 'HUN', 'COL', 'ECU', 'TWN', 'JPN', 'KOR']);
   const someday = new Set(['TUR', 'EGY', 'IND', 'CHN', 'VNM', 'SGP', 'ARG', 'GHA', 'BRA', 'PER', 'IDN', 'AUS']);
   const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', later: '#f6dcaa', border: 'rgba(95,105,100,.5)' };
 
