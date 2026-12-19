@@ -156,8 +156,12 @@ if (el) {
     const s = pinScale(), [x, y] = o.xy, pin = o.p.pin;
     const hx = x + pin.dx * s, hy = y + pin.dy * s, r = 4.2 * s;
     ctx.globalAlpha = o.fade;
-    ctx.strokeStyle = 'rgba(150,158,156,.95)'; ctx.lineWidth = Math.max(.8, .9 * s); ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(hx, hy); ctx.stroke();
+    // a thicker steel needle: darker edge with a bright core so it reads as metal
+    const w = Math.max(1.6, 1.7 * s);
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(hx, hy);
+    ctx.strokeStyle = '#7f8987'; ctx.lineWidth = w; ctx.stroke();
+    ctx.strokeStyle = 'rgba(240,244,243,.9)'; ctx.lineWidth = w * .4; ctx.stroke();
     const img = BALL[pin.color], d = r * 2.15;
     if (img.complete && img.naturalWidth) ctx.drawImage(img, hx - d / 2, hy - d / 2, d, d);
     ctx.globalAlpha = 1;
