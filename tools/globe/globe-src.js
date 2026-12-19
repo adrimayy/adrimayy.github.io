@@ -57,13 +57,13 @@ if (el) {
   // the first city of each country gets label priority over the others
   // cities for about a week in each country on my want-to-visit list (gold pins)
   const wantCities = [
-    ['Tokyo', 35.676, 139.650], ['Kyoto', 35.012, 135.768],
-    ['Seoul', 37.567, 126.978],
-    ['Taipei', 25.033, 121.565],
-    ['Beijing', 39.904, 116.407], ['Shanghai', 31.230, 121.474],
-    ['Delhi', 28.614, 77.209], ['Agra', 27.176, 78.008],
-    ['Cairo', 30.044, 31.236], ['Luxor', 25.687, 32.640],
-    ['Rio de Janeiro', -22.907, -43.173],
+    ['Tokyo', 35.681, 139.767], ['Kyoto', 35.012, 135.768],      // Japan: the classic first week
+    ['Seoul', 37.567, 126.978], ['Busan', 35.180, 129.076],       // South Korea: 2.5 h apart by KTX
+    ['Taipei', 25.033, 121.565], ['Tainan', 22.999, 120.227],     // Taiwan: capital + old capital, food
+    ['Beijing', 39.904, 116.407], ['Shanghai', 31.230, 121.474],  // China: 4.5 h apart by high-speed rail
+    ['Delhi', 28.614, 77.209], ['Agra', 27.176, 78.008],          // India: Delhi + the Taj Mahal
+    ['Cairo', 30.044, 31.236], ['Luxor', 25.687, 32.640],         // Egypt: pyramids + temples
+    ['Rio de Janeiro', -22.907, -43.173], ['Foz do Iguaçu', -25.547, -54.588], // Brazil: Rio + Iguazu Falls
     ['Quito', -0.180, -78.468],
     ['Bogotá', 4.711, -74.072],
     ['Madrid', 40.417, -3.704]
