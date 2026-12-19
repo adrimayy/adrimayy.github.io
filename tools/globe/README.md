@@ -9,6 +9,7 @@ tools/globe/places.geojson of the visited pins, copied next to the script (npm i
 
     bash build-map.sh 1% globe-lite.json
     bash build-map.sh 3% globe-detail.json
+    bash build-map.sh 12% globe-max.json   # loaded only once you zoom past 4x
 
 Everything comes from one shared topology, so country fills, visited states (v=1, any
 state containing a pin), coastlines, country borders and state lines line up exactly.

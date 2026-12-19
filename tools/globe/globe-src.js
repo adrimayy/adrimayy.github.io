@@ -22,7 +22,6 @@ if (el) {
     ["Playa del Carmen",20.629,-87.073],
     ["College Park",38.981,-76.937],
     ["Allentown",40.608,-75.49],
-    ["Windsor",41.852,-72.644],
     ["Newark",40.736,-74.172],
     ["East Rutherford",40.834,-74.097],
     ["New London",41.356,-72.1],
@@ -66,15 +65,16 @@ if (el) {
     ['Cairo', 30.044, 31.236], ['Luxor', 25.687, 32.640],
     ['Rio de Janeiro', -22.907, -43.173],
     ['Quito', -0.180, -78.468],
-    ['Bogotá', 4.711, -74.072]
+    ['Bogotá', 4.711, -74.072],
+    ['Madrid', 40.417, -3.704]
   ];
-  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Bogotá']);
+  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Bogotá', 'Madrid']);
   for (const [name, lat, lng] of wantCities)
     places.push({ name, lat, lng, want: true, rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
   const visited = new Set(['USA', 'CAN', 'MEX', 'PRI', 'FRA', 'DEU', 'CHE', 'ITA', 'VAT']);
-  const wishlist = new Set(['CHN', 'IND', 'BRA', 'KOR', 'TWN', 'EGY', 'JPN', 'ECU', 'COL']);
+  const wishlist = new Set(['CHN', 'IND', 'BRA', 'KOR', 'TWN', 'EGY', 'JPN', 'ECU', 'COL', 'ESP']);
   const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', border: 'rgba(95,105,100,.5)' };
 
   const canvas = document.createElement('canvas');
@@ -86,7 +86,7 @@ if (el) {
   const path = geoPath(proj, ctx);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let lite = null, fine = null, W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
+  let lite = null, fine = null, max = null, loadMap = null, cur = null, W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
 
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -152,8 +152,10 @@ if (el) {
 
   function setZoom(z) {
     lastMove = performance.now();
-    zoom = Math.max(1, Math.min(8, z)); R = R0 * zoom; proj.scale(R); dirty = true;
-    zin.disabled = zoom >= 8; zout.disabled = zoom <= 1;
+    zoom = Math.max(1, Math.min(40, z)); R = R0 * zoom; proj.scale(R); dirty = true;
+    zin.disabled = zoom >= 40;
+    // the most detailed map only downloads once someone zooms in close
+    if (zoom >= 4 && !max && loadMap && !el.dataset.max) { el.dataset.max = 1; loadMap('globe-max.json').then(m => { max = m; dirty = true; }); } zout.disabled = zoom <= 1;
   }
 
   function draw() {
@@ -169,7 +171,7 @@ if (el) {
     // states, coastlines, country borders and state lines all share the exact same edges
     // (no slivers between them). Two levels of detail, picked by zoom only (never by
     // movement), so nothing pops while dragging.
-    const m = zoom >= 2 && fine ? fine : lite;
+    const m = cur = zoom >= 6 && max ? max : zoom >= 2 && fine ? fine : lite;
     const ctr = [-rot[0], -rot[1]], view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05;
     const onScreen = list => zoom > 1.05 ? list.filter(f => geoDistance(f.c, ctr) < view + f.rad) : list;
     proj.clipExtent(zoom > 1.05 ? [[-20, -20], [W + 20, H + 20]] : null);
@@ -321,7 +323,7 @@ if (el) {
     }
     if (!text && (x - W / 2) ** 2 + (y - H / 2) ** 2 < R * R) {  // inside the sphere
       const ll = proj.invert([x, y]);
-      const f = ll && (fine || lite).areas.find(f => geoContains(f, ll));
+      const f = ll && (cur || lite).areas.find(f => geoContains(f, ll));
       if (f) {
         const { unit, admin } = f.properties, s = status(f);
         text = s === 'state' ? (unit === admin ? admin : `${unit}, ${admin}`) + ' · been'
@@ -348,6 +350,7 @@ if (el) {
         const L = k => t.objects[k] ? prep(feature(t, t.objects[k]).features) : [];
         return { areas: L('areas'), lines: [...L('borders'), ...L('coast')], states: L('states') };
       });
+      loadMap = load;
       load('globe-lite.json').then(m => { lite = m; dirty = true; return load('globe-detail.json'); })
         .then(m => { fine = m; dirty = true; });
     }
