@@ -37,11 +37,11 @@ if (el) {
   tip.className = 'globe-tip globe-float';
   el.append(canvas, tip);
   const ctx = canvas.getContext('2d');
-  const proj = geoOrthographic().clipAngle(90).precision(0.4);
+  const proj = geoOrthographic().clipAngle(90).precision(0.8);
   const path = geoPath(proj, ctx);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let countries = [], W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
+  let countries = [], coarse = [], detail = null, W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
 
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -84,14 +84,17 @@ if (el) {
     og.addColorStop(0, C.ocean1); og.addColorStop(1, C.ocean2);
     ctx.fillStyle = og; ctx.beginPath(); path({ type: 'Sphere' }); ctx.fill();
     ctx.restore();
-    // countries
-    for (const f of countries) {
-      ctx.beginPath(); path(f);
-      ctx.fillStyle = visited.has(f.id) ? C.been : wishlist.has(f.id) ? C.want : C.land;
-      ctx.fill();
+    // countries: coarse map when zoomed out (fast), detailed map once you zoom in;
+    // one fill per color and one stroke for all borders
+    const list = zoom >= 1.4 && detail ? detail : coarse;
+    proj.clipExtent(zoom > 1.05 ? [[-20, -20], [W + 20, H + 20]] : null);
+    for (const [col, test] of [[C.land, f => !visited.has(f.id) && !wishlist.has(f.id)], [C.been, f => visited.has(f.id)], [C.want, f => wishlist.has(f.id)]]) {
+      ctx.beginPath(); for (const f of list) if (test(f)) path(f);
+      ctx.fillStyle = col; ctx.fill();
     }
-    ctx.beginPath(); for (const f of countries) path(f);
+    ctx.beginPath(); for (const f of list) path(f);
     ctx.strokeStyle = C.border; ctx.lineWidth = .6; ctx.stroke();
+    proj.clipExtent(null);
     // shading so the sphere reads as round
     const sg = ctx.createRadialGradient(W / 2 - R * .3, H / 2 - R * .35, R * .2, W / 2, H / 2, R * 1.02);
     sg.addColorStop(0, 'rgba(255,255,255,.18)'); sg.addColorStop(.7, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(20,50,45,.22)');
@@ -116,7 +119,7 @@ if (el) {
     ctx.textBaseline = 'middle';
     const boxes = hits.map(h => { const [hx, hy, r] = h.head; return [hx - r, hy - r, hx + r, hy + r]; });
     const order = hits.filter(h => h.fade > .5).sort((a, b) =>
-      (shown.has(b.p.name) - shown.has(a.p.name)) || (a.p.rank - b.p.rank));
+      (a.p.rank - b.p.rank) || (shown.has(b.p.name) - shown.has(a.p.name)));
     const next = new Set();
     for (const h of order) {
       const [hx, hy, r] = h.head, w = ctx.measureText(h.p.name).width, th = fs + 2, g = r + 3;
@@ -226,11 +229,12 @@ if (el) {
     if (visible && !countries.length && !el.dataset.loading) {
       el.dataset.loading = 1;
       fetch(new URL('countries.json', import.meta.url)).then(r => r.json()).then(t => {
-        countries = feature(t, t.objects.countries).features;
+        countries = coarse = feature(t, t.objects.countries).features;
         dirty = true;
         // then swap in the more detailed map (50m) once it arrives
         return fetch(new URL('countries-detail.json', import.meta.url)).then(r => r.json()).then(d => {
-          countries = feature(d, d.objects.countries).features;
+          detail = feature(d, d.objects.countries).features;
+          countries = detail;          // hit-testing uses the detailed shapes
           dirty = true;
         });
       });
