@@ -223,7 +223,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 @media (max-width: 760px) { .yt { --n: 5; } .museums { --n: 3; } .pods { --n: 4; } .lists { --n: 4; gap: .9rem .6rem; } .covers b { font-size: .82rem; } }
 /* Globe of places I've been (globe.js) */
 .globe { position: relative; height: 460px; margin: 0 auto; }
-.globe canvas { display: block; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.globe canvas { display: block; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .globe-hint-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(20,30,28,.78); color: #fff; padding: .45rem .9rem; border-radius: 6px; font: 500 .85rem var(--display); pointer-events: none; opacity: 0; transition: opacity .2s; }
 .globe-hint-pop.on { opacity: 1; }
 .globe-zoom { position: absolute; right: .6rem; bottom: .6rem; display: flex; flex-direction: column; gap: .3rem; }
