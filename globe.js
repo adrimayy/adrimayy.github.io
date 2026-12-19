@@ -1,5 +1,6 @@
 // Fun facts: a spinning globe with a teal pin for every place I've been.
-// Drag to spin. Visited countries are tinted teal.
+// Drag to spin, hover a pin or a country for its name.
+// Visited countries are teal, the ones I want to visit are gold.
 (function () {
   const el = document.getElementById('globe');
   if (!el || !window.Globe) return;
@@ -19,15 +20,19 @@
   const teal = (css.getPropertyValue('--accent') || '#0f7a6c').trim();
 
   // countries I've been to (world-atlas ids): US, Canada, Mexico, Puerto Rico, France, Germany, Switzerland, Italy
-  const visited = new Set(['840', '124', '484', '630', '250', '276', '756', '380']);
+  const visited = new Set(['840', '124', '484', '630', '250', '276', '756', '380', '336']);
+  // countries I want to visit: China, India, Brazil, South Korea, Taiwan, Egypt, Japan
+  const wishlist = new Set(['156', '356', '076', '410', '158', '818', '392']);
 
   // map-style teardrop pin
-  const pin = () => {
+  const pin = (p) => {
     const d = document.createElement('div');
     d.className = 'globe-pin';
+    d.tabIndex = 0;
+    d.setAttribute('aria-label', p.name);
     d.innerHTML = `<svg viewBox="0 0 24 34" width="16" height="23" aria-hidden="true">
       <path d="M12 1C5.9 1 1 5.8 1 11.8 1 20 12 33 12 33s11-13 11-21.2C23 5.8 18.1 1 12 1z" fill="${teal}" stroke="#fff" stroke-width="1.6"/>
-      <circle cx="12" cy="11.8" r="4.2" fill="#fff"/></svg>`;
+      <circle cx="12" cy="11.8" r="4.2" fill="#fff"/></svg><span class="globe-tip">${p.name}</span>`;
     return d;
   };
 
@@ -43,10 +48,13 @@
   fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => r.json()).then(world => {
     const land = topojson.feature(world, world.objects.countries).features;
     globe.polygonsData(land)
-      .polygonCapColor(f => visited.has(String(f.id)) ? '#8fcfc1' : '#fbfaf7')
+      .polygonCapColor(f => visited.has(String(f.id)) ? '#8fcfc1' : wishlist.has(String(f.id)) ? '#f1cd86' : '#fbfaf7')
       .polygonSideColor(() => 'rgba(0,0,0,0)')
       .polygonStrokeColor(() => '#c9d6d1').polygonAltitude(0.004)
-      .polygonLabel(() => '');
+      .polygonLabel(f => {
+        const id = String(f.id), note = visited.has(id) ? ' · been' : wishlist.has(id) ? ' · want to go' : '';
+        return `<span class="globe-tip">${f.properties.name}${note}</span>`;
+      });
   });
 
   globe.pointOfView({ lat: 32, lng: -55, altitude: 2.1 });

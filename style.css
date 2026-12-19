@@ -225,7 +225,18 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .globe { height: 460px; margin: 0 auto; cursor: grab; touch-action: pan-y; }
 .globe:active { cursor: grabbing; }
 .globe-hint { font-size: .78rem; color: var(--soft); margin: .2rem 0 1.2rem; }
-.globe-pin { transform: translate(-50%, -100%); pointer-events: none; line-height: 0; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+.globe-pin { position: relative; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; line-height: 0; outline: none; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); -webkit-tap-highlight-color: transparent; }
+.globe-pin .globe-tip { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); white-space: nowrap; line-height: 1.2; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.globe-pin:hover, .globe-pin:focus { z-index: 2; }
+.globe-pin:hover .globe-tip, .globe-pin:focus .globe-tip { opacity: 1; }
+.globe-tip { display: inline-block; background: var(--ink); color: #fff; padding: .25rem .55rem; border-radius: 4px; font: 500 .85rem var(--display); }
+.flagrows { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 3rem; margin: .2rem auto 1.6rem; }
+.flagrows h3 { font-size: .9rem; margin: 0 0 .5rem; }
+.dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .4em; vertical-align: -.02em; }
+.dot.been { background: #8fcfc1; } .dot.want { background: #f1cd86; }
+.flags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; }
+.flags li { display: flex; flex-direction: column; align-items: center; gap: .2rem; font-size: .68rem; color: var(--soft); width: 4.2rem; }
+.flagpin { width: 2.4rem !important; height: 1.6rem; line-height: 1.6rem; border-radius: 3px; background-size: cover; box-shadow: 0 0 0 2px #d4af4f, 0 2px 4px rgba(0,0,0,.25); }
 @media (max-width: 760px) { .globe { height: 340px; } }
 .fun-page > .map { max-width: 52rem; }
 .maplink { display: inline-block; background: var(--ink); color: #fff; padding: .5rem .95rem; font: 500 .9rem var(--display); text-decoration: none; }
