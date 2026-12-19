@@ -100,17 +100,91 @@ if (el) {
 
   // the home page's teal push-pin photo, turned upright (img/globe-pin.png, 66x128),
   // drawn so its needle tip (32,127) sits exactly on the place
+  // Pins: a mix of round map pins (ball head on a needle) and push-pins, red for places
+  // I've been, gold for places I want to go. Each place gets its own look and lean from a
+  // hash of its name, so the board looks hand-pinned; a small layout pass then tilts and
+  // stretches pins in a cluster so their heads don't cover each other. The needle tip
+  // always stays exactly on the place.
   const loadImg = src => { const i = new Image(); i.onload = () => { dirty = true; }; i.src = new URL(src, import.meta.url).href; return i; };
-  const pinTeal = loadImg('img/globe-pin-red.png'), pinGold = loadImg('img/globe-pin-gold.png');
-  function drawPin(x, y, fade, pinImg) {
-    const h = Math.max(15, R0 / 11) * Math.min(1.5, Math.sqrt(zoom) * .8 + .2), k = h / 128;
-    const left = x - 32 * k, top = y - 127 * k;
-    if (pinImg.complete && pinImg.naturalWidth) {
-      ctx.globalAlpha = fade;
-      ctx.drawImage(pinImg, left, top, 66 * k, h);
-      ctx.globalAlpha = 1;
+  const IMG = {
+    ball: { red: loadImg('img/pins/ball-red.png'), gold: loadImg('img/pins/ball-gold.png') },
+    push: { red: loadImg('img/pins/push-red.png'), gold: loadImg('img/pins/push-gold.png'), w: 59, h: 150, tip: [29.3, 149.8] },
+    push2: { red: loadImg('img/pins/push2-red.png'), gold: loadImg('img/pins/push2-gold.png'), w: 66, h: 150, tip: [32.7, 149.8] }
+  };
+  const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+  const pinState = new Map();
+  function pinFor(p) {
+    let st = pinState.get(p.name);
+    if (!st) {
+      const h = hash(p.name), t = h % 100;
+      const type = t < 55 ? 'ball' : t < 80 ? 'push' : 'push2';
+      const a0 = (((h >>> 8) % 51) - 25) * Math.PI / 180;      // lean between -25° and 25°
+      const lf0 = .8 + ((h >>> 16) % 45) / 100;                 // needle length 0.8x to 1.25x
+      st = { type, a0, lf0, a: a0, lf: lf0 };
+      pinState.set(p.name, st);
     }
-    return [left + 33 * k, top + 45 * k, 30 * k, x, y, k];
+    return st;
+  }
+  const pinScale = () => Math.max(.75, R0 / 230) * Math.min(1.4, Math.sqrt(zoom) * .8 + .2);
+
+  // place every visible pin's head: start from where it was last frame, push overlapping
+  // heads apart, then pull each back onto its needle (angle within ±70°, length in range)
+  function layoutPins(list) {
+    const s = pinScale();
+    for (const o of list) {
+      const st = o.st = pinFor(o.p);
+      o.r = st.type === 'ball' ? 5.2 * s : 5.4 * s;
+      o.L0 = st.type === 'ball' ? 17 * s : 18.5 * s;
+      // drift back toward the pin's own lean so lone pins keep their character
+      st.a += (st.a0 - st.a) * .12; st.lf += (st.lf0 - st.lf) * .12;
+      const L = o.L0 * (st.type === 'ball' ? st.lf : 1);
+      o.hx = o.xy[0] + Math.sin(st.a) * L; o.hy = o.xy[1] - Math.cos(st.a) * L;
+    }
+    const gap = 1.5 * s;
+    for (let it = 0; it < 10; it++) {
+      let moved = false;
+      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+        const A = list[i], B = list[j];
+        let dx = B.hx - A.hx, dy = B.hy - A.hy, d = Math.hypot(dx, dy);
+        const min = A.r + B.r + gap;
+        if (d >= min) continue;
+        if (d < .01) { dx = (i % 2 ? 1 : -1); dy = 0; d = 1; }
+        const push = (min - d) / 2 + .1;
+        A.hx -= dx / d * push; A.hy -= dy / d * push; B.hx += dx / d * push; B.hy += dy / d * push;
+        moved = true;
+      }
+      for (const o of list) {
+        let vx = o.hx - o.xy[0], vy = o.hy - o.xy[1];
+        let a = Math.atan2(vx, -vy); a = Math.max(-1.22, Math.min(1.22, a));
+        let L = Math.hypot(vx, vy);
+        L = o.st.type === 'ball' ? Math.max(o.L0 * .6, Math.min(o.L0 * 2.2, L)) : o.L0;
+        o.hx = o.xy[0] + Math.sin(a) * L; o.hy = o.xy[1] - Math.cos(a) * L;
+        o.a = a; o.L = L;
+      }
+      if (!moved) break;
+    }
+    for (const o of list) { o.st.a = o.a; if (o.st.type === 'ball') o.st.lf = o.L / o.L0; }
+  }
+
+  function drawPin(o) {
+    const s = pinScale(), col = o.p.want ? 'gold' : 'red', [x, y] = o.xy;
+    ctx.globalAlpha = o.fade;
+    if (o.st.type === 'ball') {
+      const g = ctx.createLinearGradient(x - s, 0, x + s, 0);
+      g.addColorStop(0, '#7d8684'); g.addColorStop(.5, '#e9eded'); g.addColorStop(1, '#6f7876');
+      ctx.strokeStyle = '#9aa3a1'; ctx.lineWidth = 1.1 * s; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(o.hx, o.hy); ctx.stroke();
+      const img = IMG.ball[col], d = o.r * 2.15;
+      if (img.complete && img.naturalWidth) ctx.drawImage(img, o.hx - d / 2, o.hy - d / 2, d, d);
+    } else {
+      const P = IMG[o.st.type], img = P[col], k = (o.L0 / .78) / P.h;
+      if (img.complete && img.naturalWidth) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(o.a);
+        ctx.drawImage(img, -P.tip[0] * k, -P.tip[1] * k, P.w * k, P.h * k);
+        ctx.restore();
+      }
+    }
+    ctx.globalAlpha = 1;
   }
 
   let hits = [];
@@ -207,11 +281,13 @@ if (el) {
     ctx.fillStyle = sg; ctx.beginPath(); path({ type: 'Sphere' }); ctx.fill();
     // pins, back to front
     const center = [-rot[0], -rot[1]];
-    hits = places.map(p => ({ p, d: geoDistance([p.lng, p.lat], center) }))
+    const vis = places.map(p => ({ p, d: geoDistance([p.lng, p.lat], center) }))
       .filter(o => o.d < Math.PI / 2 - .02)
-      .map(o => ({ ...o, xy: proj([o.p.lng, o.p.lat]) }))
-      .sort((a, b) => a.xy[1] - b.xy[1])
-      .map(o => ({ p: o.p, fade: Math.min(1, (Math.PI / 2 - o.d) / .25), head: drawPin(o.xy[0], o.xy[1], Math.min(1, (Math.PI / 2 - o.d) / .25), o.p.want ? pinGold : pinTeal) }));
+      .map(o => ({ ...o, xy: proj([o.p.lng, o.p.lat]), fade: Math.min(1, (Math.PI / 2 - o.d) / .25) }));
+    layoutPins(vis);
+    vis.sort((a, b) => a.hy - b.hy).forEach(drawPin);
+    const ks = pinScale();
+    hits = vis.map(o => ({ p: o.p, fade: o.fade, head: [o.hx, o.hy, o.r, o.xy[0], o.xy[1], ks / 8] }));
     drawLabels();
   }
 
