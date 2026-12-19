@@ -220,12 +220,14 @@ if (el) {
   }
 
   // zoom, keeping the spot under the cursor (or between two fingers) in place
-  function setZoom(z, at) {
+  // (or, during a two-finger gesture, keep the spot first touched under the fingers'
+  // midpoint, so moving both fingers also pans the globe)
+  function setZoom(z, at, geo) {
     lastMove = performance.now();
-    const before = at && proj.rotate(rot).invert(at);
+    const before = geo || (at && proj.rotate(rot).invert(at));
     const inside = at && (at[0] - W / 2) ** 2 + (at[1] - H / 2) ** 2 < R * R;
     zoom = Math.max(1, Math.min(40, z)); R = R0 * zoom; proj.scale(R); dirty = true;
-    if (before && inside) {
+    if (before && (geo || inside)) {
       for (let i = 0; i < 4; i++) {             // nudge the rotation until that spot is back under the cursor
         const now = proj.rotate(rot).invert(at); if (!now) break;
         rot = [rot[0] + (now[0] - before[0]), Math.max(-85, Math.min(85, rot[1] + (now[1] - before[1]))), 0];
@@ -362,11 +364,15 @@ if (el) {
     const bx = canvas.getBoundingClientRect();
     setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0025)), [e.clientX - bx.left, e.clientY - bx.top]);
   }, { passive: false });
-  const touches = new Map(); let pinch0 = 0, zoom0 = 1;
+  const touches = new Map(); let pinch0 = 0, zoom0 = 1, pinchGeo = null;
   const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   canvas.addEventListener('pointerdown', e => {
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.size === 2) { pinch0 = spread(); zoom0 = zoom; dragging = false; }
+    if (touches.size === 2) {
+      pinch0 = spread(); zoom0 = zoom; dragging = false;
+      const [a, b] = [...touches.values()], bx = canvas.getBoundingClientRect();
+      pinchGeo = proj.rotate(rot).invert([(a.x + b.x) / 2 - bx.left, (a.y + b.y) / 2 - bx.top]);
+    }
   });
   canvas.addEventListener('pointermove', e => {
     if (!touches.has(e.pointerId)) return;
@@ -374,7 +380,7 @@ if (el) {
     if (touches.size === 2 && pinch0) {
       spinning = false; moved = true;
       const [a, b] = [...touches.values()], bx = canvas.getBoundingClientRect();
-      setZoom(zoom0 * spread() / pinch0, [(a.x + b.x) / 2 - bx.left, (a.y + b.y) / 2 - bx.top]);
+      setZoom(zoom0 * spread() / pinch0, [(a.x + b.x) / 2 - bx.left, (a.y + b.y) / 2 - bx.top], pinchGeo);
     }
   });
   // keep two-finger gestures for the globe: otherwise the phone zooms the page or
