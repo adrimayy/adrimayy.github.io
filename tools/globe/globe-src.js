@@ -231,6 +231,9 @@ if (el) {
   const wikiTitle = (kind, name) => WIKI[kind][name] || name;
   const wikiCache = new Map();
   const card = document.createElement('div'); card.className = 'globe-card'; card.hidden = true; el.append(card);
+  // on phones the card sits in a strip under the globe instead of on top of it, so the
+  // whole globe stays tappable and you can go from one pin to the one next door
+  const dock = document.createElement('div'); dock.className = 'globe-dock'; el.after(dock);
   card.addEventListener('pointerdown', e => e.stopPropagation());
   function hideCard() { card.hidden = true; }
   async function showCard(title, name, x, y) {
@@ -243,12 +246,18 @@ if (el) {
     const pEl = document.createElement('p'); pEl.textContent = 'Loading…';
     const a = document.createElement('a'); a.href = pageUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read on Wikipedia →';
     card.append(close, h, pEl, a);
+    const docked = W < 600;
+    card.classList.toggle('docked', docked);
+    (docked ? dock : el).append(card);
     card.hidden = false;
-    // keep the card inside the globe box, beside the tap
-    const cw = Math.min(260, W - 16);
-    card.style.width = cw + 'px';
-    card.style.left = Math.max(8, Math.min(W - cw - 8, x + 12)) + 'px';
-    card.style.top = Math.max(8, Math.min(H - 200, y - 40)) + 'px';
+    if (docked) { card.style.width = card.style.left = card.style.top = ''; }
+    else {
+      // keep the card inside the globe box, beside the tap
+      const cw = Math.min(260, W - 16);
+      card.style.width = cw + 'px';
+      card.style.left = Math.max(8, Math.min(W - cw - 8, x + 12)) + 'px';
+      card.style.top = Math.max(8, Math.min(H - 200, y - 40)) + 'px';
+    }
     const key = lang + ':' + t;
     let s = wikiCache.get(key);
     if (!s) {
@@ -264,8 +273,9 @@ if (el) {
       card.insertBefore(img, h);
     }
     const text = s && s.extract ? s.extract : '';
-    pEl.textContent = text.length > 170 ? text.slice(0, text.lastIndexOf(' ', 165)) + '…' : (text || 'Open the article on Wikipedia.');
-    card.style.top = Math.max(8, Math.min(H - card.offsetHeight - 8, y - 40)) + 'px';
+    const max = docked ? 120 : 170;
+    pEl.textContent = text.length > max ? text.slice(0, text.lastIndexOf(' ', max - 5)) + '…' : (text || 'Open the article on Wikipedia.');
+    if (!docked) card.style.top = Math.max(8, Math.min(H - card.offsetHeight - 8, y - 40)) + 'px';
   }
 
   function setZoom(z, at, geo) {
