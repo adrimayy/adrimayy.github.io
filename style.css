@@ -232,12 +232,10 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .globe-zoom svg { display: block; }
 .globe-info { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: .75rem; max-width: 30rem; margin: 0 auto .6rem; padding: 0 .75rem; text-align: left; height: 104px; }
 .globe-info .gi-photo { position: relative; border-radius: 8px; background: #eceae4; overflow: hidden; }
-.globe-info:not(.on) .gi-photo::after { content: ""; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; opacity: .35; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='M21 16l-5-5-8 8'/%3E%3C/svg%3E"); }
+.globe-info:not(.on) .gi-photo::after { content: ""; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; opacity: .35; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z'/%3E%3Ccircle cx='12' cy='11' r='2.2'/%3E%3C/svg%3E"); }
 .globe-info .gi-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .globe-info .gi-text { display: flex; flex-direction: column; justify-content: center; gap: .15rem; font-size: .82rem; line-height: 1.4; }
-.globe-info .gi-bar { display: block; height: 8px; border-radius: 4px; background: #eceae4; width: 85%; margin: .2rem 0; }
-.globe-info .gi-bar:first-child { height: 10px; width: 45%; }
-.globe-info .gi-bar:last-child { width: 65%; }
+.globe-info .gi-empty { color: #8b8f8c; font-size: .85rem; }
 .globe-info strong { font: 600 .95rem var(--display); }
 .globe-info p { margin: 0; color: var(--soft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .globe-info .gi-text { overflow: hidden; }

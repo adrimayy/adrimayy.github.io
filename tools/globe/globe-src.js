@@ -257,7 +257,7 @@ if (el) {
   // on the right. It's there (empty) before anything is tapped, and keeps the same size
   // filled, so the page never jumps.
   const info = document.createElement('div'); info.className = 'globe-info'; info.setAttribute('aria-live', 'polite');
-  info.innerHTML = '<div class="gi-photo"></div><div class="gi-text"><span class="gi-bar"></span><span class="gi-bar"></span><span class="gi-bar"></span></div>';
+  info.innerHTML = '<div class="gi-photo"></div><div class="gi-text"><span class="gi-empty">Tap any pin or country</span></div>';
   el.after(info);
   const hideCard = () => {};
   let infoReq = 0;
