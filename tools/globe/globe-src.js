@@ -68,15 +68,17 @@ if (el) {
     ['Quito', -0.180, -78.468],
     ['Medellín', 6.244, -75.581],
     ['Madrid', 40.417, -3.704],
+    ['Accra', 5.603, -0.187], ['Cape Coast', 5.106, -1.247],      // Ghana: Accra + the Cape Coast castles
+    ['Hanoi', 21.028, 105.854], ['Hội An', 15.880, 108.338], ['Ho Chi Minh City', 10.776, 106.701], // Vietnam: north to south by train
     ['Singapore', 1.290, 103.852]                                  // a 4-5 day stop on an Asia trip
   ];
-  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Singapore']);
+  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Singapore', 'Accra', 'Hanoi']);
   for (const [name, lat, lng] of wantCities)
     places.push({ name, lat, lng, want: true, rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
   const visited = new Set(['USA', 'CAN', 'MEX', 'PRI', 'FRA', 'DEU', 'CHE', 'ITA', 'VAT']);
-  const wishlist = new Set(['CHN', 'IND', 'BRA', 'KOR', 'TWN', 'EGY', 'JPN', 'ECU', 'COL', 'ESP', 'SGP']);
+  const wishlist = new Set(['CHN', 'IND', 'BRA', 'KOR', 'TWN', 'EGY', 'JPN', 'ECU', 'COL', 'ESP', 'SGP', 'GHA', 'VNM']);
   const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', border: 'rgba(95,105,100,.5)' };
 
   const canvas = document.createElement('canvas');
