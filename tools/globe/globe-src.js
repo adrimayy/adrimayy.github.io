@@ -53,7 +53,7 @@ if (el) {
   tip.className = 'globe-float';
   el.append(canvas, tip);
   const ctx = canvas.getContext('2d');
-  const proj = geoOrthographic().clipAngle(90).precision(1);
+  const proj = geoOrthographic().clipAngle(90).precision(0)   // no resampling: the map is already dense, and this keeps frames fast;
   const path = geoPath(proj, ctx);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -126,14 +126,16 @@ if (el) {
     ctx.beginPath(); for (const f of list) path(f);
     ctx.strokeStyle = C.border; ctx.lineWidth = .6; ctx.stroke();
     // state and province lines (US, Mexico, Canada, and the other countries I've been to or want to visit)
-    if (states.length) {
+    // they fade in as you zoom, so the zoomed-out globe stays clean and fast
+    const sa = Math.max(0, Math.min(1, (zoom - 1.15) / .6));
+    if (states.length && sa > 0) {
       let sl = states;
       if (zoom > 1.05) {
         const view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05, ctr = [-rot[0], -rot[1]];
         sl = sl.filter(f => geoDistance(f.c, ctr) < view + f.rad);
       }
       ctx.beginPath(); for (const f of sl) path(f);
-      ctx.strokeStyle = 'rgba(70,110,100,.28)'; ctx.lineWidth = zoom > 2 ? .6 : .4; ctx.stroke();
+      ctx.strokeStyle = `rgba(70,110,100,${(.3 * sa).toFixed(3)})`; ctx.lineWidth = zoom > 2 ? .6 : .4; ctx.stroke();
     }
     proj.clipExtent(null);
     // shading so the sphere reads as round
@@ -285,7 +287,13 @@ if (el) {
           countries = detail;          // hit-testing uses the detailed shapes
           dirty = true;
           return fetch(new URL('states.json', import.meta.url)).then(r => r.json()).then(s => {
-            states = prep(feature(s, s.objects[Object.keys(s.objects)[0]]).features);
+            // one MultiLineString per country: far fewer features to draw each frame
+            const by = {};
+            for (const f of feature(s, s.objects[Object.keys(s.objects)[0]]).features) {
+              const k = f.properties.ADM0_A3, g = f.geometry; if (!g) continue;
+              (by[k] ||= []).push(...(g.type === 'LineString' ? [g.coordinates] : g.coordinates));
+            }
+            states = prep(Object.values(by).map(c => ({ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: c } })));
             dirty = true;
           });
         });
