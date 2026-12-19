@@ -135,31 +135,35 @@ if (el) {
     const fs = Math.round(Math.max(11, Math.min(13, R0 / 26)));
     ctx.font = `500 ${fs}px Barlow, system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
-    const boxes = hits.map(h => { const [hx, hy, r] = h.head; return [hx - r, hy - r, hx + r, hy + r]; });
-    const order = hits.filter(h => h.fade > .5).sort((a, b) =>
+    const pins = hits.map(h => { const [hx, hy, r] = h.head; return [hx - r, hy - r, hx + r, hy + r]; });
+    const labels = [];
+    const over = (b, list, skip) => list.some(o => o !== skip && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const order = hits.map((h, i) => ({ ...h, own: pins[i] })).filter(h => h.fade > .5).sort((a, b) =>
       (a.p.rank - b.p.rank) || (shown.has(b.p.name) - shown.has(a.p.name)));
     const next = new Set();
     for (const h of order) {
-      const [hx, hy, r] = h.head, w = ctx.measureText(h.p.name).width, th = fs + 2, g = r + 3;
-      const spots = [
-        [hx + g, hy - th / 2], [hx - g - w, hy - th / 2],
-        [hx - w / 2, hy - r - 2 - th], [hx - w / 2, hy + r + 2]
-      ];
-      for (const [lx, ly] of spots) {
-        const b = [lx - 2, ly - 1, lx + w + 2, ly + th + 1];
-        if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) continue;
-        // ignore the label's own pin head when testing
-        const own = [hx - r, hy - r, hx + r, hy + r];
-        const clash = boxes.some(o => o !== own && !(o[0] === own[0] && o[1] === own[1]) &&
-          b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-        if (clash) continue;
-        ctx.globalAlpha = h.fade;
-        ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
-        ctx.strokeText(h.p.name, lx, ly + th / 2);
-        ctx.fillStyle = '#1b544c'; ctx.fillText(h.p.name, lx, ly + th / 2);
-        ctx.globalAlpha = 1;
-        boxes.push(b); next.add(h.p.name);
-        break;
+      const [hx, hy, r] = h.head, w = ctx.measureText(h.p.name).width, th = fs + 2;
+      // the most important places may sit on top of neighbouring pins, never on other names
+      const key = h.p.rank < 4;
+      let done = false;
+      for (const g of [r + 3, r + 14]) {
+        const spots = [
+          [hx + g, hy - th / 2], [hx - g - w, hy - th / 2],
+          [hx - w / 2, hy - r - 2 - th - (g - r - 3)], [hx - w / 2, hy + r + 2 + (g - r - 3)]
+        ];
+        for (const [lx, ly] of spots) {
+          const b = [lx - 2, ly - 1, lx + w + 2, ly + th + 1];
+          if (b[0] < 2 || b[2] > W - 2 || b[1] < 2 || b[3] > H - 2) continue;
+          if (over(b, labels) || (!key && over(b, pins, h.own))) continue;
+          ctx.globalAlpha = h.fade;
+          ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
+          ctx.strokeText(h.p.name, lx, ly + th / 2);
+          ctx.fillStyle = '#1b544c'; ctx.fillText(h.p.name, lx, ly + th / 2);
+          ctx.globalAlpha = 1;
+          labels.push(b); next.add(h.p.name); done = true;
+          break;
+        }
+        if (done) break;
       }
     }
     shown = next;
