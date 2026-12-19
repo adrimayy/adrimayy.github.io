@@ -81,9 +81,10 @@ if (el) {
     ['Cusco', -13.532, -71.968], ['Lima', -12.046, -77.043],      // Peru: Cusco/Machu Picchu + Lima
     ['Buenos Aires', -34.604, -58.382],                            // Argentina: a week in Buenos Aires
     ['Yogyakarta', -7.797, 110.371], ['Ubud', -8.507, 115.263],   // Indonesia: Java + Bali
-    ['Sydney', -33.869, 151.209], ['Melbourne', -37.814, 144.963] // Australia
+    ['Sydney', -33.869, 151.209], ['Melbourne', -37.814, 144.963], // Australia
+    ['Amsterdam', 52.370, 4.895]                                   // Netherlands: my top place-to-live match
   ];
-  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Vienna', 'Budapest', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'Buenos Aires', 'Yogyakarta', 'Sydney']);
+  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Vienna', 'Budapest', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'Buenos Aires', 'Yogyakarta', 'Sydney', 'Amsterdam']);
   // trips with a date (the rest are someday)
   const planCities = new Set(['Madrid', 'Vienna', 'Budapest', 'Medellín', 'Quito', 'Taipei', 'Tokyo', 'Osaka', 'Seoul', 'Busan']);
   for (const [name, lat, lng] of wantCities)
@@ -92,7 +93,7 @@ if (el) {
 
   const visited = new Set(['USA', 'CAN', 'MEX', 'PRI', 'FRA', 'DEU', 'CHE', 'ITA', 'VAT']);
   const wishlist = new Set(['ESP', 'AUT', 'HUN', 'COL', 'ECU', 'TWN', 'JPN', 'KOR']);
-  const someday = new Set(['TUR', 'EGY', 'IND', 'CHN', 'VNM', 'SGP', 'ARG', 'GHA', 'BRA', 'PER', 'IDN', 'AUS']);
+  const someday = new Set(['TUR', 'EGY', 'IND', 'CHN', 'VNM', 'SGP', 'ARG', 'GHA', 'BRA', 'PER', 'IDN', 'AUS', 'NLD']);
   const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', later: '#f6dcaa', border: 'rgba(95,105,100,.5)' };
 
   const canvas = document.createElement('canvas');
