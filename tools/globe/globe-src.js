@@ -50,6 +50,7 @@ if (el) {
     ["San Luis Potosí",22.156,-100.986],
     ["Cadereyta",25.589,-99.983],
     ["Houston",29.760,-95.370],
+    ["Philadelphia",39.953,-75.165],
     ["Paris",48.857,2.352],["Saarbrücken",49.24,6.997],["Bern",46.948,7.447],["Como",45.808,9.085],["Milan",45.464,9.19],["Rome",41.903,12.496]
   ].map(([name, lat, lng]) => ({ name, lat, lng }));
 
