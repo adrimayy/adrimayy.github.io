@@ -3,7 +3,7 @@
 // Drag to spin, scroll or pinch to zoom. City names show next to pins wherever they fit;
 // hover or tap a pin or a country for any name that's hidden.
 // Countries I've been to are teal, the ones I want to visit are gold.
-import { geoOrthographic, geoPath, geoDistance, geoContains } from 'd3-geo';
+import { geoOrthographic, geoPath, geoDistance, geoContains, geoCentroid, geoBounds } from 'd3-geo';
 import { feature } from 'topojson-client';
 
 const el = document.getElementById('globe');
@@ -70,7 +70,20 @@ if (el) {
   }
 
   let hits = [];
+  // centroid and angular radius of each country, for quick off-screen culling
+  function prep(fs) {
+    for (const f of fs) {
+      f.c = geoCentroid(f);
+      const [[x0, y0], [x1, y1]] = geoBounds(f);
+      f.rad = x1 < x0 ? Math.PI : Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(q => geoDistance(q, f.c)));
+    }
+    return fs;
+  }
+  let lastMove = 0;
+  setInterval(() => { if (zoom >= 1.4 && detail && performance.now() - lastMove > 160 && performance.now() - lastMove < 400) dirty = true; }, 120);
+
   function setZoom(z) {
+    lastMove = performance.now();
     zoom = Math.max(1, Math.min(8, z)); R = R0 * zoom; proj.scale(R); dirty = true;
     zin.disabled = zoom >= 8; zout.disabled = zoom <= 1;
   }
@@ -86,7 +99,12 @@ if (el) {
     ctx.restore();
     // countries: coarse map when zoomed out (fast), detailed map once you zoom in;
     // one fill per color and one stroke for all borders
-    const list = zoom >= 1.4 && detail ? detail : coarse;
+    // while moving, draw the light map; the detailed one fills in a moment after you stop
+    let list = zoom >= 1.4 && detail && performance.now() - lastMove > 160 ? detail : coarse;
+    if (zoom > 1.05) {                 // skip countries that are off screen
+      const view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05, ctr = [-rot[0], -rot[1]];
+      list = list.filter(f => geoDistance(f.c, ctr) < view + f.rad);
+    }
     proj.clipExtent(zoom > 1.05 ? [[-20, -20], [W + 20, H + 20]] : null);
     for (const [col, test] of [[C.land, f => !visited.has(f.id) && !wishlist.has(f.id)], [C.been, f => visited.has(f.id)], [C.want, f => wishlist.has(f.id)]]) {
       ctx.beginPath(); for (const f of list) if (test(f)) path(f);
@@ -192,6 +210,7 @@ if (el) {
       if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; spinning = false; tip.style.opacity = 0; }
       const k = 75 / R;  // spins slower when zoomed in
       rot = [r0[0] + dx * k, Math.max(-70, Math.min(70, r0[1] - dy * k)), 0];
+      lastMove = performance.now();
       dirty = true;
     } else if (e.pointerType === 'mouse') label(e);
   });
@@ -229,11 +248,11 @@ if (el) {
     if (visible && !countries.length && !el.dataset.loading) {
       el.dataset.loading = 1;
       fetch(new URL('countries.json', import.meta.url)).then(r => r.json()).then(t => {
-        countries = coarse = feature(t, t.objects.countries).features;
+        countries = coarse = prep(feature(t, t.objects.countries).features);
         dirty = true;
         // then swap in the more detailed map (50m) once it arrives
         return fetch(new URL('countries-detail.json', import.meta.url)).then(r => r.json()).then(d => {
-          detail = feature(d, d.objects.countries).features;
+          detail = prep(feature(d, d.objects.countries).features);
           countries = detail;          // hit-testing uses the detailed shapes
           dirty = true;
         });
