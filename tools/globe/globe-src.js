@@ -46,20 +46,20 @@ if (el) {
     dirty = true;
   }
 
-  // the same teal push-pin photo used on the home page (img/home/pin.png, 100x128),
-  // drawn so its needle tip (93,126) sits on the place
+  // the home page's teal push-pin photo, turned upright (img/globe-pin.png, 66x128),
+  // drawn so its needle tip (32,127) sits exactly on the place
   const pinImg = new Image();
   pinImg.onload = () => { dirty = true; };
-  pinImg.src = new URL('img/home/pin.png', import.meta.url).href;
+  pinImg.src = new URL('img/globe-pin.png', import.meta.url).href;
   function drawPin(x, y, fade) {
-    const h = Math.max(22, R0 / 7) * Math.min(1.35, Math.sqrt(zoom) * .85 + .15), k = h / 128;
-    const left = x - 93 * k, top = y - 126 * k;
+    const h = Math.max(15, R0 / 11) * Math.min(1.5, Math.sqrt(zoom) * .8 + .2), k = h / 128;
+    const left = x - 32 * k, top = y - 127 * k;
     if (pinImg.complete && pinImg.naturalWidth) {
       ctx.globalAlpha = fade;
-      ctx.drawImage(pinImg, left, top, 100 * k, h);
+      ctx.drawImage(pinImg, left, top, 66 * k, h);
       ctx.globalAlpha = 1;
     }
-    return [left + 50 * k, top + 60 * k, 34 * k, x, y, k];
+    return [left + 33 * k, top + 45 * k, 30 * k, x, y, k];
   }
 
   let hits = [];
