@@ -1,5 +1,5 @@
 // Fun facts: a spinning globe with a teal pin for every place I've been.
-// Drag to spin; hover (or tap) a pin to see its name.
+// Drag to spin. Visited countries are tinted teal.
 (function () {
   const el = document.getElementById('globe');
   if (!el || !window.Globe) return;
@@ -18,21 +18,35 @@
   const css = getComputedStyle(document.documentElement);
   const teal = (css.getPropertyValue('--accent') || '#0f7a6c').trim();
 
+  // countries I've been to (world-atlas ids): US, Canada, Mexico, Puerto Rico, France, Germany, Switzerland, Italy
+  const visited = new Set(['840', '124', '484', '630', '250', '276', '756', '380']);
+
+  // map-style teardrop pin
+  const pin = () => {
+    const d = document.createElement('div');
+    d.className = 'globe-pin';
+    d.innerHTML = `<svg viewBox="0 0 24 34" width="16" height="23" aria-hidden="true">
+      <path d="M12 1C5.9 1 1 5.8 1 11.8 1 20 12 33 12 33s11-13 11-21.2C23 5.8 18.1 1 12 1z" fill="${teal}" stroke="#fff" stroke-width="1.6"/>
+      <circle cx="12" cy="11.8" r="4.2" fill="#fff"/></svg>`;
+    return d;
+  };
+
   const globe = Globe({ animateIn: false })(el)
     .backgroundColor('rgba(0,0,0,0)')
     .showAtmosphere(true).atmosphereColor('#9fd3c7').atmosphereAltitude(0.12)
-    .pointsData(places).pointLat('lat').pointLng('lng')
-    .pointColor(() => teal).pointAltitude(0.025).pointRadius(0.42).pointsMerge(false)
-    .pointLabel(d => `<span class="globe-tip">${d.name}</span>`)
+    .htmlElementsData(places).htmlLat('lat').htmlLng('lng').htmlAltitude(0.01)
+    .htmlElement(pin)
     .width(el.clientWidth).height(el.clientHeight);
 
-  // ocean and land in the site's quiet palette
+  // ocean and land in the site's quiet palette; visited countries in teal
   globe.globeMaterial().color.set('#dceee9');
   fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => r.json()).then(world => {
     const land = topojson.feature(world, world.objects.countries).features;
     globe.polygonsData(land)
-      .polygonCapColor(() => '#fbfaf7').polygonSideColor(() => 'rgba(0,0,0,0)')
-      .polygonStrokeColor(() => '#c9d6d1').polygonAltitude(0.004);
+      .polygonCapColor(f => visited.has(String(f.id)) ? '#8fcfc1' : '#fbfaf7')
+      .polygonSideColor(() => 'rgba(0,0,0,0)')
+      .polygonStrokeColor(() => '#c9d6d1').polygonAltitude(0.004)
+      .polygonLabel(() => '');
   });
 
   globe.pointOfView({ lat: 32, lng: -55, altitude: 2.1 });
