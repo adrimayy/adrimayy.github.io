@@ -2,8 +2,8 @@
 // with a 3D-looking teal pin on every place I've been.
 // Drag to spin, scroll or pinch to zoom. City names show next to pins wherever they fit;
 // hover or tap a pin or a country for any name that's hidden.
-// Countries I've been to are teal (the states/regions I've been to a shade darker),
-// the ones I want to visit are gold.
+// Earth palette: blue sea, gray land = not yet, light green = a country I've been to,
+// darker green = the states/regions I've been to, gold = want to visit. Red pins.
 import { geoOrthographic, geoPath, geoDistance, geoContains, geoCentroid, geoBounds, geoArea } from 'd3-geo';
 import { feature } from 'topojson-client';
 
@@ -47,7 +47,7 @@ if (el) {
 
   const visited = new Set(['840', '124', '484', '630', '250', '276', '756', '380', '336']);
   const wishlist = new Set(['156', '356', '076', '410', '158', '818', '392']);
-  const C = { beenState: '#5aa898', ocean1: '#eef8f5', ocean2: '#c9e2dc', land: '#fbfaf7', been: '#c6e7df', want: '#f1cd86', border: 'rgba(120,150,142,.55)', pin: '#2e7d72', pinDark: '#1b544c', pinLight: '#7cc4b6' };
+  const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', border: 'rgba(95,105,100,.5)' };
 
   const canvas = document.createElement('canvas');
   const tip = document.createElement('span');
@@ -73,7 +73,7 @@ if (el) {
   // the home page's teal push-pin photo, turned upright (img/globe-pin.png, 66x128),
   // drawn so its needle tip (32,127) sits exactly on the place
   const loadImg = src => { const i = new Image(); i.onload = () => { dirty = true; }; i.src = new URL(src, import.meta.url).href; return i; };
-  const pinTeal = loadImg('img/globe-pin.png'), pinGold = loadImg('img/globe-pin-gold.png');
+  const pinTeal = loadImg('img/globe-pin-red.png'), pinGold = loadImg('img/globe-pin-gold.png');
   function drawPin(x, y, fade, pinImg) {
     const h = Math.max(15, R0 / 11) * Math.min(1.5, Math.sqrt(zoom) * .8 + .2), k = h / 128;
     const left = x - 32 * k, top = y - 127 * k;
@@ -166,7 +166,7 @@ if (el) {
         sl = sl.filter(f => geoDistance(f.c, ctr) < view + f.rad);
       }
       const lines = new Path2D(); path.context(lines); for (const f of sl) path(f); path.context(ctx);
-      ctx.strokeStyle = `rgba(70,110,100,${(.3 * sa).toFixed(3)})`; ctx.lineWidth = zoom > 2 ? .6 : .4; ctx.stroke(lines);
+      ctx.strokeStyle = `rgba(80,95,90,${(.3 * sa).toFixed(3)})`; ctx.lineWidth = zoom > 2 ? .6 : .4; ctx.stroke(lines);
     }
     proj.clipExtent(null);
     // shading so the sphere reads as round
@@ -214,7 +214,7 @@ if (el) {
           ctx.globalAlpha = h.fade;
           ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
           ctx.strokeText(h.p.name, lx, ly + th / 2);
-          ctx.fillStyle = h.p.want ? '#7a5200' : '#1b544c'; ctx.fillText(h.p.name, lx, ly + th / 2);
+          ctx.fillStyle = h.p.want ? '#7a5200' : '#2f3b37'; ctx.fillText(h.p.name, lx, ly + th / 2);
           ctx.globalAlpha = 1;
           labels.push(b); next.add(h.p.name); done = true;
           break;

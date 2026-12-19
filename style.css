@@ -227,7 +227,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .globe-zoom { position: absolute; right: .6rem; bottom: .6rem; display: flex; flex-direction: column; gap: .3rem; }
 .globe-zoom button { width: 2rem; height: 2rem; border: 1px solid #c9d6d1; border-radius: 50%; background: var(--paper); color: var(--ink); font: 600 1.1rem/1 var(--display); cursor: pointer; padding: 0; }
 .globe-zoom button:disabled { opacity: .35; cursor: default; }
-.globe-float { position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .12s; font: 500 11px Barlow, system-ui, sans-serif; color: #1b544c; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+.globe-float { position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .12s; font: 500 11px Barlow, system-ui, sans-serif; color: #2f3b37; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 3px #fff; }
 .globe-float.side { transform: translate(0, -50%); }
 .globe-float.want { color: #7a5200; }
 .globe:active { cursor: grabbing; }
@@ -240,7 +240,7 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .flagrows { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 3rem; margin: .2rem auto 1.6rem; }
 .flagrows h3 { font-size: .9rem; margin: 0 0 .5rem; }
 .dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .4em; vertical-align: -.02em; }
-.dot.been { background: #5aa898; } .dot.want { background: #f1cd86; }
+.dot.been { background: #5f9b45; } .dot.want { background: #f2b84b; }
 .flags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; }
 .flags li { display: flex; flex-direction: column; align-items: center; gap: .2rem; font-size: .68rem; color: var(--soft); width: 4.2rem; }
 .flagpin { width: 2.4rem !important; height: 1.6rem; line-height: 1.6rem; border-radius: 3px; background-size: cover; }
