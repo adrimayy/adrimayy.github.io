@@ -1,6 +1,6 @@
 set -e
 PCT=$1; OUT=$2
-STATEC='["USA","CAN","MEX","FRA","DEU","CHE","ITA","CHN","IND","BRA","KOR","TWN","EGY","JPN","ECU","COL","ESP","GHA","VNM","TUR","PER","CHL","IDN","AUS","HUN"]'
+STATEC='["USA","CAN","MEX","FRA","DEU","CHE","ITA","CHN","IND","BRA","KOR","TWN","EGY","JPN","ECU","COL","ESP","GHA","VNM","TUR","PER","ARG","IDN","AUS","HUN"]'
 npx mapshaper adm1.geojson \
  -each "unit = !$STATEC.includes(adm0_a3) ? admin : (adm0_a3=='FRA'||adm0_a3=='ITA') ? region : name" \
  -filter-fields unit,adm0_a3,admin \
