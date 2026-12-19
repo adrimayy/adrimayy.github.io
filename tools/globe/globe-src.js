@@ -1,6 +1,6 @@
 // Fun facts: a lightweight spinning globe (d3-geo on a canvas, no WebGL),
 // with a 3D-looking teal pin on every place I've been.
-// Drag to spin; hover or tap a pin or a country for its name.
+// Drag to spin, scroll or pinch to zoom; hover or tap a pin or a country for its name.
 // Countries I've been to are teal, the ones I want to visit are gold.
 import { geoOrthographic, geoPath, geoDistance, geoContains } from 'd3-geo';
 import { feature } from 'topojson-client';
@@ -34,11 +34,11 @@ if (el) {
   const path = geoPath(proj, ctx);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let countries = [], W = 0, H = 0, R = 0, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
+  let countries = [], W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
 
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    W = el.clientWidth; H = el.clientHeight; R = Math.min(W, H) / 2 - 18;
+    W = el.clientWidth; H = el.clientHeight; R0 = Math.min(W, H) / 2 - 18; R = R0 * zoom;
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -46,35 +46,56 @@ if (el) {
     dirty = true;
   }
 
+  // a map push-pin like the teal ones on a cork board: flat cap, narrow waist,
+  // flared collar, short metal needle. Tip sits on the place.
   function drawPin(x, y, fade) {
-    const s = R / 170;                       // pin size follows globe size
-    const h = 15 * s, r = 4.6 * s;
+    const s = Math.max(.8, R0 / 190) * Math.min(1.4, Math.sqrt(zoom) * .9 + .1);
     ctx.globalAlpha = fade;
-    // shadow on the ground
-    ctx.fillStyle = 'rgba(0,0,0,.22)';
-    ctx.beginPath(); ctx.ellipse(x + 2.2 * s, y + .6 * s, 2.6 * s, 1.1 * s, 0, 0, 7); ctx.fill();
+    const shade = (x0, x1) => {               // left-to-right cylinder shading
+      const g = ctx.createLinearGradient(x0, 0, x1, 0);
+      g.addColorStop(0, C.pinDark); g.addColorStop(.35, C.pinLight); g.addColorStop(.6, C.pin); g.addColorStop(1, C.pinDark);
+      return g;
+    };
     // needle
-    ctx.strokeStyle = '#7d8b88'; ctx.lineWidth = 1.3 * s; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - h + r); ctx.stroke();
-    // glossy ball head
-    const hx = x, hy = y - h;
-    const g = ctx.createRadialGradient(hx - r * .4, hy - r * .45, r * .15, hx, hy, r);
-    g.addColorStop(0, C.pinLight); g.addColorStop(.45, C.pin); g.addColorStop(1, C.pinDark);
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(hx, hy, r, 0, 7); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.beginPath(); ctx.arc(hx - r * .38, hy - r * .4, r * .22, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#9aa5a3'; ctx.lineWidth = 1.1 * s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 5 * s); ctx.stroke();
+    // collar
+    const cy = y - 5 * s;
+    ctx.fillStyle = shade(x - 3 * s, x + 3 * s);
+    ctx.beginPath(); ctx.ellipse(x, cy, 3 * s, 1.1 * s, 0, 0, 7); ctx.fill();
+    // body: collar -> waist -> under the cap
+    const wy = y - 10.5 * s, ty = y - 13.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(x - 2.6 * s, cy);
+    ctx.quadraticCurveTo(x - 1.3 * s, cy - 2.5 * s, x - 1.3 * s, wy);
+    ctx.quadraticCurveTo(x - 1.3 * s, ty + 1 * s, x - 4.4 * s, ty);
+    ctx.lineTo(x + 4.4 * s, ty);
+    ctx.quadraticCurveTo(x + 1.3 * s, ty + 1 * s, x + 1.3 * s, wy);
+    ctx.quadraticCurveTo(x + 1.3 * s, cy - 2.5 * s, x + 2.6 * s, cy);
+    ctx.closePath();
+    ctx.fillStyle = shade(x - 4.4 * s, x + 4.4 * s); ctx.fill();
+    // cap rim and flat top
+    ctx.fillStyle = shade(x - 4.4 * s, x + 4.4 * s);
+    ctx.beginPath(); ctx.ellipse(x, ty, 4.4 * s, 1.5 * s, 0, 0, 7); ctx.fill();
+    const tg = ctx.createRadialGradient(x - 1.5 * s, ty - .8 * s, .3 * s, x, ty - .5 * s, 4.4 * s);
+    tg.addColorStop(0, '#a9ddd2'); tg.addColorStop(1, C.pin);
+    ctx.fillStyle = tg;
+    ctx.beginPath(); ctx.ellipse(x, ty - .6 * s, 4.1 * s, 1.3 * s, 0, 0, 7); ctx.fill();
     ctx.globalAlpha = 1;
-    return [hx, hy, r];
+    return [x, y - 9 * s, 5.5 * s];
   }
 
   let hits = [];
+  function setZoom(z) {
+    zoom = Math.max(1, Math.min(8, z)); R = R0 * zoom; proj.scale(R); dirty = true;
+    zin.disabled = zoom >= 8; zout.disabled = zoom <= 1;
+  }
+
   function draw() {
     proj.rotate(rot);
     ctx.clearRect(0, 0, W, H);
-    // soft glow + ocean
+    // ocean
     ctx.save();
-    ctx.shadowColor = 'rgba(80,160,140,.35)'; ctx.shadowBlur = 22;
     const og = ctx.createRadialGradient(W / 2 - R * .35, H / 2 - R * .4, R * .1, W / 2, H / 2, R);
     og.addColorStop(0, C.ocean1); og.addColorStop(1, C.ocean2);
     ctx.fillStyle = og; ctx.beginPath(); path({ type: 'Sphere' }); ctx.fill();
@@ -110,14 +131,40 @@ if (el) {
     requestAnimationFrame(frame);
   }
 
+  // zoom: wheel / trackpad pinch, two-finger pinch, and +/- buttons
+  const zbox = document.createElement('div'); zbox.className = 'globe-zoom';
+  const zin = document.createElement('button'), zout = document.createElement('button');
+  zin.type = zout.type = 'button'; zin.textContent = '+'; zout.textContent = '−';
+  zin.setAttribute('aria-label', 'Zoom in'); zout.setAttribute('aria-label', 'Zoom out');
+  zin.onclick = () => { spinning = false; setZoom(zoom * 1.5); };
+  zout.onclick = () => setZoom(zoom / 1.5);
+  zbox.append(zin, zout); el.append(zbox);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault(); spinning = false; tip.style.opacity = 0;
+    setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0025)));
+  }, { passive: false });
+  const touches = new Map(); let pinch0 = 0, zoom0 = 1;
+  const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  canvas.addEventListener('pointerdown', e => {
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2) { pinch0 = spread(); zoom0 = zoom; dragging = false; }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2 && pinch0) { spinning = false; moved = true; setZoom(zoom0 * spread() / pinch0); }
+  });
+  const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch0 = 0; };
+  canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
+
   // drag to spin
   let dragging = false, moved = false, sx = 0, sy = 0, r0 = rot.slice();
-  canvas.addEventListener('pointerdown', e => { dragging = true; moved = false; sx = e.clientX; sy = e.clientY; r0 = rot.slice(); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', e => { if (touches.size > 1) return; dragging = true; moved = false; sx = e.clientX; sy = e.clientY; r0 = rot.slice(); canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
-    if (dragging) {
+    if (dragging && touches.size < 2) {
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; spinning = false; tip.style.opacity = 0; }
-      const k = 75 / R;
+      const k = 75 / R;  // spins slower when zoomed in
       rot = [r0[0] + dx * k, Math.max(-70, Math.min(70, r0[1] - dy * k)), 0];
       dirty = true;
     } else if (e.pointerType === 'mouse') label(e);
@@ -132,7 +179,7 @@ if (el) {
       const [hx, hy, r] = hits[i].head;
       if ((x - hx) ** 2 + (y - hy) ** 2 <= (r + (tap ? 8 : 3)) ** 2) { text = hits[i].p.name; break; }
     }
-    if (!text && (x - W / 2) ** 2 + (y - H / 2) ** 2 < R * R) {
+    if (!text && (x - W / 2) ** 2 + (y - H / 2) ** 2 < R * R) {  // inside the sphere
       const ll = proj.invert([x, y]);
       const f = ll && countries.find(f => geoContains(f, ll));
       if (f) text = f.properties.name + (visited.has(f.id) ? ' · been' : wishlist.has(f.id) ? ' · want to go' : '');
