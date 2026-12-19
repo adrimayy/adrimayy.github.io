@@ -2,7 +2,8 @@
 // with a 3D-looking teal pin on every place I've been.
 // Drag to spin, scroll or pinch to zoom. City names show next to pins wherever they fit;
 // hover or tap a pin or a country for any name that's hidden.
-// Countries I've been to are teal, the ones I want to visit are gold.
+// Countries I've been to are teal (the states/regions I've been to a shade darker),
+// the ones I want to visit are gold.
 import { geoOrthographic, geoPath, geoDistance, geoContains, geoCentroid, geoBounds } from 'd3-geo';
 import { feature } from 'topojson-client';
 
@@ -46,7 +47,7 @@ if (el) {
 
   const visited = new Set(['840', '124', '484', '630', '250', '276', '756', '380', '336']);
   const wishlist = new Set(['156', '356', '076', '410', '158', '818', '392']);
-  const C = { ocean1: '#eef8f5', ocean2: '#c9e2dc', land: '#fbfaf7', been: '#8fcfc1', want: '#f1cd86', border: 'rgba(120,150,142,.55)', pin: '#2e7d72', pinDark: '#1b544c', pinLight: '#7cc4b6' };
+  const C = { beenState: '#5aa898', ocean1: '#eef8f5', ocean2: '#c9e2dc', land: '#fbfaf7', been: '#8fcfc1', want: '#f1cd86', border: 'rgba(120,150,142,.55)', pin: '#2e7d72', pinDark: '#1b544c', pinLight: '#7cc4b6' };
 
   const canvas = document.createElement('canvas');
   const tip = document.createElement('span');
@@ -57,7 +58,7 @@ if (el) {
   const path = geoPath(proj, ctx);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let countries = [], coarse = [], detail = null, states = [], W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
+  let countries = [], coarse = [], detail = null, states = [], vstates = [], W = 0, H = 0, R = 0, R0 = 0, zoom = 1, rot = [55, -28, 0], spinning = !reduce, visible = false, dirty = true;
 
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -127,6 +128,13 @@ if (el) {
     ctx.fillStyle = C.land; ctx.fill(shapes.land);
     ctx.fillStyle = C.been; ctx.fill(shapes.been);
     ctx.fillStyle = C.want; ctx.fill(shapes.want);
+    // states / regions I've been to, a shade darker than the country
+    if (vstates.length) {
+      const vs = new Path2D(); path.context(vs);
+      for (const f of vstates) if (zoom <= 1.05 || geoDistance(f.c, [-rot[0], -rot[1]]) < Math.PI / 2 + f.rad) path(f);
+      path.context(ctx);
+      ctx.fillStyle = C.beenState; ctx.fill(vs);
+    }
     ctx.strokeStyle = C.border; ctx.lineWidth = .6;
     ctx.stroke(shapes.land); ctx.stroke(shapes.been); ctx.stroke(shapes.want);
     // state and province lines (US, Mexico, Canada, and the other countries I've been to or want to visit)
@@ -264,7 +272,9 @@ if (el) {
     if (!text && (x - W / 2) ** 2 + (y - H / 2) ** 2 < R * R) {  // inside the sphere
       const ll = proj.invert([x, y]);
       const f = ll && countries.find(f => geoContains(f, ll));
-      if (f) text = f.properties.name + (visited.has(f.id) ? ' · been' : wishlist.has(f.id) ? ' · want to go' : '');
+      const st = ll && vstates.find(s => geoContains(s, ll));
+      if (st) text = `${st.properties.name}, ${f ? f.properties.name : ''} · been`.replace(',  ·', ' ·');
+      else if (f) text = f.properties.name + (visited.has(f.id) ? ' · been' : wishlist.has(f.id) ? ' · want to go' : '');
     }
     const pinHit = text === ' ';
     if (pinHit) text = '';
@@ -285,6 +295,10 @@ if (el) {
       fetch(new URL('countries.json', import.meta.url)).then(r => r.json()).then(t => {
         countries = coarse = prep(feature(t, t.objects.countries).features);
         dirty = true;
+        fetch(new URL('visited-states.json', import.meta.url)).then(r => r.json()).then(v => {
+          vstates = prep(feature(v, v.objects[Object.keys(v.objects)[0]]).features);
+          dirty = true;
+        });
         // then swap in the more detailed map (50m) once it arrives
         return fetch(new URL('countries-detail.json', import.meta.url)).then(r => r.json()).then(d => {
           detail = prep(feature(d, d.objects.countries).features);
