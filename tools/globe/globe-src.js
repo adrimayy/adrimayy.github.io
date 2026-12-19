@@ -46,43 +46,47 @@ if (el) {
     dirty = true;
   }
 
-  // a map push-pin like the teal ones on a cork board: flat cap, narrow waist,
-  // flared collar, short metal needle. Tip sits on the place.
+  // a classic push-pin (round bulb, narrow neck, flat cap, metal needle), in teal,
+  // leaning slightly as if pressed into a board. The needle tip sits on the place.
+  const TILT = -0.38;
   function drawPin(x, y, fade) {
-    const s = Math.max(.8, R0 / 190) * Math.min(1.4, Math.sqrt(zoom) * .9 + .1);
+    const s = Math.max(.75, R0 / 200) * Math.min(1.35, Math.sqrt(zoom) * .85 + .15);
+    ctx.save();
     ctx.globalAlpha = fade;
-    const shade = (x0, x1) => {               // left-to-right cylinder shading
+    ctx.translate(x, y); ctx.rotate(TILT); ctx.scale(s, s);
+    const side = (x0, x1) => {
       const g = ctx.createLinearGradient(x0, 0, x1, 0);
-      g.addColorStop(0, C.pinDark); g.addColorStop(.35, C.pinLight); g.addColorStop(.6, C.pin); g.addColorStop(1, C.pinDark);
+      g.addColorStop(0, C.pinDark); g.addColorStop(.3, C.pinLight); g.addColorStop(.55, C.pin); g.addColorStop(1, C.pinDark);
       return g;
     };
     // needle
-    ctx.strokeStyle = '#9aa5a3'; ctx.lineWidth = 1.1 * s; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 5 * s); ctx.stroke();
-    // collar
-    const cy = y - 5 * s;
-    ctx.fillStyle = shade(x - 3 * s, x + 3 * s);
-    ctx.beginPath(); ctx.ellipse(x, cy, 3 * s, 1.1 * s, 0, 0, 7); ctx.fill();
-    // body: collar -> waist -> under the cap
-    const wy = y - 10.5 * s, ty = y - 13.5 * s;
+    const ng = ctx.createLinearGradient(-.6, 0, .6, 0);
+    ng.addColorStop(0, '#8b9593'); ng.addColorStop(.4, '#eef2f1'); ng.addColorStop(1, '#7a8482');
+    ctx.fillStyle = ng; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-.55, -6); ctx.lineTo(.55, -6); ctx.closePath(); ctx.fill();
+    // bulb
     ctx.beginPath();
-    ctx.moveTo(x - 2.6 * s, cy);
-    ctx.quadraticCurveTo(x - 1.3 * s, cy - 2.5 * s, x - 1.3 * s, wy);
-    ctx.quadraticCurveTo(x - 1.3 * s, ty + 1 * s, x - 4.4 * s, ty);
-    ctx.lineTo(x + 4.4 * s, ty);
-    ctx.quadraticCurveTo(x + 1.3 * s, ty + 1 * s, x + 1.3 * s, wy);
-    ctx.quadraticCurveTo(x + 1.3 * s, cy - 2.5 * s, x + 2.6 * s, cy);
+    ctx.moveTo(-1.3, -12.2);
+    ctx.quadraticCurveTo(-1.4, -9.6, -4.3, -8.2);
+    ctx.bezierCurveTo(-5.4, -4.6, 5.4, -4.6, 4.3, -8.2);
+    ctx.quadraticCurveTo(1.4, -9.6, 1.3, -12.2);
     ctx.closePath();
-    ctx.fillStyle = shade(x - 4.4 * s, x + 4.4 * s); ctx.fill();
-    // cap rim and flat top
-    ctx.fillStyle = shade(x - 4.4 * s, x + 4.4 * s);
-    ctx.beginPath(); ctx.ellipse(x, ty, 4.4 * s, 1.5 * s, 0, 0, 7); ctx.fill();
-    const tg = ctx.createRadialGradient(x - 1.5 * s, ty - .8 * s, .3 * s, x, ty - .5 * s, 4.4 * s);
-    tg.addColorStop(0, '#a9ddd2'); tg.addColorStop(1, C.pin);
-    ctx.fillStyle = tg;
-    ctx.beginPath(); ctx.ellipse(x, ty - .6 * s, 4.1 * s, 1.3 * s, 0, 0, 7); ctx.fill();
-    ctx.globalAlpha = 1;
-    return [x, y - 9 * s, 5.5 * s];
+    const bg = ctx.createRadialGradient(-1.6, -8.6, .4, 0, -7.2, 5.6);
+    bg.addColorStop(0, C.pinLight); bg.addColorStop(.5, C.pin); bg.addColorStop(1, C.pinDark);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath(); ctx.ellipse(-2.3, -7.6, .55, 1.1, .5, 0, 7); ctx.fill();
+    // neck
+    ctx.fillStyle = side(-1.3, 1.3); ctx.fillRect(-1.3, -14.4, 2.6, 2.4);
+    // cap: rim then flat top
+    ctx.fillStyle = side(-3.9, 3.9);
+    ctx.beginPath(); ctx.ellipse(0, -14.6, 3.9, 1.35, 0, 0, Math.PI); ctx.lineTo(-3.9, -15.6); ctx.ellipse(0, -15.6, 3.9, 1.35, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill();
+    const tg = ctx.createRadialGradient(-1.3, -16.1, .2, 0, -15.6, 4);
+    tg.addColorStop(0, '#b4e3d9'); tg.addColorStop(1, C.pin);
+    ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(0, -15.6, 3.9, 1.35, 0, 0, 7); ctx.fill();
+    ctx.restore();
+    // hit area around the bulb, in screen space
+    const hx = x + Math.sin(-TILT) * -9 * s, hy = y - Math.cos(TILT) * 9 * s;
+    return [hx, hy, 6.5 * s];
   }
 
   let hits = [];
