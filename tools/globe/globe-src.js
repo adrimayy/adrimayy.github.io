@@ -109,7 +109,7 @@ if (el) {
   // length while you spin and zoom, and the needle tip always sits exactly on the place.
   const loadImg = src => { const i = new Image(); i.onload = () => { dirty = true; }; i.src = new URL(src, import.meta.url).href; return i; };
   const COLORS = ['red', 'blue', 'green', 'white', 'black', 'orange', 'pink', 'purple', 'sky'];
-  const BALL = Object.fromEntries([...COLORS, 'gold'].map(c => [c, loadImg(`img/pins/ball-${c}.png`)]));
+  const BALL = Object.fromEntries([...COLORS, 'gold'].map(c => [c, loadImg(`img/pins/ball-${c}.png?v=2`)]));
   const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
   const pinScale = () => Math.max(.75, R0 / 230) * Math.min(1.4, Math.sqrt(zoom) * .8 + .2);
   let layoutFor = 0;                       // R0 the layout was solved for
