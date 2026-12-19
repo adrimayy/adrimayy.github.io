@@ -111,20 +111,24 @@ if (el) {
     og.addColorStop(0, C.ocean1); og.addColorStop(1, C.ocean2);
     ctx.fillStyle = og; ctx.beginPath(); path({ type: 'Sphere' }); ctx.fill();
     ctx.restore();
-    // countries: the detailed map (simplified 50m) as soon as it has loaded, at every
-    // zoom and while moving, so nothing pops; one fill per color, one stroke for borders
-    let list = detail || coarse;
+    // countries: a dense 50m-based map at every zoom (12% of the points when zoomed out,
+    // 30% from 2x in); the choice depends only on zoom, never on movement, so nothing
+    // pops while you drag. Each country is projected once per frame into one of three
+    // Path2D shapes (land / been / want), then filled and outlined.
+    let list = zoom >= 2 && detail ? detail : coarse;
     if (zoom > 1.05) {                 // skip countries that are off screen
       const view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05, ctr = [-rot[0], -rot[1]];
       list = list.filter(f => geoDistance(f.c, ctr) < view + f.rad);
     }
     proj.clipExtent(zoom > 1.05 ? [[-20, -20], [W + 20, H + 20]] : null);
-    for (const [col, test] of [[C.land, f => !visited.has(f.id) && !wishlist.has(f.id)], [C.been, f => visited.has(f.id)], [C.want, f => wishlist.has(f.id)]]) {
-      ctx.beginPath(); for (const f of list) if (test(f)) path(f);
-      ctx.fillStyle = col; ctx.fill();
-    }
-    ctx.beginPath(); for (const f of list) path(f);
-    ctx.strokeStyle = C.border; ctx.lineWidth = .6; ctx.stroke();
+    const shapes = { land: new Path2D(), been: new Path2D(), want: new Path2D() };
+    for (const f of list) path.context(shapes[visited.has(f.id) ? 'been' : wishlist.has(f.id) ? 'want' : 'land'])(f);
+    path.context(ctx);
+    ctx.fillStyle = C.land; ctx.fill(shapes.land);
+    ctx.fillStyle = C.been; ctx.fill(shapes.been);
+    ctx.fillStyle = C.want; ctx.fill(shapes.want);
+    ctx.strokeStyle = C.border; ctx.lineWidth = .6;
+    ctx.stroke(shapes.land); ctx.stroke(shapes.been); ctx.stroke(shapes.want);
     // state and province lines (US, Mexico, Canada, and the other countries I've been to or want to visit)
     // they fade in as you zoom, so the zoomed-out globe stays clean and fast
     const sa = Math.max(0, Math.min(1, (zoom - 1.15) / .6));
@@ -134,8 +138,8 @@ if (el) {
         const view = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) + .05, ctr = [-rot[0], -rot[1]];
         sl = sl.filter(f => geoDistance(f.c, ctr) < view + f.rad);
       }
-      ctx.beginPath(); for (const f of sl) path(f);
-      ctx.strokeStyle = `rgba(70,110,100,${(.3 * sa).toFixed(3)})`; ctx.lineWidth = zoom > 2 ? .6 : .4; ctx.stroke();
+      const lines = new Path2D(); path.context(lines); for (const f of sl) path(f); path.context(ctx);
+      ctx.strokeStyle = `rgba(70,110,100,${(.3 * sa).toFixed(3)})`; ctx.lineWidth = zoom > 2 ? .6 : .4; ctx.stroke(lines);
     }
     proj.clipExtent(null);
     // shading so the sphere reads as round
