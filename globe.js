@@ -56,7 +56,9 @@ if (el) {
     .width(el.clientWidth).height(el.clientHeight);
 
   // soft light so the pins read as 3D
-  globe.lights([new THREE.AmbientLight(0xffffff, 2.2), Object.assign(new THREE.DirectionalLight(0xffffff, 2.4), { position: new THREE.Vector3(1, 1, 1) })]);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+  sun.position.set(1, 1, 1);
+  globe.lights([new THREE.AmbientLight(0xffffff, 2.2), sun]);
 
   // ocean and land in the site's quiet palette; visited countries teal, wishlist gold
   globe.globeMaterial().color.set('#dceee9');
