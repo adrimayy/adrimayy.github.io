@@ -150,9 +150,19 @@ if (el) {
     return visited.has(a) ? (f.properties.v ? 'state' : 'been') : wishlist.has(a) ? 'want' : 'land';
   }
 
-  function setZoom(z) {
+  // zoom, keeping the spot under the cursor (or between two fingers) in place
+  function setZoom(z, at) {
     lastMove = performance.now();
+    const before = at && proj.rotate(rot).invert(at);
+    const inside = at && (at[0] - W / 2) ** 2 + (at[1] - H / 2) ** 2 < R * R;
     zoom = Math.max(1, Math.min(40, z)); R = R0 * zoom; proj.scale(R); dirty = true;
+    if (before && inside) {
+      for (let i = 0; i < 4; i++) {             // nudge the rotation until that spot is back under the cursor
+        const now = proj.rotate(rot).invert(at); if (!now) break;
+        rot = [rot[0] + (now[0] - before[0]), Math.max(-85, Math.min(85, rot[1] + (now[1] - before[1]))), 0];
+      }
+      proj.rotate(rot);
+    }
     zin.disabled = zoom >= 40;
     // the most detailed map only downloads once someone zooms in close
     if (zoom >= 4 && !max && loadMap && !el.dataset.max) { el.dataset.max = 1; loadMap('globe-max.json').then(m => { max = m; dirty = true; }); } zout.disabled = zoom <= 1;
@@ -278,7 +288,8 @@ if (el) {
   canvas.addEventListener('wheel', e => {
     if (!armed && !e.ctrlKey) { showHint(); return; }   // let the page scroll
     e.preventDefault(); spinning = false; tip.style.opacity = 0;
-    setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0025)));
+    const bx = canvas.getBoundingClientRect();
+    setZoom(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0025)), [e.clientX - bx.left, e.clientY - bx.top]);
   }, { passive: false });
   const touches = new Map(); let pinch0 = 0, zoom0 = 1;
   const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -289,7 +300,11 @@ if (el) {
   canvas.addEventListener('pointermove', e => {
     if (!touches.has(e.pointerId)) return;
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.size === 2 && pinch0) { spinning = false; moved = true; setZoom(zoom0 * spread() / pinch0); }
+    if (touches.size === 2 && pinch0) {
+      spinning = false; moved = true;
+      const [a, b] = [...touches.values()], bx = canvas.getBoundingClientRect();
+      setZoom(zoom0 * spread() / pinch0, [(a.x + b.x) / 2 - bx.left, (a.y + b.y) / 2 - bx.top]);
+    }
   });
   const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch0 = 0; };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
@@ -302,7 +317,7 @@ if (el) {
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; spinning = false; tip.style.opacity = 0; }
       const k = 75 / R;  // spins slower when zoomed in
-      rot = [r0[0] + dx * k, Math.max(-70, Math.min(70, r0[1] - dy * k)), 0];
+      rot = [r0[0] + dx * k, Math.max(-85, Math.min(85, r0[1] - dy * k)), 0];
       lastMove = performance.now();
       dirty = true;
     } else if (e.pointerType === 'mouse') label(e);
