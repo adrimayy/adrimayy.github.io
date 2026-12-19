@@ -221,10 +221,12 @@ body:not(.home):not(.showcase) a:hover { text-decoration-color: currentColor; }
 .covers a:hover b { color: var(--accent); }
 .showall { border: 0; cursor: pointer; margin-top: .4rem; }
 @media (max-width: 760px) { .yt { --n: 5; } .museums { --n: 3; } .pods { --n: 4; } .lists { --n: 4; gap: .9rem .6rem; } .covers b { font-size: .82rem; } }
-/* The My Maps embed: its black title bar is pushed up out of the box and clipped (bar is ~68px tall) */
-.mapbox { --h: 440px; height: var(--h); overflow: hidden; margin: 0 auto 1.2rem; }
-.mapbox .map { display: block; width: 100%; border: 0; height: calc(var(--h) + 70px); margin-top: -70px; }
-@media (max-width: 760px) { .mapbox { --h: 340px; } }
+/* Globe of places I've been (globe.js) */
+.globe { height: 460px; margin: 0 auto; cursor: grab; touch-action: pan-y; }
+.globe:active { cursor: grabbing; }
+.globe-hint { font-size: .78rem; color: var(--soft); margin: .2rem 0 1.2rem; }
+.globe-tip { background: var(--ink); color: #fff; padding: .25rem .55rem; font: 500 .85rem var(--display); }
+@media (max-width: 760px) { .globe { height: 340px; } }
 .fun-page > .map { max-width: 52rem; }
 .maplink { display: inline-block; background: var(--ink); color: #fff; padding: .5rem .95rem; font: 500 .9rem var(--display); text-decoration: none; }
 .maplink:hover { background: var(--accent); }

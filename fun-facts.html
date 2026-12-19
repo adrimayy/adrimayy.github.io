@@ -18,7 +18,7 @@
 <link rel="icon" href="/favicon.png?v=2" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2026-12-14b">
+<link rel="stylesheet" href="style.css?v=2026-12-18a">
 </head>
 <body class="fun-page" style="--c:#fdecc8">
 <p><a href="./">← All projects</a></p>
@@ -35,7 +35,8 @@
 </ul>
 
 <h2>36 places I've been</h2>
-<div class="mapbox"><iframe class="map" src="https://www.google.com/maps/d/embed?mid=1lErykmagr8aKHO6qHUWCTwWIAL6FIz8&amp;ehbc=2E312F" title="Map of 36 places I've been" loading="lazy" allowfullscreen></iframe></div>
+<div id="globe" class="globe" role="img" aria-label="Globe with a pin on each of the 36 places I've been"></div>
+<p class="globe-hint">Drag to spin · hover a pin for its name</p>
 
 <h2>Museums</h2>
 <ul class="covers museums">
@@ -122,5 +123,8 @@
   <li hidden><a href="https://open.spotify.com/playlist/0Ie9l8CKn43AWauXkcqkh4" target="_blank" rel="noopener"><img src="https://i.scdn.co/image/ab67706c0000d72c9d24243eee8223997892830c" alt="" loading="lazy"><b>GeoGuessr</b></a></li>
 </ul>
 <p><button type="button" class="maplink showall" onclick="document.querySelectorAll('#playlists [hidden]').forEach(li => li.hidden = false); this.remove()">Show all 22</button></p>
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="globe.js?v=1"></script>
 </body>
 </html>
