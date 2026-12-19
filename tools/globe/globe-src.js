@@ -59,7 +59,7 @@ if (el) {
       ctx.drawImage(pinImg, left, top, 100 * k, h);
       ctx.globalAlpha = 1;
     }
-    return [left + 50 * k, top + 60 * k, 34 * k];
+    return [left + 50 * k, top + 60 * k, 34 * k, x, y, k];
   }
 
   let hits = [];
@@ -151,10 +151,14 @@ if (el) {
 
   function label(e, tap) {
     const b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-    let text = '';
+    let text = '', ax = x, ay = y;
     for (let i = hits.length - 1; i >= 0; i--) {
-      const [hx, hy, r] = hits[i].head;
-      if ((x - hx) ** 2 + (y - hy) ** 2 <= (r + (tap ? 8 : 3)) ** 2) { text = hits[i].p.name; break; }
+      const [hx, hy, r, tx, ty, k] = hits[i].head;
+      // the head, or anywhere along the needle down to the tip
+      const onHead = (x - hx) ** 2 + (y - hy) ** 2 <= (r + (tap ? 8 : 3)) ** 2;
+      const t = Math.max(0, Math.min(1, ((x - hx) * (tx - hx) + (y - hy) * (ty - hy)) / ((tx - hx) ** 2 + (ty - hy) ** 2)));
+      const onNeedle = Math.hypot(x - (hx + t * (tx - hx)), y - (hy + t * (ty - hy))) <= (tap ? 12 : 6) * Math.max(k * 8, 1);
+      if (onHead || onNeedle) { text = hits[i].p.name; ax = tx; ay = ty; break; }
     }
     if (!text && (x - W / 2) ** 2 + (y - H / 2) ** 2 < R * R) {  // inside the sphere
       const ll = proj.invert([x, y]);
@@ -163,7 +167,7 @@ if (el) {
     }
     tip.textContent = text;
     tip.style.opacity = text ? 1 : 0;
-    tip.style.left = x + 'px'; tip.style.top = (y - 14) + 'px';
+    tip.style.left = ax + 'px'; tip.style.top = (ay - (ax === x && ay === y ? 14 : 6)) + 'px';
     canvas.style.cursor = text ? 'pointer' : 'grab';
     if (tap && text && spinning) spinning = false;
   }
