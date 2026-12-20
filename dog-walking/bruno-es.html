@@ -39,7 +39,7 @@
 .note { border-left: 4px solid var(--accent); background: #fff; padding: .8rem 1.1rem; margin: 1.4rem 0; }
 .note.warn { border-color: #c2410c; }
 figure.chart { margin: 1.6rem 0; background: #fff; border: 1px solid var(--line); padding: .8rem; }
-figure.chart img { width: 100%; height: auto; display: block; }
+figure.chart img { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
 figure.chart a { display: block; cursor: zoom-in; }
 figure.chart figcaption { font-size: .9rem; color: var(--soft); line-height: 1.5; margin-top: .6rem; }
 .tbl { overflow-x: auto; margin: 1.2rem 0; }
@@ -117,8 +117,8 @@ details.research[open] > summary::before { content: "– "; }
 </div>
 
 <figure class="chart">
-  <a href="/img/bruno/fig1_pub-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/fig1_pub-es.svg" alt="Gráfica de líneas. De todos los perros, contados desde el diagnóstico, alrededor del 27 % sigue vivo a los 13½ meses y alrededor del 7 % a los 4 años. De los perros vivos y bien a los 13½ meses, alrededor del 65 % sigue vivo un año después y alrededor del 44 % tres años después."></a>
-  <figcaption>Azul: todos los perros con linfoma de células T de alto grado, contados desde el diagnóstico. Rojo: solo los perros que, como Bruno, están vivos y sin recaída a los 13½ meses.</figcaption>
+  <a href="/img/bruno/today-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/today-es.svg" alt="Gráfica de líneas. De todos los perros, contados desde el diagnóstico, solo alrededor del 27 % sigue vivo en el punto de Bruno, a los 13½ meses. De los perros como Bruno, vivos y bien en ese punto, el 65 % sigue vivo un año después."></a>
+  <figcaption>Gris: todos los perros con este cáncer, contados desde el diagnóstico. Verde: los perros que, como Bruno, están vivos y sin recaída a los 13½ meses. Sus probabilidades son mucho mejores.</figcaption>
 </figure>
 
 <h2 id="dates">El próximo año: cuándo es más probable una recaída</h2>
@@ -132,8 +132,12 @@ details.research[open] > summary::before { content: "– "; }
 </table></div>
 <p>Si llega a recaer, la mitad de las recaídas ocurriría más o menos para <b>abril de 2027</b> y nueve de cada diez para <b>enero de 2028</b>.</p>
 <figure class="chart">
-  <a href="/img/bruno/relapse-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/relapse-es.svg" alt="Gráfica de líneas. La probabilidad de que haya recaído sube más rápido en los próximos meses: alrededor del 16 % para marzo de 2027, 27 % para junio, 37 % para noviembre de 2027, y se estabiliza cerca del 43 %. Si sigue normal en una fecha, la probabilidad de que nunca recaiga sube de alrededor del 56 % ahora a 66 % en marzo de 2027, 77 % en junio, 89 % el 3 de noviembre de 2027 y 98 % un año después."></a>
-  <figcaption>Línea continua: la probabilidad de que haya recaído para cada fecha. Sube más rápido en los próximos meses y luego se estabiliza cerca del 43 %; el otro 57 % nunca recae. Línea punteada: si sigue normal en esa fecha, la probabilidad de que nunca recaiga.</figcaption>
+  <a href="/img/bruno/relapse-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/relapse-es.svg" alt="Gráfica de líneas de la probabilidad de que haya recaído para cada fecha: 16 % para marzo de 2027, 27 % para junio de 2027, 37 % para noviembre de 2027, y se estabiliza cerca del 43 %."></a>
+  <figcaption>La probabilidad de que el cáncer haya regresado para cada fecha. Sube más rápido en los próximos meses (zona sombreada) y luego se estabiliza: el 57 % de los perros en su situación nunca recae.</figcaption>
+</figure>
+<figure class="chart">
+  <a href="/img/bruno/odds-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/odds-es.svg" alt="Gráfica de líneas de la probabilidad de que el cáncer nunca regrese, si sigue normal en esa fecha: 56 % hoy, 66 % en marzo de 2027, 77 % en junio, 89 % el 3 de noviembre de 2027 y 98 % un año después."></a>
+  <figcaption>La otra cara: cada mes que sigue normal, sube la probabilidad de que el cáncer nunca regrese. A los dos años es de alrededor de 9 en 10.</figcaption>
 </figure>
 
 <h2 id="watch">Señales a vigilar</h2>
@@ -167,8 +171,8 @@ details.research[open] > summary::before { content: "– "; }
 <p>Bruno vive una vida normal de beagle. Los beagles de compañía suelen vivir entre 11 y 13 años.<sup><a href="#r8">8</a></sup> En este camino, el pico de la curva es <b>alrededor de finales de 2032</b>, cuando tendría unos 12 años y medio. Su cola se extiende al revés, hacia fechas más tempranas, así que el punto medio llega un poco antes del pico, en <b>enero de 2032</b>. Dos tercios de los resultados caen entre enero de 2029 y mayo de 2034.</p>
 
 <figure class="chart">
-  <a href="/img/bruno/fig2-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/fig2-es.svg" alt="Dos curvas. Arriba: si el linfoma regresa, la probabilidad de fallecer alcanza su punto más alto a mediados de 2027, con mediana en agosto de 2027. Abajo: si muere por otra causa, sobre todo la vejez, la curva es amplia, con su punto más alto alrededor de 2032 a 2033 y mediana en enero de 2032."></a>
-  <figcaption>El pico de cada curva es el momento más probable. La línea punteada es la mediana: la mitad de los resultados cae a cada lado. No coinciden porque las curvas están cargadas hacia un lado. El sombreado oscuro cubre los dos tercios centrales de los resultados; el claro cubre el 95 %.</figcaption>
+  <a href="/img/bruno/paths-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/paths-es.svg" alt="Dos curvas. Si el cáncer regresa, el momento más probable de fallecer es mayo de 2027 y el punto medio agosto de 2027. Si nunca regresa, el momento más probable es noviembre de 2032 y el punto medio enero de 2032."></a>
+  <figcaption>Cada curva muestra la probabilidad por mes de fallecer en ese camino. El punto es el momento más probable; la línea punteada es el punto medio, con la mitad de los resultados a cada lado. El sombreado cubre los dos tercios centrales.</figcaption>
 </figure>
 
 <h2 id="faq">Preguntas frecuentes</h2>
@@ -234,8 +238,8 @@ details.research[open] > summary::before { content: "– "; }
 </ul>
 <p>También da un 9 % vivos al día 939. Eso está por debajo del 25 % de L-MOPP, que vino del protocolo más intensivo, y un poco por debajo del 10 % a dos años en perros sobre todo con linfoma B. Ambas cosas son lo esperado para el linfoma T.</p>
 <figure class="chart">
-  <a href="/img/bruno/fig1-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/fig1-es.svg" alt="Curva de supervivencia del modelo con banda de incertidumbre, medianas publicadas de estudios de linfoma T como círculos cerca de la curva, y una curva mucho más alta para perros vivos y sin recaída al día 412."></a>
-  <figcaption>Supervivencia del modelo desde el diagnóstico (mediana y banda del 90 % entre conjuntos de parámetros), comparada con resultados publicados de linfoma T. La curva roja es la cohorte condicional viva y sin recaída al día 412.</figcaption>
+  <a href="/img/bruno/model-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/model-es.svg" alt="Curva de supervivencia del modelo con banda de incertidumbre del 90 %. Las medianas publicadas quedan cerca de la curva al 50 %; el 25 % a 939 días del estudio L-MOPP queda por encima. Una curva mucho más alta muestra a los perros vivos y sin recaída al día 412."></a>
+  <figcaption>Supervivencia del modelo desde el diagnóstico (mediana y banda del 90 % entre conjuntos de parámetros), comparada con resultados publicados de linfoma T. Verde: la cohorte condicional viva y sin recaída al día 412.</figcaption>
 </figure>
 
 <h3>Resultados y sensibilidad</h3>

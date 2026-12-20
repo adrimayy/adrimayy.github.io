@@ -39,7 +39,7 @@
 .note { border-left: 4px solid var(--accent); background: #fff; padding: .8rem 1.1rem; margin: 1.4rem 0; }
 .note.warn { border-color: #c2410c; }
 figure.chart { margin: 1.6rem 0; background: #fff; border: 1px solid var(--line); padding: .8rem; }
-figure.chart img { width: 100%; height: auto; display: block; }
+figure.chart img { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
 figure.chart a { display: block; cursor: zoom-in; }
 figure.chart figcaption { font-size: .9rem; color: var(--soft); line-height: 1.5; margin-top: .6rem; }
 .tbl { overflow-x: auto; margin: 1.2rem 0; }
@@ -117,8 +117,8 @@ details.research[open] > summary::before { content: "– "; }
 </div>
 
 <figure class="chart">
-  <a href="/img/bruno/fig1_pub.svg" title="Open full size"><img src="/img/bruno/fig1_pub.svg" alt="Line chart. Of all dogs counted from diagnosis, about 27% are alive at 13½ months and about 7% at 4 years. Of dogs alive and well at 13½ months, about 65% are alive a year later and about 44% three years later."></a>
-  <figcaption>Blue: all dogs with high-grade T-cell lymphoma, counted from diagnosis. Red: only dogs that, like Bruno, are alive and relapse-free at 13½ months.</figcaption>
+  <a href="/img/bruno/today.svg" title="Open full size"><img src="/img/bruno/today.svg" alt="Line chart. Of all dogs counted from diagnosis, only about 27% are alive at Bruno's point, 13½ months. Of dogs like Bruno, alive and well at that point, 65% are alive a year later."></a>
+  <figcaption>Gray: all dogs with this cancer, counted from diagnosis. Teal: dogs that, like Bruno, are alive and relapse-free at 13½ months. Their odds are far better.</figcaption>
 </figure>
 
 <h2 id="dates">The next year: when relapse is most likely</h2>
@@ -132,8 +132,12 @@ details.research[open] > summary::before { content: "– "; }
 </table></div>
 <p>If he relapses at all, half of relapses would happen by about <b>April 2027</b> and nine in ten by <b>January 2028</b>.</p>
 <figure class="chart">
-  <a href="/img/bruno/relapse.svg" title="Open full size"><img src="/img/bruno/relapse.svg" alt="Line chart. The chance he has relapsed rises fastest in the next few months, reaching about 16% by March 2027, 27% by June 2027, 37% by November 2027 and leveling off near 43%. If he is still normal on a date, the chance he never relapses rises from about 56% now to 66% in March 2027, 77% in June, 89% on November 3, 2027 and 98% a year later."></a>
-  <figcaption>Solid: the chance he has relapsed by each date. It climbs fastest in the next few months, then levels off near 43%; the other 57% never relapse. Dashed: if he's still normal on that date, the chance he never relapses.</figcaption>
+  <a href="/img/bruno/relapse.svg" title="Open full size"><img src="/img/bruno/relapse.svg" alt="Line chart of the chance he has relapsed by each date: 16% by March 2027, 27% by June 2027, 37% by November 2027, leveling off near 43%."></a>
+  <figcaption>The chance the cancer has come back by each date. It climbs fastest in the next few months (shaded), then levels off: 57% of dogs in his position never relapse.</figcaption>
+</figure>
+<figure class="chart">
+  <a href="/img/bruno/odds.svg" title="Open full size"><img src="/img/bruno/odds.svg" alt="Line chart of the chance the cancer never comes back, if he is still normal on that date: 56% now, 66% in March 2027, 77% in June, 89% on November 3, 2027 and 98% a year later."></a>
+  <figcaption>The flip side: every month he stays normal, the chance the cancer never comes back goes up. By the two-year mark it's about 9 in 10.</figcaption>
 </figure>
 
 <h2 id="watch">Signs to watch for</h2>
@@ -167,8 +171,8 @@ details.research[open] > summary::before { content: "– "; }
 <p>Bruno lives out a normal beagle life. Pet beagles typically live to about 11 to 13 years.<sup><a href="#r8">8</a></sup> On this path the peak of the curve is <b>around late 2032</b>, when he'd be about 12½. Its tail stretches the other way, toward earlier dates, so the midpoint comes a little before the peak, in <b>January 2032</b>. Two-thirds of outcomes fall between January 2029 and May 2034.</p>
 
 <figure class="chart">
-  <a href="/img/bruno/fig2.svg" title="Open full size"><img src="/img/bruno/fig2.svg" alt="Two curves. Top: if lymphoma returns, the chance of passing peaks in mid-2027, median August 2027. Bottom: if he dies of something else, mostly old age, the curve is broad, peaking around 2032 to 2033, median January 2032."></a>
-  <figcaption>The peak of each curve is the single most likely time. The dotted line is the median: half of outcomes fall on each side of it. The two don't match because the curves are lopsided. Darker shading covers the middle two-thirds of outcomes; lighter shading covers 95%.</figcaption>
+  <a href="/img/bruno/paths.svg" title="Open full size"><img src="/img/bruno/paths.svg" alt="Two curves. If the cancer comes back, the most likely time of passing is May 2027 and the halfway point is August 2027. If it never comes back, the most likely time is November 2032 and the halfway point is January 2032."></a>
+  <figcaption>Each curve shows the chance per month of passing on that path. The dot is the single most likely time; the dashed line is the halfway point, with half of outcomes on each side. Shading covers the middle two-thirds.</figcaption>
 </figure>
 
 <h2 id="faq">Common questions</h2>
@@ -233,8 +237,8 @@ details.research[open] > summary::before { content: "– "; }
 </ul>
 <p>It also gives 9% alive at day 939. That is below L-MOPP's 25%, which came from the most intensive protocol, and slightly below the 10% two-year survival for mostly B-cell dogs. Both are as expected for T-cell lymphoma.</p>
 <figure class="chart">
-  <a href="/img/bruno/fig1.svg" title="Open full size"><img src="/img/bruno/fig1.svg" alt="Model survival curve with uncertainty band, published T-cell study medians as circles near the curve, and a much higher curve for dogs alive and relapse-free at day 412."></a>
-  <figcaption>Model survival from diagnosis (median and 90% band across parameter sets), compared with published T-cell results. The red curve is the conditional cohort that is alive and relapse-free at day 412.</figcaption>
+  <a href="/img/bruno/model.svg" title="Open full size"><img src="/img/bruno/model.svg" alt="Model survival curve with a 90% uncertainty band. Published study medians sit near the curve at 50%; the L-MOPP study's 25% at 939 days sits above it. A much higher curve shows dogs alive and relapse-free at day 412."></a>
+  <figcaption>Model survival from diagnosis (median and 90% band across parameter sets) compared with published T-cell results. Teal: the conditional cohort that is alive and relapse-free at day 412.</figcaption>
 </figure>
 
 <h3>Results and sensitivity</h3>
