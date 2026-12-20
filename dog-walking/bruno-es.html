@@ -54,6 +54,22 @@ figure.chart figcaption { font-size: .9rem; color: var(--soft); line-height: 1.5
 .give { display: inline-block; margin-top: .5rem; background: var(--accent); color: #fff !important; text-decoration: none; font: 600 .95rem var(--display); padding: .55rem 1.1rem; }
 sup a { text-decoration: none; font-size: .75em; }
 .crumbs .lang { float: right; } .crumbs .lang b { color: var(--ink); font-weight: 600; }
+.dates { border-collapse: collapse; width: 100%; background: #fff; margin: 1.2rem 0; font-size: .98rem; }
+.dates th, .dates td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dates th { font: 600 .85rem var(--display); background: #f3f1ec; }
+.dates td:first-child { font: 600 1rem var(--display); white-space: nowrap; }
+.dates tr.goal td { background: var(--accent-tint); }
+.dates td small { display: block; color: var(--soft); font-size: .82rem; font-weight: 400; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 1.2rem 0; }
+.steps li { counter-increment: s; position: relative; padding: .2rem 0 .9rem 2.8rem; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: .15rem; width: 2rem; height: 2rem; background: var(--accent); color: #fff; font: 600 1rem/2rem var(--display); text-align: center; }
+.shift { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.2rem 0; }
+.shift div { background: #fff; border: 1px solid var(--line); padding: .9rem 1rem; }
+.shift div.bad { border-top: 4px solid #c2410c; } .shift div.good { border-top: 4px solid var(--accent); }
+.shift b { font: 600 .8rem var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.shift strong { display: block; font: 600 1.45rem/1.15 var(--display); margin: .3rem 0; }
+.shift span { font-size: .92rem; color: var(--soft); line-height: 1.45; display: block; }
+@media (max-width: 520px) { .shift { grid-template-columns: 1fr; } .dates td:first-child { white-space: normal; } }
 </style>
 </head>
 <body>
@@ -70,6 +86,7 @@ sup a { text-decoration: none; font-size: .75em; }
     <li>La mayoría de los perros con este cáncer viven menos de un año. Bruno ya pasó ese punto y sigue bien, lo que lo coloca en el grupo que mejor responde.</li>
     <li>Para un perro en su situación, hay más o menos <b>1 probabilidad en 2</b> de que siga con nosotros dentro de dos años.</li>
     <li>Más de la mitad de los perros en su situación <b>nunca recaen</b>. El próximo año, más o menos, es el periodo principal en que eso podría pasar.</li>
+    <li>El <b>3 de noviembre de 2027</b> (dos años después del diagnóstico) es la meta. Si para entonces sigue normal, hay alrededor de 9 en 10 probabilidades de que el cáncer nunca regrese.</li>
   </ul>
 </div>
 
@@ -77,7 +94,9 @@ sup a { text-decoration: none; font-size: .75em; }
 <ol>
   <li><a href="#why">Por qué importa que esté bien ahora</a></li>
   <li><a href="#ahead">Lo que podría pasar de aquí en adelante</a></li>
+  <li><a href="#dates">Fechas clave</a></li>
   <li><a href="#watch">Señales a vigilar</a></li>
+  <li><a href="#relapse">Si ven señales de recaída</a></li>
   <li><a href="#faq">Preguntas frecuentes</a></li>
   <li><a href="#bottom">En resumen</a></li>
   <li><a href="#research">Para investigadores: métodos y datos</a></li>
@@ -110,6 +129,17 @@ sup a { text-decoration: none; font-size: .75em; }
   <figcaption>El pico de cada curva es el momento más probable. La línea punteada es la mediana: la mitad de los resultados cae a cada lado. No coinciden porque las curvas están cargadas hacia un lado. El sombreado oscuro cubre los dos tercios centrales de los resultados; el claro cubre el 95 %.</figcaption>
 </figure>
 
+<h2 id="dates">Fechas clave</h2>
+<p>Una recaída es más probable en los <b>próximos meses</b>, y el riesgo baja cada mes que sigue normal. Estas son las fechas a vigilar:</p>
+<div class="tbl" style="margin:0"><table class="dates">
+<tr><th>Fecha</th><th>Probabilidad de que haya recaído para entonces</th><th>Si sigue normal en esa fecha</th></tr>
+<tr><td>Ahora – 1 de marzo de 2027<small>el periodo de mayor riesgo</small></td><td>~16 %</td><td>~66 % de probabilidad de que nunca recaiga</td></tr>
+<tr><td>1 de junio de 2027</td><td>~27 %</td><td>~77 % de probabilidad de que nunca recaiga</td></tr>
+<tr class="goal"><td>3 de noviembre de 2027<small>2 años desde el diagnóstico: la gran meta</small></td><td>~37 %</td><td><b>~89 %</b> de probabilidad de que nunca recaiga; lo más probable es que viva hasta la vejez</td></tr>
+<tr><td>3 de noviembre de 2028<small>3 años desde el diagnóstico</small></td><td>~42 %</td><td>~98 %, prácticamente curado</td></tr>
+</table></div>
+<p>Si llega a recaer, la mitad de las recaídas ocurriría más o menos para <b>abril de 2027</b> y nueve de cada diez para <b>enero de 2028</b>.</p>
+
 <h2 id="watch">Señales a vigilar</h2>
 <p>Una recaída puede llegar sin aviso, así que las revisiones regulares con su veterinario son importantes. En casa, hay que estar atentos a:</p>
 <ul>
@@ -118,7 +148,20 @@ sup a { text-decoration: none; font-size: .75em; }
   <li>Que coma menos o baje de peso</li>
   <li>Que tome más agua y orine más de lo normal</li>
 </ul>
-<div class="note warn">Si aparece cualquiera de estas señales, hay que llamar al veterinario pronto. El tratamiento de rescate suele funcionar mejor cuando la recaída se detecta a tiempo.</div>
+<div class="note warn"><b>Revisen sus ganglios cada una o dos semanas.</b> Toma 30 segundos: palpen debajo de la mandíbula, delante de los hombros y detrás de las rodillas, buscando algo más grande o más duro que antes.</div>
+
+<h2 id="relapse">Si ven señales de recaída</h2>
+<ol class="steps">
+  <li><b>Llamen al veterinario en días, no en semanas.</b> Normalmente toman una muestra rápida con aguja de un ganglio inflamado para confirmar si el linfoma regresó.</li>
+  <li><b>Hablen sobre la quimioterapia de rescate.</b> Si es una recaída, hay protocolos de segunda línea. Muchas veces logran otra remisión, pero más corta; en uno, la mediana fue de 63 días antes de que el cáncer avanzara de nuevo.<sup><a href="#r10">10</a></sup> Los perros que recaen pronto también suelen responder peor.<sup><a href="#r9">9</a></sup></li>
+  <li><b>Decidan juntos qué es lo más importante para su calidad de vida.</b> Cuánto tratamiento más vale la pena es una conversación con el veterinario. Los cuidados de confort son una opción real.</li>
+</ol>
+<p>Una recaída cambiaría el panorama de años a meses:</p>
+<div class="shift">
+  <div class="good"><b>Mientras siga normal</b><strong>Años</strong><span>65 % de probabilidad de que siga vivo en un año; más de la mitad nunca recae</span></div>
+  <div class="bad"><b>Después de una recaída</b><strong>Unos 3 meses</strong><span>de supervivencia mediana; la mayoría vive de 1½ a 7 meses, alrededor de 1 de cada 5 pasa de 6 meses y muy pocos pasan de un año</span></div>
+</div>
+<p>Una recaída normalmente no significa un deterioro inmediato. Muchos perros se sienten bien durante semanas, sobre todo cuando empieza el tratamiento de rescate. Si pasa, la estimación de esta página debe actualizarse.</p>
 
 <h2 id="faq">Preguntas frecuentes</h2>
 <h3>¿Que se comporte normal significa que está curado?</h3>

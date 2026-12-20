@@ -54,6 +54,22 @@ figure.chart figcaption { font-size: .9rem; color: var(--soft); line-height: 1.5
 .give { display: inline-block; margin-top: .5rem; background: var(--accent); color: #fff !important; text-decoration: none; font: 600 .95rem var(--display); padding: .55rem 1.1rem; }
 sup a { text-decoration: none; font-size: .75em; }
 .crumbs .lang { float: right; } .crumbs .lang b { color: var(--ink); font-weight: 600; }
+.dates { border-collapse: collapse; width: 100%; background: #fff; margin: 1.2rem 0; font-size: .98rem; }
+.dates th, .dates td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dates th { font: 600 .85rem var(--display); background: #f3f1ec; }
+.dates td:first-child { font: 600 1rem var(--display); white-space: nowrap; }
+.dates tr.goal td { background: var(--accent-tint); }
+.dates td small { display: block; color: var(--soft); font-size: .82rem; font-weight: 400; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 1.2rem 0; }
+.steps li { counter-increment: s; position: relative; padding: .2rem 0 .9rem 2.8rem; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: .15rem; width: 2rem; height: 2rem; background: var(--accent); color: #fff; font: 600 1rem/2rem var(--display); text-align: center; }
+.shift { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.2rem 0; }
+.shift div { background: #fff; border: 1px solid var(--line); padding: .9rem 1rem; }
+.shift div.bad { border-top: 4px solid #c2410c; } .shift div.good { border-top: 4px solid var(--accent); }
+.shift b { font: 600 .8rem var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.shift strong { display: block; font: 600 1.45rem/1.15 var(--display); margin: .3rem 0; }
+.shift span { font-size: .92rem; color: var(--soft); line-height: 1.45; display: block; }
+@media (max-width: 520px) { .shift { grid-template-columns: 1fr; } .dates td:first-child { white-space: normal; } }
 </style>
 </head>
 <body>
@@ -70,6 +86,7 @@ sup a { text-decoration: none; font-size: .75em; }
     <li>Most dogs with this cancer live less than a year. Bruno is past that and still well, which puts him in the group that responds best.</li>
     <li>For a dog in his position, there's about a <b>1 in 2</b> chance he's still with us two years from now.</li>
     <li>More than half of dogs in his position <b>never relapse</b>. The next year or so is the main window for that to happen.</li>
+    <li><b>November 3, 2027</b> (two years after diagnosis) is the milestone to aim for. If he's still normal then, there's about a 9 in 10 chance the cancer never comes back.</li>
   </ul>
 </div>
 
@@ -77,7 +94,9 @@ sup a { text-decoration: none; font-size: .75em; }
 <ol>
   <li><a href="#why">Why being well right now matters</a></li>
   <li><a href="#ahead">What could happen from here</a></li>
+  <li><a href="#dates">Key dates to watch</a></li>
   <li><a href="#watch">Signs to watch for</a></li>
+  <li><a href="#relapse">If you see signs of relapse</a></li>
   <li><a href="#faq">Common questions</a></li>
   <li><a href="#bottom">The bottom line</a></li>
   <li><a href="#research">For researchers: methods and data</a></li>
@@ -110,6 +129,17 @@ sup a { text-decoration: none; font-size: .75em; }
   <figcaption>The peak of each curve is the single most likely time. The dotted line is the median: half of outcomes fall on each side of it. The two don't match because the curves are lopsided. Darker shading covers the middle two-thirds of outcomes; lighter shading covers 95%.</figcaption>
 </figure>
 
+<h2 id="dates">Key dates to watch</h2>
+<p>A relapse is most likely in the <b>next few months</b>, and the risk drops every month he stays normal. These are the milestones to watch:</p>
+<div class="tbl" style="margin:0"><table class="dates">
+<tr><th>Date</th><th>Chance he's relapsed by then</th><th>If he's still normal on that date</th></tr>
+<tr><td>Now – March 1, 2027<small>highest-risk stretch</small></td><td>~16%</td><td>~66% chance he never relapses</td></tr>
+<tr><td>June 1, 2027</td><td>~27%</td><td>~77% chance he never relapses</td></tr>
+<tr class="goal"><td>November 3, 2027<small>2 years since diagnosis: the big milestone</small></td><td>~37%</td><td><b>~89%</b> chance he never relapses; he most likely lives to old age</td></tr>
+<tr><td>November 3, 2028<small>3 years since diagnosis</small></td><td>~42%</td><td>~98%, effectively cured</td></tr>
+</table></div>
+<p>If he relapses at all, half of relapses would happen by about <b>April 2027</b> and nine in ten by <b>January 2028</b>.</p>
+
 <h2 id="watch">Signs to watch for</h2>
 <p>A relapse can happen without warning, so regular rechecks with his vet matter. At home, watch for:</p>
 <ul>
@@ -118,7 +148,20 @@ sup a { text-decoration: none; font-size: .75em; }
   <li>Eating less or losing weight</li>
   <li>Drinking and peeing more than usual</li>
 </ul>
-<div class="note warn">If any of these show up, call the vet early. Rescue treatment tends to work better when a relapse is caught soon.</div>
+<div class="note warn"><b>Check his lymph nodes every week or two.</b> It takes 30 seconds: feel under the jaw, in front of the shoulders and behind the knees for anything larger or firmer than before.</div>
+
+<h2 id="relapse">If you see signs of relapse</h2>
+<ol class="steps">
+  <li><b>Call the vet within days, not weeks.</b> They'll usually take a quick needle sample from a swollen lymph node to confirm whether the lymphoma is back.</li>
+  <li><b>Talk about rescue chemotherapy.</b> If it is a relapse, there are second-line protocols. They often bring dogs back into remission, but for shorter periods; one had a median time of 63 days before the cancer progressed again.<sup><a href="#r10">10</a></sup> Dogs that relapse early also tend to respond less well.<sup><a href="#r9">9</a></sup></li>
+  <li><b>Decide together what matters most for his quality of life.</b> How much more treatment is worth it is a conversation with the vet. Comfort care is a real option.</li>
+</ol>
+<p>A relapse would change the outlook from years to months:</p>
+<div class="shift">
+  <div class="good"><b>While he stays normal</b><strong>Years</strong><span>65% chance he's alive in a year; more than half never relapse</span></div>
+  <div class="bad"><b>After a relapse</b><strong>About 3 months</strong><span>median survival; most dogs live 1½ to 7 months, about 1 in 5 past 6 months, very few past a year</span></div>
+</div>
+<p>A relapse usually doesn't mean an immediate decline. Many dogs feel fine for weeks, especially once rescue treatment starts. If it happens, the estimate on this page should be updated.</p>
 
 <h2 id="faq">Common questions</h2>
 <h3>Does acting normal mean he's cured?</h3>
