@@ -25,7 +25,7 @@ main{max-width:720px;margin:0 auto;padding:0 1.1rem 40vh}
 #track{position:relative}
 svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .era{position:absolute;width:22px;border-radius:5px;color:#173404;font-size:11px;overflow:hidden}
-.era span{position:absolute;left:50%;top:10px;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap}
+.era span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;max-height:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis}
 .hatch{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,255,255,.62) 0 4px,transparent 4px 8px);pointer-events:none;border-radius:0 0 5px 5px}
 .tick{position:absolute;height:1px;background:#c9c6bd}
 .yr{position:absolute;font-size:11px;color:var(--soft);transform:translateY(-50%);text-align:right;width:40px;left:0}
@@ -45,6 +45,9 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .card .more a{color:var(--accent)}
 .nowline{position:absolute;height:2px;background:var(--now);transform:translateY(-50%);z-index:4}
 .nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
+.era{cursor:pointer}
+#tip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(92vw,520px);background:#fff;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.12);padding:.7rem .9rem;border-radius:12px;font-size:14px;z-index:20;display:none}
+#tip.on{display:block}#tip .d{color:var(--soft);font-size:13px}
 .empty{padding:4rem 1.25rem;text-align:center;color:var(--soft)}
 </style>
 </head>
@@ -62,6 +65,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
   <div class="legend"><span><i style="background:var(--done)"></i>done</span><span><i style="background:var(--plan)"></i>planned</span><span><i style="background:var(--now);width:10px;height:2px;border-radius:0;vertical-align:3px"></i>now</span><span>bands = eras</span></div>
 </header>
 <main><div id="track"></div></main>
+<div id="tip" role="status"></div>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -142,7 +146,7 @@ function render() {
   const CX = AXX + 26;                                       // cards start x
 
   const t = $('track'); let h = '';
-  eras.forEach((e, i) => h += `<div class="era" style="left:${BX + e._lane * 26}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]}"><span>${esc(e.title)}</span></div>`);
+  eras.forEach((e, i) => h += `<div class="era" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * 26}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]}">${y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${BW - 4}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   for (let yr = Y0; yr <= Y1; yr++) {
@@ -175,6 +179,11 @@ function render() {
   const H = Math.max(y(Y1) + 30, bottom + 30);
   t.style.height = H + 'px';
   t.insertAdjacentHTML('afterbegin', `<svg class="leads" width="100%" height="${H}">${paths}</svg>`);
+  t.querySelectorAll('.era').forEach(el => el.addEventListener('click', ev => {
+    ev.stopPropagation(); const e = eras[+el.dataset.e];
+    $('tip').innerHTML = `<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.start.label} – ${e.end ? e.end.label : 'now'}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
+    $('tip').classList.add('on');
+  }));
   cards.forEach(c => c.addEventListener('click', ev => {
     if (ev.target.closest('a')) return;
     const k = +c.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render();
@@ -196,6 +205,7 @@ $('sh').onclick = async () => {
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch (e) {} }
   else { try { await navigator.clipboard.writeText(url); $('sh').textContent = 'Copied'; setTimeout(() => $('sh').textContent = 'Share', 1500); } catch (e) { prompt('Copy this link', url); } }
 };
+document.addEventListener('click', ev => { if (!ev.target.closest('.era,#tip')) $('tip').classList.remove('on'); });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
 addEventListener('hashchange', () => location.reload());
 
