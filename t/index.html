@@ -46,6 +46,8 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .nowline{position:absolute;height:2px;background:var(--now);transform:translateY(-50%);z-index:4}
 .nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
 .era{cursor:pointer}
+.mini{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);z-index:2;cursor:pointer;box-shadow:0 0 0 2px var(--paper)}
+.mini::after{content:'';position:absolute;inset:-8px}
 #tip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(92vw,520px);background:#fff;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.12);padding:.7rem .9rem;border-radius:12px;font-size:14px;z-index:20;display:none}
 #tip.on{display:block}#tip .d{color:var(--soft);font-size:13px}
 .empty{padding:4rem 1.25rem;text-align:center;color:var(--soft)}
@@ -108,7 +110,7 @@ function toItems(rows) {
     if (!title || !start) continue;
     const st = get(r, 'status').toLowerCase();
     items.push({ title, start, end: parseDate(get(r, 'end')),
-      kind: get(r, 'kind').toLowerCase().startsWith('era') ? 'era' : 'event',
+      kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
       detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane') });
   }
@@ -147,6 +149,7 @@ const PADT = 30, GAP = 8;
 function render() {
   const eras = items.filter(i => i.kind === 'era').sort((a, b) => a.start.v - b.start.v);
   const events = items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v);
+  const dots = items.filter(i => i.kind === 'dot');
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]);
   Y0 = Math.floor(Math.min(...all)); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
   const y = v => PADT + (v - Y0) * PY;
@@ -182,6 +185,7 @@ function render() {
     const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '');
     h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="left:${CX}px;background:${bg};color:${tx}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span style="min-width:0"><b>${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small>${dateText(e)}${e.planned ? ' · planned' : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
+  dots.forEach((e, i) => h += `<div class="mini" data-d="${i}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || (e.planned ? 'var(--plan)' : 'var(--done)')}"></div>`);
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
   t.innerHTML = h;
 
@@ -198,9 +202,9 @@ function render() {
   const H = Math.max(y(Y1) + 30, bottom + 30);
   t.style.height = H + 'px';
   t.insertAdjacentHTML('afterbegin', `<svg class="leads" width="100%" height="${H}">${paths}</svg>`);
-  t.querySelectorAll('.era').forEach(el => el.addEventListener('click', ev => {
-    ev.stopPropagation(); const e = eras[+el.dataset.e];
-    $('tip').innerHTML = `<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.start.label} – ${e.end ? e.end.label : 'now'}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
+  t.querySelectorAll('.era,.mini').forEach(el => el.addEventListener('click', ev => {
+    ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : dots[+el.dataset.d];
+    $('tip').innerHTML = `<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
     $('tip').classList.add('on');
   }));
   cards.forEach(c => c.addEventListener('click', ev => {
@@ -224,7 +228,7 @@ $('sh').onclick = async () => {
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch (e) {} }
   else { try { await navigator.clipboard.writeText(url); $('sh').textContent = 'Copied'; setTimeout(() => $('sh').textContent = 'Share', 1500); } catch (e) { prompt('Copy this link', url); } }
 };
-document.addEventListener('click', ev => { if (!ev.target.closest('.era,#tip')) $('tip').classList.remove('on'); });
+document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,#tip')) $('tip').classList.remove('on'); });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
 addEventListener('hashchange', () => location.reload());
 
