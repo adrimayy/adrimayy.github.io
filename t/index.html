@@ -36,6 +36,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .hatch{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,255,255,.62) 0 4px,transparent 4px 8px);pointer-events:none;border-radius:0 0 5px 5px}
 .tick{position:absolute;height:1px;background:#c9c6bd}
 .yr{position:absolute;font-size:13px;color:#4a4a50;transform:translateY(-50%);text-align:right;width:42px;left:0}
+.mo{position:absolute;left:0;font-size:10.5px;color:#8a8a90;transform:translateY(-50%);text-align:right;line-height:1}
 .yr.big{color:var(--ink);font-weight:600;font-size:14px}
 #ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem .55rem;display:flex;flex-wrap:wrap;gap:.3rem;font-size:13.5px;line-height:1.2}
 #ctx:empty{display:none}
@@ -259,7 +260,11 @@ function render() {
     const big = yr % 5 === 0 || yr === Y0 || yr === Y1;
     h += `<div class="tick" style="left:${BX - (big ? 8 : 5)}px;width:${big ? 6 : 3}px;top:${y(yr)}px"></div>`;
     if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 14) h += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px;width:${BX - 10}px">${PH ? (big ? yr : "'" + String(yr).slice(2)) : yr}</div>`;
-    if (PY >= 160) for (let m = 1; m < 12; m++) h += `<div class="tick" style="left:${BX - 3}px;width:2px;top:${y(yr + m / 12)}px"></div>`;
+    if (yr < Y1 && PY >= 36) for (let m = 1; m < 12; m++) {
+      const q = m % 3 === 0, lab = PY >= 150 || (q && PY >= 60);
+      h += `<div class="tick" style="left:${BX - (q ? 5 : 3)}px;width:${q ? 3 : 2}px;top:${y(yr + m / 12)}px"></div>`;
+      if (lab && Math.abs(y(yr + m / 12) - y(NOW)) > 10) h += `<div class="mo" style="top:${y(yr + m / 12)}px;width:${BX - 10}px">${MON[m]}</div>`;
+    }
   }
   let ageLabs = '';
   // age columns
@@ -331,7 +336,7 @@ function updateCtx() {
   const lineY = hb + 48, v = Y0 + (lineY + scrollY - trackTop() - PADT) / PY;
   if (!isFinite(v)) return;
   const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => a._x - b._x);
-  const born = (allItems.find(i => i.open) || {}).start, yr = Math.floor(v), age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
+  const born = (allItems.find(i => i.open) || {}).start, yr = `${MON[Math.min(11, Math.floor((v - Math.floor(v)) * 12))]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
   $('ctx').innerHTML = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${e._who || ''}${esc(e.title)}</span>`).join('');
 }
 let ctxRaf; addEventListener('scroll', () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, { passive: true });
