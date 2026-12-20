@@ -55,6 +55,10 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .era{cursor:pointer}
 .mini{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);z-index:2;cursor:pointer;box-shadow:0 0 0 2px var(--paper)}
 .mini::after{content:'';position:absolute;inset:-8px}
+.mini.sq{border-radius:1px}
+.mini.dm{border-radius:1px;transform:translate(-50%,-50%) rotate(45deg) scale(.9)}
+.mini.tr{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);width:9px;height:8px;box-shadow:none}
+.age{position:absolute;font-size:9.5px;line-height:1;transform:translateY(-50%);white-space:nowrap;font-weight:500;pointer-events:none}
 #tip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(92vw,520px);background:#fff;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.12);padding:.7rem .9rem;border-radius:12px;font-size:14px;z-index:20;display:none}
 #tip.on{display:block}#tip .d{color:var(--soft);font-size:13px}
 .empty{padding:4rem 1.25rem;text-align:center;color:var(--soft)}
@@ -73,7 +77,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
     </div>
   </div>
   <div class="legend" id="legend" hidden>
-    <div class="lg-row"><span><i style="background:#2C2C2A"></i>you</span><span><i style="background:#1D9E75"></i>travel</span><span><i style="background:#D85A30"></i>music</span><span><i style="background:#7F77DD"></i>leadership</span><span><i style="background:#26215C"></i>sky</span><span><i style="background:#854F0B"></i>family</span><span><i style="background:#888780"></i>world</span></div>
+    <div class="lg-row"><span><i style="background:#2C2C2A"></i>you</span><span><i style="background:#1D9E75"></i>travel</span><span><i style="background:#D85A30"></i>music</span><span><i style="background:#7F77DD"></i>leadership</span><span><i style="background:#26215C"></i>sky</span><span><i style="background:#D99A1E;border-radius:1px;transform:rotate(45deg) scale(.8)"></i>Mom</span><span><i style="background:#854F0B;border-radius:1px"></i>Dad</span><span><i style="background:#1597B3;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Armando</span><span><i style="background:#888780"></i>world</span></div>
     <div class="lg-row"><span><i style="background:#85B7EB;border-radius:2px"></i>Democrat · PAN</span><span><i style="background:#F09595;border-radius:2px"></i>Republican</span><span><i style="background:#97C459;border-radius:2px"></i>PRI</span><span><i style="background:#ED93B1;border-radius:2px"></i>Morena</span><span>gray bands = places, homes, school</span></div>
     <div class="lg-row"><span><i style="background:#fff;border:2px solid #2C2C2A;box-sizing:border-box"></i>date approximate</span><span><i style="background:transparent;border:1px dashed var(--soft);border-radius:3px"></i>planned</span><span><i style="background:transparent;border:1px dotted var(--soft);border-radius:3px"></i>estimate</span><span><i style="background:var(--now);width:10px;height:2px;border-radius:0;vertical-align:3px"></i>now</span></div>
     <div class="lg-row layers"><b>Show</b><label><input type="checkbox" data-layer="world" checked> world</label><label><input type="checkbox" data-layer="presidents" checked> presidents</label><label><input type="checkbox" data-layer="family" checked> family</label><label><input type="checkbox" data-layer="sky" checked> sky</label><label><input type="checkbox" data-layer="estimates" checked> estimates</label></div>
@@ -183,7 +187,8 @@ function render() {
   const LW = lanes.length > 4 && innerWidth < 600 ? 18 : 26;  // narrower columns on phones when there are many
   const BX = 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
   const AXX = BX + BW + 10;                                  // axis (dots) x
-  const CX = AXX + 26;                                       // cards start x
+  const showAges = dots.length && PY >= 48;
+  const CX = AXX + (showAges ? 50 : 26);                     // cards start x (wider gap when age labels show)
 
   const t = $('track'); let h = '';
   eras.forEach((e, i) => h += `<div class="era${e.approx ? ' approx' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * LW}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
@@ -204,7 +209,14 @@ function render() {
     const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '');
     h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="left:${CX}px;background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span style="min-width:0"><b class="${e.layer === 'estimates' ? 'est' : ''}">${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small>${e.approx ? '~' : ''}${dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
-  dots.forEach((e, i) => h += `<div class="mini" data-d="${i}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.approx ? '#fff' : e.color || 'var(--done)'}${e.approx ? `;outline:2px solid ${e.color}` : ''}"></div>`);
+  let lastAge = -1e9;
+  dots.slice().sort((a, b) => a.start.v - b.start.v).forEach(e => {
+    if (!showAges) return;
+    const m = /^(Mom|Dad|Armando)?\s*turned (\d+)/i.exec(e.title); if (!m) return;
+    let ay = Math.max(y(e.start.v), lastAge + 10); lastAge = ay;
+    h += `<div class="age" style="left:${AXX + 7}px;top:${ay}px;color:${e.color || '#2C2C2A'}">${m[1] ? m[1][0] : ''}${m[2]}</div>`;
+  });
+  dots.forEach((e, i) => h += `<div class="mini ${/^Mom\b/.test(e.title) ? 'dm' : /^Dad\b/.test(e.title) ? 'sq' : /^Armando\b/.test(e.title) ? 'tr' : ''}" data-d="${i}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.approx ? '#fff' : e.color || 'var(--done)'}${e.approx ? `;outline:2px solid ${e.color}` : ''}"></div>`);
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
   t.innerHTML = h;
 
