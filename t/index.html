@@ -19,7 +19,14 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 .tools button{font:500 .9rem Barlow,sans-serif;min-width:34px;height:34px;padding:0 .7rem;border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;color:var(--ink)}
 .tools button.ic{padding:0;width:34px}
 .tools button:hover{border-color:var(--accent);color:var(--accent)}
-.legend{display:flex;flex-wrap:wrap;gap:.35rem .8rem;font-size:.8rem;color:var(--soft);padding:0 1.1rem .6rem;max-width:720px;margin:0 auto}
+.legend{font-size:.8rem;color:var(--soft);padding:0 1.1rem .7rem;max-width:720px;margin:0 auto}
+.legend[hidden]{display:none}
+.lg-row{display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin-top:.35rem}
+.layers label{display:inline-flex;align-items:center;gap:.25rem;cursor:pointer;color:var(--ink)}
+.layers b{font-weight:600;color:var(--ink)}
+#ky[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+.est{font-style:italic}
+.era.approx{opacity:.6;outline:1px dashed rgba(0,0,0,.35);outline-offset:-1px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}
 main{max-width:720px;margin:0 auto;padding:0 1.1rem 40vh}
 #track{position:relative}
@@ -61,13 +68,15 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
       <button id="zo" class="ic" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <button id="zi" class="ic" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <button id="tn">Now</button>
-      <button id="sh">Share</button>
+      <button id="ky" aria-expanded="false">Key</button>
+      <button id="sh" class="ic" aria-label="Share"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9"/></svg></button>
     </div>
   </div>
-  <div class="legend">
-    <span><i style="background:#639922"></i>milestones</span><span><i style="background:#1D9E75"></i>travel</span><span><i style="background:#D85A30"></i>music</span><span><i style="background:#7F77DD"></i>leadership</span><span><i style="background:#3C3489"></i>sky</span>
-    <span><i style="background:#D4537E"></i>Mom</span><span><i style="background:#378ADD"></i>Dad</span><span><i style="background:#BA7517"></i>Armando</span><span><i style="background:#888780"></i>world</span>
-    <span><i style="background:transparent;border:1px dashed var(--soft);border-radius:3px"></i>planned</span><span><i style="background:var(--now);width:10px;height:2px;border-radius:0;vertical-align:3px"></i>now</span>
+  <div class="legend" id="legend" hidden>
+    <div class="lg-row"><span><i style="background:#2C2C2A"></i>you</span><span><i style="background:#1D9E75"></i>travel</span><span><i style="background:#D85A30"></i>music</span><span><i style="background:#7F77DD"></i>leadership</span><span><i style="background:#26215C"></i>sky</span><span><i style="background:#854F0B"></i>family</span><span><i style="background:#888780"></i>world</span></div>
+    <div class="lg-row"><span><i style="background:#85B7EB;border-radius:2px"></i>Democrat · PAN</span><span><i style="background:#F09595;border-radius:2px"></i>Republican</span><span><i style="background:#97C459;border-radius:2px"></i>PRI</span><span><i style="background:#ED93B1;border-radius:2px"></i>Morena</span><span>gray bands = places, homes, school</span></div>
+    <div class="lg-row"><span><i style="background:#fff;border:2px solid #2C2C2A;box-sizing:border-box"></i>date approximate</span><span><i style="background:transparent;border:1px dashed var(--soft);border-radius:3px"></i>planned</span><span><i style="background:transparent;border:1px dotted var(--soft);border-radius:3px"></i>estimate</span><span><i style="background:var(--now);width:10px;height:2px;border-radius:0;vertical-align:3px"></i>now</span></div>
+    <div class="lg-row layers"><b>Show</b><label><input type="checkbox" data-layer="world" checked> world</label><label><input type="checkbox" data-layer="presidents" checked> presidents</label><label><input type="checkbox" data-layer="family" checked> family</label><label><input type="checkbox" data-layer="sky" checked> sky</label><label><input type="checkbox" data-layer="estimates" checked> estimates</label></div>
   </div>
 </header>
 <main><div id="track"></div></main>
@@ -116,7 +125,7 @@ function toItems(rows) {
     items.push({ title, start, end: parseDate(get(r, 'end')),
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open') });
+      detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase() });
   }
   return items;
 }
@@ -147,10 +156,12 @@ function load() {
 
 // ---------- render (vertical: oldest at the top, every year the same height) ----------
 let PY = 72; try { PY = +localStorage.getItem('tl-py') || 72; } catch (e) {}
-let items = [], Y0, Y1, open = new Set();
+let allItems = [], Y0, Y1, open = new Set();
+let hidden = new Set(); try { hidden = new Set(JSON.parse(localStorage.getItem('tl-hide') || '[]')); } catch (e) {}
 const PADT = 30, GAP = 8;
 
 function render() {
+  const items = allItems.filter(i => !i.layer || !hidden.has(i.layer));
   const eras = items.filter(i => i.kind === 'era').sort((a, b) => a.start.v - b.start.v);
   const events = items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v);
   const dots = items.filter(i => i.kind === 'dot');
@@ -175,7 +186,7 @@ function render() {
   const CX = AXX + 26;                                       // cards start x
 
   const t = $('track'); let h = '';
-  eras.forEach((e, i) => h += `<div class="era" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * LW}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
+  eras.forEach((e, i) => h += `<div class="era${e.approx ? ' approx' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * LW}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${BW - 4}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   for (let yr = Y0; yr <= Y1; yr++) {
@@ -185,15 +196,15 @@ function render() {
     if (PY >= 160) for (let m = 1; m < 12; m++) h += `<div class="tick" style="left:${BX - 3}px;width:2px;top:${y(yr + m / 12)}px"></div>`;
   }
   events.forEach((e, k) => {
-    const fg = e.color || (e.planned ? 'var(--plan)' : 'var(--done)');
+    const fg = e.color || '#2C2C2A';
     if (e.end) h += `<div class="span" style="left:${AXX}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e.end.v) - y(e.start.v))}px;background:${fg}"></div>`;
-    h += `<div class="dot" style="left:${AXX}px;top:${y(e.start.v)}px;background:${fg}"></div>`;
-    const base = e.color || (e.planned ? '#EF9F27' : '#639922');
+    h += `<div class="dot" style="left:${AXX}px;top:${y(e.start.v)}px;${e.approx ? `background:#fff;box-shadow:inset 0 0 0 2px ${fg}` : `background:${fg}`}"></div>`;
+    const base = e.color || '#2C2C2A';
     const bg = `color-mix(in srgb, ${base} 13%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
     const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '');
-    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="left:${CX}px;background:${bg};color:${tx}${e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span style="min-width:0"><b>${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small>${dateText(e)}${e.planned ? ' · planned' : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
+    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="left:${CX}px;background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span style="min-width:0"><b class="${e.layer === 'estimates' ? 'est' : ''}">${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small>${e.approx ? '~' : ''}${dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
-  dots.forEach((e, i) => h += `<div class="mini" data-d="${i}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || (e.planned ? 'var(--plan)' : 'var(--done)')}"></div>`);
+  dots.forEach((e, i) => h += `<div class="mini" data-d="${i}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.approx ? '#fff' : e.color || 'var(--done)'}${e.approx ? `;outline:2px solid ${e.color}` : ''}"></div>`);
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
   t.innerHTML = h;
 
@@ -204,7 +215,7 @@ function render() {
     const e = events[k], dy = y(e.start.v), ch = c.offsetHeight;
     const top = Math.max(dy - Math.min(22, ch / 2), bottom + GAP);
     c.style.top = top + 'px'; bottom = top + ch;
-    const cy = top + Math.min(22, ch / 2), fg = e.color || (e.planned ? '#EF9F27' : '#5f9b45');
+    const cy = top + Math.min(22, ch / 2), fg = e.color || '#2C2C2A';
     paths += `<path d="M${AXX} ${dy} H${AXX + 8} L${CX - 6} ${cy} H${CX}" fill="none" stroke="${fg}" stroke-width="1.2"${e.planned ? ' stroke-dasharray="3 3"' : ''}/>`;
   });
   const H = Math.max(y(Y1) + 30, bottom + 30);
@@ -212,7 +223,7 @@ function render() {
   t.insertAdjacentHTML('afterbegin', `<svg class="leads" width="100%" height="${H}">${paths}</svg>`);
   t.querySelectorAll('.era,.mini').forEach(el => el.addEventListener('click', ev => {
     ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : dots[+el.dataset.d];
-    $('tip').innerHTML = `<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
+    $('tip').innerHTML = `<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
     $('tip').classList.add('on');
   }));
   cards.forEach(c => c.addEventListener('click', ev => {
@@ -235,13 +246,20 @@ $('zi').onclick = () => zoom(1.5); $('zo').onclick = () => zoom(1 / 1.5); $('tn'
 $('sh').onclick = async () => {
   const url = location.href;
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch (e) {} }
-  else { try { await navigator.clipboard.writeText(url); $('sh').textContent = 'Copied'; setTimeout(() => $('sh').textContent = 'Share', 1500); } catch (e) { prompt('Copy this link', url); } }
+  else { try { await navigator.clipboard.writeText(url); $('sh').title = 'Copied'; } catch (e) { prompt('Copy this link', url); } }
 };
+$('ky').onclick = () => { const l = $('legend'); l.hidden = !l.hidden; $('ky').setAttribute('aria-expanded', !l.hidden); };
+document.querySelectorAll('[data-layer]').forEach(cb => { cb.checked = !hidden.has(cb.dataset.layer); cb.onchange = () => {
+  const mid = (scrollY + innerHeight / 2 - trackTop() - PADT) / PY + Y0;
+  cb.checked ? hidden.delete(cb.dataset.layer) : hidden.add(cb.dataset.layer);
+  try { localStorage.setItem('tl-hide', JSON.stringify([...hidden])); } catch (e) {}
+  open.clear(); render(); scrollTo({ top: trackTop() + PADT + (mid - Y0) * PY - innerHeight / 2 });
+}; });
 document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,#tip')) $('tip').classList.remove('on'); });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
 addEventListener('hashchange', () => location.reload());
 
-load().then(d => { items = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!items.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); const o = items.find(i => i.open); if (o) scrollTo({ top: trackTop() + PADT + (o.start.v - Y0) * PY - 120 }); }); /* opens at the row marked in the sheet's "open" column (else the top); "Now" jumps to today */ })
+load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); const o = allItems.find(i => i.open); if (o) scrollTo({ top: trackTop() + PADT + (o.start.v - Y0) * PY - 120 }); }); /* opens at the row marked in the sheet's "open" column (else the top); "Now" jumps to today */ })
   .catch(err => {
     document.querySelector('.tools').remove(); document.querySelector('.legend').remove();
     $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : err === 'timeout' ? 'Couldn’t reach the sheet. Try reloading.' : 'Nothing here.'}</p>`;
