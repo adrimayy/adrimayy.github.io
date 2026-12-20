@@ -40,8 +40,9 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 #ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem .55rem;display:flex;flex-wrap:wrap;gap:.3rem;font-size:13.5px;line-height:1.2}
 #ctx:empty{display:none}
 #cols{max-width:1240px;margin:0 auto;padding:0 1.1rem}
-#cols>div{position:relative;height:17px}
-#cols span{position:absolute;bottom:3px;font-size:10.5px;font-weight:600;color:var(--soft);white-space:nowrap;border-bottom:1.5px solid #d8d5cc;line-height:1.3}
+#cols>div{position:relative;height:36px}
+#cols em{position:absolute;bottom:3px;font-style:normal;font-size:12px;font-weight:600;text-align:center}
+#cols span{position:absolute;top:1px;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;border-bottom:1.5px solid #d8d5cc;line-height:1.3}
 #ctx span{padding:.2rem .5rem;border-radius:6px;color:#2C2C2A;white-space:nowrap}
 #ctx .when{background:none;padding-left:0;font-weight:600}
 .ctxline{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(0,0,0,.18);pointer-events:none;z-index:1}
@@ -183,7 +184,7 @@ function load() {
 let PY = 72; try { PY = +localStorage.getItem('tl-py') || 72; } catch (e) {}
 let allItems = [], Y0, Y1, open = new Set(), view = { eras: [], lanes: 0 };
 let hidden = new Set(); try { hidden = new Set(JSON.parse(localStorage.getItem('tl-hide') || '[]')); } catch (e) {}
-const PADT = 46, GAP = 8;
+const PADT = 24, GAP = 8;
 
 function render() {
   const items = allItems.filter(i => !i.layer || !hidden.has(i.layer));
@@ -245,17 +246,17 @@ function render() {
     if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 14) h += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px;width:${BX - 10}px">${PH ? (big ? yr : "'" + String(yr).slice(2)) : yr}</div>`;
     if (PY >= 160) for (let m = 1; m < 12; m++) h += `<div class="tick" style="left:${BX - 3}px;width:2px;top:${y(yr + m / 12)}px"></div>`;
   }
-  groups.forEach(([g, a, b]) => { if (g) h += `<div class="grp" style="left:${a}px;width:${Math.max(b - a, 40)}px">${g}</div>`; });
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b]) => `<span style="left:${a}px;width:${b - a}px">${PH && b - a < 44 ? g.slice(0, 3) : g}</span>`).join('');
+  let ageLabs = '';
   // age columns
   cols.forEach(([p, name], c) => {
     const x = ageX[p], mine = bdays.filter(b => b.w.p === p);
     const col = (mine[0] && mine[0].e.color) || '#2C2C2A';
-    h += `<div class="agehead" style="left:${x}px;width:${AW}px;top:24px;color:${col}">${p === 'Mom' || p === 'Dad' ? p : 'age'}</div>`;
+    ageLabs += `<em style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' ? (PH ? p[0] : p) : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${x}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b]) => `<span style="left:${a}px;width:${b - a}px">${PH && b - a < 44 ? g.slice(0, 3) : g}</span>`).join('') + ageLabs;
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   events.forEach((e, k) => {
     const fg = e.color || '#2C2C2A';
