@@ -112,7 +112,7 @@ function toItems(rows) {
     items.push({ title, start, end: parseDate(get(r, 'end')),
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane') });
+      detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open') });
   }
   return items;
 }
@@ -232,7 +232,7 @@ document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,#t
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
 addEventListener('hashchange', () => location.reload());
 
-load().then(d => { items = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!items.length) throw 'empty'; render(); document.fonts.ready.then(() => render()); /* opens at the top (birth); "Now" jumps to today */ })
+load().then(d => { items = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!items.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); const o = items.find(i => i.open); if (o) scrollTo({ top: trackTop() + PADT + (o.start.v - Y0) * PY - 120 }); }); /* opens at the row marked in the sheet's "open" column (else the top); "Now" jumps to today */ })
   .catch(err => {
     document.querySelector('.tools').remove(); document.querySelector('.legend').remove();
     $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : err === 'timeout' ? 'Couldn’t reach the sheet. Try reloading.' : 'Nothing here.'}</p>`;
