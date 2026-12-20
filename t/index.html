@@ -31,12 +31,17 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 main{max-width:720px;margin:0 auto;padding:0 1.1rem 40vh}
 #track{position:relative}
 svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.era{position:absolute;width:22px;border-radius:5px;color:#173404;font-size:11px;overflow:hidden}
+.era{position:absolute;width:22px;border-radius:5px;color:#173404;font-size:12px;font-weight:500;overflow:hidden}
 .era span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;max-height:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis}
 .hatch{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,255,255,.62) 0 4px,transparent 4px 8px);pointer-events:none;border-radius:0 0 5px 5px}
 .tick{position:absolute;height:1px;background:#c9c6bd}
-.yr{position:absolute;font-size:11px;color:var(--soft);transform:translateY(-50%);text-align:right;width:40px;left:0}
-.yr.big{color:var(--ink);font-weight:500;font-size:12px}
+.yr{position:absolute;font-size:13px;color:#4a4a50;transform:translateY(-50%);text-align:right;width:42px;left:0}
+.yr.big{color:var(--ink);font-weight:600;font-size:14px}
+#ctx{max-width:720px;margin:0 auto;padding:0 1.1rem .55rem;display:flex;flex-wrap:wrap;gap:.3rem;font-size:13.5px;line-height:1.2}
+#ctx:empty{display:none}
+#ctx span{padding:.2rem .5rem;border-radius:6px;color:#2C2C2A;white-space:nowrap}
+#ctx .when{background:none;padding-left:0;font-weight:600}
+.ctxline{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(0,0,0,.18);pointer-events:none;z-index:1}
 .axis{position:absolute;width:2px;background:#d8d5cc}
 .dot{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);z-index:2}
 .span{position:absolute;width:6px;border-radius:3px;transform:translateX(-50%);opacity:.5}
@@ -82,6 +87,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
     <div class="lg-row"><span><i style="background:#fff;border:2px solid #2C2C2A;box-sizing:border-box"></i>date approximate</span><span><i style="background:transparent;border:1px dashed var(--soft);border-radius:3px"></i>planned</span><span><i style="background:transparent;border:1px dotted var(--soft);border-radius:3px"></i>estimate</span><span><i style="background:var(--now);width:10px;height:2px;border-radius:0;vertical-align:3px"></i>now</span></div>
     <div class="lg-row layers"><b>Show</b><label><input type="checkbox" data-layer="world" checked> world</label><label><input type="checkbox" data-layer="presidents" checked> presidents</label><label><input type="checkbox" data-layer="family" checked> family</label><label><input type="checkbox" data-layer="sky" checked> sky</label><label><input type="checkbox" data-layer="estimates" checked> estimates</label></div>
   </div>
+  <div id="ctx" aria-live="polite"></div>
 </header>
 <main><div id="track"></div></main>
 <div id="tip" role="status"></div>
@@ -160,7 +166,7 @@ function load() {
 
 // ---------- render (vertical: oldest at the top, every year the same height) ----------
 let PY = 72; try { PY = +localStorage.getItem('tl-py') || 72; } catch (e) {}
-let allItems = [], Y0, Y1, open = new Set();
+let allItems = [], Y0, Y1, open = new Set(), view = { eras: [], lanes: 0 };
 let hidden = new Set(); try { hidden = new Set(JSON.parse(localStorage.getItem('tl-hide') || '[]')); } catch (e) {}
 const PADT = 30, GAP = 8;
 
@@ -191,6 +197,7 @@ function render() {
   const CX = AXX + (showAges ? 50 : 26);                     // cards start x (wider gap when age labels show)
 
   const t = $('track'); let h = '';
+  view = { eras, lanes: lanes.length };
   eras.forEach((e, i) => h += `<div class="era${e.approx ? ' approx' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * LW}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${BW - 4}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
@@ -238,6 +245,7 @@ function render() {
     $('tip').innerHTML = `<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
     $('tip').classList.add('on');
   }));
+  requestAnimationFrame(updateCtx);
   cards.forEach(c => c.addEventListener('click', ev => {
     if (ev.target.closest('a')) return;
     const k = +c.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render();
@@ -248,6 +256,16 @@ const dark = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const attr = s => /^(https?:|\/)/i.test(s) ? esc(s) : '#';
 const trackTop = () => $('track').getBoundingClientRect().top + scrollY;
+// Readable context: what each column says at the line just under the header
+function updateCtx() {
+  const hb = document.querySelector('header').getBoundingClientRect().bottom;
+  const lineY = hb + 48, v = Y0 + (lineY + scrollY - trackTop() - PADT) / PY;
+  if (!isFinite(v)) return;
+  const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => a._lane - b._lane);
+  const born = (allItems.find(i => i.open) || {}).start, yr = Math.floor(v), age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
+  $('ctx').innerHTML = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${esc(e.title)}</span>`).join('');
+}
+let ctxRaf; addEventListener('scroll', () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, { passive: true });
 function scrollToNow(smooth) { scrollTo({ top: trackTop() + PADT + (NOW - Y0) * PY - innerHeight * 0.45, behavior: smooth ? 'smooth' : 'auto' }); }
 function zoom(f) {
   const mid = (scrollY + innerHeight / 2 - trackTop() - PADT) / PY + Y0;
