@@ -296,6 +296,8 @@ function render() {
     h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
+  h += '<div id="fine"></div>';
+  view.BX = BX;
   t.innerHTML = h; t.classList.toggle('ph', PH);
 
   // place cards at their own date: as many card columns as the screen fits;
@@ -336,23 +338,47 @@ const dark = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const attr = s => /^(https?:|\/)/i.test(s) ? esc(s) : '#';
 const trackTop = () => $('track').getBoundingClientRect().top + scrollY;
+// Days and hours, drawn only around what's on screen (there are too many to draw for the whole life)
+const DIM = [31,28,31,30,31,30,31,31,30,31,30,31];
+function drawFine() {
+  const f = $('fine'); if (!f) return;
+  const pd = PY / 365; if (pd < 3) { f.innerHTML = ''; return; }
+  const BX = view.BX, top = trackTop(), yv = v => PADT + (v - Y0) * PY;
+  const v0 = Y0 + (scrollY - innerHeight - top - PADT) / PY, v1 = Y0 + (scrollY + 2 * innerHeight - top - PADT) / PY;
+  let h = '';
+  for (let yr = Math.floor(v0); yr <= Math.floor(v1); yr++) for (let m = 0; m < 12; m++) {
+    const mv = yr + m / 12; if (mv > v1 || mv + 1 / 12 < v0) continue;
+    for (let d = 2; d <= DIM[m]; d++) {
+      const v = mv + (d - 1) / 365, yy = yv(v); if (v < v0 || v > v1) continue;
+      const wk = pd < 14 && (d - 1) % 7 === 0;
+      h += `<div class="tick" style="left:${BX - 3}px;width:2px;top:${yy}px;opacity:.6"></div>`;
+      if (pd >= 14 || wk) h += `<div class="mo" style="top:${yy}px;width:${BX - 10}px;font-size:9.5px">${pd >= 40 ? MON[m] + ' ' : ''}${d}</div>`;
+      if (pd >= 96) for (const hr of [6, 12, 18]) {
+        const hy = yy + pd * hr / 24;
+        h += `<div class="tick" style="left:${BX - 2}px;width:1px;top:${hy}px;opacity:.5"></div><div class="mo" style="top:${hy}px;width:${BX - 10}px;font-size:9px;color:#aaa">${hr === 12 ? 'noon' : hr === 6 ? '6a' : '6p'}</div>`;
+      }
+    }
+  }
+  f.innerHTML = h;
+}
 // Readable context: what each column says at the line just under the header
 function updateCtx() {
+  drawFine();
   const hb = document.querySelector('header').getBoundingClientRect().bottom;
   const lineY = hb + 48, v = Y0 + (lineY + scrollY - trackTop() - PADT) / PY;
   if (!isFinite(v)) return;
   const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => a._x - b._x);
-  const born = (allItems.find(i => i.open) || {}).start, yr = `${MON[Math.min(11, Math.floor((v - Math.floor(v)) * 12))]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
+  const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12)), dd = Math.min(DIM[mi], 1 + Math.floor((v - Math.floor(v) - mi / 12) * 365)), yr = PY / 365 >= 14 ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
   $('ctx').innerHTML = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${e._who || ''}${esc(e.title)}</span>`).join('');
 }
 let ctxRaf; addEventListener('scroll', () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, { passive: true });
 function scrollToNow(smooth) { scrollTo({ top: trackTop() + PADT + (NOW - Y0) * PY - innerHeight * 0.45, behavior: smooth ? 'smooth' : 'auto' }); }
 function zoom(f) {
   const mid = (scrollY + innerHeight / 2 - trackTop() - PADT) / PY + Y0;
-  PY = Math.max(20, Math.min(480, Math.round(PY * f))); try { localStorage.setItem('tl-py', PY); } catch (e) {}
+  PY = Math.max(20, Math.min(60000, Math.round(PY * f))); try { localStorage.setItem('tl-py', PY); } catch (e) {}
   render(); scrollTo({ top: trackTop() + PADT + (mid - Y0) * PY - innerHeight / 2 });
 }
-$('zi').onclick = () => zoom(1.5); $('zo').onclick = () => zoom(1 / 1.5); $('tn').onclick = () => scrollToNow(true);
+$('zi').onclick = () => zoom(2); $('zo').onclick = () => zoom(1 / 2); $('tn').onclick = () => scrollToNow(true);
 $('sh').onclick = async () => {
   const url = location.href;
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch (e) {} }
