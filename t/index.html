@@ -157,18 +157,21 @@ function render() {
   // era lanes side by side (overlapping eras get their own column)
   // eras with the same "lane" value share a column; the rest are packed into free columns
   const lanes = [], named = {};
+  // named lanes get columns in the order they first appear in the sheet
+  items.forEach(i => { if (i.kind === 'era' && i.lane && named[i.lane] === undefined) { named[i.lane] = lanes.length; lanes.push(Infinity); } });
   eras.forEach(e => {
     const end = e.end ? e.end.v : Y1; let l;
     if (e.lane) { l = named[e.lane]; if (l === undefined) { l = named[e.lane] = lanes.length; lanes.push(Infinity); } }
     else { l = lanes.findIndex(le => le <= e.start.v + 1e-6); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = end; }
     e._lane = l; e._end = end;
   });
-  const BX = 50, BW = 26 * Math.max(1, lanes.length);       // era band x / width
+  const LW = lanes.length > 4 && innerWidth < 600 ? 18 : 26;  // narrower columns on phones when there are many
+  const BX = 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
   const AXX = BX + BW + 10;                                  // axis (dots) x
   const CX = AXX + 26;                                       // cards start x
 
   const t = $('track'); let h = '';
-  eras.forEach((e, i) => h += `<div class="era" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * 26}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]}">${y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
+  eras.forEach((e, i) => h += `<div class="era" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * LW}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]}">${y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${BW - 4}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   for (let yr = Y0; yr <= Y1; yr++) {
@@ -181,7 +184,7 @@ function render() {
     const fg = e.color || (e.planned ? 'var(--plan)' : 'var(--done)');
     if (e.end) h += `<div class="span" style="left:${AXX}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e.end.v) - y(e.start.v))}px;background:${fg}"></div>`;
     h += `<div class="dot" style="left:${AXX}px;top:${y(e.start.v)}px;background:${fg}"></div>`;
-    const bg = e.planned ? '#FAEEDA' : '#EAF3DE', tx = e.planned ? '#633806' : '#27500A';
+    const bg = e.lane === 'world' ? '#F1EFE8' : e.planned ? '#FAEEDA' : '#EAF3DE', tx = e.lane === 'world' ? '#444441' : e.planned ? '#633806' : '#27500A';
     const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '');
     h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="left:${CX}px;background:${bg};color:${tx}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span style="min-width:0"><b>${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small>${dateText(e)}${e.planned ? ' · planned' : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
