@@ -12,59 +12,63 @@
 :root{--ink:#1b1b1f;--soft:#66666e;--line:#e7e5df;--paper:#fbfaf7;--accent:#0f7a6c;--done:#5f9b45;--plan:#EF9F27;--now:#E24B4A}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.25rem .6rem;flex-wrap:wrap}
-h1{font:600 1.5rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
-.tools{display:flex;gap:.4rem;align-items:center}
-.tools button{font:500 .9rem Barlow,sans-serif;width:34px;height:34px;border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;color:var(--ink)}
-.tools button.wide{width:auto;padding:0 .8rem}
+header{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.1rem .5rem;max-width:720px;margin:0 auto}
+h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.tools{display:flex;gap:.4rem}
+.tools button{font:500 .9rem Barlow,sans-serif;min-width:34px;height:34px;padding:0 .7rem;border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;color:var(--ink)}
+.tools button.ic{padding:0;width:34px}
 .tools button:hover{border-color:var(--accent);color:var(--accent)}
-.legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.8rem;color:var(--soft);padding:0 1.25rem .6rem}
+.legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.8rem;color:var(--soft);padding:0 1.1rem .6rem;max-width:720px;margin:0 auto}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}
-#sc{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+main{max-width:720px;margin:0 auto;padding:0 1.1rem 40vh}
 #track{position:relative}
-.era{position:absolute;height:24px;border-radius:4px;color:#173404;font-size:12px;display:flex;align-items:center;padding:0 8px 0 14px;overflow:hidden;white-space:nowrap}
-.hatch{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,255,255,.62) 0 4px,transparent 4px 8px);pointer-events:none}
-.tick{position:absolute;width:1px;background:#c9c6bd}
-.yr{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--soft);white-space:nowrap}
-.yr.big{color:var(--ink);font-weight:500}
-.lead{position:absolute;width:0;border-left:1px solid}
-.lead.dash{border-left-style:dashed}
+svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.era{position:absolute;width:22px;border-radius:5px;color:#173404;font-size:11px;overflow:hidden}
+.era span{position:absolute;left:50%;top:10px;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap}
+.hatch{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,255,255,.62) 0 4px,transparent 4px 8px);pointer-events:none;border-radius:0 0 5px 5px}
+.tick{position:absolute;height:1px;background:#c9c6bd}
+.yr{position:absolute;font-size:11px;color:var(--soft);transform:translateY(-50%);text-align:right;width:40px;left:0}
+.yr.big{color:var(--ink);font-weight:500;font-size:12px}
+.axis{position:absolute;width:2px;background:#d8d5cc}
 .dot{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);z-index:2}
-.span{position:absolute;height:6px;border-radius:3px;transform:translateY(-50%);opacity:.55;z-index:1}
-.card{position:absolute;width:var(--cw);height:60px;overflow:hidden;border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.25;transform:translateX(-50%);cursor:pointer;text-decoration:none;color:inherit;display:flex;gap:7px;align-items:flex-start;border:1px solid transparent;z-index:3}
-.card:hover,.card.on{border-color:currentColor}
-.card img{width:34px;height:34px;object-fit:cover;border-radius:6px;flex:none}
-.card b{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card s{display:block;text-decoration:none;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card small{display:block;opacity:.7;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nowline{position:absolute;width:2px;background:var(--now);transform:translateX(-50%);z-index:4}
-.nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateX(4px)}
-#info{padding:.9rem 1.25rem;min-height:4.5rem;font-size:.95rem}
-#info .t{font-weight:600}#info .d{color:var(--soft);font-size:.85rem}
-#info a{color:var(--accent)}
+.span{position:absolute;width:6px;border-radius:3px;transform:translateX(-50%);opacity:.5}
+.card{position:absolute;right:0;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.3;cursor:pointer;display:flex;gap:9px;align-items:flex-start;border:1px solid transparent;transition:border-color .15s}
+.card:hover,.card.open{border-color:currentColor}
+.card img{width:44px;height:44px;object-fit:cover;border-radius:7px;flex:none}
+.card.open img{width:96px;height:96px}
+.card b{display:block;font-weight:500;font-size:14px}
+.card s{display:block;text-decoration:none;opacity:.85}
+.card small{display:block;opacity:.7;font-size:12px}
+.card .more{display:none;margin-top:5px;color:var(--ink)}
+.card.open .more{display:block}
+.card .more a{color:var(--accent)}
+.nowline{position:absolute;height:2px;background:var(--now);transform:translateY(-50%);z-index:4}
+.nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
 .empty{padding:4rem 1.25rem;text-align:center;color:var(--soft)}
 </style>
 </head>
 <body>
 <header>
-  <h1 id="title">Timeline</h1>
-  <div class="tools">
-    <button id="zo" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.6"/></svg></button>
-    <button id="zi" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.6"/></svg></button>
-    <button id="tn" class="wide">Now</button>
-    <button id="sh" class="wide">Share</button>
+  <div class="bar">
+    <h1 id="title">Timeline</h1>
+    <div class="tools">
+      <button id="zo" class="ic" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <button id="zi" class="ic" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <button id="tn">Now</button>
+      <button id="sh">Share</button>
+    </div>
   </div>
+  <div class="legend"><span><i style="background:var(--done)"></i>done</span><span><i style="background:var(--plan)"></i>planned</span><span><i style="background:var(--now);width:10px;height:2px;border-radius:0;vertical-align:3px"></i>now</span><span>bands = eras</span></div>
 </header>
-<div class="legend"><span><i style="background:var(--done)"></i>done</span><span><i style="background:var(--plan)"></i>planned</span><span><i style="background:var(--now);width:3px;border-radius:1px"></i>now</span><span>bands = eras</span></div>
-<div id="sc"><div id="track"></div></div>
-<div id="info"><span class="d">Tap an event for details</span></div>
+<main><div id="track"></div></main>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ERA_COLORS = ['#C0DD97','#97C459','#5f9b45','#9FE1CB','#B5D4F4','#CECBF6','#F4C0D1','#FAC775'];
 const today = new Date();
-const NOW = today.getFullYear() + (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(today.getFullYear(),0,1)) / 31536e6;
+const NOW = today.getFullYear() + (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(today.getFullYear(), 0, 1)) / 31536e6;
 
 // ---------- data ----------
 function parseCSV(s) {
@@ -86,23 +90,21 @@ function parseDate(raw) {
   let y, m = null, d = null, m1;
   if ((m1 = s.match(/^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/))) { y = +m1[1]; m = m1[2] ? +m1[2] : null; d = m1[3] ? +m1[3] : null; }
   else if ((m1 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) { m = +m1[1]; d = +m1[2]; y = +m1[3]; if (d === 1) d = null; }
-  else { const t = new Date(s); if (isNaN(t)) return null; y = t.getFullYear(); m = t.getMonth()+1; d = t.getDate(); }
+  else { const t = new Date(s); if (isNaN(t)) return null; y = t.getFullYear(); m = t.getMonth() + 1; d = t.getDate(); }
   const v = y + (m ? (m - 1) / 12 + (d ? (d - 1) / 365 : 0) : 0);
   const label = m ? (d ? `${MON[m-1]} ${d}, ${y}` : `${MON[m-1]} ${y}`) : String(y);
   return { v, label };
 }
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
-  const col = k => head.indexOf(k);
-  const get = (r, k) => (col(k) >= 0 ? (r[col(k)] || '').trim() : '');
+  const get = (r, k) => { const i = head.indexOf(k); return i >= 0 ? (r[i] || '').trim() : ''; };
   const items = [];
   for (const r of rows) {
-    const title = get(r, 'title'); const start = parseDate(get(r, 'start'));
+    const title = get(r, 'title'), start = parseDate(get(r, 'start'));
     if (!title || !start) continue;
-    const end = parseDate(get(r, 'end'));
-    const kind = (get(r, 'kind') || 'event').toLowerCase();
-    const st = (get(r, 'status') || '').toLowerCase();
-    items.push({ title, start, end, kind: kind.startsWith('era') ? 'era' : 'event',
+    const st = get(r, 'status').toLowerCase();
+    items.push({ title, start, end: parseDate(get(r, 'end')),
+      kind: get(r, 'kind').toLowerCase().startsWith('era') ? 'era' : 'event',
       planned: st ? st.startsWith('plan') : start.v > NOW,
       detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes') });
   }
@@ -120,91 +122,73 @@ function load() {
     .then(t => { if (/^\s*</.test(t)) throw 'private'; return t; });
 }
 
-// ---------- render ----------
-let PX = 72; try { PX = +localStorage.getItem('tl-px') || 72; } catch (e) {}
-let items = [], Y0, Y1;
-const PAD = 90, CW = 140, CH = 60, TIER = 66;
+// ---------- render (vertical: oldest at the top, every year the same height) ----------
+let PY = 72; try { PY = +localStorage.getItem('tl-py') || 72; } catch (e) {}
+let items = [], Y0, Y1, open = new Set();
+const PADT = 30, GAP = 8;
 
-function layout(events) {
-  // greedy: alternate sides, put each card in the lowest free tier on that side
-  const side = { up: [], dn: [] }; let flip = 0;
-  return events.map(e => {
-    const x = PAD + (e.start.v - Y0) * PX;
-    const tryPlace = s => { const t = side[s]; for (let i = 0; i < 6; i++) if ((t[i] ?? -1e9) < x - CW / 2 - 8) return i; return -1; };
-    let pref = flip ? 'dn' : 'up', other = flip ? 'up' : 'dn';
-    let a = tryPlace(pref), b = tryPlace(other), s, tier;
-    if (a < 0 && b < 0) { s = pref; tier = 0; } else if (a < 0 || (b >= 0 && b < a)) { s = other; tier = b; } else { s = pref; tier = a; }
-    side[s][tier] = x + CW / 2; flip ^= 1;
-    return { e, x, s, tier };
-  });
-}
 function render() {
-  const eras = items.filter(i => i.kind === 'era'), events = items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v);
+  const eras = items.filter(i => i.kind === 'era').sort((a, b) => a.start.v - b.start.v);
+  const events = items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v);
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]);
   Y0 = Math.floor(Math.min(...all)); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
-  const W = PAD * 2 + (Y1 - Y0) * PX, x = v => PAD + (v - Y0) * PX;
+  const y = v => PADT + (v - Y0) * PY;
 
-  // era lanes (overlapping eras stack)
-  const lanes = []; eras.sort((a, b) => a.start.v - b.start.v).forEach(e => {
-    const end = e.end ? e.end.v : Y1; let l = lanes.findIndex(le => le <= e.start.v + 1e-6); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = end; e._lane = l; e._end = end; });
-  const placed = layout(events);
-  const tiersUp = Math.max(0, ...placed.filter(p => p.s === 'up').map(p => p.tier + 1));
-  const tiersDn = Math.max(0, ...placed.filter(p => p.s === 'dn').map(p => p.tier + 1));
-  const bandH = Math.max(1, lanes.length) * 28;
-  const AX = 24 + tiersUp * TIER + 30;              // top of era band
-  const AXB = AX + bandH;                            // bottom of era band
-  const H = AXB + 40 + tiersDn * TIER + 16;
-  const AXM = AX + 12;                               // dot line (center of first lane)
+  // era lanes side by side (overlapping eras get their own column)
+  const lanes = [];
+  eras.forEach(e => { const end = e.end ? e.end.v : Y1; let l = lanes.findIndex(le => le <= e.start.v + 1e-6); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = end; e._lane = l; e._end = end; });
+  const BX = 50, BW = 26 * Math.max(1, lanes.length);       // era band x / width
+  const AXX = BX + BW + 10;                                  // axis (dots) x
+  const CX = AXX + 26;                                       // cards start x
 
-  let h = '';
-  eras.forEach((e, i) => {
-    const c = e.color || ERA_COLORS[i % ERA_COLORS.length];
-    h += `<div class="era" data-i="${items.indexOf(e)}" style="left:${x(e.start.v)}px;width:${Math.max(4, x(e._end) - x(e.start.v) - 2)}px;top:${AX + e._lane * 28}px;background:${c}">${esc(e.title)}</div>`;
-  });
-  if (eras.length) h += `<div class="hatch" style="left:${x(NOW)}px;width:${W - PAD - x(NOW)}px;top:${AX}px;height:${bandH - 4}px"></div>`;
-  else h += `<div style="position:absolute;left:${PAD}px;width:${W - PAD * 2}px;top:${AXM - 1}px;height:2px;background:#c9c6bd"></div>`;
-  for (let y = Y0; y <= Y1; y++) {
-    const big = y % 5 === 0 || y === Y0 || y === Y1;
-    h += `<div class="tick" style="left:${x(y)}px;top:${AXB}px;height:${big ? 10 : 5}px"></div><div class="yr${big ? ' big' : ''}" style="left:${x(y)}px;top:${AXB + 12}px">${big || PX >= 48 ? (big ? y : '’' + String(y).slice(2)) : ''}</div>`;
-    if (PX >= 140) for (let m = 1; m < 12; m++) h += `<div class="tick" style="left:${x(y + m / 12)}px;top:${AXB}px;height:3px"></div>`;
+  const t = $('track'); let h = '';
+  eras.forEach((e, i) => h += `<div class="era" style="left:${BX + e._lane * 26}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]}"><span>${esc(e.title)}</span></div>`);
+  if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${BW - 4}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
+  h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
+  for (let yr = Y0; yr <= Y1; yr++) {
+    const big = yr % 5 === 0 || yr === Y0 || yr === Y1;
+    h += `<div class="tick" style="left:${BX - (big ? 8 : 5)}px;width:${big ? 6 : 3}px;top:${y(yr)}px"></div>`;
+    if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 14) h += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px">${yr}</div>`;
+    if (PY >= 160) for (let m = 1; m < 12; m++) h += `<div class="tick" style="left:${BX - 3}px;width:2px;top:${y(yr + m / 12)}px"></div>`;
   }
-  placed.forEach(p => {
-    const e = p.e, i = items.indexOf(e);
+  events.forEach((e, k) => {
     const fg = e.color || (e.planned ? 'var(--plan)' : 'var(--done)');
+    if (e.end) h += `<div class="span" style="left:${AXX}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e.end.v) - y(e.start.v))}px;background:${fg}"></div>`;
+    h += `<div class="dot" style="left:${AXX}px;top:${y(e.start.v)}px;background:${fg}"></div>`;
     const bg = e.planned ? '#FAEEDA' : '#EAF3DE', tx = e.planned ? '#633806' : '#27500A';
-    const top = p.s === 'up' ? AX - 22 - CH - p.tier * TIER : AXB + 32 + p.tier * TIER;
-    const l1 = p.s === 'up' ? top + CH : AXM, l2 = p.s === 'up' ? AXM : top;
-    h += `<div class="lead${e.planned ? ' dash' : ''}" style="left:${p.x}px;top:${l1}px;height:${l2 - l1}px;border-color:${fg}"></div>`;
-    if (e.end) h += `<div class="span" style="left:${p.x}px;width:${Math.max(4, x(e.end.v) - p.x)}px;top:${AXM}px;background:${fg}"></div>`;
-    h += `<div class="dot" style="left:${p.x}px;top:${AXM}px;background:${fg}"></div>`;
-    const cx = Math.min(Math.max(p.x, PAD - 30 + CW / 2), W - CW / 2 - 6);
-    const tag = e.link ? 'a' : 'div';
-    h += `<${tag} class="card" data-i="${i}" ${e.link ? `href="${attr(e.link)}" target="_blank" rel="noopener"` : ''} style="--cw:${CW}px;left:${cx}px;top:${top}px;background:${bg};color:${tx}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span style="min-width:0"><b>${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small>${shortDate(e)}</small></span></${tag}>`;
+    const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '');
+    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="left:${CX}px;background:${bg};color:${tx}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span style="min-width:0"><b>${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small>${dateText(e)}${e.planned ? ' · planned' : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
-  h += `<div class="nowline" style="left:${x(NOW)}px;top:${AX - 12}px;height:${bandH + 20}px"></div><div class="nowlab" style="left:${x(NOW)}px;top:${AX - 26}px">now</div>`;
-  const t = $('track'); t.style.width = W + 'px'; t.style.height = H + 'px'; t.innerHTML = h;
-  t.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', ev => {
-    const e = items[+el.dataset.i]; if (e.link && !ev.metaKey && el.classList.contains('on')) return; // second tap follows link
-    if (e.link) ev.preventDefault();
-    t.querySelectorAll('.on').forEach(o => o.classList.remove('on')); el.classList.add('on'); show(e);
+  h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
+  t.innerHTML = h;
+
+  // place cards: centered on their dot, pushed down when they'd overlap the one above
+  let bottom = -1e9, paths = '';
+  const cards = [...t.querySelectorAll('.card')];
+  cards.forEach((c, k) => {
+    const e = events[k], dy = y(e.start.v), ch = c.offsetHeight;
+    const top = Math.max(dy - Math.min(22, ch / 2), bottom + GAP);
+    c.style.top = top + 'px'; bottom = top + ch;
+    const cy = top + Math.min(22, ch / 2), fg = e.color || (e.planned ? '#EF9F27' : '#5f9b45');
+    paths += `<path d="M${AXX} ${dy} H${AXX + 8} L${CX - 6} ${cy} H${CX}" fill="none" stroke="${fg}" stroke-width="1.2"${e.planned ? ' stroke-dasharray="3 3"' : ''}/>`;
+  });
+  const H = Math.max(y(Y1) + 30, bottom + 30);
+  t.style.height = H + 'px';
+  t.insertAdjacentHTML('afterbegin', `<svg class="leads" width="100%" height="${H}">${paths}</svg>`);
+  cards.forEach(c => c.addEventListener('click', ev => {
+    if (ev.target.closest('a')) return;
+    const k = +c.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render();
   }));
 }
-function shortDate(e) {
-  if (!e.end) return e.start.label;
-  const a = e.start.label, b = e.end.label, ya = a.slice(-4), yb = b.slice(-4);
-  return ya === yb ? `${a.replace(/,? \d{4}$/, '')} – ${b}` : `${a.replace(/,? (\d{2})(\d{2})$/, ' ’$2')} – ${b.replace(/,? (\d{2})(\d{2})$/, ' ’$2')}`;
-}
 function dateText(e) { return e.end ? `${e.start.label} – ${e.end.label}` : e.start.label; }
-function show(e) {
-  $('info').innerHTML = `<div class="t">${esc(e.title)}${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}</div><div class="d">${e.kind === 'era' ? (e.end ? dateText(e) : e.start.label + ' – now') : dateText(e)}${e.planned ? ' · planned' : ''}</div>${e.notes ? `<div style="margin-top:.3rem">${esc(e.notes)}</div>` : ''}${e.link ? `<div style="margin-top:.3rem"><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : ''}`;
-}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const attr = s => /^(https?:|\/)/i.test(s) ? esc(s) : '#';
-function scrollToNow(smooth) { const s = $('sc'); s.scrollTo({ left: PAD + (NOW - Y0) * PX - s.clientWidth * 0.55, behavior: smooth ? 'smooth' : 'auto' }); }
+const trackTop = () => $('track').getBoundingClientRect().top + scrollY;
+function scrollToNow(smooth) { scrollTo({ top: trackTop() + PADT + (NOW - Y0) * PY - innerHeight * 0.45, behavior: smooth ? 'smooth' : 'auto' }); }
 function zoom(f) {
-  const s = $('sc'), mid = (s.scrollLeft + s.clientWidth / 2 - PAD) / PX + Y0;
-  PX = Math.max(24, Math.min(400, Math.round(PX * f))); try { localStorage.setItem('tl-px', PX); } catch (e) {}
-  render(); s.scrollLeft = PAD + (mid - Y0) * PX - s.clientWidth / 2;
+  const mid = (scrollY + innerHeight / 2 - trackTop() - PADT) / PY + Y0;
+  PY = Math.max(20, Math.min(480, Math.round(PY * f))); try { localStorage.setItem('tl-py', PY); } catch (e) {}
+  render(); scrollTo({ top: trackTop() + PADT + (mid - Y0) * PY - innerHeight / 2 });
 }
 $('zi').onclick = () => zoom(1.5); $('zo').onclick = () => zoom(1 / 1.5); $('tn').onclick = () => scrollToNow(true);
 $('sh').onclick = async () => {
@@ -215,10 +199,10 @@ $('sh').onclick = async () => {
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
 addEventListener('hashchange', () => location.reload());
 
-load().then(txt => { items = toItems(parseCSV(txt)); if (!items.length) throw 'empty'; render(); scrollToNow(false); })
+load().then(txt => { items = toItems(parseCSV(txt)); if (!items.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); scrollToNow(false); }); })
   .catch(err => {
-    document.querySelector('.legend').remove(); $('sc').remove(); $('info').remove(); document.querySelector('.tools').remove();
-    document.body.insertAdjacentHTML('beforeend', `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : 'Nothing here.'}</p>`);
+    document.querySelector('.tools').remove(); document.querySelector('.legend').remove();
+    $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : 'Nothing here.'}</p>`;
   });
 })();
 </script>
