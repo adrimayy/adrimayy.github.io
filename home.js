@@ -10,3 +10,13 @@
   }, { threshold: 1, rootMargin: '0px 0px -12% 0px' });
   els.forEach(function (el) { io.observe(el); });
 })();
+
+// Tap the portrait three times quickly to open the timeline (/t). Not shown anywhere on the page.
+(function () {
+  var me = document.querySelector('.me'); if (!me) return;
+  var taps = [];
+  me.addEventListener('click', function () {
+    var t = Date.now(); taps = taps.filter(function (x) { return t - x < 700; }); taps.push(t);
+    if (taps.length >= 3) { taps = []; location.href = '/t/'; }
+  });
+})();

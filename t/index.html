@@ -110,7 +110,9 @@ function toItems(rows) {
 }
 function load() {
   const p = new URLSearchParams(location.search);
-  const id = location.hash.slice(1).split('&')[0];
+  let id = location.hash.slice(1).split('&')[0];
+  // Remember the sheet on this device, so /t opens it without the long link (home page: triple-tap the portrait).
+  try { if (id) localStorage.setItem('tl-id', id); else id = localStorage.getItem('tl-id') || ''; } catch (e) {}
   if (p.get('src')) return fetch(p.get('src')).then(r => r.text());          // local testing
   if (!id) return Promise.reject('empty');
   return fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/gviz/tq?tqx=out:csv`, { referrerPolicy: 'no-referrer' })
