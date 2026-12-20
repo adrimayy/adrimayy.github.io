@@ -39,6 +39,9 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .yr.big{color:var(--ink);font-weight:600;font-size:14px}
 #ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem .55rem;display:flex;flex-wrap:wrap;gap:.3rem;font-size:13.5px;line-height:1.2}
 #ctx:empty{display:none}
+#cols{max-width:1240px;margin:0 auto;padding:0 1.1rem}
+#cols>div{position:relative;height:17px}
+#cols span{position:absolute;bottom:3px;font-size:10.5px;font-weight:600;color:var(--soft);white-space:nowrap;border-bottom:1.5px solid #d8d5cc;line-height:1.3}
 #ctx span{padding:.2rem .5rem;border-radius:6px;color:#2C2C2A;white-space:nowrap}
 #ctx .when{background:none;padding-left:0;font-weight:600}
 .ctxline{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(0,0,0,.18);pointer-events:none;z-index:1}
@@ -53,7 +56,8 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 #track.ph .card{padding:3px 8px}
 #track.ph .card:not(.open) small{display:none}
 .agecol{position:absolute;font-size:11px;font-weight:600;line-height:1;transform:translateY(-50%);text-align:center;cursor:pointer}
-.agehead{position:absolute;font-size:10px;font-weight:600;text-align:center;top:4px;letter-spacing:.02em}
+.grp{position:absolute;top:4px;font-size:11px;font-weight:600;color:var(--ink);border-bottom:1.5px solid #c9c6bd;padding-bottom:2px;white-space:nowrap;overflow:visible}
+.agehead{position:absolute;font-size:9.5px;font-weight:600;text-align:center;top:4px;letter-spacing:.02em}
 .card:hover,.card.open{border-color:currentColor}
 .card img{width:30px;height:30px;object-fit:cover;border-radius:6px;flex:none}
 .card.open img{width:96px;height:96px}
@@ -98,6 +102,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
     <div class="lg-row layers"><b>Show</b><label><input type="checkbox" data-layer="world" checked> world</label><label><input type="checkbox" data-layer="presidents" checked> presidents</label><label><input type="checkbox" data-layer="family" checked> family</label><label><input type="checkbox" data-layer="sky" checked> sky</label><label><input type="checkbox" data-layer="estimates" checked> estimates</label></div>
   </div>
   <div id="ctx" aria-live="polite"></div>
+  <div id="cols"><div></div></div>
 </header>
 <main><div id="track"></div></main>
 <div id="tip" role="status"></div>
@@ -178,7 +183,7 @@ function load() {
 let PY = 72; try { PY = +localStorage.getItem('tl-py') || 72; } catch (e) {}
 let allItems = [], Y0, Y1, open = new Set(), view = { eras: [], lanes: 0 };
 let hidden = new Set(); try { hidden = new Set(JSON.parse(localStorage.getItem('tl-hide') || '[]')); } catch (e) {}
-const PADT = 30, GAP = 8;
+const PADT = 46, GAP = 8;
 
 function render() {
   const items = allItems.filter(i => !i.layer || !hidden.has(i.layer));
@@ -211,15 +216,28 @@ function render() {
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(x => x.w.p === p));
   const AW = PH ? 19 : 26;
-  const AGX = BX + BW + 4;                                  // age columns start
-  const AXX = AGX + cols.length * AW + (cols.length ? 10 : 6); // axis (events) x
+  // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
+  const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
+  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Parents', ['@Mom', '@Dad']], ['World', ['world', 'us-president', 'mx-president']]];
+  const laneX = [], ageX = {}, groups = []; let cx = BX; const used = new Set();
+  const GG = PH ? 5 : 9;                                    // gap between groups
+  const put = key => {
+    if (key[0] === '@') { const p = key.slice(1); if (!cols.some(c => c[0] === p)) return false; ageX[p] = cx; cx += AW; return true; }
+    const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW; return true;
+  };
+  ORDER.forEach(([g, keys]) => { const x0 = cx; let any = false; keys.forEach(k => { any = put(k) || any; }); if (any) { groups.push([g, x0, cx]); cx += GG; } });
+  const rest0 = cx; let anyRest = false;
+  lanes.forEach((_, l) => { if (!used.has(l)) { laneX[l] = cx; cx += LW; anyRest = true; } });
+  if (anyRest) { groups.push(['', rest0, cx]); cx += GG; }
+  const AXX = cx + 6;                                       // axis (events) x
   const W = innerWidth < 600 ? 0 : 236;                      // card width (0 = fill on phones)
   const CX = AXX + (PH ? 12 : 22);
 
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
-  eras.forEach((e, i) => h += `<div class="era${e.approx ? ' approx' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * LW}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
-  if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${BW - 4}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
+  eras.forEach(e => { e._x = laneX[e._lane]; e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; });
+  eras.forEach((e, i) => h += `<div class="era${e.approx ? ' approx' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${laneX[e._lane]}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
+  if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   for (let yr = Y0; yr <= Y1; yr++) {
     const big = yr % 5 === 0 || yr === Y0 || yr === Y1;
@@ -227,11 +245,13 @@ function render() {
     if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 14) h += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px;width:${BX - 10}px">${PH ? (big ? yr : "'" + String(yr).slice(2)) : yr}</div>`;
     if (PY >= 160) for (let m = 1; m < 12; m++) h += `<div class="tick" style="left:${BX - 3}px;width:2px;top:${y(yr + m / 12)}px"></div>`;
   }
+  groups.forEach(([g, a, b]) => { if (g) h += `<div class="grp" style="left:${a}px;width:${Math.max(b - a, 40)}px">${g}</div>`; });
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b]) => `<span style="left:${a}px;width:${b - a}px">${PH && b - a < 44 ? g.slice(0, 3) : g}</span>`).join('');
   // age columns
   cols.forEach(([p, name], c) => {
-    const x = AGX + c * AW, mine = bdays.filter(b => b.w.p === p);
+    const x = ageX[p], mine = bdays.filter(b => b.w.p === p);
     const col = (mine[0] && mine[0].e.color) || '#2C2C2A';
-    h += `<div class="agehead" style="left:${x}px;width:${AW}px;color:${col}">${AW < 24 ? name[0] : name.length > 4 ? name.slice(0, 3) : name}</div>`;
+    h += `<div class="agehead" style="left:${x}px;width:${AW}px;top:24px;color:${col}">${p === 'Mom' || p === 'Dad' ? p : 'age'}</div>`;
     const step = PY >= 15 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${x}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
@@ -245,7 +265,7 @@ function render() {
     const bg = `color-mix(in srgb, ${base} 13%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
     const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '');
     const when = `${e.approx ? '~' : ''}${dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}`;
-    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${e.detail ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
+    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
   t.innerHTML = h; t.classList.toggle('ph', PH);
@@ -295,9 +315,9 @@ function updateCtx() {
   const hb = document.querySelector('header').getBoundingClientRect().bottom;
   const lineY = hb + 48, v = Y0 + (lineY + scrollY - trackTop() - PADT) / PY;
   if (!isFinite(v)) return;
-  const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => a._lane - b._lane);
+  const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => a._x - b._x);
   const born = (allItems.find(i => i.open) || {}).start, yr = Math.floor(v), age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
-  $('ctx').innerHTML = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${esc(e.title)}</span>`).join('');
+  $('ctx').innerHTML = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${e._who || ''}${esc(e.title)}</span>`).join('');
 }
 let ctxRaf; addEventListener('scroll', () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, { passive: true });
 function scrollToNow(smooth) { scrollTo({ top: trackTop() + PADT + (NOW - Y0) * PY - innerHeight * 0.45, behavior: smooth ? 'smooth' : 'auto' }); }
