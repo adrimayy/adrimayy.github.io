@@ -19,7 +19,7 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 .tools button{font:500 .9rem Barlow,sans-serif;min-width:34px;height:34px;padding:0 .7rem;border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;color:var(--ink)}
 .tools button.ic{padding:0;width:34px}
 .tools button:hover{border-color:var(--accent);color:var(--accent)}
-.legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.8rem;color:var(--soft);padding:0 1.1rem .6rem;max-width:720px;margin:0 auto}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem .8rem;font-size:.8rem;color:var(--soft);padding:0 1.1rem .6rem;max-width:720px;margin:0 auto}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}
 main{max-width:720px;margin:0 auto;padding:0 1.1rem 40vh}
 #track{position:relative}
@@ -64,7 +64,11 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
       <button id="sh">Share</button>
     </div>
   </div>
-  <div class="legend"><span><i style="background:var(--done)"></i>done</span><span><i style="background:var(--plan)"></i>planned</span><span><i style="background:var(--now);width:10px;height:2px;border-radius:0;vertical-align:3px"></i>now</span><span>bands = eras</span></div>
+  <div class="legend">
+    <span><i style="background:#639922"></i>milestones</span><span><i style="background:#1D9E75"></i>travel</span><span><i style="background:#D85A30"></i>music</span><span><i style="background:#7F77DD"></i>leadership</span><span><i style="background:#3C3489"></i>sky</span>
+    <span><i style="background:#D4537E"></i>Mom</span><span><i style="background:#378ADD"></i>Dad</span><span><i style="background:#BA7517"></i>Armando</span><span><i style="background:#888780"></i>world</span>
+    <span><i style="background:transparent;border:1px dashed var(--soft);border-radius:3px"></i>planned</span><span><i style="background:var(--now);width:10px;height:2px;border-radius:0;vertical-align:3px"></i>now</span>
+  </div>
 </header>
 <main><div id="track"></div></main>
 <div id="tip" role="status"></div>
@@ -171,7 +175,7 @@ function render() {
   const CX = AXX + 26;                                       // cards start x
 
   const t = $('track'); let h = '';
-  eras.forEach((e, i) => h += `<div class="era" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * LW}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]}">${y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
+  eras.forEach((e, i) => h += `<div class="era" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * LW}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${BW - 4}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   for (let yr = Y0; yr <= Y1; yr++) {
@@ -184,9 +188,10 @@ function render() {
     const fg = e.color || (e.planned ? 'var(--plan)' : 'var(--done)');
     if (e.end) h += `<div class="span" style="left:${AXX}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e.end.v) - y(e.start.v))}px;background:${fg}"></div>`;
     h += `<div class="dot" style="left:${AXX}px;top:${y(e.start.v)}px;background:${fg}"></div>`;
-    const bg = e.lane === 'world' ? '#F1EFE8' : e.planned ? '#FAEEDA' : '#EAF3DE', tx = e.lane === 'world' ? '#444441' : e.planned ? '#633806' : '#27500A';
+    const base = e.color || (e.planned ? '#EF9F27' : '#639922');
+    const bg = `color-mix(in srgb, ${base} 13%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
     const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '');
-    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="left:${CX}px;background:${bg};color:${tx}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span style="min-width:0"><b>${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small>${dateText(e)}${e.planned ? ' · planned' : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
+    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="left:${CX}px;background:${bg};color:${tx}${e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span style="min-width:0"><b>${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small>${dateText(e)}${e.planned ? ' · planned' : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
   dots.forEach((e, i) => h += `<div class="mini" data-d="${i}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || (e.planned ? 'var(--plan)' : 'var(--done)')}"></div>`);
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
@@ -216,6 +221,7 @@ function render() {
   }));
 }
 function dateText(e) { return e.end ? `${e.start.label} – ${e.end.label}` : e.start.label; }
+const dark = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) < 140; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const attr = s => /^(https?:|\/)/i.test(s) ? esc(s) : '#';
 const trackTop = () => $('track').getBoundingClientRect().top + scrollY;
