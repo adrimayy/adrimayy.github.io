@@ -100,7 +100,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
     </div>
   </div>
   <div class="legend" id="legend" hidden>
-    <div class="lg-row"><span><i style="background:#2C2C2A"></i>you</span><span><i style="background:#1D9E75"></i>travel</span><span><i style="background:#D85A30"></i>music</span><span><i style="background:#7F77DD"></i>leadership</span><span><i style="background:#26215C"></i>sky</span><span><i style="background:#D99A1E;border-radius:1px;transform:rotate(45deg) scale(.8)"></i>Mom</span><span><i style="background:#854F0B;border-radius:1px"></i>Dad</span><span><i style="background:#1597B3;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Armando</span><span><i style="background:#5E7186"></i>world</span></div>
+    <div class="lg-row"><span><i style="background:#2C2C2A"></i>you</span><span><i style="background:#1D9E75"></i>travel</span><span><i style="background:#D85A30"></i>music</span><span><i style="background:#7F77DD"></i>leadership</span><span><i style="background:#26215C"></i>sky</span><span><i style="background:#D99A1E;border-radius:1px;transform:rotate(45deg) scale(.8)"></i>Mom</span><span><i style="background:#854F0B;border-radius:1px"></i>Dad</span><span><i style="background:#1597B3;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Armando</span><span><i style="background:#7A8B3A"></i>Bruno</span><span><i style="background:#5E7186"></i>world</span></div>
     <div class="lg-row"><span><i style="background:#85B7EB;border-radius:2px"></i>Democrat · PAN</span><span><i style="background:#F09595;border-radius:2px"></i>Republican</span><span><i style="background:#97C459;border-radius:2px"></i>PRI</span><span><i style="background:#ED93B1;border-radius:2px"></i>Morena</span><span><i style="background:#E2A27A;border-radius:2px"></i>Tampico</span><span><i style="background:#8FCBA6;border-radius:2px"></i>East Hampton</span><span><i style="background:#9DB3CC;border-radius:2px"></i>NYC</span><span style="color:var(--soft)">homes take their town's color</span></div>
     <div class="lg-row"><span><i style="background:#3A683D;border-radius:2px"></i>Anglo Mexicano</span><span><i style="background:#800000;border-radius:2px"></i>JMMES · EHMS · EHHS (Bonac maroon)</span><span><i style="background:#B9D9EB;border-radius:2px"></i>Columbia</span><span><i style="background:#0033A0;border-radius:2px"></i>Tec de Monterrey</span><span><i style="background:#E90129;border-radius:2px"></i>Rey Juan Carlos</span></div>
     <div class="lg-row"><span><i style="background:#fff;border:2px solid #2C2C2A;box-sizing:border-box"></i>date approximate (bars: ~ before the name)</span><span><i style="background:transparent;border:1px dashed var(--soft);border-radius:3px"></i>planned</span><span><i style="background:transparent;border:1px dotted var(--soft);border-radius:3px"></i>estimate</span><span><i style="background:var(--now);width:10px;height:2px;border-radius:0;vertical-align:3px"></i>now</span></div>
@@ -217,15 +217,15 @@ function render() {
   const BX = PH ? 38 : 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
 
   // birthdays: one column per person, each showing the age number right at its date
-  const PEOPLE = [['', 'You'], ['Armando', 'Armando'], ['Mom', 'Mom'], ['Dad', 'Dad']];
-  const who = e => { const m = /^(Mom|Dad|Armando)?\s*turned (\d+)/i.exec(e.title); return m ? { p: m[1] || '', age: m[2] } : null; };
+  const PEOPLE = [['', 'You'], ['Armando', 'Armando'], ['Mom', 'Mom'], ['Dad', 'Dad'], ['Bruno', 'Bruno']];
+  const who = e => { const m = /^(Mom|Dad|Armando|Bruno)?\s*turned (\d+)/i.exec(e.title); return m ? { p: m[1] || '', age: m[2] } : null; };
   const bdays = dots.map(e => ({ e, w: who(e) })).filter(x => x.w);
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(x => x.w.p === p));
   const AW = PH ? 19 : 26;
   // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
-  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Parents', ['@Mom', '@Dad']], ['History', ['world', 'us-president', 'mx-president']]];
+  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Parents', ['@Mom', '@Dad']], ['Bruno', ['@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
   const nsub = l => Math.max(1, (subs[l] || []).length);
   const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], armando: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
   let laneLabs = '';
