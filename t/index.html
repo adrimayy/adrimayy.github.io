@@ -110,7 +110,7 @@ function toItems(rows) {
     items.push({ title, start, end: parseDate(get(r, 'end')),
       kind: get(r, 'kind').toLowerCase().startsWith('era') ? 'era' : 'event',
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes') });
+      detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane') });
   }
   return items;
 }
@@ -152,8 +152,14 @@ function render() {
   const y = v => PADT + (v - Y0) * PY;
 
   // era lanes side by side (overlapping eras get their own column)
-  const lanes = [];
-  eras.forEach(e => { const end = e.end ? e.end.v : Y1; let l = lanes.findIndex(le => le <= e.start.v + 1e-6); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = end; e._lane = l; e._end = end; });
+  // eras with the same "lane" value share a column; the rest are packed into free columns
+  const lanes = [], named = {};
+  eras.forEach(e => {
+    const end = e.end ? e.end.v : Y1; let l;
+    if (e.lane) { l = named[e.lane]; if (l === undefined) { l = named[e.lane] = lanes.length; lanes.push(Infinity); } }
+    else { l = lanes.findIndex(le => le <= e.start.v + 1e-6); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = end; }
+    e._lane = l; e._end = end;
+  });
   const BX = 50, BW = 26 * Math.max(1, lanes.length);       // era band x / width
   const AXX = BX + BW + 10;                                  // axis (dots) x
   const CX = AXX + 26;                                       // cards start x
