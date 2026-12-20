@@ -70,6 +70,10 @@ sup a { text-decoration: none; font-size: .75em; }
 .shift strong { display: block; font: 600 1.45rem/1.15 var(--display); margin: .3rem 0; }
 .shift span { font-size: .92rem; color: var(--soft); line-height: 1.45; display: block; }
 @media (max-width: 520px) { .shift { grid-template-columns: 1fr; } .dates td:first-child { white-space: normal; } }
+details.research { border-top: 3px solid var(--ink); margin-top: 3rem; padding-top: .6rem; }
+details.research > summary { font: 600 1.4rem/1.3 var(--display); cursor: pointer; padding: .6rem 0; list-style: none; }
+details.research > summary::before { content: "+ "; color: var(--accent); }
+details.research[open] > summary::before { content: "– "; }
 </style>
 </head>
 <body>
@@ -83,27 +87,26 @@ sup a { text-decoration: none; font-size: .75em; }
 <div class="key">
   <b class="t">Puntos clave</b>
   <ul>
-    <li>La mayoría de los perros con este cáncer viven menos de un año. Bruno ya pasó ese punto y sigue bien, lo que lo coloca en el grupo que mejor responde.</li>
-    <li>Para un perro en su situación, hay más o menos <b>1 probabilidad en 2</b> de que siga con nosotros dentro de dos años.</li>
-    <li>Más de la mitad de los perros en su situación <b>nunca recaen</b>. El próximo año, más o menos, es el periodo principal en que eso podría pasar.</li>
-    <li>El <b>3 de noviembre de 2027</b> (dos años después del diagnóstico) es la meta. Si para entonces sigue normal, hay alrededor de 9 en 10 probabilidades de que el cáncer nunca regrese.</li>
-    <li>Si regresa, el riesgo es mayor <b>ahora mismo</b> y baja cada mes. La mitad de las recaídas ocurriría más o menos para <b>abril de 2027</b>, y nueve de cada diez para enero de 2028.</li>
+    <li>La mayoría de los perros con este cáncer no llega al año. Bruno ya pasó ese punto y sigue bien, lo que lo coloca entre los perros que mejor responden.</li>
+    <li><b>Los próximos meses tienen el mayor riesgo</b> de que el cáncer regrese. Si regresa, la mitad de las recaídas ocurriría más o menos para <b>abril de 2027</b>.</li>
+    <li>El <b>3 de noviembre de 2027</b> (dos años después del diagnóstico) es la meta. Si para entonces sigue normal, hay alrededor de 9 en 10 probabilidades de que nunca regrese.</li>
+    <li>En total, hay más o menos <b>1 probabilidad en 2</b> de que siga con nosotros dentro de dos años, y más de la mitad de los perros en su situación nunca recae.</li>
   </ul>
 </div>
 
 <nav class="toc"><b>En este artículo</b>
 <ol>
-  <li><a href="#why">Por qué importa que esté bien ahora</a></li>
-  <li><a href="#ahead">Lo que podría pasar de aquí en adelante</a></li>
-  <li><a href="#dates">Fechas clave</a></li>
+  <li><a href="#why">Dónde está Bruno hoy</a></li>
+  <li><a href="#dates">El próximo año: cuándo es más probable una recaída</a></li>
   <li><a href="#watch">Señales a vigilar</a></li>
-  <li><a href="#relapse">Si ven señales de recaída</a></li>
+  <li><a href="#relapse">Si el cáncer regresa</a></li>
+  <li><a href="#ahead">El panorama a largo plazo</a></li>
   <li><a href="#faq">Preguntas frecuentes</a></li>
   <li><a href="#bottom">En resumen</a></li>
-  <li><a href="#research">Para investigadores: métodos y datos</a></li>
+  <li><a href="#research">Para investigadores: métodos, datos y fuentes</a></li>
 </ol></nav>
 
-<h2 id="why">Por qué importa que esté bien ahora</h2>
+<h2 id="why">Dónde está Bruno hoy</h2>
 <p>Al momento del diagnóstico, el pronóstico del linfoma de células T es difícil. En los estudios publicados, el perro típico vivió entre unos 4 meses y medio y 10 meses, y solo alrededor de 1 de cada 10 vivió dos años.<sup><a href="#r2">2</a>,<a href="#r1">1</a>,<a href="#r5">5</a></sup></p>
 <p>Esos promedios incluyen a todos los perros, también a aquellos cuyo cáncer nunca respondió o regresó rápido. Los perros que siguen bien más de un año después son un grupo distinto. Muchos de ellos son los que mejor respondieron al tratamiento, y sus probabilidades de aquí en adelante son muy diferentes.</p>
 
@@ -118,19 +121,7 @@ sup a { text-decoration: none; font-size: .75em; }
   <figcaption>Azul: todos los perros con linfoma de células T de alto grado, contados desde el diagnóstico. Rojo: solo los perros que, como Bruno, están vivos y sin recaída a los 13½ meses.</figcaption>
 </figure>
 
-<h2 id="ahead">Lo que podría pasar de aquí en adelante</h2>
-<p>Hay dos caminos principales.</p>
-<h3>Camino 1: el cáncer regresa (alrededor del 42 %)</h3>
-<p>Si el linfoma regresa, normalmente lo hace dentro del próximo año, más o menos. Muchas veces los perros reciben más tratamiento, llamado quimioterapia de rescate, y ganan más tiempo, pero la supervivencia después de una recaída normalmente se mide en meses.<sup><a href="#r9">9</a>,<a href="#r10">10</a></sup> En este camino, el momento más probable, el pico de la curva, es <b>alrededor de finales de mayo de 2027</b>. Como la curva tiene una cola larga hacia la derecha, el punto medio llega después: la mitad de los resultados ocurre antes de <b>agosto de 2027</b> y la otra mitad después. Dos tercios caen entre abril de 2027 y abril de 2028.</p>
-<h3>Camino 2: no regresa (alrededor del 58 %)</h3>
-<p>Bruno vive una vida normal de beagle. Los beagles de compañía suelen vivir entre 11 y 13 años.<sup><a href="#r8">8</a></sup> En este camino, el pico de la curva es <b>alrededor de finales de 2032</b>, cuando tendría unos 12 años y medio. Su cola se extiende al revés, hacia fechas más tempranas, así que el punto medio llega un poco antes del pico, en <b>enero de 2032</b>. Dos tercios de los resultados caen entre enero de 2029 y mayo de 2034.</p>
-
-<figure class="chart">
-  <a href="/img/bruno/fig2-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/fig2-es.svg" alt="Dos curvas. Arriba: si el linfoma regresa, la probabilidad de fallecer alcanza su punto más alto a mediados de 2027, con mediana en agosto de 2027. Abajo: si muere por otra causa, sobre todo la vejez, la curva es amplia, con su punto más alto alrededor de 2032 a 2033 y mediana en enero de 2032."></a>
-  <figcaption>El pico de cada curva es el momento más probable. La línea punteada es la mediana: la mitad de los resultados cae a cada lado. No coinciden porque las curvas están cargadas hacia un lado. El sombreado oscuro cubre los dos tercios centrales de los resultados; el claro cubre el 95 %.</figcaption>
-</figure>
-
-<h2 id="dates">Fechas clave</h2>
+<h2 id="dates">El próximo año: cuándo es más probable una recaída</h2>
 <p>Una recaída es más probable en los <b>próximos meses</b>, y el riesgo baja cada mes que sigue normal. Estas son las fechas a vigilar:</p>
 <div class="tbl" style="margin:0"><table class="dates">
 <tr><th>Fecha</th><th>Probabilidad de que haya recaído para entonces</th><th>Si sigue normal en esa fecha</th></tr>
@@ -155,7 +146,7 @@ sup a { text-decoration: none; font-size: .75em; }
 </ul>
 <div class="note warn"><b>Revisen sus ganglios cada una o dos semanas.</b> Toma 30 segundos: palpen debajo de la mandíbula, delante de los hombros y detrás de las rodillas, buscando algo más grande o más duro que antes.</div>
 
-<h2 id="relapse">Si ven señales de recaída</h2>
+<h2 id="relapse">Si el cáncer regresa</h2>
 <ol class="steps">
   <li><b>Llamen al veterinario en días, no en semanas.</b> Normalmente toman una muestra rápida con aguja de un ganglio inflamado para confirmar si el linfoma regresó.</li>
   <li><b>Hablen sobre la quimioterapia de rescate.</b> Si es una recaída, hay protocolos de segunda línea. Muchas veces logran otra remisión, pero más corta; en uno, la mediana fue de 63 días antes de que el cáncer avanzara de nuevo.<sup><a href="#r10">10</a></sup> Los perros que recaen pronto también suelen responder peor.<sup><a href="#r9">9</a></sup></li>
@@ -168,11 +159,25 @@ sup a { text-decoration: none; font-size: .75em; }
 </div>
 <p>Una recaída normalmente no significa un deterioro inmediato. Muchos perros se sienten bien durante semanas, sobre todo cuando empieza el tratamiento de rescate. Si pasa, la estimación de esta página debe actualizarse.</p>
 
+<h2 id="ahead">El panorama a largo plazo</h2>
+<p>A más largo plazo, lo más probable es que la vida de Bruno siga uno de dos caminos.</p>
+<h3>Camino 1: el cáncer regresa (alrededor del 42 %)</h3>
+<p>Si el linfoma regresa, normalmente lo hace dentro del próximo año, más o menos. Muchas veces los perros reciben más tratamiento, llamado quimioterapia de rescate, y ganan más tiempo, pero la supervivencia después de una recaída normalmente se mide en meses.<sup><a href="#r9">9</a>,<a href="#r10">10</a></sup> En este camino, el momento más probable, el pico de la curva, es <b>alrededor de finales de mayo de 2027</b>. Esto es unos 3 meses después de las fechas de recaída más probables, porque los perros suelen vivir unos 3 meses después de una recaída. Como la curva tiene una cola larga hacia la derecha, el punto medio llega después: la mitad de los resultados ocurre antes de <b>agosto de 2027</b> y la otra mitad después. Dos tercios caen entre abril de 2027 y abril de 2028.</p>
+<h3>Camino 2: no regresa (alrededor del 58 %)</h3>
+<p>Bruno vive una vida normal de beagle. Los beagles de compañía suelen vivir entre 11 y 13 años.<sup><a href="#r8">8</a></sup> En este camino, el pico de la curva es <b>alrededor de finales de 2032</b>, cuando tendría unos 12 años y medio. Su cola se extiende al revés, hacia fechas más tempranas, así que el punto medio llega un poco antes del pico, en <b>enero de 2032</b>. Dos tercios de los resultados caen entre enero de 2029 y mayo de 2034.</p>
+
+<figure class="chart">
+  <a href="/img/bruno/fig2-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/fig2-es.svg" alt="Dos curvas. Arriba: si el linfoma regresa, la probabilidad de fallecer alcanza su punto más alto a mediados de 2027, con mediana en agosto de 2027. Abajo: si muere por otra causa, sobre todo la vejez, la curva es amplia, con su punto más alto alrededor de 2032 a 2033 y mediana en enero de 2032."></a>
+  <figcaption>El pico de cada curva es el momento más probable. La línea punteada es la mediana: la mitad de los resultados cae a cada lado. No coinciden porque las curvas están cargadas hacia un lado. El sombreado oscuro cubre los dos tercios centrales de los resultados; el claro cubre el 95 %.</figcaption>
+</figure>
+
 <h2 id="faq">Preguntas frecuentes</h2>
 <h3>¿Que se comporte normal significa que está curado?</h3>
 <p>No necesariamente. Es una muy buena señal, pero solo su veterinario puede confirmar que está en remisión. Estas estimaciones suponen que no ha recaído desde el tratamiento.</p>
 <h3>¿Por qué el rango es tan amplio?</h3>
 <p>Hay poca investigación sobre este cáncer en particular, los estudios usaron tratamientos distintos y nadie sabe con exactitud qué proporción de perros con linfoma de células T se cura de verdad. Según ese número, la mediana general va desde principios de 2028 hasta principios de 2031.</p>
+<h3>¿Por qué la página dice abril de 2027 en un lugar y mayo de 2027 en otro?</h3>
+<p>Responden a preguntas distintas. Abril de 2027 es cuando habría ocurrido la mitad de las recaídas, si las hay. Finales de mayo de 2027 es el momento más probable en que fallecería <i>si</i> el cáncer regresa, unos 3 meses después de una recaída típica.</p>
 <h3>¿Es una predicción específica para Bruno?</h3>
 <p>No. Describe lo que les pasa a perros en una situación parecida. Es una estimación estadística, no un diagnóstico, y su propio veterinario es quien mejor lo conoce.</p>
 
@@ -180,8 +185,8 @@ sup a { text-decoration: none; font-size: .75em; }
 <p>El linfoma de células T es uno de los cánceres más difíciles que puede tener un perro, y la mayoría no llega al año. Bruno sí llegó y está bien. Eso lo pone en el grupo con las mejores probabilidades: más o menos 50 y 50 de que siga aquí dentro de dos años, y más de la mitad de probabilidad de que el cáncer nunca regrese.</p>
 <p>Gracias a todos los que ayudaron a pagar su tratamiento.<br><a class="give" href="https://www.gofundme.com/f/give-bruno-more-walks-and-neck-scratches">Más paseos para Bruno en GoFundMe</a></p>
 
-<section class="research" id="research">
-<h2>Para investigadores: métodos y datos</h2>
+<details class="research" id="research">
+<summary>Para investigadores: métodos, datos y fuentes</summary>
 <p class="lead">Esta es una estimación de supervivencia condicional para un perro en primera remisión sostenida de un linfoma de células T de alto grado. Es un modelo de Monte Carlo construido a partir de datos resumidos publicados.</p>
 
 <h3>Caso</h3>
@@ -265,7 +270,11 @@ sup a { text-decoration: none; font-size: .75em; }
   <li id="r9">Early progression during or after cyclophosphamide, doxorubicin, vincristine, and prednisone chemotherapy indicates poor outcome with rescue protocols in dogs with multicentric lymphoma. <i>J Vet Intern Med</i>. 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/pmid/38961691">PMC</a></li>
   <li id="r10">Canine lymphoma: streamlining the diagnosis and treatment. VIN proceedings. <a href="https://www.vin.com/doc/?id=5124197">VIN</a></li>
 </ol>
-</section>
+</details>
 </main>
+<script>
+/* Open the researcher section when a footnote or its link is followed. */
+(function(){var d=document.getElementById('research');function o(){var h=location.hash;if(h&&(h==='#research'||/^#r\d+$/.test(h))){d.open=true;var t=document.querySelector(h);if(t)t.scrollIntoView();}}addEventListener('hashchange',o);o();})();
+</script>
 </body>
 </html>
