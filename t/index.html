@@ -225,7 +225,7 @@ function render() {
   const AW = PH ? 19 : 26;
   // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
-  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Parents', ['@Mom', '@Dad']], ['Bruno', ['@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
+  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Parents', ['@Mom', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
   const nsub = l => Math.max(1, (subs[l] || []).length);
   const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], armando: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
   let laneLabs = '';
@@ -277,7 +277,7 @@ function render() {
   cols.forEach(([p, name], c) => {
     const x = ageX[p], mine = bdays.filter(b => b.w.p === p);
     const col = (mine[0] && mine[0].e.color) || '#2C2C2A';
-    ageLabs += `<em style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' ? (PH ? p[0] : p) : 'age'}</em>`;
+    ageLabs += `<em style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' ? (PH ? p[0] : p) : p === 'Bruno' ? (PH ? '🐶' : 'Bruno') : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${x}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
