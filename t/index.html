@@ -121,9 +121,22 @@ function load() {
   try { if (id) localStorage.setItem('tl-id', id); else id = localStorage.getItem('tl-id') || ''; } catch (e) {}
   if (p.get('src')) return fetch(p.get('src')).then(r => r.text());          // local testing
   if (!id) return Promise.reject('empty');
-  return fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/gviz/tq?tqx=out:csv`, { referrerPolicy: 'no-referrer' })
-    .then(r => { if (!r.ok) throw 'fetch'; return r.text(); })
-    .then(t => { if (/^\s*</.test(t)) throw 'private'; return t; });
+  // Load through a <script> tag (Google's JSONP-style response), which isn't blocked by cross-site rules the way fetch can be.
+  return new Promise((resolve, reject) => {
+    const cb = '_tl' + Date.now(), sc = document.createElement('script');
+    const done = err => { clearTimeout(to); delete window[cb]; sc.remove(); err ? reject(err) : 0; };
+    const to = setTimeout(() => done('timeout'), 12000);
+    window[cb] = res => {
+      if (!res || res.status === 'error') return done('private');
+      const tb = res.table, rows = [tb.cols.map(c => c.label || '')];
+      tb.rows.forEach(r => rows.push(tb.cols.map((_, i) => { const c = r.c[i]; return c == null ? '' : String(c.f ?? c.v ?? ''); })));
+      done(); resolve(rows);
+    };
+    sc.onerror = () => done('private');
+    sc.referrerPolicy = 'no-referrer';
+    sc.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/gviz/tq?headers=1&tqx=responseHandler:${cb}`;
+    document.head.appendChild(sc);
+  });
 }
 
 // ---------- render (vertical: oldest at the top, every year the same height) ----------
@@ -209,10 +222,10 @@ document.addEventListener('click', ev => { if (!ev.target.closest('.era,#tip')) 
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
 addEventListener('hashchange', () => location.reload());
 
-load().then(txt => { items = toItems(parseCSV(txt)); if (!items.length) throw 'empty'; render(); document.fonts.ready.then(() => render()); /* opens at the top (birth); "Now" jumps to today */ })
+load().then(d => { items = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!items.length) throw 'empty'; render(); document.fonts.ready.then(() => render()); /* opens at the top (birth); "Now" jumps to today */ })
   .catch(err => {
     document.querySelector('.tools').remove(); document.querySelector('.legend').remove();
-    $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : 'Nothing here.'}</p>`;
+    $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : err === 'timeout' ? 'Couldn’t reach the sheet. Try reloading.' : 'Nothing here.'}</p>`;
   });
 })();
 </script>
