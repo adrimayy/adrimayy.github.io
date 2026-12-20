@@ -201,12 +201,14 @@ function render() {
 
   // era lanes side by side (overlapping eras get their own column)
   // eras with the same "lane" value share a column; the rest are packed into free columns
-  const lanes = [], named = {};
+  const lanes = [], named = {}, subs = [];
   // named lanes get columns in the order they first appear in the sheet
   items.forEach(i => { if (i.kind === 'era' && i.lane && named[i.lane] === undefined) { named[i.lane] = lanes.length; lanes.push(Infinity); } });
   eras.forEach(e => {
     const end = e.end ? e.end.v : Y1; let l;
-    if (e.lane) { l = named[e.lane]; if (l === undefined) { l = named[e.lane] = lanes.length; lanes.push(Infinity); } }
+    if (e.lane) { l = named[e.lane]; if (l === undefined) { l = named[e.lane] = lanes.length; lanes.push(Infinity); }
+      // overlapping eras in the same named lane go side by side inside it
+      const sb = subs[l] || (subs[l] = []); let k = sb.findIndex(se => se <= e.start.v + 0.006); if (k < 0) { k = sb.length; sb.push(0); } sb[k] = end; e._sub = k; }
     else { l = lanes.findIndex(le => le <= e.start.v + 1e-6); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = end; }
     e._lane = l; e._end = end;
   });
@@ -224,15 +226,19 @@ function render() {
   // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
   const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Parents', ['@Mom', '@Dad']], ['History', ['world', 'us-president', 'mx-president']]];
+  const nsub = l => Math.max(1, (subs[l] || []).length);
+  const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], armando: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
+  let laneLabs = '';
   const laneX = [], ageX = {}, groups = []; let cx = BX; const used = new Set();
   const GG = PH ? 5 : 9;                                    // gap between groups
   const put = key => {
     if (key[0] === '@') { const p = key.slice(1); if (!cols.some(c => c[0] === p)) return false; ageX[p] = cx; cx += AW; return true; }
-    const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW; return true;
+    const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW * nsub(l);
+    if (LAB[key] && LW * nsub(l) >= 16) laneLabs += `<em style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${PH ? LAB[key][1] : LAB[key][0]}</em>`; return true;
   };
   ORDER.forEach(([g, keys]) => { const x0 = cx; let any = false; keys.forEach(k => { any = put(k) || any; }); if (any) { groups.push([g, x0, cx]); cx += GG; } });
   const rest0 = cx; let anyRest = false;
-  lanes.forEach((_, l) => { if (!used.has(l)) { laneX[l] = cx; cx += LW; anyRest = true; } });
+  lanes.forEach((_, l) => { if (!used.has(l)) { laneX[l] = cx; cx += LW * nsub(l); anyRest = true; } });
   if (anyRest) { groups.push(['', rest0, cx]); cx += GG; }
   const AXX = cx + 6;                                       // axis (events) x
   const W = innerWidth < 600 ? 0 : 236;                      // card width (0 = fill on phones)
@@ -251,8 +257,8 @@ function render() {
 
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
-  eras.forEach(e => { e._x = laneX[e._lane]; e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; });
-  eras.forEach((e, i) => h += `<div class="era${e.approx ? ' approx' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${laneX[e._lane]}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && y(e._end) - y(e.start.v) > 36 ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}</div>`);
+  eras.forEach(e => { e._x = laneX[e._lane] + (e._sub || 0) * LW; e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; });
+  eras.forEach((e, i) => h += `<div class="era${e.approx ? ' approx' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && y(e._end) - y(e.start.v) > 36 ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}</div>`);
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
@@ -276,7 +282,7 @@ function render() {
     mine.forEach(b => { if (+b.w.age % step) return;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${x}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b]) => `<span style="left:${a}px;width:${b - a}px">${PH && b - a < 44 ? g.slice(0, 3) : g}</span>`).join('') + ageLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b]) => `<span style="left:${a}px;width:${b - a}px">${PH && b - a < 44 ? g.slice(0, 3) : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   events.forEach((e, k) => {
     const fg = e.color || '#2C2C2A';
