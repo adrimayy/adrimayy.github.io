@@ -13,13 +13,13 @@
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
 header{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.1rem .5rem;max-width:720px;margin:0 auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.1rem .5rem;max-width:1240px;margin:0 auto}
 h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
 .tools{display:flex;gap:.4rem}
 .tools button{font:500 .9rem Barlow,sans-serif;min-width:34px;height:34px;padding:0 .7rem;border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;color:var(--ink)}
 .tools button.ic{padding:0;width:34px}
 .tools button:hover{border-color:var(--accent);color:var(--accent)}
-.legend{font-size:.8rem;color:var(--soft);padding:0 1.1rem .7rem;max-width:720px;margin:0 auto}
+.legend{font-size:.8rem;color:var(--soft);padding:0 1.1rem .7rem;max-width:1240px;margin:0 auto}
 .legend[hidden]{display:none}
 .lg-row{display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin-top:.35rem}
 .layers label{display:inline-flex;align-items:center;gap:.25rem;cursor:pointer;color:var(--ink)}
@@ -28,16 +28,16 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 .est{font-style:italic}
 .era.approx{opacity:.6;outline:1px dashed rgba(0,0,0,.35);outline-offset:-1px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}
-main{max-width:720px;margin:0 auto;padding:0 1.1rem 40vh}
+main{max-width:1240px;margin:0 auto;padding:0 1.1rem 40vh}
 #track{position:relative}
 svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.era{position:absolute;width:22px;border-radius:5px;color:#173404;font-size:12px;font-weight:500;overflow:hidden}
+.era{position:absolute;width:22px;border-radius:4px;color:#173404;font-size:12px;font-weight:500;overflow:hidden}
 .era span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;max-height:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis}
 .hatch{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,255,255,.62) 0 4px,transparent 4px 8px);pointer-events:none;border-radius:0 0 5px 5px}
 .tick{position:absolute;height:1px;background:#c9c6bd}
 .yr{position:absolute;font-size:13px;color:#4a4a50;transform:translateY(-50%);text-align:right;width:42px;left:0}
 .yr.big{color:var(--ink);font-weight:600;font-size:14px}
-#ctx{max-width:720px;margin:0 auto;padding:0 1.1rem .55rem;display:flex;flex-wrap:wrap;gap:.3rem;font-size:13.5px;line-height:1.2}
+#ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem .55rem;display:flex;flex-wrap:wrap;gap:.3rem;font-size:13.5px;line-height:1.2}
 #ctx:empty{display:none}
 #ctx span{padding:.2rem .5rem;border-radius:6px;color:#2C2C2A;white-space:nowrap}
 #ctx .when{background:none;padding-left:0;font-weight:600}
@@ -45,12 +45,22 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .axis{position:absolute;width:2px;background:#d8d5cc}
 .dot{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);z-index:2}
 .span{position:absolute;width:6px;border-radius:3px;transform:translateX(-50%);opacity:.5}
-.card{position:absolute;right:0;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.3;cursor:pointer;display:flex;gap:9px;align-items:flex-start;border:1px solid transparent;transition:border-color .15s}
+.card{position:absolute;border-radius:8px;padding:5px 9px;font-size:12.5px;line-height:1.25;cursor:pointer;display:flex;gap:8px;align-items:flex-start;border:1px solid transparent;transition:border-color .15s;z-index:3}
+.card.open{z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.card>span{min-width:0;flex:1}
+.card .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.open .one{white-space:normal}
+#track.ph .card{padding:3px 8px}
+#track.ph .card:not(.open) small{display:none}
+.agecol{position:absolute;font-size:11px;font-weight:600;line-height:1;transform:translateY(-50%);text-align:center;cursor:pointer}
+.agehead{position:absolute;font-size:10px;font-weight:600;text-align:center;top:4px;letter-spacing:.02em}
 .card:hover,.card.open{border-color:currentColor}
-.card img{width:44px;height:44px;object-fit:cover;border-radius:7px;flex:none}
+.card img{width:30px;height:30px;object-fit:cover;border-radius:6px;flex:none}
 .card.open img{width:96px;height:96px}
-.card b{display:block;font-weight:500;font-size:14px}
-.card s{display:block;text-decoration:none;opacity:.85}
+.card b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.open b{white-space:normal}
+.card s{display:none;text-decoration:none;opacity:.85}
+.card.open s{display:block}
 .card small{display:block;opacity:.7;font-size:12px}
 .card .more{display:none;margin-top:5px;color:var(--ink)}
 .card.open .more{display:block}
@@ -190,23 +200,43 @@ function render() {
     else { l = lanes.findIndex(le => le <= e.start.v + 1e-6); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = end; }
     e._lane = l; e._end = end;
   });
-  const LW = lanes.length > 4 && innerWidth < 600 ? 18 : 26;  // narrower columns on phones when there are many
-  const BX = 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
-  const AXX = BX + BW + 10;                                  // axis (dots) x
-  const showAges = dots.length && PY >= 48;
-  const CX = AXX + (showAges ? 50 : 26);                     // cards start x (wider gap when age labels show)
+  const PH = innerWidth < 600;                               // phone: thin bands (names show in the bar at the top)
+  const LW = PH && lanes.length > 4 ? 9 : 26;
+  const BX = PH ? 38 : 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
+
+  // birthdays: one column per person, each showing the age number right at its date
+  const PEOPLE = [['', 'You'], ['Armando', 'Armando'], ['Mom', 'Mom'], ['Dad', 'Dad']];
+  const who = e => { const m = /^(Mom|Dad|Armando)?\s*turned (\d+)/i.exec(e.title); return m ? { p: m[1] || '', age: m[2] } : null; };
+  const bdays = dots.map(e => ({ e, w: who(e) })).filter(x => x.w);
+  const plain = dots.filter(e => !who(e));
+  const cols = PEOPLE.filter(([p]) => bdays.some(x => x.w.p === p));
+  const AW = PH ? 19 : 26;
+  const AGX = BX + BW + 4;                                  // age columns start
+  const AXX = AGX + cols.length * AW + (cols.length ? 10 : 6); // axis (events) x
+  const W = innerWidth < 600 ? 0 : 236;                      // card width (0 = fill on phones)
+  const CX = AXX + (PH ? 12 : 22);
 
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
-  eras.forEach((e, i) => h += `<div class="era${e.approx ? ' approx' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * LW}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
+  eras.forEach((e, i) => h += `<div class="era${e.approx ? ' approx' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${BX + e._lane * LW}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && y(e._end) - y(e.start.v) > 36 ? `<span>${esc(e.title)}</span>` : ''}</div>`);
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${BW - 4}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   for (let yr = Y0; yr <= Y1; yr++) {
     const big = yr % 5 === 0 || yr === Y0 || yr === Y1;
     h += `<div class="tick" style="left:${BX - (big ? 8 : 5)}px;width:${big ? 6 : 3}px;top:${y(yr)}px"></div>`;
-    if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 14) h += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px">${yr}</div>`;
+    if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 14) h += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px;width:${BX - 10}px">${PH ? (big ? yr : "'" + String(yr).slice(2)) : yr}</div>`;
     if (PY >= 160) for (let m = 1; m < 12; m++) h += `<div class="tick" style="left:${BX - 3}px;width:2px;top:${y(yr + m / 12)}px"></div>`;
   }
+  // age columns
+  cols.forEach(([p, name], c) => {
+    const x = AGX + c * AW, mine = bdays.filter(b => b.w.p === p);
+    const col = (mine[0] && mine[0].e.color) || '#2C2C2A';
+    h += `<div class="agehead" style="left:${x}px;width:${AW}px;color:${col}">${AW < 24 ? name[0] : name.length > 4 ? name.slice(0, 3) : name}</div>`;
+    const step = PY >= 15 ? 1 : 5;
+    mine.forEach(b => { if (+b.w.age % step) return;
+      h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${x}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
+  });
+  plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   events.forEach((e, k) => {
     const fg = e.color || '#2C2C2A';
     if (e.end) h += `<div class="span" style="left:${AXX}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e.end.v) - y(e.start.v))}px;background:${fg}"></div>`;
@@ -214,33 +244,37 @@ function render() {
     const base = e.color || '#2C2C2A';
     const bg = `color-mix(in srgb, ${base} 13%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
     const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '');
-    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="left:${CX}px;background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span style="min-width:0"><b class="${e.layer === 'estimates' ? 'est' : ''}">${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small>${e.approx ? '~' : ''}${dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
+    const when = `${e.approx ? '~' : ''}${dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}`;
+    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${e.detail ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
-  let lastAge = -1e9;
-  dots.slice().sort((a, b) => a.start.v - b.start.v).forEach(e => {
-    if (!showAges) return;
-    const m = /^(Mom|Dad|Armando)?\s*turned (\d+)/i.exec(e.title); if (!m) return;
-    let ay = Math.max(y(e.start.v), lastAge + 10); lastAge = ay;
-    h += `<div class="age" style="left:${AXX + 7}px;top:${ay}px;color:${e.color || '#2C2C2A'}">${m[1] ? m[1][0] : ''}${m[2]}</div>`;
-  });
-  dots.forEach((e, i) => h += `<div class="mini ${/^Mom\b/.test(e.title) ? 'dm' : /^Dad\b/.test(e.title) ? 'sq' : /^Armando\b/.test(e.title) ? 'tr' : ''}" data-d="${i}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.approx ? '#fff' : e.color || 'var(--done)'}${e.approx ? `;outline:2px solid ${e.color}` : ''}"></div>`);
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
-  t.innerHTML = h;
+  t.innerHTML = h; t.classList.toggle('ph', PH);
 
-  // place cards: centered on their dot, pushed down when they'd overlap the one above
-  let bottom = -1e9, paths = '';
+  // place cards at their own date: as many card columns as the screen fits;
+  // each card goes in the first column that's free at its date, so it sits next to its time
+  const avail = t.clientWidth - CX;
+  const ncol = W ? Math.max(1, Math.floor((avail + 8) / (W + 8))) : 1;
+  const cw = W ? W : avail;
+  const colBottom = Array(ncol).fill(-1e9);
+  let paths = '', bottom = -1e9;
   const cards = [...t.querySelectorAll('.card')];
+  cards.forEach(c => { c.style.width = cw + 'px'; });
   cards.forEach((c, k) => {
     const e = events[k], dy = y(e.start.v), ch = c.offsetHeight;
-    const top = Math.max(dy - Math.min(22, ch / 2), bottom + GAP);
-    c.style.top = top + 'px'; bottom = top + ch;
-    const cy = top + Math.min(22, ch / 2), fg = e.color || '#2C2C2A';
-    paths += `<path d="M${AXX} ${dy} H${AXX + 8} L${CX - 6} ${cy} H${CX}" fill="none" stroke="${fg}" stroke-width="1.2"${e.planned ? ' stroke-dasharray="3 3"' : ''}/>`;
+    const want = dy - Math.min(12, ch / 2);
+    let col = colBottom.findIndex(b => b + 4 <= want);
+    let top = want;
+    if (col < 0) { col = colBottom.indexOf(Math.min(...colBottom)); top = colBottom[col] + 4; }
+    colBottom[col] = top + ch; bottom = Math.max(bottom, top + ch);
+    const x = CX + col * (cw + 8);
+    c.style.left = x + 'px'; c.style.top = top + 'px';
+    const cy = top + Math.min(12, ch / 2), fg = e.color || '#2C2C2A';
+    paths += `<path d="M${AXX} ${dy} L${CX - 8} ${dy} L${x - 2} ${cy}" fill="none" stroke="${fg}" stroke-width="1" opacity=".55"${e.planned ? ' stroke-dasharray="3 3"' : ''}/>`;
   });
   const H = Math.max(y(Y1) + 30, bottom + 30);
   t.style.height = H + 'px';
   t.insertAdjacentHTML('afterbegin', `<svg class="leads" width="100%" height="${H}">${paths}</svg>`);
-  t.querySelectorAll('.era,.mini').forEach(el => el.addEventListener('click', ev => {
+  t.querySelectorAll('.era,.mini,.agecol').forEach(el => el.addEventListener('click', ev => {
     ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : dots[+el.dataset.d];
     $('tip').innerHTML = `<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
     $('tip').classList.add('on');
@@ -285,7 +319,7 @@ document.querySelectorAll('[data-layer]').forEach(cb => { cb.checked = !hidden.h
   try { localStorage.setItem('tl-hide', JSON.stringify([...hidden])); } catch (e) {}
   open.clear(); render(); scrollTo({ top: trackTop() + PADT + (mid - Y0) * PY - innerHeight / 2 });
 }; });
-document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,#tip')) $('tip').classList.remove('on'); });
+document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,.agecol,#tip')) $('tip').classList.remove('on'); });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
 addEventListener('hashchange', () => location.reload());
 
