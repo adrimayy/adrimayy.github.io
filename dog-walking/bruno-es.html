@@ -74,6 +74,9 @@ details.research { border-top: 3px solid var(--ink); margin-top: 3rem; padding-t
 details.research > summary { font: 600 1.4rem/1.3 var(--display); cursor: pointer; padding: .6rem 0; list-style: none; }
 details.research > summary::before { content: "+ "; color: var(--accent); }
 details.research[open] > summary::before { content: "– "; }
+.live svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+.live + .live { margin-top: .6rem; }
+.live-note { font-size: .95rem; }
 </style>
 </head>
 <body>
@@ -82,15 +85,17 @@ details.research[open] > summary::before { content: "– "; }
 <h1>Bruno sigue bien después del linfoma de células T. Esto es lo que dice la investigación sobre lo que viene.</h1>
 <p class="byline">Escrito por Adriano Rangel · Actualizado el 20 de diciembre de 2026 · Estimación estadística, no consejo veterinario</p>
 
-<p>Bruno es nuestro beagle de 6 años y medio, rescatado de Carolina del Norte en 2020. En noviembre de 2025 le diagnosticaron <b>linfoma de células T</b> de alto grado, un cáncer del sistema inmunitario y uno de los tipos de linfoma más difíciles de tratar en perros. Recibió 12 sesiones de quimioterapia intravenosa. Más de un año después, <b>se comporta completamente normal.</b></p>
+<p>Bruno es nuestro beagle de <span data-k="age">6½</span> años, rescatado de Carolina del Norte en 2020. En noviembre de 2025 le diagnosticaron <b>linfoma de células T</b> de alto grado, un cáncer del sistema inmunitario y uno de los tipos de linfoma más difíciles de tratar en perros. Recibió 12 sesiones de quimioterapia intravenosa. <span data-k="months">13½</span> meses después, <b>se comporta completamente normal.</b></p>
+
+<div class="note live-note">Esta página se recalcula sola cada día. Los números de abajo son para el <b data-k="today">20 de diciembre de 2026</b>, suponiendo que Bruno sigue vivo y que <b>no se ha encontrado ninguna recaída</b>. Si se encuentra una recaída, ya no aplican.</div>
 
 <div class="key">
   <b class="t">Puntos clave</b>
   <ul>
-    <li>La mayoría de los perros con este cáncer no llega al año (solo el 31 % lo logra). Bruno ya pasó ese punto y sigue bien, algo que solo logra alrededor del 12 % de los perros.</li>
-    <li>Siendo honestos, todavía es más probable que el cáncer regrese en algún momento (85 %). El riesgo es mayor en los próximos meses: alrededor de 46 % de probabilidad de que regrese para <b>junio de 2027</b>.</li>
-    <li>Hay alrededor de <b>45 %</b> de probabilidad de que siga con nosotros dentro de un año, y alrededor de <b>22 %</b> dentro de dos años.</li>
-    <li>Cada mes sin señales mejora sus probabilidades. Si el <b>3 de noviembre de 2028</b> (tres años después del diagnóstico) sigue normal, es más o menos 50 y 50 (52 %) que el cáncer nunca regrese.</li>
+    <li>La mayoría de los perros con este cáncer no llega al año (solo el 31 % lo logra). Bruno lleva <span data-k="months">13½</span> meses desde su diagnóstico y sigue bien, algo que solo logra alrededor del <span data-k="popFrac">12 %</span> de los perros.</li>
+    <li><span data-k="relSentence">Siendo honestos, todavía es más probable que no que el cáncer regrese en algún momento (85 %).</span> El riesgo es mayor pronto: alrededor de <b data-k="rel6">46 %</b> de probabilidad de que regrese en los próximos 6 meses, para <span data-k="date6">junio de 2027</span>.</li>
+    <li>Hay alrededor de <b data-k="alive1">45 %</b> de probabilidad de que siga con nosotros dentro de un año, y alrededor de <b data-k="alive2">22 %</b> dentro de dos años.</li>
+    <li>Cada mes sin señales mejora sus probabilidades. Si el <b data-k="msDate">3 de noviembre de 2028</b> (<span data-k="msYears">3</span> años después del diagnóstico) sigue normal, hay alrededor de <b data-k="msNever">52 %</b> de probabilidad de que el cáncer nunca regrese.</li>
   </ul>
 </div>
 
@@ -108,38 +113,38 @@ details.research[open] > summary::before { content: "– "; }
 
 <h2 id="why">Dónde está Bruno hoy</h2>
 <p>Al momento del diagnóstico, el pronóstico del linfoma de células T es difícil. En los estudios publicados, el perro típico vivió entre unos 4 meses y medio y 10 meses, y menos de 1 de cada 10 (alrededor del 7 %) vivió dos años.<sup><a href="#r2">2</a>,<a href="#r1">1</a>,<a href="#r5">5</a>,<a href="#r7">7</a></sup></p>
-<p>Esos promedios incluyen a todos los perros, también a aquellos cuyo cáncer nunca respondió o regresó rápido. Los perros que siguen bien más de un año después son un grupo distinto, con mejores probabilidades, aunque este cáncer muchas veces regresa incluso después de una remisión larga.</p>
+<p>Esos promedios incluyen a todos los perros, también a aquellos cuyo cáncer nunca respondió o regresó rápido. Los perros que siguen bien tanto tiempo después del diagnóstico son un grupo distinto, con mejores probabilidades, aunque este cáncer muchas veces regresa incluso después de una remisión larga.</p>
 
 <div class="stats3">
-  <div><strong>~12 %</strong><span>de los perros llegan a los 13½ meses vivos y sin recaída, como Bruno</span></div>
-  <div><strong>~45 %</strong><span>de probabilidad de que siga vivo dentro de un año</span></div>
-  <div><strong>~22 %</strong><span>de probabilidad dentro de dos años</span></div>
+  <div><strong data-k="popFrac">~12 %</strong><span>de los perros llegan hasta aquí vivos y sin recaída, como Bruno</span></div>
+  <div><strong data-k="alive1">~45 %</strong><span>de probabilidad de que siga vivo dentro de un año</span></div>
+  <div><strong data-k="alive2">~22 %</strong><span>de probabilidad dentro de dos años</span></div>
 </div>
 
 <figure class="chart">
-  <a href="/img/bruno/today-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/today-es.svg" alt="Gráfica de líneas. De todos los perros, contados desde el diagnóstico, alrededor del 25 % sigue vivo en el punto de Bruno, a los 13½ meses. De los perros como Bruno, vivos y sin recaída en ese punto, el 45 % sigue vivo un año después."></a>
-  <figcaption>Gris: todos los perros con este cáncer, contados desde el diagnóstico. Verde: los perros que, como Bruno, están vivos y sin recaída a los 13½ meses. En este punto alrededor del 25 % de todos los perros sigue vivo, pero algunos ya recayeron; solo alrededor del 12 % está vivo <i>y</i> nunca ha recaído, como Bruno.</figcaption>
+  <div class="live" id="ch-today"><img src="/img/bruno/today-es.svg" alt=""></div>
+  <figcaption>Gris: todos los perros con este cáncer, contados desde el diagnóstico. Verde: los perros que, como Bruno, están vivos y sin recaída hoy. En este punto alrededor del <span data-k="popAlive">25 %</span> de todos los perros sigue vivo, pero algunos ya recayeron; solo alrededor del <span data-k="popFrac">12 %</span> está vivo <i>y</i> nunca ha recaído, como Bruno.</figcaption>
 </figure>
 
 <h2 id="dates">Cuándo es más probable una recaída</h2>
 <p>Una recaída es más probable en los <b>próximos meses</b>, y el riesgo baja poco a poco mientras más tiempo siga normal. Estas son las fechas a vigilar:</p>
 <div class="tbl" style="margin:0"><table class="dates">
-<tr><th>Fecha</th><th>Probabilidad de que haya recaído para entonces</th><th>Si sigue normal en esa fecha</th></tr>
-<tr><td>Ahora – 1 de marzo de 2027<small>el periodo de mayor riesgo</small></td><td>~26 %</td><td>~19 % de probabilidad de que nunca regrese</td></tr>
-<tr><td>1 de junio de 2027</td><td>~46 %</td><td>~25 % de probabilidad de que nunca regrese</td></tr>
+<thead><tr><th>Fecha</th><th>Probabilidad de que haya recaído para entonces</th><th>Si sigue normal en esa fecha</th></tr></thead>
+<tbody id="ms-rows">
+<tr><td>21 de marzo de 2027<small>Dentro de 3 meses</small></td><td>~29 %</td><td>~20 % de probabilidad de que nunca regrese</td></tr>
+<tr><td>20 de junio de 2027<small>Dentro de 6 meses</small></td><td>~46 %</td><td>~25 % de probabilidad de que nunca regrese</td></tr>
 <tr><td>3 de noviembre de 2027<small>2 años desde el diagnóstico</small></td><td>~63 %</td><td>~35 % de probabilidad de que nunca regrese</td></tr>
-<tr class="goal"><td>3 de noviembre de 2028<small>3 años desde el diagnóstico: la gran meta</small></td><td>~76 %</td><td><b>~52 %</b>, más o menos 50 y 50 de que nunca regrese</td></tr>
-</table></div>
-<p>Si el cáncer regresa, lo más probable es que sea pronto: más o menos 50 y 50 (50 %) de que sea antes de <b>mediados de mayo de 2027</b>, y muy probablemente (90 %) antes de <b>enero de 2029</b>. Las recaídas más tardías son menos comunes, pero posibles.</p>
+<tr class="goal"><td>3 de noviembre de 2028<small>3 años desde el diagnóstico · la gran meta</small></td><td>~76 %</td><td><b>~52 %</b>, más o menos 50 y 50 de que nunca regrese</td></tr>
+</tbody></table></div>
+<p>Si el cáncer regresa, lo más probable es que sea pronto: más o menos 50 y 50 (50 %) de que sea antes de <b data-k="relMed">mayo de 2027</b>, y muy probablemente (90 %) antes de <b data-k="rel90">enero de 2029</b>. Las recaídas más tardías son menos comunes, pero posibles.</p>
 
 <figure class="chart">
-  <a href="/img/bruno/relapse-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/relapse-es.svg" alt="De 100 perros como Bruno hoy, el área naranja muestra cuántos han recaído para cada fecha: 26 para marzo de 2027, 46 para junio de 2027, 63 para noviembre de 2027 y alrededor de 82 para 2031."></a>
-  <figcaption>De 100 perros en la situación de Bruno hoy, el área naranja muestra cuántos han recaído para cada fecha. Sube más rápido en los próximos meses y luego sigue subiendo más despacio, porque las recaídas tardías son menos comunes pero siguen ocurriendo. Alrededor de 15 de los 100 nunca recaen.</figcaption>
+  <div class="live" id="ch-relapse"><img src="/img/bruno/relapse-es.svg" alt=""></div>
+  <figcaption>De 100 perros en la situación de Bruno hoy, el área naranja muestra cuántos han recaído para cada fecha. Sube más rápido en los próximos meses y luego sigue subiendo más despacio, porque las recaídas tardías son menos comunes pero siguen ocurriendo. Alrededor del <span data-k="pNo">15 %</span> nunca recae.</figcaption>
 </figure>
-
 <figure class="chart">
-  <a href="/img/bruno/odds-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/odds-es.svg" alt="Gráfica de líneas de la probabilidad de que el cáncer nunca regrese, si sigue normal en esa fecha: 15 % hoy, 19 % en marzo de 2027, 25 % en junio, 35 % el 3 de noviembre de 2027 y 52 % el 3 de noviembre de 2028."></a>
-  <figcaption>La otra cara: cada mes que sigue normal, sube la probabilidad de que el cáncer nunca regrese, del 15 % hoy a más o menos 50 y 50 (52 %) a los tres años del diagnóstico.</figcaption>
+  <div class="live" id="ch-odds"><img src="/img/bruno/odds-es.svg" alt=""></div>
+  <figcaption>La otra cara: cada mes que sigue normal, sube la probabilidad de que el cáncer nunca regrese, del <span data-k="neverNow">15 %</span> hoy al <span data-k="msNever">52 %</span> el <span data-k="msDate">3 de noviembre de 2028</span>.</figcaption>
 </figure>
 
 <h2 id="watch">Señales a vigilar</h2>
@@ -160,43 +165,46 @@ details.research[open] > summary::before { content: "– "; }
 </ol>
 <p>Una recaída cambiaría el panorama de años a meses:</p>
 <div class="shift">
-  <div class="good"><b>Mientras siga normal</b><strong>De meses a años</strong><span>45 % de probabilidad de que siga vivo en un año, y cada mes sin señales mejora sus probabilidades</span></div>
+  <div class="good"><b>Mientras siga normal</b><strong>De meses a años</strong><span><b data-k="alive1" style="font-weight:400">45 %</b> de probabilidad de que siga vivo en un año, y cada mes sin señales mejora sus probabilidades</span></div>
   <div class="bad"><b>Después de una recaída</b><strong>Unos 3 meses</strong><span>de supervivencia mediana; la mayoría vive de 1½ a 7 meses, alrededor de 1 de cada 5 (22 %) pasa de 6 meses y muy pocos (4 %) pasan de un año</span></div>
 </div>
 <p>Una recaída normalmente no significa un deterioro inmediato. Muchos perros se sienten bien durante semanas, sobre todo cuando empieza el tratamiento de rescate. Si pasa, la estimación de esta página debe actualizarse.</p>
 
 <h2 id="ahead">El panorama a largo plazo</h2>
 <p>A más largo plazo, lo más probable es que la vida de Bruno siga uno de dos caminos.</p>
-<h3>Camino 1: el cáncer regresa (alrededor del 85 %)</h3>
-<p>Este es el camino más probable. Muchas veces los perros reciben más tratamiento, llamado quimioterapia de rescate, y ganan más tiempo, pero después de una recaída el tiempo que queda normalmente se mide en meses.<sup><a href="#r9">9</a>,<a href="#r10">10</a></sup> En este camino, el momento más probable en que lo perderíamos es <b>alrededor de junio de 2027</b> (6.7 % de probabilidad de que sea ese mes exacto), porque el riesgo de recaída es mayor ahora y los perros suelen vivir unos 3 meses después de una recaída. También podría ser después; hay alrededor de 2 en 3 probabilidades (68 %) de que sea entre mayo de 2027 y finales de 2028.</p>
-<h3>Camino 2: nunca regresa (alrededor del 15 %)</h3>
-<p>Bruno vive el resto de su vida sin que el cáncer regrese, y al final fallece por otra causa, casi siempre relacionada con la edad. Los beagles de compañía suelen vivir entre 11 y 13 años.<sup><a href="#r8">8</a></sup> En este camino ningún año destaca: alrededor de 17 % de probabilidad el primer año, y luego alrededor de 12 % cada año hasta 2032, con 2 en 3 probabilidades (68 %) de que sea entre finales de 2027 y mediados de 2033.</p>
+<h3>Camino 1: el cáncer regresa (alrededor del <span data-k="pRel">85 %</span>)</h3>
+<p>Muchas veces los perros reciben más tratamiento, llamado quimioterapia de rescate, y ganan más tiempo, pero después de una recaída el tiempo que queda normalmente se mide en meses.<sup><a href="#r9">9</a>,<a href="#r10">10</a></sup> En este camino, el momento más probable en que lo perderíamos es <b>alrededor de <span data-k="peakA">junio de 2027</span></b> (<span data-k="peakApct">6.7 %</span> de probabilidad de que sea ese mes exacto), porque el riesgo de recaída es mayor pronto y los perros suelen vivir unos 3 meses después de una recaída. También podría ser después; hay alrededor de 2 en 3 probabilidades (68 %) de que sea entre <span data-k="a16">mayo de 2027</span> y <span data-k="a84">octubre de 2028</span>.</p>
+<h3>Camino 2: nunca regresa (alrededor del <span data-k="pNo">15 %</span>)</h3>
+<p>Bruno vive el resto de su vida sin que el cáncer regrese, y al final fallece por otra causa, casi siempre relacionada con la edad. Los beagles de compañía suelen vivir entre 11 y 13 años.<sup><a href="#r8">8</a></sup> En este camino ningún año destaca: alrededor de <span data-k="bFirst">17 %</span> de probabilidad el primer año, y luego alrededor de <span data-k="bAvg">12 %</span> cada año, con 2 en 3 probabilidades (68 %) de que sea entre <span data-k="b16">octubre de 2027</span> y <span data-k="b84">mayo de 2033</span>.</p>
 
 <figure class="chart">
-  <a href="/img/bruno/paths-es.svg" title="Ver en tamaño completo"><img src="/img/bruno/paths-es.svg" alt="Dos curvas. Si el cáncer regresa, con 85 % de probabilidad, el momento más probable de fallecer es junio de 2027. Si nunca regresa, con 15 % de probabilidad, ningún año destaca: alrededor de 17 % el primer año y luego alrededor de 12 % cada año hasta 2032."></a>
-  <figcaption>La gráfica de arriba cuenta por mes, porque ese camino avanza rápido: en su punto más alto hay un 6.7 % de probabilidad de que sea justo en junio de 2027. La de abajo cuenta por año, porque ese camino se reparte en muchos años: alrededor de 17 % el primer año y luego alrededor de 12 % por año hasta 2032. El área sombreada es donde hay alrededor de 2 en 3 probabilidades (68 %) de que ocurra.</figcaption>
+  <div class="live" id="ch-pathA"></div>
+  <div class="live" id="ch-pathB"><img src="/img/bruno/paths-es.svg" alt=""></div>
+  <figcaption>La gráfica de arriba cuenta por mes, porque ese camino avanza rápido. La de abajo cuenta por año, porque ese camino se reparte en muchos años. El área sombreada es donde hay alrededor de 2 en 3 probabilidades (68 %) de que ocurra.</figcaption>
 </figure>
 
 <h2 id="faq">Preguntas frecuentes</h2>
 <h3>¿Que se comporte normal significa que está curado?</h3>
-<p>No necesariamente. Es una muy buena señal, pero solo su veterinario puede confirmar que está en remisión, y con este cáncer la remisión muchas veces termina. Estas estimaciones suponen que no ha recaído desde el tratamiento.</p>
+<p>No necesariamente. Es una muy buena señal, pero solo su veterinario puede confirmar que está en remisión, y con este cáncer la remisión muchas veces termina. Estas estimaciones suponen que no se ha encontrado ninguna recaída.</p>
+<h3>¿Por qué esta página cambia de un día a otro?</h3>
+<p>Cada día que Bruno sigue bien descarta a los perros que ya habrían recaído para entonces, así que sus probabilidades se recalculan usando solo los perros que siguen vivos y sin recaída en la fecha de hoy. Casi siempre los números mejoran poco a poco.</p>
 <h3>¿Por qué la gráfica de recaídas sigue subiendo pero no llega al 100 %?</h3>
-<p>Porque no todos los perros recaen. En unos pocos (alrededor del 15 % de los que están en la situación de Bruno), el tratamiento eliminó el cáncer para siempre. En los demás, las células que quedan suelen volver a crecer dentro del primer o segundo año, aunque a veces más tarde. Así que las recaídas se acumulan al principio y luego se vuelven más lentas.</p>
+<p>Porque no todos los perros recaen. En unos pocos (alrededor del <span data-k="pNo">15 %</span> de los que hoy están en la situación de Bruno), el tratamiento eliminó el cáncer para siempre. En los demás, las células que quedan suelen volver a crecer dentro del primer o segundo año, aunque a veces más tarde. Así que las recaídas se acumulan al principio y luego se vuelven más lentas.</p>
 <h3>¿Por qué la página da una fecha para la recaída y otra para el fallecimiento?</h3>
-<p>Responden a preguntas distintas. Mediados de mayo de 2027 es más o menos cuando una recaída, si ocurre, tiene las mismas probabilidades de haber llegado que de no haber llegado. Junio de 2027 es el momento más probable en que fallecería <i>si</i> el cáncer regresa: el riesgo de recaída es mayor ahora y los perros suelen vivir unos 3 meses después de una recaída.</p>
+<p>Responden a preguntas distintas. Más o menos en <span data-k="relMed">mayo de 2027</span>, una recaída, si ocurre, tiene las mismas probabilidades de haber llegado que de no haber llegado. El momento más probable en que fallecería <i>si</i> el cáncer regresa es <span data-k="peakA">junio de 2027</span>, porque los perros suelen vivir unos 3 meses después de una recaída.</p>
 <h3>¿Por qué cambiaron estos números?</h3>
 <p>Una versión anterior de esta página era demasiado optimista. Su modelo se ajustaba bien a los estudios de corto plazo, pero predecía muchos más supervivientes a largo plazo de los que encontró un estudio grande: 4 % de perros vivos a los 3 años y 1 % a los 5, la mayoría con el tipo B, que suele tener mejor pronóstico.<sup><a href="#r7">7</a></sup> El modelo se recalibró para coincidir.</p>
 <h3>¿Por qué el rango es tan amplio?</h3>
-<p>Hay poca investigación sobre este cáncer en particular, los estudios usaron tratamientos distintos y nadie sabe con exactitud qué proporción de perros con linfoma de células T se cura de verdad. Según eso, la estimación central va de octubre a diciembre de 2027, y su probabilidad de seguir vivo en dos años del 14 % al 30 %.</p>
+<p>Hay poca investigación sobre este cáncer en particular, los estudios usaron tratamientos distintos y nadie sabe con exactitud qué proporción de perros con linfoma de células T se cura de verdad. Cuando se calibró el modelo en diciembre de 2026, esa incertidumbre por sí sola movía su probabilidad de seguir vivo en dos años del 14 % al 30 %.</p>
 <h3>¿Es una predicción específica para Bruno?</h3>
 <p>No. Describe lo que les pasa a perros en una situación parecida. Es una estimación estadística, no un diagnóstico, y su propio veterinario es quien mejor lo conoce.</p>
 
 <h2 id="bottom">En resumen</h2>
-<p>El linfoma de células T es uno de los cánceres más difíciles que puede tener un perro, y la mayoría no llega al año. Bruno sí llegó y está bien, lo que lo pone por delante de casi 9 de cada 10 perros con este cáncer (88 %). Lo honesto es decir que todavía es probable que regrese (85 %), lo más probable dentro del próximo año, así que cada buen mes cuenta. Hay alrededor de 45 % de probabilidad de que siga con nosotros dentro de un año, y si llega a tres años sin recaída, es 50 y 50 (52 %) que nunca regrese.</p>
+<p>El linfoma de células T es uno de los cánceres más difíciles que puede tener un perro, y la mayoría no llega al año. Bruno sí llegó y está bien, lo que lo pone por delante de alrededor del <span data-k="popAhead">88 %</span> de los perros con este cáncer. Lo honesto es decir que todavía es probable que regrese (<span data-k="pRel">85 %</span>), lo más probable pronto, así que cada buen mes cuenta. Hay alrededor de <span data-k="alive1">45 %</span> de probabilidad de que siga con nosotros dentro de un año, y si el <span data-k="msDate">3 de noviembre de 2028</span> sigue normal, hay alrededor de <span data-k="msNever">52 %</span> de probabilidad de que nunca regrese.</p>
 <p>Gracias a todos los que ayudaron a pagar su tratamiento.<br><a class="give" href="https://www.gofundme.com/f/give-bruno-more-walks-and-neck-scratches">Más paseos para Bruno en GoFundMe</a></p>
-
 <details class="research" id="research">
 <summary>Para investigadores: métodos, datos y fuentes</summary>
+<p class="lead"><i>Los números de esta sección se calcularon el 20 de diciembre de 2026 (día 412). Las secciones de arriba se recalculan cada día con los mismos perros simulados.</i></p>
 <p class="lead">Esta es una estimación de supervivencia condicional para un perro en primera remisión sostenida de un linfoma de células T de alto grado. Es un modelo de Monte Carlo construido a partir de datos resumidos publicados.</p>
 
 <h3>Caso</h3>
@@ -286,6 +294,7 @@ details.research[open] > summary::before { content: "– "; }
 </ol>
 </details>
 </main>
+<script src="/dog-walking/bruno-live.js?v=1" defer></script>
 <script>
 /* Open the researcher section when a footnote or its link is followed. */
 (function(){var d=document.getElementById('research');function o(){var h=location.hash;if(h&&(h==='#research'||/^#r\d+$/.test(h))){d.open=true;var t=document.querySelector(h);if(t)t.scrollIntoView();}}addEventListener('hashchange',o);o();})();

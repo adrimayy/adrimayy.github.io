@@ -74,6 +74,9 @@ details.research { border-top: 3px solid var(--ink); margin-top: 3rem; padding-t
 details.research > summary { font: 600 1.4rem/1.3 var(--display); cursor: pointer; padding: .6rem 0; list-style: none; }
 details.research > summary::before { content: "+ "; color: var(--accent); }
 details.research[open] > summary::before { content: "– "; }
+.live svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+.live + .live { margin-top: .6rem; }
+.live-note { font-size: .95rem; }
 </style>
 </head>
 <body>
@@ -82,15 +85,17 @@ details.research[open] > summary::before { content: "– "; }
 <h1>Bruno is still doing well after T-cell lymphoma. Here's what the research says comes next.</h1>
 <p class="byline">Written by Adriano Rangel · Updated December 20, 2026 · Statistical estimate, not veterinary advice</p>
 
-<p>Bruno is our 6½-year-old beagle, rescued from North Carolina in 2020. In November 2025 he was diagnosed with high-grade <b>T-cell lymphoma</b>, a cancer of the immune system and one of the harder kinds of lymphoma to treat in dogs. He went through 12 sessions of IV chemotherapy. More than a year later, <b>he's acting completely normal.</b></p>
+<p>Bruno is our <span data-k="age">6½</span>-year-old beagle, rescued from North Carolina in 2020. In November 2025 he was diagnosed with high-grade <b>T-cell lymphoma</b>, a cancer of the immune system and one of the harder kinds of lymphoma to treat in dogs. He went through 12 sessions of IV chemotherapy. <span data-k="months">13½</span> months later, <b>he's acting completely normal.</b></p>
+
+<div class="note live-note">This page recalculates itself every day. The numbers below are for <b data-k="today">December 20, 2026</b>, assuming Bruno is still alive and <b>no relapse has been found</b>. If a relapse is found, they no longer apply.</div>
 
 <div class="key">
   <b class="t">Key takeaways</b>
   <ul>
-    <li>Most dogs with this cancer don't live a year (only 31% do). Bruno is past that and still well, which only about 12% of dogs manage.</li>
-    <li>Honestly, the cancer is still more likely than not to come back at some point (85%). The risk is highest in the next several months: about a 46% chance it returns by <b>June 2027</b>.</li>
-    <li>There's about a <b>45%</b> chance he's still with us a year from now, and about a <b>22%</b> chance two years from now.</li>
-    <li>Every month without signs improves his odds. If he's still normal on <b>November 3, 2028</b> (three years after diagnosis), it's about a coin flip (52%) that the cancer never comes back.</li>
+    <li>Most dogs with this cancer don't live a year (only 31% do). Bruno is <span data-k="months">13½</span> months past his diagnosis and still well, which only about <span data-k="popFrac">12%</span> of dogs manage.</li>
+    <li><span data-k="relSentence">Honestly, the cancer is still more likely than not to come back at some point (85%).</span> The risk is highest soon: about a <b data-k="rel6">46%</b> chance it returns in the next 6 months, by <span data-k="date6">June 2027</span>.</li>
+    <li>There's about a <b data-k="alive1">45%</b> chance he's still with us a year from now, and about a <b data-k="alive2">22%</b> chance two years from now.</li>
+    <li>Every month without signs improves his odds. If he's still normal on <b data-k="msDate">November 3, 2028</b> (<span data-k="msYears">3</span> years after diagnosis), there's about a <b data-k="msNever">52%</b> chance the cancer never comes back.</li>
   </ul>
 </div>
 
@@ -108,38 +113,38 @@ details.research[open] > summary::before { content: "– "; }
 
 <h2 id="why">Where Bruno stands today</h2>
 <p>At diagnosis, the outlook for T-cell lymphoma is hard. Across published studies, the typical dog lived about 4½ to 10 months, and fewer than 1 in 10 (about 7%) lived two years.<sup><a href="#r2">2</a>,<a href="#r1">1</a>,<a href="#r5">5</a>,<a href="#r7">7</a></sup></p>
-<p>Those averages include every dog, including those whose cancer never responded or came back quickly. Dogs still doing well more than a year later are a different group with better odds, although this cancer often comes back even after a long remission.</p>
+<p>Those averages include every dog, including those whose cancer never responded or came back quickly. Dogs still doing well this long after diagnosis are a different group with better odds, although this cancer often comes back even after a long remission.</p>
 
 <div class="stats3">
-  <div><strong>~12%</strong><span>of dogs reach 13½ months alive with no relapse, as Bruno has</span></div>
-  <div><strong>~45%</strong><span>chance he's alive one year from now</span></div>
-  <div><strong>~22%</strong><span>chance two years from now</span></div>
+  <div><strong data-k="popFrac">~12%</strong><span>of dogs get this far alive with no relapse, as Bruno has</span></div>
+  <div><strong data-k="alive1">~45%</strong><span>chance he's alive one year from now</span></div>
+  <div><strong data-k="alive2">~22%</strong><span>chance two years from now</span></div>
 </div>
 
 <figure class="chart">
-  <a href="/img/bruno/today.svg" title="Open full size"><img src="/img/bruno/today.svg" alt="Line chart. Of all dogs counted from diagnosis, about 25% are still alive at Bruno's point, 13½ months. Of dogs like Bruno, alive and relapse-free at that point, 45% are alive a year later."></a>
-  <figcaption>Gray: all dogs with this cancer, counted from diagnosis. Teal: dogs that, like Bruno, are alive and relapse-free at 13½ months. At this point about 25% of all dogs are still alive, but some of them have already relapsed; only about 12% are alive <i>and</i> have never relapsed, like Bruno.</figcaption>
+  <div class="live" id="ch-today"><img src="/img/bruno/today.svg" alt=""></div>
+  <figcaption>Gray: all dogs with this cancer, counted from diagnosis. Teal: dogs that, like Bruno, are alive and relapse-free today. At this point about <span data-k="popAlive">25%</span> of all dogs are still alive, but some of them have already relapsed; only about <span data-k="popFrac">12%</span> are alive <i>and</i> have never relapsed, like Bruno.</figcaption>
 </figure>
 
 <h2 id="dates">When relapse is most likely</h2>
 <p>A relapse is most likely in the <b>next several months</b>, and the risk drops slowly the longer he stays normal. These are the dates to watch:</p>
 <div class="tbl" style="margin:0"><table class="dates">
-<tr><th>Date</th><th>Chance he's relapsed by then</th><th>If he's still normal on that date</th></tr>
-<tr><td>Now – March 1, 2027<small>highest-risk stretch</small></td><td>~26%</td><td>~19% chance it never comes back</td></tr>
-<tr><td>June 1, 2027</td><td>~46%</td><td>~25% chance it never comes back</td></tr>
+<thead><tr><th>Date</th><th>Chance he's relapsed by then</th><th>If he's still normal on that date</th></tr></thead>
+<tbody id="ms-rows">
+<tr><td>March 21, 2027<small>3 months from now</small></td><td>~29%</td><td>~20% chance it never comes back</td></tr>
+<tr><td>June 20, 2027<small>6 months from now</small></td><td>~46%</td><td>~25% chance it never comes back</td></tr>
 <tr><td>November 3, 2027<small>2 years since diagnosis</small></td><td>~63%</td><td>~35% chance it never comes back</td></tr>
-<tr class="goal"><td>November 3, 2028<small>3 years since diagnosis: the big milestone</small></td><td>~76%</td><td><b>~52%</b>, about a coin flip that it never comes back</td></tr>
-</table></div>
-<p>If the cancer does come back, it will most likely be soon: about even odds (50%) it would be before <b>mid-May 2027</b>, and very likely (90%) by <b>January 2029</b>. Later relapses are less common but still possible.</p>
+<tr class="goal"><td>November 3, 2028<small>3 years since diagnosis · the big milestone</small></td><td>~76%</td><td><b>~52%</b>, about a coin flip that it never comes back</td></tr>
+</tbody></table></div>
+<p>If the cancer does come back, it will most likely be soon: about even odds (50%) it would be before <b data-k="relMed">May 2027</b>, and very likely (90%) by <b data-k="rel90">January 2029</b>. Later relapses are less common but still possible.</p>
 
 <figure class="chart">
-  <a href="/img/bruno/relapse.svg" title="Open full size"><img src="/img/bruno/relapse.svg" alt="Out of 100 dogs like Bruno today, the orange area shows how many have relapsed by each date: 26 by March 2027, 46 by June 2027, 63 by November 2027, and about 82 by 2031."></a>
-  <figcaption>Out of 100 dogs in Bruno's position today, the orange area shows how many have relapsed by each date. It rises fastest in the next few months, then keeps creeping up more slowly, because later relapses are less common but still happen. About 15 of the 100 never relapse at all.</figcaption>
+  <div class="live" id="ch-relapse"><img src="/img/bruno/relapse.svg" alt=""></div>
+  <figcaption>Out of 100 dogs in Bruno's position today, the orange area shows how many have relapsed by each date. It rises fastest in the next few months, then keeps creeping up more slowly, because later relapses are less common but still happen. About <span data-k="pNo">15%</span> never relapse at all.</figcaption>
 </figure>
-
 <figure class="chart">
-  <a href="/img/bruno/odds.svg" title="Open full size"><img src="/img/bruno/odds.svg" alt="Line chart of the chance the cancer never comes back, if he is still normal on that date: 15% now, 19% in March 2027, 25% in June, 35% on November 3, 2027 and 52% on November 3, 2028."></a>
-  <figcaption>The flip side: every month he stays normal, the chance the cancer never comes back goes up, from 15% today to about a coin flip (52%) at three years after diagnosis.</figcaption>
+  <div class="live" id="ch-odds"><img src="/img/bruno/odds.svg" alt=""></div>
+  <figcaption>The flip side: every month he stays normal, the chance the cancer never comes back goes up, from <span data-k="neverNow">15%</span> today to <span data-k="msNever">52%</span> on <span data-k="msDate">November 3, 2028</span>.</figcaption>
 </figure>
 
 <h2 id="watch">Signs to watch for</h2>
@@ -160,43 +165,46 @@ details.research[open] > summary::before { content: "– "; }
 </ol>
 <p>A relapse would change the outlook from years to months:</p>
 <div class="shift">
-  <div class="good"><b>While he stays normal</b><strong>Months to years</strong><span>45% chance he's alive in a year, and every month without signs improves his odds</span></div>
+  <div class="good"><b>While he stays normal</b><strong>Months to years</strong><span><b data-k="alive1" style="font-weight:400">45%</b> chance he's alive in a year, and every month without signs improves his odds</span></div>
   <div class="bad"><b>After a relapse</b><strong>About 3 months</strong><span>median survival; most dogs live 1½ to 7 months, about 1 in 5 (22%) past 6 months, very few (4%) past a year</span></div>
 </div>
 <p>A relapse usually doesn't mean an immediate decline. Many dogs feel fine for weeks, especially once rescue treatment starts. If it happens, the estimate on this page should be updated.</p>
 
 <h2 id="ahead">The long-term picture</h2>
 <p>Looking further out, Bruno's life will most likely follow one of two paths.</p>
-<h3>Path 1: The cancer comes back (about 85%)</h3>
-<p>This is the more likely path. Dogs often get more treatment, called rescue chemotherapy, and more time, but after a relapse the time left is usually measured in months.<sup><a href="#r9">9</a>,<a href="#r10">10</a></sup> On this path, the most likely time we'd lose him is <b>around June 2027</b> (a 6.7% chance it's that exact month), since the relapse risk is highest right now and dogs usually live about 3 months after a relapse. It could also be later; there's about a 2 in 3 chance (68%) it would fall between May 2027 and late 2028.</p>
-<h3>Path 2: It never comes back (about 15%)</h3>
-<p>Bruno lives out his life without the cancer returning, and eventually passes from something else, most often age-related. Pet beagles typically live to about 11 to 13 years.<sup><a href="#r8">8</a></sup> On this path no single year stands out: about a 17% chance in the first year, then about 12% each year through 2032, with a 2 in 3 chance (68%) it falls between late 2027 and mid-2033.</p>
+<h3>Path 1: The cancer comes back (about <span data-k="pRel">85%</span>)</h3>
+<p>Dogs often get more treatment, called rescue chemotherapy, and more time, but after a relapse the time left is usually measured in months.<sup><a href="#r9">9</a>,<a href="#r10">10</a></sup> On this path, the most likely time we'd lose him is <b>around <span data-k="peakA">June 2027</span></b> (a <span data-k="peakApct">6.7%</span> chance it's that exact month), since the relapse risk is highest soon and dogs usually live about 3 months after a relapse. It could also be later; there's about a 2 in 3 chance (68%) it would fall between <span data-k="a16">May 2027</span> and <span data-k="a84">October 2028</span>.</p>
+<h3>Path 2: It never comes back (about <span data-k="pNo">15%</span>)</h3>
+<p>Bruno lives out his life without the cancer returning, and eventually passes from something else, most often age-related. Pet beagles typically live to about 11 to 13 years.<sup><a href="#r8">8</a></sup> On this path no single year stands out: about a <span data-k="bFirst">17%</span> chance in the first year, then about <span data-k="bAvg">12%</span> each year after, with a 2 in 3 chance (68%) it falls between <span data-k="b16">October 2027</span> and <span data-k="b84">May 2033</span>.</p>
 
 <figure class="chart">
-  <a href="/img/bruno/paths.svg" title="Open full size"><img src="/img/bruno/paths.svg" alt="Two curves. If the cancer comes back, an 85% chance, the most likely time of passing is June 2027. If it never comes back, a 15% chance, no single year stands out: about 17% in the first year, then about 12% each year through 2032."></a>
-  <figcaption>The top chart counts by month, because that path moves quickly: at its peak there's a 6.7% chance it would be June 2027 specifically. The bottom chart counts by year, because that path is spread over many years: about 17% in the first year, then about 12% a year through 2032. The shaded area is where it's about 2 in 3 (68%) likely to fall.</figcaption>
+  <div class="live" id="ch-pathA"></div>
+  <div class="live" id="ch-pathB"><img src="/img/bruno/paths.svg" alt=""></div>
+  <figcaption>The top chart counts by month, because that path moves quickly. The bottom chart counts by year, because that path is spread over many years. The shaded area is where it's about 2 in 3 (68%) likely to fall.</figcaption>
 </figure>
 
 <h2 id="faq">Common questions</h2>
 <h3>Does acting normal mean he's cured?</h3>
-<p>Not for certain. It's a very good sign, but only his vet can confirm he's in remission, and with this cancer, remission often ends. The estimates here assume he hasn't relapsed since treatment.</p>
+<p>Not for certain. It's a very good sign, but only his vet can confirm he's in remission, and with this cancer, remission often ends. The estimates here assume no relapse has been found.</p>
+<h3>Why does this page change from day to day?</h3>
+<p>Each day Bruno stays well rules out the dogs that would have relapsed by then, so his odds are recalculated using only dogs that are still alive and relapse-free on today's date. Most of the time the numbers improve slowly.</p>
 <h3>Why does the relapse chart keep rising instead of reaching 100%?</h3>
-<p>Because not every dog relapses. For a small number of dogs (about 15% of those in Bruno's position), treatment wiped out the cancer for good. For the rest, leftover cancer cells usually grow back within the first year or two, though sometimes later. So relapses pile up early and then slow down.</p>
+<p>Because not every dog relapses. For a small number of dogs (about <span data-k="pNo">15%</span> of those in Bruno's position today), treatment wiped out the cancer for good. For the rest, leftover cancer cells usually grow back within the first year or two, though sometimes later. So relapses pile up early and then slow down.</p>
 <h3>Why does the page give one date for relapse and another for passing?</h3>
-<p>They answer different questions. Mid-May 2027 is about when a relapse, if one happens, is as likely to have come as not. June 2027 is the most likely time he'd pass away <i>if</i> the cancer comes back: the relapse risk is highest right now, and dogs usually live about 3 months after a relapse.</p>
+<p>They answer different questions. By about <span data-k="relMed">May 2027</span>, a relapse, if one happens, is as likely to have come as not. The most likely time he'd pass away <i>if</i> the cancer comes back is <span data-k="peakA">June 2027</span>, because dogs usually live about 3 months after a relapse.</p>
 <h3>Why did these numbers change?</h3>
 <p>An earlier version of this page was too optimistic. Its model fit the short-term studies well but predicted far more long-term survivors than a large study actually found: 4% of dogs alive at 3 years and 1% at 5 years, mostly with the B-cell type, which usually does better.<sup><a href="#r7">7</a></sup> The model was recalibrated to match.</p>
 <h3>Why is the range so wide?</h3>
-<p>Research on this exact cancer is limited, studies used different treatments, and nobody knows exactly what share of dogs with T-cell lymphoma are truly cured. Depending on that, the middle estimate moves from October to December 2027, and his chance of being alive in two years from 14% to 30%.</p>
+<p>Research on this exact cancer is limited, studies used different treatments, and nobody knows exactly what share of dogs with T-cell lymphoma are truly cured. When the model was calibrated in December 2026, that uncertainty alone moved his chance of being alive in two years anywhere from 14% to 30%.</p>
 <h3>Is this a prediction for Bruno specifically?</h3>
 <p>No. It describes what happens to dogs in a similar situation. It's a statistical estimate, not a diagnosis, and his own vet knows him best.</p>
 
 <h2 id="bottom">The bottom line</h2>
-<p>T-cell lymphoma is one of the toughest cancers a dog can get, and most dogs don't make it a year. Bruno has, and he's doing well, which puts him ahead of almost 9 in 10 dogs with this cancer (88%). The honest picture is that it's still likely to come back (85%), most likely within the next year, so every good month matters. There's about a 45% chance he's still with us a year from now, and if he reaches three years without a relapse, it's a coin flip (52%) that it never comes back.</p>
+<p>T-cell lymphoma is one of the toughest cancers a dog can get, and most dogs don't make it a year. Bruno has, and he's doing well, which puts him ahead of about <span data-k="popAhead">88%</span> of dogs with this cancer. The honest picture is that it's still likely to come back (<span data-k="pRel">85%</span>), most likely soon, so every good month matters. There's about a <span data-k="alive1">45%</span> chance he's still with us a year from now, and if he's still normal on <span data-k="msDate">November 3, 2028</span>, there's about a <span data-k="msNever">52%</span> chance it never comes back.</p>
 <p>Thank you to everyone who helped pay for his treatment.<br><a class="give" href="https://www.gofundme.com/f/give-bruno-more-walks-and-neck-scratches">Give Bruno More Walks on GoFundMe</a></p>
-
 <details class="research" id="research">
 <summary>For researchers: methods, data and sources</summary>
+<p class="lead"><i>Numbers in this section were computed on December 20, 2026 (day 412). The sections above recalculate daily from the same simulated dogs.</i></p>
 <p class="lead">This is a conditional survival estimate for a dog in sustained first remission from high-grade T-cell lymphoma. It's built as a Monte Carlo model from published summary data.</p>
 
 <h3>Case</h3>
@@ -285,6 +293,7 @@ details.research[open] > summary::before { content: "– "; }
 </ol>
 </details>
 </main>
+<script src="/dog-walking/bruno-live.js?v=1" defer></script>
 <script>
 /* Open the researcher section when a footnote or its link is followed. */
 (function(){var d=document.getElementById('research');function o(){var h=location.hash;if(h&&(h==='#research'||/^#r\d+$/.test(h))){d.open=true;var t=document.querySelector(h);if(t)t.scrollIntoView();}}addEventListener('hashchange',o);o();})();
