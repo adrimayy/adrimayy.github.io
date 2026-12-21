@@ -77,6 +77,12 @@ details.research[open] > summary::before { content: "– "; }
 .live svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
 .live + .live { margin-top: .6rem; }
 .live-note { font-size: .95rem; }
+.status { border: 1px dashed var(--line); padding: .7rem 1rem; margin: 1.2rem 0; font-size: .92rem; color: var(--soft); }
+.status button, .status a.btn { font: 600 .9rem var(--display); background: #fff; border: 1px solid var(--ink); color: var(--ink); padding: .4rem .8rem; cursor: pointer; text-decoration: none; display: inline-block; margin: .3rem .4rem 0 0; }
+.status a.btn.primary, .status button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.status input[type=date] { font: inherit; padding: .3rem .4rem; margin-top: .3rem; }
+.status .row { margin-top: .4rem; }
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -87,6 +93,7 @@ details.research[open] > summary::before { content: "– "; }
 
 <p>Bruno is our <span data-k="age">6½</span>-year-old beagle, rescued from North Carolina in 2020. In November 2025 he was diagnosed with high-grade <b>T-cell lymphoma</b>, a cancer of the immune system and one of the harder kinds of lymphoma to treat in dogs. He went through 12 sessions of IV chemotherapy. <span data-k="months">13½</span> months later, <b>he's acting completely normal.</b></p>
 
+<div class="nr">
 <div class="note live-note">This page recalculates itself every day. The numbers below are for <b data-k="today">December 20, 2026</b>, assuming Bruno is still alive and <b>no relapse has been found</b>. If a relapse is found, they no longer apply.</div>
 
 <div class="key">
@@ -98,19 +105,38 @@ details.research[open] > summary::before { content: "– "; }
     <li>Every month without signs improves his odds. If he's still normal on <b data-k="msDate">November 3, 2028</b> (<span data-k="msYears">3</span> years after diagnosis), there's about a <b data-k="msNever">52%</b> chance the cancer never comes back.</li>
   </ul>
 </div>
+</div>
+<div class="rl" hidden>
+<div class="note warn rl-banner"><b>A relapse was found on <span data-k="rlDate"></span>.</b> The numbers on this page now follow dogs whose lymphoma came back around that time and who are still alive today, <span data-k="today"></span>.</div>
+<div class="key">
+  <b class="t">Key takeaways</b>
+  <ul>
+    <li>After a relapse, the time left is usually measured in months. Dogs often get rescue chemotherapy, which can bring back a remission for a while.<sup><a href="#r9">9</a>,<a href="#r10">10</a></sup></li>
+    <li>The middle estimate is <b data-k="rlMed"></b>, with about a 2 in 3 chance (68%) it falls between <span data-k="rl16"></span> and <span data-k="rl84"></span>.</li>
+    <li>Chance he's still with us in 3 months: <b data-k="rl3"></b>; in 6 months: <b data-k="rl6"></b>; in a year: <b data-k="rl12"></b>.</li>
+    <li>What matters most now is his comfort. Talk with the vet about rescue treatment and about signs that he's struggling.</li>
+  </ul>
+</div>
+<figure class="chart">
+  <div class="live" id="ch-since"></div>
+  <figcaption>The share of dogs still alive, counted from the day their relapse was found, for dogs that relapsed around when Bruno did. The dashed line is today.</figcaption>
+</figure>
+</div>
+<div id="status" class="status"></div>
 
 <nav class="toc"><b>In this article</b>
 <ol>
-  <li><a href="#why">Where Bruno stands today</a></li>
-  <li><a href="#dates">When relapse is most likely</a></li>
+  <li class="nr"><a href="#why">Where Bruno stands today</a></li>
+  <li class="nr"><a href="#dates">When relapse is most likely</a></li>
   <li><a href="#watch">Signs to watch for</a></li>
   <li><a href="#relapse">If the cancer comes back</a></li>
-  <li><a href="#ahead">The long-term picture</a></li>
+  <li class="nr"><a href="#ahead">The long-term picture</a></li>
   <li><a href="#faq">Common questions</a></li>
   <li><a href="#bottom">The bottom line</a></li>
   <li><a href="#research">For researchers: methods, data and sources</a></li>
 </ol></nav>
 
+<div class="nr">
 <h2 id="why">Where Bruno stands today</h2>
 <p>At diagnosis, the outlook for T-cell lymphoma is hard. Across published studies, the typical dog lived about 4½ to 10 months, and fewer than 1 in 10 (about 7%) lived two years.<sup><a href="#r2">2</a>,<a href="#r1">1</a>,<a href="#r5">5</a>,<a href="#r7">7</a></sup></p>
 <p>Those averages include every dog, including those whose cancer never responded or came back quickly. Dogs still doing well this long after diagnosis are a different group with better odds, although this cancer often comes back even after a long remission.</p>
@@ -146,6 +172,7 @@ details.research[open] > summary::before { content: "– "; }
   <div class="live" id="ch-odds"><img src="/img/bruno/odds.svg" alt=""></div>
   <figcaption>The flip side: every month he stays normal, the chance the cancer never comes back goes up, from <span data-k="neverNow">15%</span> today to <span data-k="msNever">52%</span> on <span data-k="msDate">November 3, 2028</span>.</figcaption>
 </figure>
+</div>
 
 <h2 id="watch">Signs to watch for</h2>
 <p>A relapse can happen without warning, so regular rechecks with his vet matter. At home, watch for:</p>
@@ -170,6 +197,7 @@ details.research[open] > summary::before { content: "– "; }
 </div>
 <p>A relapse usually doesn't mean an immediate decline. Many dogs feel fine for weeks, especially once rescue treatment starts. If it happens, the estimate on this page should be updated.</p>
 
+<div class="nr">
 <h2 id="ahead">The long-term picture</h2>
 <p>Looking further out, Bruno's life will most likely follow one of two paths.</p>
 <h3>Path 1: The cancer comes back (about <span data-k="pRel">85%</span>)</h3>
@@ -182,6 +210,7 @@ details.research[open] > summary::before { content: "– "; }
   <div class="live" id="ch-pathB"><img src="/img/bruno/paths.svg" alt=""></div>
   <figcaption>The top chart counts by month, because that path moves quickly. The bottom chart counts by year, because that path is spread over many years. The shaded area is where it's about 2 in 3 (68%) likely to fall.</figcaption>
 </figure>
+</div>
 
 <h2 id="faq">Common questions</h2>
 <h3>Does acting normal mean he's cured?</h3>
@@ -200,7 +229,8 @@ details.research[open] > summary::before { content: "– "; }
 <p>No. It describes what happens to dogs in a similar situation. It's a statistical estimate, not a diagnosis, and his own vet knows him best.</p>
 
 <h2 id="bottom">The bottom line</h2>
-<p>T-cell lymphoma is one of the toughest cancers a dog can get, and most dogs don't make it a year. Bruno has, and he's doing well, which puts him ahead of about <span data-k="popAhead">88%</span> of dogs with this cancer. The honest picture is that it's still likely to come back (<span data-k="pRel">85%</span>), most likely soon, so every good month matters. There's about a <span data-k="alive1">45%</span> chance he's still with us a year from now, and if he's still normal on <span data-k="msDate">November 3, 2028</span>, there's about a <span data-k="msNever">52%</span> chance it never comes back.</p>
+<p class="nr">T-cell lymphoma is one of the toughest cancers a dog can get, and most dogs don't make it a year. Bruno has, and he's doing well, which puts him ahead of about <span data-k="popAhead">88%</span> of dogs with this cancer. The honest picture is that it's still likely to come back (<span data-k="pRel">85%</span>), most likely soon, so every good month matters. There's about a <span data-k="alive1">45%</span> chance he's still with us a year from now, and if he's still normal on <span data-k="msDate">November 3, 2028</span>, there's about a <span data-k="msNever">52%</span> chance it never comes back.</p>
+<p class="rl" hidden>T-cell lymphoma is one of the toughest cancers a dog can get, and Bruno made it well past what most dogs do. Now that it has come back, the outlook is months rather than years: about a <span data-k="rl6"></span> chance he's still with us in 6 months. Every good day with him counts.</p>
 <p>Thank you to everyone who helped pay for his treatment.<br><a class="give" href="https://www.gofundme.com/f/give-bruno-more-walks-and-neck-scratches">Give Bruno More Walks on GoFundMe</a></p>
 <details class="research" id="research">
 <summary>For researchers: methods, data and sources</summary>
@@ -293,7 +323,7 @@ details.research[open] > summary::before { content: "– "; }
 </ol>
 </details>
 </main>
-<script src="/dog-walking/bruno-live.js?v=1" defer></script>
+<script src="/dog-walking/bruno-live.js?v=2" defer></script>
 <script>
 /* Open the researcher section when a footnote or its link is followed. */
 (function(){var d=document.getElementById('research');function o(){var h=location.hash;if(h&&(h==='#research'||/^#r\d+$/.test(h))){d.open=true;var t=document.querySelector(h);if(t)t.scrollIntoView();}}addEventListener('hashchange',o);o();})();

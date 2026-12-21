@@ -11,6 +11,11 @@
 
   var T = {
     en: {
+      st_none: "Bruno's status: no relapse found.", st_report: 'Report a relapse', st_date: 'Date the relapse was found:',
+      st_save: 'Save for everyone', st_saveNote: 'Opens GitHub with the file filled in. Click “Commit changes”; the page updates for everyone in about a minute.',
+      st_preview: 'Preview on this device only', st_saved: function (d) { return 'Status: relapse found on ' + d + ' (saved for everyone).'; },
+      st_undo: 'Undo (delete on GitHub)', st_prev: function (d) { return 'Previewing a relapse found on ' + d + ', on this device only.'; }, st_clear: 'Clear preview',
+      sinceRel: 'Months since relapse found', alive: 'Still alive', todayL: 'Today', mo: function (n) { return n + ' mo'; },
       stillAlive: 'Still alive', sinceDx: 'Time since diagnosis', yr: function (n) { return n === 0 ? '0' : n + ' yr'; },
       today: 'Bruno today', allDogs: 'All dogs, from diagnosis',
       allHere: function (p) { return p + ' of all dogs\nare still alive here'; },
@@ -32,6 +37,11 @@
       relS: function (p, r) { return r > 55 ? 'Honestly, the cancer is still more likely than not to come back at some point (' + p + ').' : r < 45 ? 'The cancer is now less likely than not to come back (' + p + ' chance it does).' : "It's now about a coin flip whether the cancer comes back (" + p + ').'; }
     },
     es: {
+      st_none: 'Estado de Bruno: no se ha encontrado ninguna recaída.', st_report: 'Reportar una recaída', st_date: 'Fecha en que se encontró la recaída:',
+      st_save: 'Guardar para todos', st_saveNote: 'Abre GitHub con el archivo ya lleno. Haz clic en “Commit changes”; la página se actualiza para todos en un minuto.',
+      st_preview: 'Vista previa solo en este dispositivo', st_saved: function (d) { return 'Estado: recaída encontrada el ' + d + ' (guardado para todos).'; },
+      st_undo: 'Deshacer (borrar en GitHub)', st_prev: function (d) { return 'Vista previa de una recaída encontrada el ' + d + ', solo en este dispositivo.'; }, st_clear: 'Quitar vista previa',
+      sinceRel: 'Meses desde que se encontró la recaída', alive: 'Siguen vivos', todayL: 'Hoy', mo: function (n) { return n + ' m'; },
       stillAlive: 'Siguen vivos', sinceDx: 'Tiempo desde el diagnóstico', yr: function (n) { return n === 0 ? '0' : n + (n === 1 ? ' año' : ' años'); },
       today: 'Bruno hoy', allDogs: 'Todos los perros',
       allHere: function (p) { return p + ' de todos\nsigue vivo aquí'; },
@@ -74,6 +84,59 @@
     return out; // counts per bin
   }
 
+
+  var REPO = 'https://github.com/adrimayy/adrimayy.github.io';
+  var FILE = 'dog-walking/bruno-status.json';
+  function statusUI(saved, preview, todayUTC) {
+    var box = document.getElementById('status'); if (!box) return;
+    var iso = function (d) { return d.toISOString().slice(0, 10); };
+    var nice = function (s) { return dmy(new Date(s + 'T00:00:00Z')); };
+    function saveURL(d) { return REPO + '/new/main?filename=' + encodeURIComponent(FILE) + '&value=' + encodeURIComponent(JSON.stringify({ relapse: d }, null, 2) + '\n'); }
+    if (saved) {
+      box.innerHTML = '<div>' + T.st_saved(nice(saved)) + '</div><a class="btn" target="_blank" rel="noopener" href="' + REPO + '/delete/main/' + FILE + '">' + T.st_undo + '</a>';
+      return;
+    }
+    if (preview) {
+      box.innerHTML = '<div>' + T.st_prev(nice(preview)) + '</div><a class="btn primary" target="_blank" rel="noopener" href="' + saveURL(preview) + '">' + T.st_save + '</a><button type="button" id="st-clear">' + T.st_clear + '</button><div class="row">' + T.st_saveNote + '</div>';
+      document.getElementById('st-clear').onclick = function () { try { localStorage.removeItem('brunoRelapsePreview'); } catch (e) {} location.reload(); };
+      return;
+    }
+    box.innerHTML = '<div>' + T.st_none + '</div><button type="button" id="st-open">' + T.st_report + '</button><div id="st-form" hidden><div class="row"><label for="st-date">' + T.st_date + '</label><br><input type="date" id="st-date" max="' + iso(todayUTC) + '" min="2026-12-20" value="' + iso(todayUTC) + '"></div><div class="row"><a class="btn primary" id="st-save" target="_blank" rel="noopener" href="#">' + T.st_save + '</a><button type="button" id="st-prev">' + T.st_preview + '</button></div><div class="row">' + T.st_saveNote + '</div></div>';
+    var inp = document.getElementById('st-date'), sv = document.getElementById('st-save');
+    function upd() { sv.href = saveURL(inp.value); } upd(); inp.oninput = upd;
+    document.getElementById('st-open').onclick = function () { document.getElementById('st-form').hidden = false; this.hidden = true; };
+    document.getElementById('st-prev').onclick = function () { try { localStorage.setItem('brunoRelapsePreview', inp.value); } catch (e) {} location.reload(); };
+  }
+
+  function relapseMode(D, R, De, N, diag, todayUTC, t, relD) {
+    document.querySelectorAll('.nr').forEach(function (e) { e.hidden = true; });
+    document.querySelectorAll('.rl').forEach(function (e) { e.hidden = false; });
+    var tr = Math.round((relD - diag) / DAY); if (t < tr) t = tr;
+    var grp = [];
+    [60, 120, 240, 100000].some(function (w) { grp = []; for (var i = 0; i < N; i++) if (R[i] < De[i] && R[i] > D.t0 && Math.abs(R[i] - tr) <= w) grp.push(i); return grp.length >= 400; });
+    var alive = grp.filter(function (i) { return De[i] > t; });
+    if (alive.length < 30) alive = grp;
+    var rem = alive.map(function (i) { return Math.max(0, De[i] - t); });
+    var at = function (k) { return addDays(todayUTC, k); };
+    var n = rem.length;
+    setK('today', dmy(todayUTC)); setK('rlDate', dmy(relD));
+    setK('rlMed', my(at(q(rem, 0.5)))); setK('rl16', my(at(q(rem, 0.16)))); setK('rl84', my(at(q(rem, 0.84))));
+    setK('rl3', pct(mean(function (j) { return rem[j] > 91; }, n) * 100));
+    setK('rl6', pct(mean(function (j) { return rem[j] > 182; }, n) * 100));
+    setK('rl12', pct(mean(function (j) { return rem[j] > 365; }, n) * 100));
+    var since = grp.map(function (i) { return De[i] - R[i]; }), elapsed = t - tr;
+    var c0 = document.getElementById('ch-since'); if (!c0) return;
+    var xmax = Math.max(540, Math.ceil((elapsed + 365) / 30) * 30);
+    var c = chart(c0, 400, 290, { l: 48, r: 12, t: 16, b: 40 }); axes(c, 0, xmax, 0, 102);
+    yGrid(c, [0, 25, 50, 75, 100], pct);
+    var xt = []; for (var m = 0; m * 30.44 <= xmax; m += 3) xt.push([m * 30.44, T.mo(m)]); xAxis(c, xt);
+    text(c.svg, (c.x0 + c.x1) / 2, 286, T.sinceRel, { anchor: 'middle', size: 12, color: SOFT }); ylabel(c, T.alive);
+    var xs = [], ys = []; for (var x = 0; x <= xmax; x += 5) { xs.push(x); ys.push(since.filter(function (v) { return v > x; }).length / since.length * 100); }
+    path(c, xs, ys, { stroke: ORG, 'stroke-width': 3 });
+    el('line', { x1: c.X(elapsed), x2: c.X(elapsed), y1: c.y1, y2: c.y0, stroke: SOFT, 'stroke-dasharray': '2 3' }, c.svg);
+    text(c.svg, c.X(elapsed) + 4, c.y1 + 12, T.todayL, { size: 11, color: SOFT, halo: true });
+  }
+
   /* ---------- tiny SVG chart helper ---------- */
   var NS = 'http://www.w3.org/2000/svg';
   function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
@@ -108,13 +171,19 @@
   function dot(c, x, y, col, r, hollow) { return el('circle', { cx: c.X(x), cy: c.Y(y), r: r || 4.5, fill: hollow ? '#fff' : col, stroke: hollow ? col : '#fff', 'stroke-width': hollow ? 2 : 1.5 }, c.svg); }
   function yearTicks(start, days) { var out = [], y0 = start.getUTCFullYear(); for (var y = y0 + 1; y <= y0 + 20; y++) { var d = (Date.UTC(y, 0, 1) - start.getTime()) / DAY; if (d > days) break; out.push([d, String(y)]); } return out; }
 
-  fetch('/dog-walking/bruno-data.json').then(function (r) { return r.json(); }).then(run).catch(function (e) { console.error(e); });
+  var statusP = fetch('/dog-walking/bruno-status.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  Promise.all([fetch('/dog-walking/bruno-data.json').then(function (r) { return r.json(); }), statusP]).then(function (a) { run(a[0], a[1]); }).catch(function (e) { console.error(e); });
 
-  function run(D) {
+  function run(D, status) {
     var R = dec(D.rel), De = dec(D.death), N = D.n;
     var diag = new Date(D.diag + 'T00:00:00Z');
     var now = new Date(); var todayUTC = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
     var t = Math.max(D.t0, Math.floor((todayUTC - diag) / DAY));
+    var preview = null; try { preview = localStorage.getItem('brunoRelapsePreview'); } catch (e) {}
+    var saved = status && status.relapse ? status.relapse : null;
+    var relDate = saved || preview;
+    statusUI(saved, preview, todayUTC);
+    if (relDate) { relapseMode(D, R, De, N, diag, todayUTC, t, new Date(relDate + 'T00:00:00Z')); return; }
     var idx = []; for (var i = 0; i < N; i++) if (R[i] > t && De[i] > t) idx.push(i);
     var n = idx.length;
     if (n < 300) { document.querySelectorAll('.live-only').forEach(function (e) { e.style.display = 'none'; }); return; }
