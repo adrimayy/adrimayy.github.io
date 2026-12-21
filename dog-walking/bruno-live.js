@@ -15,7 +15,8 @@
       st_save: 'Save for everyone', st_saveNote: 'Opens GitHub with the file filled in. Click “Commit changes”; the page updates for everyone in about a minute.',
       st_preview: 'Preview on this device only', st_saved: function (d) { return 'Status: relapse found on ' + d + ' (saved for everyone).'; },
       st_undo: 'Undo (delete on GitHub)', st_prev: function (d) { return 'Previewing a relapse found on ' + d + ', on this device only.'; }, st_clear: 'Clear preview',
-      sinceRel: 'Months since relapse found', alive: 'Still alive', todayL: 'Today', mo: function (n) { return n + ' mo'; },
+      sinceRel: 'Months since relapse found', title: "Bruno's lymphoma has come back — Adriano Rangel",
+      since: function (d) { return d < 14 ? d + (d === 1 ? ' day' : ' days') : d < 61 ? Math.round(d / 7) + ' weeks' : Math.round(d / 30.44) + ' months'; }, alive: 'Still alive', todayL: 'Today', mo: function (n) { return n + ' mo'; },
       stillAlive: 'Still alive', sinceDx: 'Time since diagnosis', yr: function (n) { return n === 0 ? '0' : n + ' yr'; },
       today: 'Bruno today', allDogs: 'All dogs, from diagnosis',
       allHere: function (p) { return p + ' of all dogs\nare still alive here'; },
@@ -41,7 +42,8 @@
       st_save: 'Guardar para todos', st_saveNote: 'Abre GitHub con el archivo ya lleno. Haz clic en “Commit changes”; la página se actualiza para todos en un minuto.',
       st_preview: 'Vista previa solo en este dispositivo', st_saved: function (d) { return 'Estado: recaída encontrada el ' + d + ' (guardado para todos).'; },
       st_undo: 'Deshacer (borrar en GitHub)', st_prev: function (d) { return 'Vista previa de una recaída encontrada el ' + d + ', solo en este dispositivo.'; }, st_clear: 'Quitar vista previa',
-      sinceRel: 'Meses desde que se encontró la recaída', alive: 'Siguen vivos', todayL: 'Hoy', mo: function (n) { return n + ' m'; },
+      sinceRel: 'Meses desde que se encontró la recaída', title: 'El linfoma de Bruno regresó — Adriano Rangel',
+      since: function (d) { return d < 14 ? d + (d === 1 ? ' día' : ' días') : d < 61 ? Math.round(d / 7) + ' semanas' : Math.round(d / 30.44) + ' meses'; }, alive: 'Siguen vivos', todayL: 'Hoy', mo: function (n) { return n + ' m'; },
       stillAlive: 'Siguen vivos', sinceDx: 'Tiempo desde el diagnóstico', yr: function (n) { return n === 0 ? '0' : n + (n === 1 ? ' año' : ' años'); },
       today: 'Bruno hoy', allDogs: 'Todos los perros',
       allHere: function (p) { return p + ' de todos\nsigue vivo aquí'; },
@@ -120,6 +122,10 @@
     var at = function (k) { return addDays(todayUTC, k); };
     var n = rem.length;
     setK('today', dmy(todayUTC)); setK('rlDate', dmy(relD));
+    var wm = tr / 30.44; setK('rlWell', (Math.round(wm * 2) / 2).toString().replace('.5', '½'));
+    setK('rlSince', T.since(Math.max(0, t - tr)));
+    var age = (todayUTC - Date.UTC(2020, 5, 19)) / DAY / 365.25; setK('age', Math.floor(age) + (age % 1 >= 0.5 ? '½' : ''));
+    document.title = T.title;
     setK('rlMed', my(at(q(rem, 0.5)))); setK('rl16', my(at(q(rem, 0.16)))); setK('rl84', my(at(q(rem, 0.84))));
     setK('rl3', pct(mean(function (j) { return rem[j] > 91; }, n) * 100));
     setK('rl6', pct(mean(function (j) { return rem[j] > 182; }, n) * 100));

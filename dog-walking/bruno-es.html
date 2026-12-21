@@ -88,10 +88,12 @@ details.research[open] > summary::before { content: "– "; }
 <body>
 <main class="art">
 <p class="crumbs"><a href="/">Adriano Rangel</a> › <a href="/dog-walking.html">Paseo de perros</a> › Bruno <span class="lang"><a href="bruno.html" hreflang="en">English</a> · <b>Español</b></span></p>
-<h1>Bruno sigue bien después del linfoma de células T. Esto es lo que dice la investigación sobre lo que viene.</h1>
+<h1 class="nr">Bruno sigue bien después del linfoma de células T. Esto es lo que dice la investigación sobre lo que viene.</h1>
+<h1 class="rl" hidden>El linfoma de Bruno regresó. Esto es lo que dice la investigación sobre el tiempo que viene.</h1>
 <p class="byline">Escrito por Adriano Rangel · Actualizado el 20 de diciembre de 2026 · Estimación estadística, no consejo veterinario</p>
 
-<p>Bruno es nuestro beagle de <span data-k="age">6½</span> años, rescatado de Carolina del Norte en 2020. En noviembre de 2025 le diagnosticaron <b>linfoma de células T</b> de alto grado, un cáncer del sistema inmunitario y uno de los tipos de linfoma más difíciles de tratar en perros. Recibió 12 sesiones de quimioterapia intravenosa. <span data-k="months">13½</span> meses después, <b>se comporta completamente normal.</b></p>
+<p class="nr">Bruno es nuestro beagle de <span data-k="age">6½</span> años, rescatado de Carolina del Norte en 2020. En noviembre de 2025 le diagnosticaron <b>linfoma de células T</b> de alto grado, un cáncer del sistema inmunitario y uno de los tipos de linfoma más difíciles de tratar en perros. Recibió 12 sesiones de quimioterapia intravenosa. <span data-k="months">13½</span> meses después, <b>se comporta completamente normal.</b></p>
+<p class="rl" hidden>Bruno es nuestro beagle de <span data-k="age">6½</span> años, rescatado de Carolina del Norte en 2020. En noviembre de 2025 le diagnosticaron <b>linfoma de células T</b> de alto grado y recibió 12 sesiones de quimioterapia intravenosa. Se mantuvo bien durante <span data-k="rlWell"></span> meses después del diagnóstico, más que la mayoría de los perros con este cáncer. El <b data-k="rlDate"></b> se encontró una recaída.</p>
 
 <div class="nr">
 <div class="note live-note">Esta página se recalcula sola cada día. Los números de abajo son para el <b data-k="today">20 de diciembre de 2026</b>, suponiendo que Bruno sigue vivo y que <b>no se ha encontrado ninguna recaída</b>. Si se encuentra una recaída, ya no aplican.</div>
@@ -117,14 +119,10 @@ details.research[open] > summary::before { content: "– "; }
     <li>Lo más importante ahora es su comodidad. Hablen con el veterinario sobre el tratamiento de rescate y sobre las señales de que la está pasando mal.</li>
   </ul>
 </div>
-<figure class="chart">
-  <div class="live" id="ch-since"></div>
-  <figcaption>La proporción de perros que siguen vivos, contada desde el día en que se encontró su recaída, para perros que recayeron más o menos cuando Bruno. La línea punteada es hoy.</figcaption>
-</figure>
 </div>
 <div id="status" class="status"></div>
 
-<nav class="toc"><b>En este artículo</b>
+<nav class="toc nr"><b>En este artículo</b>
 <ol>
   <li class="nr"><a href="#why">Dónde está Bruno hoy</a></li>
   <li class="nr"><a href="#dates">Cuándo es más probable una recaída</a></li>
@@ -132,6 +130,16 @@ details.research[open] > summary::before { content: "– "; }
   <li><a href="#relapse">Si el cáncer regresa</a></li>
   <li class="nr"><a href="#ahead">El panorama a largo plazo</a></li>
   <li><a href="#faq">Preguntas frecuentes</a></li>
+  <li><a href="#bottom">En resumen</a></li>
+  <li><a href="#research">Para investigadores: métodos, datos y fuentes</a></li>
+</ol></nav>
+<nav class="toc rl" hidden><b>En este artículo</b>
+<ol>
+  <li><a href="#rl-now">Dónde está Bruno ahora</a></li>
+  <li><a href="#rl-next">Qué pasa ahora</a></li>
+  <li><a href="#rl-signs">Señales de que la está pasando mal</a></li>
+  <li><a href="#rl-decide">Tomar decisiones juntos</a></li>
+  <li><a href="#rl-faq">Preguntas frecuentes</a></li>
   <li><a href="#bottom">En resumen</a></li>
   <li><a href="#research">Para investigadores: métodos, datos y fuentes</a></li>
 </ol></nav>
@@ -174,6 +182,7 @@ details.research[open] > summary::before { content: "– "; }
 </figure>
 </div>
 
+<div class="nr">
 <h2 id="watch">Señales a vigilar</h2>
 <p>Una recaída puede llegar sin aviso, así que las revisiones regulares con su veterinario son importantes. En casa, hay que estar atentos a:</p>
 <ul>
@@ -196,6 +205,7 @@ details.research[open] > summary::before { content: "– "; }
   <div class="bad"><b>Después de una recaída</b><strong>Unos 3 meses</strong><span>de supervivencia mediana; la mayoría vive de 1½ a 7 meses, alrededor de 1 de cada 5 (22 %) pasa de 6 meses y muy pocos (4 %) pasan de un año</span></div>
 </div>
 <p>Una recaída normalmente no significa un deterioro inmediato. Muchos perros se sienten bien durante semanas, sobre todo cuando empieza el tratamiento de rescate. Si pasa, la estimación de esta página debe actualizarse.</p>
+</div>
 
 <div class="nr">
 <h2 id="ahead">El panorama a largo plazo</h2>
@@ -212,6 +222,7 @@ details.research[open] > summary::before { content: "– "; }
 </figure>
 </div>
 
+<div class="nr">
 <h2 id="faq">Preguntas frecuentes</h2>
 <h3>¿Que se comporte normal significa que está curado?</h3>
 <p>No necesariamente. Es una muy buena señal, pero solo su veterinario puede confirmar que está en remisión, y con este cáncer la remisión muchas veces termina. Estas estimaciones suponen que no se ha encontrado ninguna recaída.</p>
@@ -227,6 +238,54 @@ details.research[open] > summary::before { content: "– "; }
 <p>Hay poca investigación sobre este cáncer en particular, los estudios usaron tratamientos distintos y nadie sabe con exactitud qué proporción de perros con linfoma de células T se cura de verdad. Cuando se calibró el modelo en diciembre de 2026, esa incertidumbre por sí sola movía su probabilidad de seguir vivo en dos años del 14 % al 30 %.</p>
 <h3>¿Es una predicción específica para Bruno?</h3>
 <p>No. Describe lo que les pasa a perros en una situación parecida. Es una estimación estadística, no un diagnóstico, y su propio veterinario es quien mejor lo conoce.</p>
+</div>
+
+<div class="rl" hidden>
+<h2 id="rl-now">Dónde está Bruno ahora</h2>
+<p>Han pasado <span data-k="rlSince"></span> desde que se encontró la recaída. Las estimaciones de abajo siguen a perros simulados cuyo linfoma regresó más o menos al mismo tiempo que el de Bruno y que siguen vivos hoy.</p>
+<div class="stats3">
+  <div><strong data-k="rl3"></strong><span>de probabilidad de que siga con nosotros en 3 meses</span></div>
+  <div><strong data-k="rl6"></strong><span>de probabilidad en 6 meses</span></div>
+  <div><strong data-k="rl12"></strong><span>de probabilidad en un año</span></div>
+</div>
+<figure class="chart">
+  <div class="live" id="ch-since"></div>
+  <figcaption>La proporción de perros que siguen vivos, contada desde el día en que se encontró su recaída, para perros que recayeron más o menos cuando Bruno. La línea punteada es hoy.</figcaption>
+</figure>
+
+<h2 id="rl-next">Qué pasa ahora</h2>
+<p>Después de una recaída, a la mayoría de los perros se les ofrece <b>quimioterapia de rescate</b>: medicamentos distintos a los de la primera vez. Muchas veces logra otra remisión, pero normalmente más corta; en un protocolo de rescate, el cáncer volvió a avanzar después de una mediana de 63 días.<sup><a href="#r10">10</a></sup> Los perros que recaen pronto suelen responder peor, y los que, como Bruno, estuvieron mucho tiempo en remisión suelen responder mejor.<sup><a href="#r9">9</a></sup></p>
+<p>En los perros del modelo, la supervivencia después de una recaída normalmente es de unos <b>3 meses</b>; la mayoría vive entre 1½ y 7 meses, y muy pocos pasan de un año. Para Bruno, la estimación central hoy es <b data-k="rlMed"></b>, con alrededor de 2 en 3 probabilidades (68 %) de que sea entre <span data-k="rl16"></span> y <span data-k="rl84"></span>.</p>
+<div class="note">Una recaída normalmente no significa un deterioro inmediato. Muchos perros se sienten bien durante semanas, sobre todo cuando empieza el tratamiento de rescate.</div>
+
+<h2 id="rl-signs">Señales de que la está pasando mal</h2>
+<p>Estén atentos a cómo está día a día, y avísenle al veterinario de los cambios pronto:</p>
+<ul>
+  <li>Ganglios (debajo de la mandíbula, delante de los hombros, detrás de las rodillas) que vuelven a crecer</li>
+  <li>Que coma menos, baje de peso o rechace sus premios favoritos</li>
+  <li>Que respire más rápido o con más esfuerzo en reposo</li>
+  <li>Cansancio, que no quiera caminar o que se esconda</li>
+  <li>Que tome agua y orine mucho más de lo normal</li>
+</ul>
+<div class="note warn">Muchos veterinarios usan una lista sencilla de calidad de vida: ¿come, está cómodo, respira bien, sigue interesado en sus cosas favoritas? Anotar cada día si fue un buen o mal día facilita estas conversaciones.</div>
+
+<h2 id="rl-decide">Tomar decisiones juntos</h2>
+<ol class="steps">
+  <li><b>Pregunten qué implicaría el tratamiento de rescate.</b> Cada cuánto, qué efectos secundarios y qué tan probable es que ayude a un perro que recayó cuando Bruno.</li>
+  <li><b>Pregunten por los cuidados de confort.</b> Los esteroides como la prednisona pueden reducir los ganglios y ayudar al apetito por un tiempo, incluso sin quimioterapia completa.</li>
+  <li><b>Hablen desde temprano de cómo se ve un buen día para él.</b> Decidirlo juntos con tiempo hace más claras las decisiones más difíciles cuando lleguen.</li>
+</ol>
+
+<h2 id="rl-faq">Preguntas frecuentes</h2>
+<h3>¿Puede volver a entrar en remisión?</h3>
+<p>Sí, muchas veces. La quimioterapia de rescate logra otra remisión en muchos perros, aunque normalmente dura menos que la primera.</p>
+<h3>¿Siente dolor?</h3>
+<p>Los ganglios inflamados normalmente no duelen por sí solos. El dolor y la incomodidad suelen llegar después, cuando la enfermedad avanza; su veterinario puede revisarlo y tratarlo.</p>
+<h3>¿Por qué esta página cambia de un día a otro?</h3>
+<p>Cada día que Bruno sigue aquí descarta a los perros que ya habrían fallecido para entonces, así que la estimación se recalcula usando solo los perros que siguen vivos hoy.</p>
+<h3>¿Es una predicción específica para Bruno?</h3>
+<p>No. Describe lo que les pasa a perros en una situación parecida. Es una estimación estadística, no un diagnóstico, y su propio veterinario es quien mejor lo conoce.</p>
+</div>
 
 <h2 id="bottom">En resumen</h2>
 <p class="nr">El linfoma de células T es uno de los cánceres más difíciles que puede tener un perro, y la mayoría no llega al año. Bruno sí llegó y está bien, lo que lo pone por delante de alrededor del <span data-k="popAhead">88 %</span> de los perros con este cáncer. Lo honesto es decir que todavía es probable que regrese (<span data-k="pRel">85 %</span>), lo más probable pronto, así que cada buen mes cuenta. Hay alrededor de <span data-k="alive1">45 %</span> de probabilidad de que siga con nosotros dentro de un año, y si el <span data-k="msDate">3 de noviembre de 2028</span> sigue normal, hay alrededor de <span data-k="msNever">52 %</span> de probabilidad de que nunca regrese.</p>
@@ -324,7 +383,7 @@ details.research[open] > summary::before { content: "– "; }
 </ol>
 </details>
 </main>
-<script src="/dog-walking/bruno-live.js?v=2" defer></script>
+<script src="/dog-walking/bruno-live.js?v=3" defer></script>
 <script>
 /* Open the researcher section when a footnote or its link is followed. */
 (function(){var d=document.getElementById('research');function o(){var h=location.hash;if(h&&(h==='#research'||/^#r\d+$/.test(h))){d.open=true;var t=document.querySelector(h);if(t)t.scrollIntoView();}}addEventListener('hashchange',o);o();})();
