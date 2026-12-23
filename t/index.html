@@ -43,7 +43,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 #cols{max-width:1240px;margin:0 auto;padding:0 1.1rem}
 #cols>div{position:relative;height:36px}
 #cols em{position:absolute;bottom:3px;font-style:normal;font-size:11px;letter-spacing:-.01em;font-weight:600;text-align:center}
-#cols span{position:absolute;top:1px;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;border-bottom:1.5px solid #d8d5cc;line-height:1.3}
+#cols span{position:absolute;top:1px;overflow:hidden;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;border-bottom:1.5px solid #d8d5cc;line-height:1.3}
 #ctx span{padding:.2rem .5rem;border-radius:6px;color:#2C2C2A;white-space:nowrap}
 #ctx .when{background:none;padding-left:0;font-weight:600}
 .ctxline{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(0,0,0,.18);pointer-events:none;z-index:1}
@@ -117,7 +117,10 @@ const $ = id => document.getElementById(id);
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ERA_COLORS = ['#C0DD97','#97C459','#5f9b45','#9FE1CB','#B5D4F4','#CECBF6','#F4C0D1','#FAC775'];
 const today = new Date();
-const NOW = today.getFullYear() + (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(today.getFullYear(), 0, 1)) / 31536e6;
+// Every month gets the same height (1/12 of a year); days split their month evenly, so month lines and dates always agree.
+const dim = (y, m0) => new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate();
+const vOf = (y, m0, d) => y + m0 / 12 + (d - 1) / (12 * dim(y, m0));
+const NOW = vOf(today.getFullYear(), today.getMonth(), today.getDate());
 
 // ---------- data ----------
 function parseCSV(s) {
@@ -140,7 +143,7 @@ function parseDate(raw) {
   if ((m1 = s.match(/^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/))) { y = +m1[1]; m = m1[2] ? +m1[2] : null; d = m1[3] ? +m1[3] : null; }
   else if ((m1 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) { m = +m1[1]; d = +m1[2]; y = +m1[3]; if (d === 1) d = null; }
   else { const t = new Date(s); if (isNaN(t)) return null; y = t.getFullYear(); m = t.getMonth() + 1; d = t.getDate(); }
-  const v = y + (m ? (m - 1) / 12 + (d ? (d - 1) / 365 : 0) : 0);
+  const v = m ? vOf(y, m - 1, d || 1) : y;
   const label = m ? (d ? `${MON[m-1]} ${d}, ${y}` : `${MON[m-1]} ${y}`) : String(y);
   return { v, label };
 }
@@ -282,7 +285,7 @@ function render() {
     mine.forEach(b => { if (+b.w.age % step) return;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${x}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b]) => `<span style="left:${a}px;width:${b - a}px">${PH && b - a < 44 ? g.slice(0, 3) : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b]) => `<span style="left:${a}px;width:${b - a}px">${g.length > 4 && b - a < g.length * 7.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   events.forEach((e, k) => {
     const fg = e.color || '#2C2C2A';
@@ -339,7 +342,6 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const attr = s => /^(https?:|\/)/i.test(s) ? esc(s) : '#';
 const trackTop = () => $('track').getBoundingClientRect().top + scrollY;
 // Days and hours, drawn only around what's on screen (there are too many to draw for the whole life)
-const DIM = [31,28,31,30,31,30,31,31,30,31,30,31];
 function drawFine() {
   const f = $('fine'); if (!f) return;
   const pd = PY / 365; if (pd < 3) { f.innerHTML = ''; return; }
@@ -348,13 +350,14 @@ function drawFine() {
   let h = '';
   for (let yr = Math.floor(v0); yr <= Math.floor(v1); yr++) for (let m = 0; m < 12; m++) {
     const mv = yr + m / 12; if (mv > v1 || mv + 1 / 12 < v0) continue;
-    for (let d = 2; d <= DIM[m]; d++) {
-      const v = mv + (d - 1) / 365, yy = yv(v); if (v < v0 || v > v1) continue;
+    const nd = dim(yr, m), dh = PY / (12 * nd);
+    for (let d = 2; d <= nd; d++) {
+      const v = vOf(yr, m, d), yy = yv(v); if (v < v0 || v > v1) continue;
       const wk = pd < 14 && (d - 1) % 7 === 0;
       h += `<div class="tick" style="left:${BX - 3}px;width:2px;top:${yy}px;opacity:.6"></div>`;
       if (pd >= 14 || wk) h += `<div class="mo" style="top:${yy}px;width:${BX - 10}px;font-size:9.5px">${pd >= 40 ? MON[m] + ' ' : ''}${d}</div>`;
       if (pd >= 96) for (const hr of [6, 12, 18]) {
-        const hy = yy + pd * hr / 24;
+        const hy = yy + dh * hr / 24;
         h += `<div class="tick" style="left:${BX - 2}px;width:1px;top:${hy}px;opacity:.5"></div><div class="mo" style="top:${hy}px;width:${BX - 10}px;font-size:9px;color:#aaa">${hr === 12 ? 'noon' : hr === 6 ? '6a' : '6p'}</div>`;
       }
     }
@@ -368,7 +371,7 @@ function updateCtx() {
   const lineY = hb + 48, v = Y0 + (lineY + scrollY - trackTop() - PADT) / PY;
   if (!isFinite(v)) return;
   const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => a._x - b._x);
-  const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12)), dd = Math.min(DIM[mi], 1 + Math.floor((v - Math.floor(v) - mi / 12) * 365)), yr = PY / 365 >= 14 ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
+  const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12 + 1e-9)), dd = Math.min(dim(Math.floor(v), mi), 1 + Math.floor((v - Math.floor(v) - mi / 12) * 12 * dim(Math.floor(v), mi) + 1e-6)), yr = PY / 365 >= 14 ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
   $('ctx').innerHTML = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${e._who || ''}${esc(e.title)}</span>`).join('');
 }
 let ctxRaf; addEventListener('scroll', () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, { passive: true });
