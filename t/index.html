@@ -252,9 +252,10 @@ function render() {
   const TW = $('track').clientWidth, avail = TW - CX;
   let pN, pW, WAX, WCX, wN, wW;
   if (W) {
-    const n = Math.max(2, Math.floor((avail - 24 + 8) / (W + 8)));
-    wN = n >= 4 ? 1 : 1; pN = n - wN; pW = W; wW = W;
-    WAX = CX + pN * (W + 8) + 6; WCX = WAX + 16;
+    const n = Math.floor((avail - 24 + 8) / (W + 8));
+    if (n >= 2) { wN = 1; pN = n - wN; pW = W; wW = W; }
+    else { const w2 = Math.max(120, Math.floor((avail - 24 - 8) / 2)); wN = pN = 1; pW = wW = w2; }   // narrow but not a phone (e.g. landscape): two slimmer columns that still fit
+    WAX = CX + pN * (pW + 8) + 6; WCX = WAX + 16;
   } else {
     pN = wN = 1; WAX = TW - 8; pW = WAX - 16 - CX; WCX = WAX; wW = 0;   // phone: world events are dots on their own line at the right edge (tap for details)
   }
@@ -269,7 +270,7 @@ function render() {
   for (let yr = Y0; yr <= Y1; yr++) {
     const big = yr % 5 === 0 || yr === Y0 || yr === Y1;
     h += `<div class="tick" style="left:${BX - (big ? 8 : 5)}px;width:${big ? 6 : 3}px;top:${y(yr)}px"></div>`;
-    if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 14) h += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px;width:${BX - 10}px">${PH ? (big ? yr : "'" + String(yr).slice(2)) : yr}</div>`;
+    if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 24) h += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px;width:${BX - 10}px">${PH ? (big ? yr : "'" + String(yr).slice(2)) : yr}</div>`;
     if (yr < Y1 && PY >= 36) for (let m = 1; m < 12; m++) {
       const q = m % 3 === 0, lab = PY >= 150 || (q && PY >= 60);
       h += `<div class="tick" style="left:${BX - (q ? 5 : 3)}px;width:${q ? 3 : 2}px;top:${y(yr + m / 12)}px"></div>`;
@@ -286,7 +287,7 @@ function render() {
     mine.forEach(b => { if (+b.w.age % step) return;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${x}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b]) => `<span style="left:${a}px;width:${b - a}px">${g.length > 4 && b - a < g.length * 7.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b]) => `<span style="left:${a}px;width:${b - a}px">${g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   events.forEach((e, k) => {
     const fg = e.color || '#2C2C2A';
