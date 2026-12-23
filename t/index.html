@@ -38,8 +38,9 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .yr{position:absolute;font-size:13px;color:#4a4a50;transform:translateY(-50%);text-align:right;width:42px;left:0}
 .mo{position:absolute;left:0;font-size:10.5px;color:#8a8a90;transform:translateY(-50%);text-align:right;line-height:1}
 .yr.big{color:var(--ink);font-weight:600;font-size:14px}
-#ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem .55rem;display:flex;flex-wrap:wrap;gap:.3rem;font-size:13.5px;line-height:1.2}
-#ctx:empty{display:none}
+#ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem;height:2.1rem;display:flex;flex-wrap:nowrap;align-items:center;gap:.3rem;font-size:13.5px;line-height:1.2;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+#ctx::-webkit-scrollbar{display:none}
+#ctx span{flex:none}
 #cols{max-width:1240px;margin:0 auto;padding:0 1.1rem}
 #cols>div{position:relative;height:36px}
 #cols em{position:absolute;bottom:3px;font-style:normal;font-size:11px;letter-spacing:-.01em;font-weight:600;text-align:center}
