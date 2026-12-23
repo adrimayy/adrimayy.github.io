@@ -12,7 +12,7 @@
 :root{--ink:#1b1b1f;--soft:#66666e;--line:#e7e5df;--paper:#fbfaf7;--accent:#0f7a6c;--done:#5f9b45;--plan:#EF9F27;--now:#E24B4A}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
-header{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);transform:translateZ(0)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.1rem .5rem;max-width:1240px;margin:0 auto}
 h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
 .tools{display:flex;gap:.4rem}
@@ -394,11 +394,16 @@ function zoom(f, cy) {
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); mid = (e.touches[0].clientY + e.touches[1].clientY) / 2; last = 0; } }, { passive: true });
   addEventListener('touchmove', e => {
-    if (e.touches.length !== 2 || !d0) return; e.preventDefault();
+    if (e.touches.length !== 2 || !d0) return; e.preventDefault(); if ('ongesturechange' in window) return;
     const d = dist(e.touches), now = performance.now(); if (now - last < 90) return; last = now;
     queue(d / d0, mid); d0 = d;
   }, { passive: false });
   addEventListener('touchend', e => { if (e.touches.length < 2) d0 = 0; }, { passive: true });
+  // iOS Safari: block its own page zoom (which breaks the sticky header) and use its pinch scale instead
+  let gs = 1, gy = innerHeight / 2;
+  addEventListener('gesturestart', e => { e.preventDefault(); gs = 1; gy = e.clientY || innerHeight / 2; d0 = 0; }, { passive: false });
+  addEventListener('gesturechange', e => { e.preventDefault(); const now = performance.now(); if (now - last < 90) return; last = now; queue(e.scale / gs, gy); gs = e.scale; }, { passive: false });
+  addEventListener('gestureend', e => { e.preventDefault(); queue(e.scale / gs, gy); gs = 1; }, { passive: false });
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea,select')) return;
     if (e.key === '+' || e.key === '=') { e.preventDefault(); zoom(2); } else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoom(1 / 2); }
