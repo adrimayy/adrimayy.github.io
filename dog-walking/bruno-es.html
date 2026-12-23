@@ -113,6 +113,7 @@ details.research[open] > summary::before { content: "– "; }
 <div class="key">
   <b class="t">Puntos clave</b>
   <ul>
+    <li><b data-k="rlStatus"></b></li>
     <li>Después de una recaída, el tiempo que queda normalmente se mide en meses. Muchas veces los perros reciben quimioterapia de rescate, que puede lograr otra remisión por un tiempo.<sup><a href="#r9">9</a>,<a href="#r10">10</a></sup></li>
     <li>La estimación central es <b data-k="rlMed"></b>, con alrededor de 2 en 3 probabilidades (68 %) de que sea entre <span data-k="rl16"></span> y <span data-k="rl84"></span>.</li>
     <li>Probabilidad de que siga con nosotros en 3 meses: <b data-k="rl3"></b>; en 6 meses: <b data-k="rl6"></b>; en un año: <b data-k="rl12"></b>.</li>
@@ -256,6 +257,10 @@ details.research[open] > summary::before { content: "– "; }
 <h2 id="rl-next">Qué pasa ahora</h2>
 <p>Después de una recaída, a la mayoría de los perros se les ofrece <b>quimioterapia de rescate</b>: medicamentos distintos a los de la primera vez. Muchas veces logra otra remisión, pero normalmente más corta; en un protocolo de rescate, el cáncer volvió a avanzar después de una mediana de 63 días.<sup><a href="#r10">10</a></sup> Los perros que recaen pronto suelen responder peor, y los que, como Bruno, estuvieron mucho tiempo en remisión suelen responder mejor.<sup><a href="#r9">9</a></sup></p>
 <p>En los perros del modelo, la supervivencia después de una recaída normalmente es de unos <b>3 meses</b>; la mayoría vive entre 1½ y 7 meses, y muy pocos pasan de un año. Para Bruno, la estimación central hoy es <b data-k="rlMed"></b>, con alrededor de 2 en 3 probabilidades (68 %) de que sea entre <span data-k="rl16"></span> y <span data-k="rl84"></span>.</p>
+<figure class="chart">
+  <div class="live" id="ch-when"></div>
+  <figcaption>Cuándo podríamos perderlo, contado por mes desde hoy, según todo lo registrado en el recuadro de estado. El punto es el mes más probable; el área sombreada es donde hay alrededor de 2 en 3 probabilidades (68 %) de que ocurra. Cada actualización (tratamiento de rescate, respuesta, cuidados de confort) cambia esta gráfica y la de arriba.</figcaption>
+</figure>
 <div class="note">Una recaída normalmente no significa un deterioro inmediato. Muchos perros se sienten bien durante semanas, sobre todo cuando empieza el tratamiento de rescate.</div>
 
 <h2 id="rl-signs">Señales de que la está pasando mal</h2>
@@ -358,6 +363,9 @@ details.research[open] > summary::before { content: "– "; }
 <tr><td>3–10 % / 5–15 % (generoso)</td><td>8 %</td><td>24 %</td><td>dic 2027</td><td>may 2027 – feb 2031</td><td>51 % / 30 %</td></tr>
 </table></div>
 
+<h3>Después de una recaída</h3>
+<p>Cuando se registra una recaída, la página cambia a un modelo posterior a la recaída y se actualiza con cada evento que se anota en el recuadro de estado. Con solo la fecha de recaída, usa los perros simulados que recayeron dentro de unos 60 días del mismo punto (supervivencia mediana tras la recaída de 60–150 días). Si se registra quimioterapia de rescate, la supervivencia se cuenta desde su inicio: probabilidad de respuesta del 50–65 % (se reporta 52–61 % para rescates tipo LOPP<sup><a href="#r11">11</a>,<a href="#r12">12</a></sup>), respondedores lognormal con mediana de 180–360 días (un estudio de rescate con LOPP reportó una mediana global de 290 días<sup><a href="#r11">11</a></sup>) y no respondedores con mediana de 30–90 días, todos con σ = 0.7. Una respuesta registrada fija la rama de respondedor o no respondedor. Solo cuidados de confort usa una lognormal con mediana de 30–50 días (σ = 0.8), a partir de datos de prednisona sola con mediana de 50 días y peores resultados en linfoma T.<sup><a href="#r13">13</a></sup> En todos los casos solo se conservan los resultados en que sigue vivo hoy. Después de una recaída se ignora la mortalidad de fondo porque es pequeña en estos plazos.</p>
+
 <h3>Limitaciones</h3>
 <ul>
   <li>Los datos de entrada son estadísticas resumidas publicadas, no datos individuales de pacientes. Los estudios difieren en protocolo, estadio y población de referencia.</li>
@@ -380,10 +388,13 @@ details.research[open] > summary::before { content: "– "; }
   <li id="r8">O'Neill DG, Schiksnis MR, Brodbelt DC, Church DB, Goldberg S, Engdahl KS. Beagles kept as companion animals in the UK: demography, disorders and mortality. <i>Companion Anim Health Genet</i>. 2025;12:1. <a href="https://doi.org/10.1186/s40575-024-00140-9">doi:10.1186/s40575-024-00140-9</a></li>
   <li id="r9">Early progression during or after cyclophosphamide, doxorubicin, vincristine, and prednisone chemotherapy indicates poor outcome with rescue protocols in dogs with multicentric lymphoma. <i>J Vet Intern Med</i>. 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/pmid/38961691">PMC</a></li>
   <li id="r10">Canine lymphoma: streamlining the diagnosis and treatment. VIN proceedings. <a href="https://www.vin.com/doc/?id=5124197">VIN</a></li>
+  <li id="r11">Evaluation of the University of Florida lomustine, vincristine, procarbazine, and prednisone chemotherapy protocol for the treatment of relapsed lymphoma in dogs: 33 cases (2003–2009). <i>J Am Vet Med Assoc</i>. 2011;239(2):209–215. <a href="https://pubmed.ncbi.nlm.nih.gov/21756176/">PubMed</a></li>
+  <li id="r12">Tanis J-B, Mason SL, Maddox TW, et al. Evaluation of a multi-agent chemotherapy protocol combining lomustine, procarbazine and prednisolone (LPP) for the treatment of relapsed canine non-Hodgkin high-grade lymphomas. <i>Vet Comp Oncol</i>. 2018;16(3):361–369. <a href="https://doi.org/10.1111/vco.12387">doi:10.1111/vco.12387</a></li>
+  <li id="r13">Rassnick KM, Bailey DB, Kamstock DA, et al. Survival time for dogs with previously untreated, peripheral nodal, intermediate- or large-cell lymphoma treated with prednisone alone: the Canine Lymphoma Steroid Only trial. <i>J Am Vet Med Assoc</i>. 2021;259(1):62–71. <a href="https://pubmed.ncbi.nlm.nih.gov/34125606/">PubMed</a></li>
 </ol>
 </details>
 </main>
-<script src="/dog-walking/bruno-live.js?v=3" defer></script>
+<script src="/dog-walking/bruno-live.js?v=5" defer></script>
 <script>
 /* Open the researcher section when a footnote or its link is followed. */
 (function(){var d=document.getElementById('research');function o(){var h=location.hash;if(h&&(h==='#research'||/^#r\d+$/.test(h))){d.open=true;var t=document.querySelector(h);if(t)t.scrollIntoView();}}addEventListener('hashchange',o);o();})();

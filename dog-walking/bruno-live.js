@@ -15,6 +15,7 @@
       st_save: 'Save for everyone', st_saveNote: 'Opens GitHub with the file filled in. Click “Commit changes”; the page updates for everyone in about a minute.',
       st_preview: 'Preview on this device only', st_saved: function (d) { return 'Status: relapse found on ' + d + ' (saved for everyone).'; },
       st_undo: 'Undo (delete on GitHub)', st_prev: function (d) { return 'Previewing a relapse found on ' + d + ', on this device only.'; }, st_clear: 'Clear preview',
+      statusLine: function (ev, d) { if (ev.comfort) return 'Since ' + d(ev.comfort.date) + ', he has been on comfort care only, which shortens the outlook.'; if (ev.response) return ev.response.result === 'none' ? "Rescue chemotherapy started " + d(ev.rescue ? ev.rescue.date : ev.response.date) + " but he didn't respond (" + d(ev.response.date) + '), which shortens the outlook.' : 'He started rescue chemotherapy ' + (ev.rescue ? 'on ' + d(ev.rescue.date) + ' ' : '') + 'and was back in remission on ' + d(ev.response.date) + ', which lengthens the outlook.'; if (ev.rescue) return 'He started rescue chemotherapy on ' + d(ev.rescue.date) + '. About half to two-thirds of dogs respond to it.'; return 'No treatment after the relapse has been recorded yet.'; },
       sinceRel: 'Months since relapse found', title: "Bruno's lymphoma has come back — Adriano Rangel",
       since: function (d) { return d < 14 ? d + (d === 1 ? ' day' : ' days') : d < 61 ? Math.round(d / 7) + ' weeks' : Math.round(d / 30.44) + ' months'; }, alive: 'Still alive', todayL: 'Today', mo: function (n) { return n + ' mo'; },
       stillAlive: 'Still alive', sinceDx: 'Time since diagnosis', yr: function (n) { return n === 0 ? '0' : n + ' yr'; },
@@ -42,6 +43,7 @@
       st_save: 'Guardar para todos', st_saveNote: 'Abre GitHub con el archivo ya lleno. Haz clic en “Commit changes”; la página se actualiza para todos en un minuto.',
       st_preview: 'Vista previa solo en este dispositivo', st_saved: function (d) { return 'Estado: recaída encontrada el ' + d + ' (guardado para todos).'; },
       st_undo: 'Deshacer (borrar en GitHub)', st_prev: function (d) { return 'Vista previa de una recaída encontrada el ' + d + ', solo en este dispositivo.'; }, st_clear: 'Quitar vista previa',
+      statusLine: function (ev, d) { if (ev.comfort) return 'Desde el ' + d(ev.comfort.date) + ' recibe solo cuidados de confort, lo que acorta el panorama.'; if (ev.response) return ev.response.result === 'none' ? 'Empezó quimioterapia de rescate el ' + d(ev.rescue ? ev.rescue.date : ev.response.date) + ', pero no respondió (' + d(ev.response.date) + '), lo que acorta el panorama.' : 'Empezó quimioterapia de rescate ' + (ev.rescue ? 'el ' + d(ev.rescue.date) + ' ' : '') + 'y volvió a remisión el ' + d(ev.response.date) + ', lo que alarga el panorama.'; if (ev.rescue) return 'Empezó quimioterapia de rescate el ' + d(ev.rescue.date) + '. Entre la mitad y dos tercios de los perros responden.'; return 'Todavía no se ha registrado ningún tratamiento después de la recaída.'; },
       sinceRel: 'Meses desde que se encontró la recaída', title: 'El linfoma de Bruno regresó — Adriano Rangel',
       since: function (d) { return d < 14 ? d + (d === 1 ? ' día' : ' días') : d < 61 ? Math.round(d / 7) + ' semanas' : Math.round(d / 30.44) + ' meses'; }, alive: 'Siguen vivos', todayL: 'Hoy', mo: function (n) { return n + ' m'; },
       stillAlive: 'Siguen vivos', sinceDx: 'Tiempo desde el diagnóstico', yr: function (n) { return n === 0 ? '0' : n + (n === 1 ? ' año' : ' años'); },
@@ -88,40 +90,100 @@
 
 
   var REPO = 'https://github.com/adrimayy/adrimayy.github.io';
-  var FILE = 'dog-walking/bruno-status.json';
+  var DIR = 'dog-walking/bruno-status/';
+  var EVENTS = ['relapse', 'rescue', 'response', 'comfort'];
+  var EVL = {
+    en: { relapse: 'Relapse found', rescue: 'Rescue chemotherapy started', response: 'Response to rescue', comfort: 'Comfort care only (stopped chemotherapy)',
+          remission: 'Back in remission', none: "Didn't respond", short: { relapse: 'Relapse', rescue: 'Rescue chemo', response: 'Response', comfort: 'Comfort care' },
+          head: "Bruno's status", none_yet: 'No relapse found.', add: 'Add an update', which: 'What happened?', when: 'Date:', result: 'Result:',
+          save: 'Save for everyone', preview: 'Preview on this device only', clear: 'Clear preview', undo: 'undo on GitHub',
+          note: 'Saving opens GitHub with a small file filled in. Click “Commit changes”; the page updates for everyone in about a minute.',
+          prevNote: 'Previewing on this device only:', saved: 'saved' },
+    es: { relapse: 'Recaída encontrada', rescue: 'Empezó quimioterapia de rescate', response: 'Respuesta al rescate', comfort: 'Solo cuidados de confort (dejó la quimioterapia)',
+          remission: 'Volvió a remisión', none: 'No respondió', short: { relapse: 'Recaída', rescue: 'Quimio de rescate', response: 'Respuesta', comfort: 'Confort' },
+          head: 'Estado de Bruno', none_yet: 'No se ha encontrado ninguna recaída.', add: 'Agregar una actualización', which: '¿Qué pasó?', when: 'Fecha:', result: 'Resultado:',
+          save: 'Guardar para todos', preview: 'Vista previa solo en este dispositivo', clear: 'Quitar vista previa', undo: 'deshacer en GitHub',
+          note: 'Guardar abre GitHub con un archivo pequeño ya lleno. Haz clic en “Commit changes”; la página se actualiza para todos en un minuto.',
+          prevNote: 'Vista previa solo en este dispositivo:', saved: 'guardado' }
+  }[LANG];
+
+  function loadEvents() {
+    var ps = EVENTS.map(function (k) { return fetch('/' + DIR + k + '.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); });
+    ps.push(fetch('/dog-walking/bruno-status.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }));
+    return Promise.all(ps).then(function (a) {
+      var ev = {}; EVENTS.forEach(function (k, i) { if (a[i] && a[i].date) ev[k] = a[i]; });
+      if (!ev.relapse && a[4] && a[4].relapse) ev.relapse = { date: a[4].relapse };
+      return ev;
+    });
+  }
+  function getPreview() { try { return JSON.parse(localStorage.getItem('brunoEvents') || 'null'); } catch (e) { return null; } }
+
   function statusUI(saved, preview, todayUTC) {
     var box = document.getElementById('status'); if (!box) return;
     var iso = function (d) { return d.toISOString().slice(0, 10); };
     var nice = function (s) { return dmy(new Date(s + 'T00:00:00Z')); };
-    function saveURL(d) { return REPO + '/new/main?filename=' + encodeURIComponent(FILE) + '&value=' + encodeURIComponent(JSON.stringify({ relapse: d }, null, 2) + '\n'); }
-    if (saved) {
-      box.innerHTML = '<div>' + T.st_saved(nice(saved)) + '</div><a class="btn" target="_blank" rel="noopener" href="' + REPO + '/delete/main/' + FILE + '">' + T.st_undo + '</a>';
-      return;
-    }
+    function evText(k, e) { return EVL[k] + (k === 'response' ? ' (' + (e.result === 'none' ? EVL.none : EVL.remission) + ')' : '') + ': ' + nice(e.date); }
+    function saveURL(k, obj) { return REPO + '/new/main?filename=' + encodeURIComponent(DIR + k + '.json') + '&value=' + encodeURIComponent(JSON.stringify(obj, null, 2) + '\n'); }
+    var html = '<b>' + EVL.head + '</b>';
+    var keys = EVENTS.filter(function (k) { return saved[k]; });
+    if (!keys.length && !preview) html += '<div>' + EVL.none_yet + '</div>';
+    html += '<ul style="margin:.3rem 0 .2rem 1.1rem;padding:0">' + keys.map(function (k) { return '<li>' + evText(k, saved[k]) + ' · <a target="_blank" rel="noopener" href="' + REPO + '/delete/main/' + DIR + k + '.json">' + EVL.undo + '</a></li>'; }).join('') + '</ul>';
     if (preview) {
-      box.innerHTML = '<div>' + T.st_prev(nice(preview)) + '</div><a class="btn primary" target="_blank" rel="noopener" href="' + saveURL(preview) + '">' + T.st_save + '</a><button type="button" id="st-clear">' + T.st_clear + '</button><div class="row">' + T.st_saveNote + '</div>';
-      document.getElementById('st-clear').onclick = function () { try { localStorage.removeItem('brunoRelapsePreview'); } catch (e) {} location.reload(); };
-      return;
+      html += '<div>' + EVL.prevNote + '</div><ul style="margin:.3rem 0 .2rem 1.1rem;padding:0">' + EVENTS.filter(function (k) { return preview[k] && !saved[k]; }).map(function (k) { var e = preview[k], o = { date: e.date }; if (e.result) o.result = e.result; return '<li>' + evText(k, e) + ' · <a target="_blank" rel="noopener" href="' + saveURL(k, o) + '">' + EVL.save + '</a></li>'; }).join('') + '</ul><button type="button" id="st-clear">' + EVL.clear + '</button>';
     }
-    box.innerHTML = '<div>' + T.st_none + '</div><button type="button" id="st-open">' + T.st_report + '</button><div id="st-form" hidden><div class="row"><label for="st-date">' + T.st_date + '</label><br><input type="date" id="st-date" max="' + iso(todayUTC) + '" min="2026-12-20" value="' + iso(todayUTC) + '"></div><div class="row"><a class="btn primary" id="st-save" target="_blank" rel="noopener" href="#">' + T.st_save + '</a><button type="button" id="st-prev">' + T.st_preview + '</button></div><div class="row">' + T.st_saveNote + '</div></div>';
-    var inp = document.getElementById('st-date'), sv = document.getElementById('st-save');
-    function upd() { sv.href = saveURL(inp.value); } upd(); inp.oninput = upd;
-    document.getElementById('st-open').onclick = function () { document.getElementById('st-form').hidden = false; this.hidden = true; };
-    document.getElementById('st-prev').onclick = function () { try { localStorage.setItem('brunoRelapsePreview', inp.value); } catch (e) {} location.reload(); };
+    var avail = EVENTS.filter(function (k) { return !saved[k]; });
+    if (avail.length) {
+      html += '<div><button type="button" id="st-open">' + EVL.add + '</button></div><div id="st-form" hidden><div class="row"><label for="st-kind">' + EVL.which + '</label><br><select id="st-kind">' + avail.map(function (k) { return '<option value="' + k + '">' + EVL[k] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="row" id="st-resrow" hidden><label for="st-res">' + EVL.result + '</label><br><select id="st-res"><option value="remission">' + EVL.remission + '</option><option value="none">' + EVL.none + '</option></select></div>' +
+        '<div class="row"><label for="st-date">' + EVL.when + '</label><br><input type="date" id="st-date" max="' + iso(todayUTC) + '" min="2026-12-20" value="' + iso(todayUTC) + '"></div>' +
+        '<div class="row"><a class="btn primary" id="st-save" target="_blank" rel="noopener" href="#">' + EVL.save + '</a><button type="button" id="st-prev">' + EVL.preview + '</button></div><div class="row">' + EVL.note + '</div></div>';
+    }
+    box.innerHTML = html;
+    var cl = document.getElementById('st-clear'); if (cl) cl.onclick = function () { try { localStorage.removeItem('brunoEvents'); } catch (e) {} location.reload(); };
+    var op = document.getElementById('st-open'); if (!op) return;
+    var kind = document.getElementById('st-kind'), res = document.getElementById('st-res'), dt = document.getElementById('st-date'), sv = document.getElementById('st-save');
+    function obj() { var o = { date: dt.value }; if (kind.value === 'response') o.result = res.value; return o; }
+    function upd() { document.getElementById('st-resrow').hidden = kind.value !== 'response'; sv.href = saveURL(kind.value, obj()); }
+    kind.onchange = upd; res.onchange = upd; dt.oninput = upd; upd();
+    op.onclick = function () { document.getElementById('st-form').hidden = false; op.hidden = true; };
+    document.getElementById('st-prev').onclick = function () { var p = getPreview() || {}; p[kind.value] = obj(); try { localStorage.setItem('brunoEvents', JSON.stringify(p)); } catch (e) {} location.reload(); };
   }
 
-  function relapseMode(D, R, De, N, diag, todayUTC, t, relD) {
+  /* small seeded RNG so the numbers don't jitter between visits */
+  function rng(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) >>> 0; var x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+  function lognorm(r, median, sigma) { var u = r(), v = r(); var z = Math.sqrt(-2 * Math.log(u + 1e-12)) * Math.cos(2 * Math.PI * v); return median * Math.exp(sigma * z); }
+
+  function relapseMode(D, R, De, N, diag, todayUTC, t, ev) {
     document.querySelectorAll('.nr').forEach(function (e) { e.hidden = true; });
     document.querySelectorAll('.rl').forEach(function (e) { e.hidden = false; });
-    var tr = Math.round((relD - diag) / DAY); if (t < tr) t = tr;
-    var grp = [];
-    [60, 120, 240, 100000].some(function (w) { grp = []; for (var i = 0; i < N; i++) if (R[i] < De[i] && R[i] > D.t0 && Math.abs(R[i] - tr) <= w) grp.push(i); return grp.length >= 400; });
-    var alive = grp.filter(function (i) { return De[i] > t; });
-    if (alive.length < 30) alive = grp;
-    var rem = alive.map(function (i) { return Math.max(0, De[i] - t); });
+    var dayOf = function (s) { return Math.round((new Date(s + 'T00:00:00Z') - diag) / DAY); };
+    var tr = dayOf(ev.relapse.date); if (t < tr) t = tr;
+    var r = rng(4918), deaths = [];
+    // Each simulated outcome is a death day counted from diagnosis.
+    if (ev.comfort) {
+      // Prednisone / comfort care only: median ~50 days (CALYPSO), T-cell worse -> median 30-50 days
+      var tc = dayOf(ev.comfort.date);
+      for (var i = 0; i < 20000; i++) deaths.push(tc + lognorm(r, 30 + 20 * r(), 0.8));
+    } else if (ev.rescue) {
+      // Rescue chemotherapy: response 50-65% (LOPP/LPP); responders median 180-360 d, non-responders 30-90 d from rescue start
+      var ts = dayOf(ev.rescue.date);
+      for (var i = 0; i < 20000; i++) {
+        var p = 0.5 + 0.15 * r();
+        var resp = ev.response ? ev.response.result !== 'none' : r() < p;
+        deaths.push(ts + (resp ? lognorm(r, 180 + 180 * r(), 0.7) : lognorm(r, 30 + 60 * r(), 0.7)));
+      }
+    } else {
+      // Relapse only: simulated dogs that relapsed around the same time
+      var grp = [];
+      [60, 120, 240, 100000].some(function (w) { grp = []; for (var i = 0; i < N; i++) if (R[i] < De[i] && R[i] > D.t0 && Math.abs(R[i] - tr) <= w) grp.push(i); return grp.length >= 400; });
+      grp.forEach(function (i) { deaths.push(tr + (De[i] - R[i])); });
+    }
+    var known = Math.max(t, ev.response && ev.response.result !== 'none' ? dayOf(ev.response.date) : 0);
+    var alive = deaths.filter(function (d) { return d > known; });
+    if (alive.length < 50) alive = deaths.map(function (d) { return Math.max(d, t + 1); });
+    var rem = alive.map(function (d) { return d - t; }), n = rem.length;
     var at = function (k) { return addDays(todayUTC, k); };
-    var n = rem.length;
-    setK('today', dmy(todayUTC)); setK('rlDate', dmy(relD));
+    setK('today', dmy(todayUTC)); setK('rlDate', dmy(new Date(ev.relapse.date + 'T00:00:00Z')));
     var wm = tr / 30.44; setK('rlWell', (Math.round(wm * 2) / 2).toString().replace('.5', '½'));
     setK('rlSince', T.since(Math.max(0, t - tr)));
     var age = (todayUTC - Date.UTC(2020, 5, 19)) / DAY / 365.25; setK('age', Math.floor(age) + (age % 1 >= 0.5 ? '½' : ''));
@@ -130,17 +192,48 @@
     setK('rl3', pct(mean(function (j) { return rem[j] > 91; }, n) * 100));
     setK('rl6', pct(mean(function (j) { return rem[j] > 182; }, n) * 100));
     setK('rl12', pct(mean(function (j) { return rem[j] > 365; }, n) * 100));
-    var since = grp.map(function (i) { return De[i] - R[i]; }), elapsed = t - tr;
-    var c0 = document.getElementById('ch-since'); if (!c0) return;
-    var xmax = Math.max(540, Math.ceil((elapsed + 365) / 30) * 30);
-    var c = chart(c0, 400, 290, { l: 48, r: 12, t: 16, b: 40 }); axes(c, 0, xmax, 0, 102);
-    yGrid(c, [0, 25, 50, 75, 100], pct);
-    var xt = []; for (var m = 0; m * 30.44 <= xmax; m += 3) xt.push([m * 30.44, T.mo(m)]); xAxis(c, xt);
-    text(c.svg, (c.x0 + c.x1) / 2, 286, T.sinceRel, { anchor: 'middle', size: 12, color: SOFT }); ylabel(c, T.alive);
-    var xs = [], ys = []; for (var x = 0; x <= xmax; x += 5) { xs.push(x); ys.push(since.filter(function (v) { return v > x; }).length / since.length * 100); }
-    path(c, xs, ys, { stroke: ORG, 'stroke-width': 3 });
-    el('line', { x1: c.X(elapsed), x2: c.X(elapsed), y1: c.y1, y2: c.y0, stroke: SOFT, 'stroke-dasharray': '2 3' }, c.svg);
-    text(c.svg, c.X(elapsed) + 4, c.y1 + 12, T.todayL, { size: 11, color: SOFT, halo: true });
+    var nice = function (s) { return dmy(new Date(s + 'T00:00:00Z')); };
+    setK('rlStatus', T.statusLine(ev, nice));
+
+    // chart 1: still alive, counted from relapse, with event markers
+    var since = alive.map(function (d) { return d - tr; }), elapsed = t - tr;
+    var c0 = document.getElementById('ch-since');
+    if (c0) {
+      var xmax = Math.max(540, Math.ceil((elapsed + 365) / 30) * 30);
+      var c = chart(c0, 400, 290, { l: 48, r: 12, t: 16, b: 40 }); axes(c, 0, xmax, 0, 102);
+      yGrid(c, [0, 25, 50, 75, 100], pct);
+      var xt = []; for (var m = 0; m * 30.44 <= xmax; m += 3) xt.push([m * 30.44, T.mo(m)]); xAxis(c, xt);
+      text(c.svg, (c.x0 + c.x1) / 2, 286, T.sinceRel, { anchor: 'middle', size: 12, color: SOFT }); ylabel(c, T.alive);
+      var xs = [], ys = []; for (var x = elapsed; x <= xmax; x += 5) { xs.push(x); ys.push(since.filter(function (v) { return v > x; }).length / since.length * 100); }
+      path(c, [0, elapsed], [100, 100], { stroke: ORG, 'stroke-width': 3, 'stroke-dasharray': '1 0' });
+      path(c, xs, ys, { stroke: ORG, 'stroke-width': 3 });
+      var marks = [['relapse', 0]]; ['rescue', 'response', 'comfort'].forEach(function (k) { if (ev[k]) marks.push([k, dayOf(ev[k].date) - tr]); });
+      marks.forEach(function (mk, i) {
+        el('line', { x1: c.X(mk[1]), x2: c.X(mk[1]), y1: c.y1, y2: c.y0, stroke: TEAL, 'stroke-width': 1 }, c.svg);
+        text(c.svg, c.X(mk[1]) + 3, c.y0 - 6 - i * 15, EVL.short[mk[0]], { size: 10, color: TEAL, halo: true });
+      });
+      el('line', { x1: c.X(elapsed), x2: c.X(elapsed), y1: c.y1, y2: c.y0, stroke: SOFT, 'stroke-dasharray': '2 3' }, c.svg);
+      text(c.svg, c.X(elapsed) + 4, c.y1 + 34, T.todayL, { size: 11, color: SOFT, halo: true });
+    }
+    // chart 2: when, by month from today
+    var c2 = document.getElementById('ch-when');
+    if (c2) {
+      var nb = Math.min(120, Math.ceil(q(rem, 0.95) / 7) + 3);
+      var h = smooth(rem, 7, 14, nb), xs = [], ys = [];
+      for (var b = 0; b < nb; b++) { xs.push(b * 7 + 3.5); ys.push(h[b] / 7 * 30.44 / n * 100); }
+      var pk = 0; for (var b = 1; b < nb; b++) if (ys[b] > ys[pk]) pk = b;
+      var ymax = Math.max.apply(null, ys) * 1.3;
+      var c = chart(c2, 400, 250, { l: 48, r: 12, t: 16, b: 30 }); axes(c, 0, nb * 7, 0, ymax);
+      var step = ymax > 20 ? 10 : ymax > 8 ? 4 : 2, tk = []; for (var v = 0; v < ymax; v += step) tk.push(v); yGrid(c, tk, pct);
+      var lo = q(rem, 0.16), hi = q(rem, 0.84), sx = [], sy = [], s0 = []; xs.forEach(function (x, i) { if (x >= lo && x <= hi) { sx.push(x); sy.push(ys[i]); s0.push(0); } });
+      area(c, sx, s0, sy, { fill: ORG, 'fill-opacity': 0.18 });
+      path(c, xs, ys, { stroke: ORG, 'stroke-width': 2.5 });
+      var mt = []; for (var k = 0; k <= nb * 7; k += 30.44 * (nb * 7 > 500 ? 3 : 1)) mt.push([k, mys(at(k))]); xAxis(c, mt.filter(function (v, i) { return i % 2 === 0; }));
+      ylabel(c, T.perMonth);
+      dot(c, xs[pk], ys[pk], ORG, 5);
+      text(c.svg, c.X(xs[pk]) + 10, c.Y(ys[pk]) + 4, T.mostLikely(my(at(xs[pk])), pct1(ys[pk])), { size: 10.5, halo: true });
+      text(c.svg, c.X((lo + hi) / 2), c.Y(ymax * 0.08), T.window68, { anchor: 'middle', size: 10, color: ORG, bold: true, va: 'bottom', halo: true });
+    }
   }
 
   /* ---------- tiny SVG chart helper ---------- */
@@ -177,19 +270,17 @@
   function dot(c, x, y, col, r, hollow) { return el('circle', { cx: c.X(x), cy: c.Y(y), r: r || 4.5, fill: hollow ? '#fff' : col, stroke: hollow ? col : '#fff', 'stroke-width': hollow ? 2 : 1.5 }, c.svg); }
   function yearTicks(start, days) { var out = [], y0 = start.getUTCFullYear(); for (var y = y0 + 1; y <= y0 + 20; y++) { var d = (Date.UTC(y, 0, 1) - start.getTime()) / DAY; if (d > days) break; out.push([d, String(y)]); } return out; }
 
-  var statusP = fetch('/dog-walking/bruno-status.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-  Promise.all([fetch('/dog-walking/bruno-data.json').then(function (r) { return r.json(); }), statusP]).then(function (a) { run(a[0], a[1]); }).catch(function (e) { console.error(e); });
+  Promise.all([fetch('/dog-walking/bruno-data.json').then(function (r) { return r.json(); }), loadEvents()]).then(function (a) { run(a[0], a[1]); }).catch(function (e) { console.error(e); });
 
   function run(D, status) {
     var R = dec(D.rel), De = dec(D.death), N = D.n;
     var diag = new Date(D.diag + 'T00:00:00Z');
     var now = new Date(); var todayUTC = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
     var t = Math.max(D.t0, Math.floor((todayUTC - diag) / DAY));
-    var preview = null; try { preview = localStorage.getItem('brunoRelapsePreview'); } catch (e) {}
-    var saved = status && status.relapse ? status.relapse : null;
-    var relDate = saved || preview;
+    var preview = getPreview(); var saved = status || {};
+    var ev = {}; EVENTS.forEach(function (k) { if (saved[k]) ev[k] = saved[k]; else if (preview && preview[k]) ev[k] = preview[k]; });
     statusUI(saved, preview, todayUTC);
-    if (relDate) { relapseMode(D, R, De, N, diag, todayUTC, t, new Date(relDate + 'T00:00:00Z')); return; }
+    if (ev.relapse) { relapseMode(D, R, De, N, diag, todayUTC, t, ev); return; }
     var idx = []; for (var i = 0; i < N; i++) if (R[i] > t && De[i] > t) idx.push(i);
     var n = idx.length;
     if (n < 300) { document.querySelectorAll('.live-only').forEach(function (e) { e.style.display = 'none'; }); return; }
