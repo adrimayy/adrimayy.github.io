@@ -28,7 +28,7 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 .est{font-style:italic}
 
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}
-main{max-width:1240px;margin:0 auto;padding:0 1.1rem 40vh}
+main{max-width:1240px;margin:0 auto;padding:0 1.1rem 40vh;touch-action:pan-x pan-y}
 #track{position:relative}
 svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .era{position:absolute;width:22px;border-radius:4px;color:#173404;font-size:12px;font-weight:500;overflow:hidden}
@@ -376,11 +376,34 @@ function updateCtx() {
 }
 let ctxRaf; addEventListener('scroll', () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, { passive: true });
 function scrollToNow(smooth) { scrollTo({ top: trackTop() + PADT + (NOW - Y0) * PY - innerHeight * 0.45, behavior: smooth ? 'smooth' : 'auto' }); }
-function zoom(f) {
-  const mid = (scrollY + innerHeight / 2 - trackTop() - PADT) / PY + Y0;
-  PY = Math.max(20, Math.min(60000, Math.round(PY * f))); try { localStorage.setItem('tl-py', PY); } catch (e) {}
-  render(); scrollTo({ top: trackTop() + PADT + (mid - Y0) * PY - innerHeight / 2 });
+function zoom(f, cy) {
+  // keep the date under cy (default: middle of the screen) in place while zooming
+  if (cy == null) cy = innerHeight / 2;
+  const anchor = (scrollY + cy - trackTop() - PADT) / PY + Y0;
+  const np = Math.max(20, Math.min(60000, Math.round(PY * f))); if (np === PY) return;
+  PY = np; try { localStorage.setItem('tl-py', PY); } catch (e) {}
+  render(); scrollTo({ top: trackTop() + PADT + (anchor - Y0) * PY - cy });
 }
+// Pinch (touch), ctrl/⌘ + scroll or trackpad pinch (desktop), and + / − keys
+(() => {
+  let pend = 1, py = null, raf = 0;
+  const flush = () => { raf = 0; if (Math.abs(pend - 1) > 0.01) { const f = pend; pend = 1; zoom(f, py); } };
+  const queue = (f, y) => { pend *= f; py = y; if (!raf) raf = requestAnimationFrame(flush); };
+  addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); queue(Math.exp(-e.deltaY * 0.01), e.clientY); }, { passive: false });
+  let d0 = 0, mid = 0, last = 0;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); mid = (e.touches[0].clientY + e.touches[1].clientY) / 2; last = 0; } }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (e.touches.length !== 2 || !d0) return; e.preventDefault();
+    const d = dist(e.touches), now = performance.now(); if (now - last < 90) return; last = now;
+    queue(d / d0, mid); d0 = d;
+  }, { passive: false });
+  addEventListener('touchend', e => { if (e.touches.length < 2) d0 = 0; }, { passive: true });
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea,select')) return;
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoom(2); } else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoom(1 / 2); }
+  });
+})();
 $('zi').onclick = () => zoom(2); $('zo').onclick = () => zoom(1 / 2); $('tn').onclick = () => scrollToNow(true);
 $('sh').onclick = async () => {
   const url = location.href;
