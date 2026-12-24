@@ -191,7 +191,7 @@ function load() {
 // ---------- render (vertical: oldest at the top, every year the same height) ----------
 let PY = 72; try { PY = +localStorage.getItem('tl-py') || 72; } catch (e) {}
 let allItems = [], Y0, Y1, open = new Set(), view = { eras: [], lanes: 0 };
-let hidden = new Set(); try { hidden = new Set(JSON.parse(localStorage.getItem('tl-hide') || '[]')); } catch (e) {}
+let hidden = new Set(); try { hidden = new Set(JSON.parse(localStorage.getItem('tl-hide2') || '[]')); } catch (e) {}
 const PADT = 24, GAP = 8;
 
 function render() {
@@ -431,7 +431,7 @@ $('ky').onclick = () => { const l = $('legend'); l.hidden = !l.hidden; $('ky').s
 document.querySelectorAll('[data-layer]').forEach(cb => { cb.checked = !hidden.has(cb.dataset.layer); cb.onchange = () => {
   const mid = (scrollY + innerHeight / 2 - trackTop() - PADT) / PY + Y0;
   cb.checked ? hidden.delete(cb.dataset.layer) : hidden.add(cb.dataset.layer);
-  try { localStorage.setItem('tl-hide', JSON.stringify([...hidden])); } catch (e) {}
+  try { localStorage.setItem('tl-hide2', JSON.stringify([...hidden])); } catch (e) {}
   open.clear(); render(); scrollTo({ top: trackTop() + PADT + (mid - Y0) * PY - innerHeight / 2 });
 }; });
 document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,.agecol,.dot.wd,#tip')) $('tip').classList.remove('on'); });
