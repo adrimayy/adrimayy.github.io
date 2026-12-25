@@ -152,7 +152,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hera,.hpill,.hage{z-index:1}
 .nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
 .era{cursor:pointer}
-.era.ride img{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:3px;object-fit:contain}
+.era.ride img{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:3px;object-fit:contain}
 .hera.ride img{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:3px;object-fit:contain}
 .mini{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);z-index:2;cursor:pointer;box-shadow:0 0 0 2px var(--paper)}
 .mini::after{content:'';position:absolute;inset:-8px}
@@ -239,7 +239,7 @@ function bothTerms(title, detail) {
   return (mx ? `${es} · ${us}` : `${us} · ${es}`) + rest;
 }
 // School logos, matched from a row's title and detail (site icons from each school's own domain)
-const LOGOS = [[/columbia/i, 'columbia'], [/\b(JMMES|EHMS|EHHS)\b|john m\. marshall|east hampton (middle|high) school/i, 'easthampton'], [/tec de monterrey/i, 'tec', 1], [/\burjc\b|rey juan carlos/i, 'urjc', 1], [/anglo mexicano/i, 'anglo'], [/\bUAT\b|aut[oó]noma de tamaulipas/i, 'g:uat.edu.mx']];
+const LOGOS = [[/columbia/i, 'columbia'], [/\b(JMMES|EHMS|EHHS)\b|john m\. marshall|east hampton (middle|high) school/i, 'easthampton'], [/tec de monterrey/i, 'tec', 1], [/\burjc\b|rey juan carlos/i, 'urjc', 1], [/anglo mexicano/i, 'anglo'], [/\bUAT\b|aut[oó]noma de tamaulipas/i, 'uat']];
 const whiteLogo = src => { const m = LOGOS.find(l => l[2] && src === `/img/logos/schools/${l[1]}.png`); return m ? `/img/logos/schools/${m[1]}-white.png` : src; };   // white version on the dark school bars
 function logoOf(title, detail) { const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return dom.startsWith('g:') ? `https://www.google.com/s2/favicons?domain=${dom.slice(2)}&sz=64` : `/img/logos/schools/${dom}.png`; return ''; }
 // Country flags: every home base gets one; events only outside the US; other bars only when abroad (not Mexico or the US)
