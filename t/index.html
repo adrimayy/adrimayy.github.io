@@ -42,7 +42,10 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 main{max-width:1240px;margin:0 auto;padding:0 1.1rem 40vh;touch-action:pan-x pan-y}
 #track{position:relative}
 svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.era{position:absolute;width:22px;border-radius:4px;color:#173404;font-size:12px;font-weight:500;overflow:hidden}
+.era{position:absolute;width:22px;border-radius:4px;color:#173404;font-size:12px;font-weight:500;overflow:hidden;overflow:clip}
+.era .st{position:sticky;top:calc(var(--hb, 0px) + 4px);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px}
+.era .st span,.era .st .elogo,.era .st .eflag{position:static;transform:none}
+.era .st span{transform:rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .era span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;max-height:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis}
 .hatch{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,255,255,.62) 0 4px,transparent 4px 8px);pointer-events:none;border-radius:0 0 5px 5px}
 .tick{position:absolute;height:1px;background:#c9c6bd}
@@ -158,7 +161,6 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hera,.hpill,.hage{z-index:1}
 .nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
 .era{cursor:pointer}
-.era.dogl span{top:6px;transform:translateX(-50%) rotate(180deg)}
 .era.ride img{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:3px;object-fit:contain}
 .hera.ride img{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:3px;object-fit:contain}
 .mini{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);z-index:2;cursor:pointer;box-shadow:0 0 0 2px var(--paper)}
@@ -455,7 +457,7 @@ function render() {
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
-  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}</div>`; });
+  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || (LW > 14 && eh > 36) ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span style="max-height:${Math.round(eh - (tall || ftall ? 34 : 12))}px">${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}</div>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
@@ -724,21 +726,7 @@ function updateCtx() {
   const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12 + 1e-9)), dd = Math.min(dim(Math.floor(v), mi), 1 + Math.floor((v - Math.floor(v) - mi / 12) * 12 * dim(Math.floor(v), mi) + 1e-6)), fine = (HZ ? PX : PY) / 365 >= 14, yr = fine ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
   const html = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>`;   // the bars themselves keep their names in view (below), so no chips here
   if (html !== lastCtx) { $('ctx').innerHTML = html; lastCtx = html; }
-  // sticky bar labels: each bar's logo and name stay inside the part of the bar that's on screen
-  if (!HZ) {
-    const tt = trackTop(), vt = scrollY + hb - tt, vb = scrollY + innerHeight - tt;
-    $('track').querySelectorAll('.era').forEach(el => {
-      const top = el.offsetTop, h = el.offsetHeight; if (top + h < vt - 50 || top > vb + 50) return;
-      const a = Math.max(0, vt - top), b = Math.min(h, vb - top), sp = el.querySelector('span'), lg = el.querySelector('.elogo,.eflag,img'), hl = el.classList.contains('hl');
-      if (lg) lg.style.top = Math.min(Math.max(a, 0) + 4, Math.max(4, h - 24)) + 'px';
-      if (!sp) return;
-      const a2 = a + (hl ? 26 : 0), room = b - a2;
-      if (room < 24) { sp.style.visibility = 'hidden'; return; }
-      sp.style.visibility = '';
-      sp.style.maxHeight = (room - 8) + 'px';
-      sp.style.top = (el.classList.contains('dogl') ? a2 + 6 : (a2 + b) / 2) + 'px';
-    });
-  }
+  document.documentElement.style.setProperty('--hb', hb + 'px');
   // before you (and Armando) were born, your school columns hold Mom's (and Dad's) schooling: the column heading follows whose years you're reading
   [['You', born && born.v, 'Mom', '#D99A1E', 'Mom: '], ['Armando', ((allItems.find(i => /^armando born$/i.test(i.title)) || {}).start || {}).v, 'Dad', '#854F0B', 'Dad: ']].forEach(([g, bv, lab, col, who]) => {
     const el = HZ ? document.querySelector(`.hgrp[data-g="${g}"] span`) : document.querySelector(`#cols [data-g="${g}"]:not(.cg)`);
