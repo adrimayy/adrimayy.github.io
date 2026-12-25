@@ -842,20 +842,14 @@ function updateCtx() {
 let ctxRaf; const onScroll = () => { syncCols(); cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); };
 addEventListener('scroll', onScroll, { passive: true }); MAIN.addEventListener('scroll', onScroll, { passive: true });
 function scrollToNow(smooth) { scrollToV(NOW, smooth); }
-function zoom(f, cx, cy) {
-  if (HZ) {                                                 // keep the date under the finger (default: the reading line) in place
-    const c = cx == null ? LX() : cx, anchor = (SX() + c - trackLeft() - PADL) / PX + Y0;
-    const np = Math.max(8, Math.min(60000, Math.round(PX * f))); if (np === PX) return;
-    PX = np; try { localStorage.setItem('tl-px', PX); } catch (e) {}
-    render(); MAIN.scrollTo({ left: trackLeft() + PADL + (anchor - Y0) * PX - c }); return;
-  }
-  // keep the date under cy (default: middle of the screen) in place while zooming
-  if (cy == null) cy = innerHeight / 2;
-  const anchor = (scrollY + cy - trackTop() - PADT) / PY + Y0;
-  const np = Math.max(20, Math.min(60000, Math.round(PY * f))); if (np === PY) return;
-  PY = np; try { localStorage.setItem('tl-py', PY); } catch (e) {}
-  render(); scrollTo({ top: trackTop() + PADT + (anchor - Y0) * PY - cy });
+function zoom(f) {
+  // the date on the reading line stays on the reading line, whether you zoom with the buttons, keys or a pinch
+  const v = readV();
+  if (HZ) { const np = Math.max(8, Math.min(60000, Math.round(PX * f))); if (np === PX) return; PX = np; try { localStorage.setItem('tl-px', PX); } catch (e) {} }
+  else { const np = Math.max(20, Math.min(60000, Math.round(PY * f))); if (np === PY) return; PY = np; try { localStorage.setItem('tl-py', PY); } catch (e) {} }
+  render(); scrollToV(v);
 }
+
 // Pinch (touch), ctrl/⌘ + scroll or trackpad pinch (desktop), and + / − keys
 (() => {
   let pend = 1, px = null, py = null, raf = 0;
