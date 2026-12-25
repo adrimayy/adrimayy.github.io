@@ -415,13 +415,15 @@ function render() {
   const AW = PH ? 19 : 26;
   // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
-  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
+  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president', '#w']]];
   const nsub = l => Math.max(1, (subs[l] || []).length);
   const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], armando: ['sch.', 'S'], mom: ['sch.', 'S'], dad: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
   let laneLabs = '';
   const laneX = [], ageX = {}, groups = []; let cx = BX; const used = new Set();
+  const anyW = PH && events.some(e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'))); let WX = null;   // phone: world events' dots sit in the History group, beside its bars
   const GG = PH ? 5 : 9;                                    // gap between groups
   const put = key => {
+    if (key === '#w') { if (!anyW) return false; WX = cx + 8; cx += 16; return true; }
     if (key[0] === '@') { const p = key.slice(1); if (!cols.some(c => c[0] === p)) return false; ageX[p] = cx; cx += AW; return true; }
     const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW * nsub(l);
     if (LAB[key] && LW * nsub(l) >= 16) laneLabs += `<em data-k="${key}" style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${!PH ? LAB[key][0] : key === 'us-president' ? flagImgs(['us'], 'fl ci') : key === 'mx-president' ? flagImgs(['mx'], 'fl ci') : ICON[key] || LAB[key][1]}</em>`; return true;
@@ -455,7 +457,8 @@ function render() {
     WAX = CX + pN * (pW + 8) + 6; WCX = WAX + 16;
   } else {
     const hasW = events.some(isW);
-    pN = wN = 1; WAX = TW - 8; pW = hasW ? WAX - 16 - CX : TW - CX; WCX = WAX; wW = 0;   // phone: world events are dots on their own line at the right edge (tap for details); without them, cards run to the same margin as the left side
+    pN = wN = 1; WAX = TW - 8; pW = hasW ? WAX - 16 - CX : TW - CX; WCX = WAX; wW = 0;
+    if (WX != null) { WAX = WCX = WX; pW = TW - CX; }   // phone: world events are dots on their own line at the right edge (tap for details); without them, cards run to the same margin as the left side
   }
 
   const t = $('track'); let h = '';
@@ -491,7 +494,7 @@ function render() {
       const sh = shift[p], ax = sh && sh[1] != null && b.e.start.v < sh[1] ? sh[0] : x;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${ax}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? (WX != null ? '' : `<span style="right:0">History</span>`) : `<span style="left:${WCX}px;width:${wW}px">History events</span>`) : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   const spanLanes = [];
   events.forEach((e, k) => {
@@ -628,7 +631,7 @@ function renderH() {
   // events as pills, packed into as few rows as fit
   const pills = (g, list) => {
     if (!list.length) return;
-    head(g, g === 'Yours' ? 'Your events' : 'World events');
+    head(g, g === 'Yours' ? 'Your events' : 'History events');
     if (collapsed.has(g)) { yy += 4; return; }
     const rows = [];
     list.forEach(({ e, k, d }) => {
@@ -643,8 +646,8 @@ function renderH() {
     });
     yy += rows.length * 22 + 8;
   };
-  pills('Yours', [...events.map((e, k) => ({ e, k })).filter(o => !isW(o.e)), ...plain.map(e => ({ e, k: dots.indexOf(e), d: 1 }))].sort((a, b) => a.e.start.v - b.e.start.v));
   pills('World', events.map((e, k) => ({ e, k })).filter(o => isW(o.e)));
+  pills('Yours', [...events.map((e, k) => ({ e, k })).filter(o => !isW(o.e)), ...plain.map(e => ({ e, k: dots.indexOf(e), d: 1 }))].sort((a, b) => a.e.start.v - b.e.start.v));
   const H = yy + 20;
   // year grid, future hatch, now line
   let grid = '', axis = '';
