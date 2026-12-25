@@ -351,6 +351,7 @@ function toItems(rows) {
     const name = /^(.+?) born$/i.exec(b.title)[1], died = items.find(i => i.layer === 'relatives' && i.title.toLowerCase() === name.toLowerCase() + ' died');
     const m = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/.exec(b._raw || ''), y0 = m ? +m[1] : Math.floor(b.start.v), mo = m && m[2] ? m[2].padStart(2, '0') : '07', dd = m && m[3] ? m[3].padStart(2, '0') : '01';
     const color = b.color || RELC[k % RELC.length], last = died ? died.start.v : NOW;
+    b.color = color; if (died && !died.color) died.color = color;   // their birth and death cards wear their column's color
     for (let n = 1; ; n++) { const d = parseDate(`${y0 + n}-${mo}-${dd}`); if (!d || d.v > last) break; items.push({ title: `${name} turned ${n}`, start: d, end: null, kind: 'dot', planned: false, flag: [], logo: '', color, layer: 'relatives', approx: !(m && m[3]) }); }
     return { name, color, bv: b.start.v };
   });
@@ -414,7 +415,7 @@ function render() {
   document.body.classList.toggle('hz', HZ);
   if (HZ) { PANMAX = 0; applyPan(); return renderH(); }
   TT = HB = TL = null; fineRange = null; $('track').style.width = '';
-  const items = allItems.filter(i => !i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer));   // presidents belong to History: they show whenever history does
+  const items = allItems.filter(i => (!i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer)) && (i.layer !== 'relatives' || !collapsed.has('Relatives')));   // presidents belong to History: they show whenever history does; relatives' births and deaths (cards) show while their group is open
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.kind !== 'era' || (i.layer !== 'world' && i.layer !== 'presidents')).map(i => i.start.v);   // long history periods don't stretch the start
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
@@ -619,7 +620,7 @@ function render() {
 // ---------- render sideways (phone in landscape): time runs left to right, one row per lane, groups fold like Parallel ----------
 function renderH() {
   TT = HB = TL = null; fineRange = null; LXv = Math.round(innerWidth * 0.3);
-  const items = allItems.filter(i => !i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer));   // presidents belong to History: they show whenever history does
+  const items = allItems.filter(i => (!i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer)) && (i.layer !== 'relatives' || !collapsed.has('Relatives')));   // presidents belong to History: they show whenever history does; relatives' births and deaths (cards) show while their group is open
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.kind !== 'era' || (i.layer !== 'world' && i.layer !== 'presidents')).map(i => i.start.v);   // long history periods don't stretch the start
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
