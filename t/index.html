@@ -375,7 +375,8 @@ function render() {
     else { const w2 = Math.max(120, Math.floor((avail - 24 - 8) / 2)); wN = pN = 1; pW = wW = w2; }   // narrow but not a phone (e.g. landscape): two slimmer columns that still fit
     WAX = CX + pN * (pW + 8) + 6; WCX = WAX + 16;
   } else {
-    pN = wN = 1; WAX = TW - 8; pW = WAX - 16 - CX; WCX = WAX; wW = 0;   // phone: world events are dots on their own line at the right edge (tap for details)
+    const hasW = events.some(isW);
+    pN = wN = 1; WAX = TW - 8; pW = hasW ? WAX - 16 - CX : TW - CX; WCX = WAX; wW = 0;   // phone: world events are dots on their own line at the right edge (tap for details); without them, cards run to the same margin as the left side
   }
 
   const t = $('track'); let h = '';
