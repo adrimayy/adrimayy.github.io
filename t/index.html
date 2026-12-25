@@ -102,6 +102,8 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .readline.v .rbub{left:0;top:2px;transform:translateX(-50%)}
 #cols span[data-g]{cursor:pointer;-webkit-user-select:none;user-select:none}
 #cols span.cg{color:var(--soft)}
+.ci{vertical-align:-2px}
+#cols em .fl{margin:0;width:14px;height:10px}
 body.hz main{max-width:none;margin:0;padding:0 0 24px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 body.hz #cols{max-width:none;padding:0;overflow:hidden}
 body.hz #cols>div{height:24px}
@@ -224,6 +226,22 @@ function flagsOf(title, detail, lane, kind, layer) {
   for (const [re, f, us] of FLAGS) { const m = re.exec(t); if (m && (place || (us !== 1 && !(us === 2 && kind === 'era'))) && !out.some(o => o[1] === f)) out.push([m.index, f]); }
   return out.sort((a, b) => a[0] - b[0]).map(o => o[1]);
 }
+// Small line icons for the column heads (clearer than single letters on a phone)
+const svgI = (d, t, extra = '') => `<svg class="ci" viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-label="${t}"><title>${t}</title>${extra}<path d="${d}"/></svg>`;
+const ICON = {
+  place: svgI('M2 12.5h10M3.5 12.5V4.5l3.5-2v10M7 12.5V6l3.5 1.5v5M5 6.5h.5M5 9h.5M8.8 9h.5', 'town'),
+  home: svgI('M2 6.8L7 2.8l5 4V12.5H2zM5.6 12.5V9.2h2.8v3.3', 'home'),
+  school: svgI('M1 5.5L7 3l6 2.5L7 8zM3.5 6.6v2.9c1 .9 2.2 1.4 3.5 1.4s2.5-.5 3.5-1.4V6.6M13 5.5v3.2', 'school'),
+  world: svgI('M1.8 7h10.4M7 1.8c1.6 1.5 2.3 3.2 2.3 5.2S8.6 10.7 7 12.2C5.4 10.7 4.7 9 4.7 7S5.4 3.3 7 1.8', 'world events', '<circle cx="7" cy="7" r="5.2"/>'),
+  you: svgI('M2.8 12.5c.5-2.4 2.2-3.7 4.2-3.7s3.7 1.3 4.2 3.7', 'you', '<circle cx="7" cy="4.6" r="2.3"/>'),
+  family: svgI('M1 12.5c.4-2 1.8-3.1 3.5-3.1s3.1 1.1 3.5 3.1M7.5 10.3c.6-.6 1.4-.9 2.3-.9 1.6 0 2.8 1 3.2 3.1', 'family', '<circle cx="4.5" cy="5.2" r="2"/><circle cx="9.8" cy="6" r="1.7"/>'),
+  history: svgI('M2 12.5h10M2.5 5.5h9L7 2.5zM4 5.5v5.5M7 5.5v5.5M10 5.5v5.5', 'history'),
+  Mom: svgI('M7 6.6L4 12.5h6z', 'Mom', '<circle cx="7" cy="3.8" r="1.9"/>'),
+  Dad: svgI('M4.6 12.5V7.6c0-.6.4-1 1-1h2.8c.6 0 1 .4 1 1v4.9', 'Dad', '<circle cx="7" cy="3.8" r="1.9"/>'),
+  Bruno: svgI('M4.2 10.4c0-1.6 1.3-3 2.8-3s2.8 1.4 2.8 3c0 1.2-1 1.8-2.8 1.8s-2.8-.6-2.8-1.8z', 'Bruno', '<circle cx="3.4" cy="6.6" r="1.1"/><circle cx="5.6" cy="4.3" r="1.1"/><circle cx="8.4" cy="4.3" r="1.1"/><circle cx="10.6" cy="6.6" r="1.1"/>')
+};
+ICON.armando = ICON.school;
+const GICON = { You: ICON.you, Armando: ICON.you, Family: ICON.family, History: ICON.history };
 const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="/img/flags/${c}.svg" alt="">`).join('');
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
@@ -330,7 +348,7 @@ function render() {
   const put = key => {
     if (key[0] === '@') { const p = key.slice(1); if (!cols.some(c => c[0] === p)) return false; ageX[p] = cx; cx += AW; return true; }
     const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW * nsub(l);
-    if (LAB[key] && LW * nsub(l) >= 16) laneLabs += `<em style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${PH ? LAB[key][1] : LAB[key][0]}</em>`; return true;
+    if (LAB[key] && LW * nsub(l) >= 16) laneLabs += `<em style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${!PH ? LAB[key][0] : key === 'us-president' ? flagImgs(['us'], 'fl ci') : key === 'mx-president' ? flagImgs(['mx'], 'fl ci') : ICON[key] || LAB[key][1]}</em>`; return true;
   };
   ORDER.forEach(([g, keys]) => {
     const x0 = cx;
@@ -383,12 +401,12 @@ function render() {
     if (ageX[p] == null) return;
     const x = ageX[p], mine = bdays.filter(b => b.w.p === p);
     const col = (mine[0] && mine[0].e.color) || '#2C2C2A';
-    ageLabs += `<em style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' ? (PH ? p[0] : p) : p === 'Bruno' ? (PH ? '🐶' : 'Bruno') : 'age'}</em>`;
+    ageLabs += `<em style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p) : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${x}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   events.forEach((e, k) => {
     const fg = e.color || '#2C2C2A';
