@@ -78,6 +78,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .card b .lg{width:14px;height:14px;border-radius:3px;margin-right:4px;flex:none}
 .lg{width:14px;height:14px;object-fit:contain;vertical-align:-2px;margin-right:4px}
 .elogo{position:absolute;left:50%;top:4px;transform:translateX(-50%);width:16px;height:16px;object-fit:contain;filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff)}
+.elogo.wl{filter:none}
 .era.hl span{top:calc(50% + 11px);max-height:calc(100% - 34px)}
 .card img{width:30px;height:30px;object-fit:cover;border-radius:6px;flex:none}
 .card.open img{width:96px;height:96px}
@@ -178,7 +179,8 @@ function bothTerms(title, detail) {
   return (mx ? `${es} · ${us}` : `${us} · ${es}`) + rest;
 }
 // School logos, matched from a row's title and detail (site icons from each school's own domain)
-const LOGOS = [[/columbia/i, 'g:columbia.edu'], [/\b(JMMES|EHMS|EHHS)\b|john m\. marshall|east hampton (middle|high) school/i, 'easthampton'], [/tec de monterrey/i, 'g:tec.mx'], [/\burjc\b|rey juan carlos/i, 'urjc'], [/anglo mexicano/i, 'anglo']];
+const LOGOS = [[/columbia/i, 'g:columbia.edu'], [/\b(JMMES|EHMS|EHHS)\b|john m\. marshall|east hampton (middle|high) school/i, 'easthampton'], [/tec de monterrey/i, 'tec', 1], [/\burjc\b|rey juan carlos/i, 'urjc', 1], [/anglo mexicano/i, 'anglo']];
+const whiteLogo = src => { const m = LOGOS.find(l => l[2] && src === `/img/logos/schools/${l[1]}.png`); return m ? `/img/logos/schools/${m[1]}-white.png` : src; };   // white version on the dark school bars
 function logoOf(title, detail) { const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return dom.startsWith('g:') ? `https://www.google.com/s2/favicons?domain=${dom.slice(2)}&sz=64` : `/img/logos/schools/${dom}.png`; return ''; }
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
@@ -296,7 +298,7 @@ function render() {
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] + (e._sub || 0) * LW; e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; });
-  eras.forEach((e, i) => { const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 54; h += `<div class="era${e.approx ? ' approx' : ''}${tall ? ' hl' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!tall || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}${tall ? `<img class="elogo" src="${e.logo}" alt="" loading="lazy">` : ''}</div>`; });
+  eras.forEach((e, i) => { const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38; h += `<div class="era${e.approx ? ' approx' : ''}${tall ? ' hl' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!tall || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
