@@ -356,8 +356,14 @@ function toItems(rows) {
     const m = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/.exec(b._raw || ''), y0 = m ? +m[1] : Math.floor(b.start.v), mo = m && m[2] ? m[2].padStart(2, '0') : '07', dd = m && m[3] ? m[3].padStart(2, '0') : '01';
     const color = b.color || RELC[k % RELC.length], last = died ? died.start.v : NOW;
     b.color = color; if (died && !died.color) died.color = color;   // their birth and death cards wear their column's color
-    for (let n = 1; ; n++) { const d = parseDate(`${y0 + n}-${mo}-${dd}`); if (!d || d.v > last) break; items.push({ title: `${name} turned ${n}`, start: d, end: null, kind: 'dot', planned: false, flag: [], logo: '', color, layer: 'relatives', approx: !(m && m[3]) }); }
+    for (let n = 0; ; n++) { const d = parseDate(`${y0 + n}-${mo}-${dd}`); if (!d || d.v > last) break; items.push({ title: `${name} turned ${n}`, start: d, end: null, kind: 'dot', planned: false, flag: [], logo: '', color, layer: 'relatives', approx: !(m && m[3]) }); }
     return { name, color, bv: b.start.v, dv: died ? died.start.v : null };
+  });
+  // a 0 on the day each of you was born, in the same color as that person's later ages
+  [['', items.find(i => i.open)], ['Armando', items.find(i => /^armando born$/i.test(i.title))], ['Mom', items.find(i => /^mom born$/i.test(i.title))], ['Dad', items.find(i => /^dad born$/i.test(i.title))], ['Bruno', items.find(i => /^bruno born$/i.test(i.title))]].forEach(([n, b]) => {
+    if (!b) return; const pre = n ? n + ' ' : '', f = items.find(i => i.kind === 'dot' && i.title.toLowerCase() === (pre + 'turned 1').toLowerCase()); if (!f) return;
+    if (items.some(i => i.kind === 'dot' && i.title.toLowerCase() === (pre + 'turned 0').toLowerCase())) return;
+    items.push({ title: pre + 'turned 0', start: b.start, end: null, kind: 'dot', planned: false, flag: [], logo: '', color: (f.color || '').toUpperCase() === '#FFFFFF' ? '#7A8B3A' : f.color, layer: f.layer, approx: b.approx });
   });
   return items;
 }
