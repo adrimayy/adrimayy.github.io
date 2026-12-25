@@ -155,7 +155,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hage{position:absolute;font-size:10.5px;font-weight:600;transform:translateX(-50%);line-height:16px;cursor:pointer}
 .hlab{position:absolute;left:0;font-size:10px;font-weight:600;line-height:16px;pointer-events:none}
 .hlab{z-index:2}
-.hera.inage b{left:62px;background:inherit;z-index:1;border-radius:3px}
+.hera.inage b{left:58px;background:inherit;z-index:1;border-radius:3px}
 .era .st{z-index:1;background:inherit;border-radius:3px}
 .hlab b{position:sticky;left:0;font-weight:600;background:var(--paper);padding:0 5px 0 8px;border-radius:0 8px 8px 0}
 .hnow{position:absolute;top:0;width:2px;background:var(--now);transform:translateX(-50%);z-index:4;pointer-events:none}
@@ -483,7 +483,7 @@ function render() {
     if (ageX[p] == null) return;
     const x = ageX[p], mine = bdays.filter(b => b.w.p === p);
     const col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
-    ageLabs += `<em data-k="age-${p || 'You'}" style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p) : 'age'}</em>`;
+    ageLabs += `<em data-k="age-${p || 'You'}" style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p === 'Bruno' ? 'Dogs' : p) : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return;
       const sh = shift[p], ax = sh && sh[1] != null && b.e.start.v < sh[1] ? sh[0] : x;
@@ -616,7 +616,7 @@ function renderH() {
     h += `<div class="hera${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${wd > 14 ? `<b>${logo}${flagImgs(e.flag.slice(0, 2), 'fl')}${e.approx ? '~' : ''}${RIDE[laneName[e._lane]] ? esc(e._who) : ''}${esc(e.title)}</b>` : ''}</div>`;
   });
   // ages: each number sits at the birthday
-  const LABS = { '': 'age', Armando: 'Armando', Mom: 'Mom', Dad: 'Dad', Bruno: 'Bruno' };
+  const LABS = { '': 'age', Armando: 'Armando', Mom: 'Mom', Dad: 'Dad', Bruno: 'Dogs' };
   Object.entries(ageY).forEach(([p, ay]) => {
     const mine = bdays.filter(b => b.w.p === p), col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
     const step = PX >= 22 ? 1 : 5;
