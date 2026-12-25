@@ -75,6 +75,8 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .card.open .more{display:block}
 .card .more a{color:var(--accent)}
 .nowline{position:absolute;height:2px;background:var(--now);transform:translateY(-50%);z-index:4}
+.readline{position:fixed;left:0;right:0;height:0;border-top:1px dashed rgba(40,40,40,.45);pointer-events:none;z-index:6}
+.readline::before{content:'';position:absolute;left:0;top:-5px;border:4.5px solid transparent;border-left:6px solid rgba(40,40,40,.6)}
 .nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
 .era{cursor:pointer}
 .mini{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);z-index:2;cursor:pointer;box-shadow:0 0 0 2px var(--paper)}
@@ -385,6 +387,8 @@ function updateCtx() {
   const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12 + 1e-9)), dd = Math.min(dim(Math.floor(v), mi), 1 + Math.floor((v - Math.floor(v) - mi / 12) * 12 * dim(Math.floor(v), mi) + 1e-6)), yr = PY / 365 >= 14 ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
   const html = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${e._who || ''}${esc(e.title)}</span>`).join('');
   if (html !== lastCtx) { $('ctx').innerHTML = html; lastCtx = html; }
+  let rl = $('readline'); if (!rl) { rl = document.createElement('div'); rl.id = 'readline'; rl.className = 'readline'; document.body.appendChild(rl); }
+  if (rl._y !== lineY) { rl.style.top = lineY + 'px'; rl._y = lineY; }
 }
 let ctxRaf; addEventListener('scroll', () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, { passive: true });
 function scrollToNow(smooth) { scrollTo({ top: trackTop() + PADT + (NOW - Y0) * PY - innerHeight * 0.45, behavior: smooth ? 'smooth' : 'auto' }); }
