@@ -415,13 +415,13 @@ function render() {
   document.body.classList.toggle('hz', HZ);
   if (HZ) { PANMAX = 0; applyPan(); return renderH(); }
   TT = HB = TL = null; fineRange = null; $('track').style.width = '';
-  const items = allItems.filter(i => (!i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer)) && (i.layer !== 'relatives' || !collapsed.has('Relatives')));   // presidents belong to History: they show whenever history does; relatives' births and deaths (cards) show while their group is open
+  const relOff = collapsed.has('Relatives'), items = allItems.filter(i => !i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer));   // presidents belong to History: they show whenever history does
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
-  const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.layer !== 'world' && i.layer !== 'presidents' && i.layer !== 'sky').map(i => i.start.v);   // long history periods don't stretch the start
+  const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.layer !== 'world' && i.layer !== 'presidents' && i.layer !== 'sky' && !(relOff && i.layer === 'relatives')).map(i => i.start.v);   // a closed Relatives group doesn't stretch the start either   // long history periods don't stretch the start
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
   const eras = items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v);
   items.forEach(i => { i._grp = i._grpTitle = null; });
-  const events = groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0).sort((a, b) => a.start.v - b.start.v), PY, innerWidth < 600 ? 50 : 34);
+  const events = groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PY, innerWidth < 600 ? 50 : 34);
   const dots = items.filter(i => i.kind === 'dot' && i.start.v >= Y0);
   const y = v => PADT + (v - Y0) * PY;
 
@@ -620,13 +620,13 @@ function render() {
 // ---------- render sideways (phone in landscape): time runs left to right, one row per lane, groups fold like Parallel ----------
 function renderH() {
   TT = HB = TL = null; fineRange = null; LXv = Math.round(innerWidth * 0.3);
-  const items = allItems.filter(i => (!i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer)) && (i.layer !== 'relatives' || !collapsed.has('Relatives')));   // presidents belong to History: they show whenever history does; relatives' births and deaths (cards) show while their group is open
+  const relOff = collapsed.has('Relatives'), items = allItems.filter(i => !i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer));   // presidents belong to History: they show whenever history does
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
-  const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.layer !== 'world' && i.layer !== 'presidents' && i.layer !== 'sky').map(i => i.start.v);   // long history periods don't stretch the start
+  const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.layer !== 'world' && i.layer !== 'presidents' && i.layer !== 'sky' && !(relOff && i.layer === 'relatives')).map(i => i.start.v);   // a closed Relatives group doesn't stretch the start either   // long history periods don't stretch the start
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
   const eras = items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v);
   items.forEach(i => { i._grp = i._grpTitle = null; });
-  const events = groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0).sort((a, b) => a.start.v - b.start.v), PX, 110);
+  const events = groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PX, 110);
   const dots = items.filter(i => i.kind === 'dot' && i.start.v >= Y0);
   const x = v => PADL + (v - Y0) * PX, W = x(Y1) + 40;
   // lanes: same rules as the vertical view
