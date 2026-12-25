@@ -351,13 +351,13 @@ function toItems(rows) {
   }
   // relatives: a "<Name> born" row (layer relatives) gets an age column of its own; ages run to "<Name> died" or today
   const RELC = ['#8E5A9B', '#3E7CB1', '#C0584D', '#4F8A6B', '#B07D2B', '#6A6AB0', '#A0527A', '#5F7F95'];
-  RELS = items.filter(i => i.layer === 'relatives' && /^(.+?) born$/i.test(i.title)).sort((a, b) => a.start.v - b.start.v).map((b, k) => {
+  RELS = items.filter(i => i.layer === 'relatives' && /^(.+?) born$/i.test(i.title)).map((b, k) => {   // in sheet order: each side of the family together, each household together
     const name = /^(.+?) born$/i.exec(b.title)[1], died = items.find(i => i.layer === 'relatives' && i.title.toLowerCase() === name.toLowerCase() + ' died');
     const m = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/.exec(b._raw || ''), y0 = m ? +m[1] : Math.floor(b.start.v), mo = m && m[2] ? m[2].padStart(2, '0') : '07', dd = m && m[3] ? m[3].padStart(2, '0') : '01';
     const color = b.color || RELC[k % RELC.length], last = died ? died.start.v : NOW;
     b.color = color; if (died && !died.color) died.color = color;   // their birth and death cards wear their column's color
     for (let n = 0; ; n++) { const d = parseDate(`${y0 + n}-${mo}-${dd}`); if (!d || d.v > last) break; items.push({ title: `${name} turned ${n}`, start: d, end: null, kind: 'dot', planned: false, flag: [], logo: '', color, layer: 'relatives', approx: !(m && m[3]) }); }
-    return { name, color, bv: b.start.v, dv: died ? died.start.v : null };
+    return { name, color, bv: b.start.v, dv: died ? died.start.v : null, side: (b.lane || '').toLowerCase() };
   });
   // a 0 on the day each of you was born, in the same color as that person's later ages
   [['', items.find(i => i.open)], ['Armando', items.find(i => /^armando born$/i.test(i.title))], ['Mom', items.find(i => /^mom born$/i.test(i.title))], ['Dad', items.find(i => /^dad born$/i.test(i.title))], ['Bruno', items.find(i => /^bruno born$/i.test(i.title))]].forEach(([n, b]) => {
@@ -469,12 +469,14 @@ function render() {
   const nsub = l => Math.max(1, (subs[l] || []).length);
   const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], armando: ['sch.', 'S'], mom: ['sch.', 'S'], dad: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
   let laneLabs = '';
-  const laneX = [], ageX = {}, groups = []; let cx = BX; const used = new Set();
+  const laneX = [], ageX = {}, groups = [], sideX = []; let cx = BX, lastSide = ''; const used = new Set();
   const anyW = PH && events.some(e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'))); let WX = null;   // phone: world events' dots sit in the History group, beside its bars
   const GG = PH ? 5 : 9;                                    // gap between groups
   const put = key => {
     if (key === '#w') { if (!anyW) return false; WX = cx + 8; cx += 16; return true; }
-    if (key[0] === '@') { const p = key.slice(1); if (!cols.some(c => c[0] === p)) return false; ageX[p] = cx; cx += colW(p); return true; }
+    if (key[0] === '@') { const p = key.slice(1); if (!cols.some(c => c[0] === p)) return false;
+      const r = RELS.find(q => q.name === p); if (r && r.side && lastSide && r.side !== lastSide) { cx += GG; sideX.push([r.side, cx]); } else if (r && r.side && !lastSide) sideX.push([r.side, cx]); if (r) lastSide = r.side;
+      ageX[p] = cx; cx += colW(p); return true; }
     const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW * nsub(l);
     if (LAB[key] && LW * nsub(l) >= 16) laneLabs += `<em data-k="${key}" style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${!PH ? LAB[key][0] : key === 'us-president' ? flagImgs(['us'], 'fl ci') : key === 'mx-president' ? flagImgs(['mx'], 'fl ci') : ICON[key] || LAB[key][1]}</em>`; return true;
   };
@@ -563,7 +565,9 @@ function render() {
       h += `<div class="agecol" id="ag${id}" data-d="${dots.indexOf(b.e)}" style="left:${ax}px;width:${ax === x ? colW(p) : AW}px;top:${y(v0)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
     if (rail.items.length) RAILS.push(rail);
   });
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
+  const relG = groups.find(g => g[0] === 'Relatives' && !g[3]), SIDE = { 'dad side': "Dad's side", 'mom side': "Mom's side" };
+  const sideLab = relG && sideX.length ? sideX.map(([sd, sx], k) => `<span class="side" style="left:${sx}px;width:${(k + 1 < sideX.length ? sideX[k + 1][1] - GG : relG[2]) - sx}px">${k ? '' : 'Relatives · '}${SIDE[sd] || sd}</span>`).join('') : '';
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0] && !(sideLab && g === relG)).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + sideLab.replaceAll('<span class="side"', '<span class="side" data-g="Relatives"') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   const spanLanes = [];
   events.forEach((e, k) => {
