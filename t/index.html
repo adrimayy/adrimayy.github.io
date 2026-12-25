@@ -234,7 +234,7 @@ function bothTerms(title, detail) {
   if (m) { const n = +m[1]; rest = m[2]; us = title.slice(0, title.length - rest.length); es = n <= 6 ? `${n}º primaria` : n <= 9 ? `${n - 6}º secundaria` : n <= 12 ? `${n - 9}º prepa` : null; }
   else if (/^kinder$/i.test(title)) { es = 'Kinder'; us = 'Pre-K'; }
   else if (/^preprimaria$/i.test(title)) { es = 'Preprimaria'; us = 'Kindergarten'; }
-  else if (/^(fall|spring) \d{4}$/i.test(title) && /columbia|tec de monterrey|urjc/i.test(detail)) return mx ? `Universidad · ${title}` : `${title} · universidad`;
+  else if (/^(fall|spring) \d{4}$/i.test(title) && /columbia|tec de monterrey|urjc|\bUAT\b/i.test(detail)) return mx ? `Universidad · ${title}` : `${title} · universidad`;
   if (!es) return title;
   return (mx ? `${es} · ${us}` : `${us} · ${es}`) + rest;
 }
@@ -312,7 +312,7 @@ function toItems(rows) {
     const title = get(r, 'title'), start = parseDate(get(r, 'start'));
     if (!title || !start) continue;
     const st = get(r, 'status').toLowerCase();
-    items.push({ title: /^(school|armando)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: parseDate(get(r, 'end')),
+    items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: parseDate(get(r, 'end')),
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
       flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group') });
