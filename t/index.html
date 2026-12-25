@@ -265,7 +265,7 @@ const ICON = {
   Dad: svgI('M4.6 12.5V7.6c0-.6.4-1 1-1h2.8c.6 0 1 .4 1 1v4.9', 'Dad', '<circle cx="7" cy="3.8" r="1.9"/>'),
   Bruno: svgI('M4.2 10.4c0-1.6 1.3-3 2.8-3s2.8 1.4 2.8 3c0 1.2-1 1.8-2.8 1.8s-2.8-.6-2.8-1.8z', 'Bruno', '<circle cx="3.4" cy="6.6" r="1.1"/><circle cx="5.6" cy="4.3" r="1.1"/><circle cx="8.4" cy="4.3" r="1.1"/><circle cx="10.6" cy="6.6" r="1.1"/>')
 };
-ICON.armando = ICON.school;
+ICON.armando = ICON.mom = ICON.dad = ICON.school;
 const GICON = { You: ICON.you, Armando: ICON.you, Family: ICON.family, History: ICON.history };
 const RANGE_ICON = '<svg class="ri" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-label="a stretch of time"><path d="M1 1h7M1 10h7M4.5 2.5v6"/></svg>';   // marks events that span dates
 const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="/img/flags/${c}.svg" alt="">`).join('');
@@ -387,7 +387,8 @@ function render() {
     e._lane = l; e._end = end;
   });
   const PH = innerWidth < 600;                               // phone: thin bands (names show in the bar at the top)
-  const LW = PH ? (lanes.length > 4 ? 9 : PY < 150 ? 18 : 26) : 26;   // phone, zoomed out: slimmer bars leave more room for your events
+  const nMain = lanes.length - ['mom', 'dad'].filter(k => named[k] !== undefined).length;   // parents' school bars don't count toward crowding
+  const LW = PH ? (nMain > 4 ? 9 : PY < 150 ? 18 : 26) : 26;   // phone, zoomed out: slimmer bars leave more room for your events
   const BX = PH ? 38 : 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
 
   // birthdays: one column per person, each showing the age number right at its date
@@ -399,9 +400,9 @@ function render() {
   const AW = PH ? 19 : 26;
   // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
-  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
+  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['mom', '@Mom', 'dad', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
   const nsub = l => Math.max(1, (subs[l] || []).length);
-  const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], armando: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
+  const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], armando: ['sch.', 'S'], mom: ['sch.', 'S'], dad: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
   let laneLabs = '';
   const laneX = [], ageX = {}, groups = []; let cx = BX; const used = new Set();
   const GG = PH ? 5 : 9;                                    // gap between groups
@@ -441,7 +442,7 @@ function render() {
 
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
-  eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; });
+  eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
   eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
@@ -564,7 +565,7 @@ function renderH() {
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(b => b.w.p === p));
   const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW);
-  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
+  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['mom', '@Mom', 'dad', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
   const ROWH = 22, AGEH = 17, HEADH = 22;
   let yy = 6, h = '', rowN = 0;
   const laneY = [], ageY = {}, used = new Set();
@@ -583,7 +584,7 @@ function renderH() {
   // bars, with the name pinned to the left edge of the screen while the bar runs off it
   view = { eras, lanes: lanes.length };
   eras.forEach((e, i) => {
-    e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; e._row = laneY[e._lane] == null ? 1e9 : laneY[e._lane] + e._sub;
+    e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; e._row = laneY[e._lane] == null ? 1e9 : laneY[e._lane] + e._sub;
     if (laneY[e._lane] == null) return;
     const left = x(e.start.v), wd = Math.max(3, x(e._end) - left - 2), top = laneY[e._lane] + e._sub * ROWH + 2;
     const c = e.color || ERA_COLORS[i % ERA_COLORS.length], dk = dark(c);
