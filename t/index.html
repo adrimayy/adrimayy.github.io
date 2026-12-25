@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +19,7 @@
 :root{--ink:#1b1b1f;--soft:#66666e;--line:#e7e5df;--paper:#fbfaf7;--accent:#0f7a6c;--done:#5f9b45;--plan:#EF9F27;--now:#E24B4A}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
-header{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);transform:translateZ(0)}
+header{position:sticky;top:0;left:0;width:100vw;box-sizing:border-box;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);transform:translateZ(0)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1.1rem .5rem;max-width:1240px;margin:0 auto}
 h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
 .tools{display:flex;gap:.4rem}
@@ -40,8 +40,6 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}
 main{max-width:1240px;margin:0 auto;padding:0 1.1rem 40vh;touch-action:pan-x pan-y}
-body:not(.hz) main{overflow-x:clip}
-body.pannable main{touch-action:pan-y pinch-zoom}
 body:not(.hz) #cols{overflow-x:clip}
 #track{position:relative}
 svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
@@ -54,11 +52,11 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .tick{position:absolute;height:1px;background:#c9c6bd}
 .yr{position:absolute;font-size:13px;color:#4a4a50;transform:translateY(-50%);text-align:right;width:42px;left:0}
 .mo{position:absolute;left:0;font-size:10.5px;color:#8a8a90;transform:translateY(-50%);text-align:right;line-height:1}
-.axbg{position:absolute;left:0;top:0;background:var(--paper)}
-#axis{position:absolute;z-index:5;pointer-events:none;width:0;overflow:visible}
+.axbg{position:absolute;left:-1.2rem;top:0;background:var(--paper);box-sizing:content-box;padding-left:1.2rem}
+#axis{position:sticky;left:1.1rem;z-index:5;pointer-events:none;overflow:visible}
 body.hz #axis{display:none}
 main{position:relative}
-body.pannable #track{will-change:transform}
+
 .yr.big{color:var(--ink);font-weight:600;font-size:14px}
 #ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem;height:2.1rem;display:flex;flex-wrap:nowrap;align-items:center;gap:.3rem;font-size:13.5px;line-height:1.2;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 #ctx::-webkit-scrollbar{display:none}
@@ -388,11 +386,13 @@ let HZ = false;   // phone turned sideways: time runs left to right (rows per la
 const isHZ = () => /[?&]hz=1/.test(location.search) || (innerWidth > innerHeight && innerHeight <= 540 && matchMedia('(pointer: coarse)').matches);
 let RELS = [], lastHB = null;
 let PANX = 0, PANMAX = 0;   // sideways offset of the vertical view while the Relatives group is open
+// sideways room in the vertical view is real page width: the phone scrolls it natively (smooth), the header row and
+// the date axis stay put on their own (sticky), and only the column labels follow along (syncCols)
 function applyPan() {
-  PANX = HZ ? 0 : Math.max(0, Math.min(PANMAX, PANX)); document.body.classList.toggle('pannable', !HZ && PANMAX > 0);
-  const tr = PANX ? `translateX(${-PANX}px)` : '';
-  $('track').style.transform = tr; if (!HZ) $('cols').firstChild.style.transform = tr;   // the date axis rides back by the same amount, so it stays put
+  document.body.style.minWidth = !HZ && PANMAX ? (document.documentElement.clientWidth + PANMAX) + 'px' : '';
+  if (!HZ) syncCols(); else if (scrollX) scrollTo(0, scrollY);
 }
+function syncCols() { if (!HZ) { const tr = scrollX ? `translateX(${-scrollX}px)` : ''; const c = $('cols').firstChild; if (c.style.transform !== tr) c.style.transform = tr; } }
 let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('tl-col') || '[]')); if (!localStorage.getItem('tl-rel0')) { collapsed.add('Relatives'); localStorage.setItem('tl-rel0', '1'); localStorage.setItem('tl-col', JSON.stringify([...collapsed])); } } catch (e) {}
 function toggleGroup(g) {
   const v = readV(); collapsed.has(g) ? collapsed.delete(g) : collapsed.add(g);
@@ -405,7 +405,7 @@ function render() {
   if (!HZ && document.body.classList.contains('hz')) { const a = $('cols').firstChild; a.innerHTML = ''; a.style.transform = a.style.width = ''; $('track').innerHTML = ''; $('track').style.width = ''; }   // clear the wide sideways strips first, or phones widen the page
   if (HZ && !document.body.classList.contains('hz')) scrollTo(0, 0);              // turning sideways: start at the top rows
   document.body.classList.toggle('hz', HZ);
-  if (HZ) return renderH();
+  if (HZ) { PANMAX = 0; applyPan(); return renderH(); }
   TT = HB = TL = null; fineRange = null; $('track').style.width = '';
   const items = allItems.filter(i => !i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer));   // presidents belong to History: they show whenever history does
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
@@ -482,7 +482,7 @@ function render() {
   const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'));
   // an open Relatives group doesn't squeeze anything: everything to its right moves over, and you swipe sideways to reach it
   const rg = groups.find(g => g[0] === 'Relatives' && !g[3]), relW = rg ? rg[2] - rg[1] + GG : 0;
-  const TW = $('track').clientWidth, avail = TW - CX + relW;
+  const TW = Math.min(1240, document.documentElement.clientWidth) - 2 * parseFloat(getComputedStyle($('track').parentNode).paddingLeft), avail = TW - CX + relW;   // the screen's width, not the (possibly widened) page's
   let pN, pW, WAX, WCX, wN, wW, laterEnd = 0;
   if (W) {
     const n = Math.floor((avail - 24 + 8) / (W + 8));
@@ -551,7 +551,7 @@ function render() {
   ax += '<div id="fine"></div>';
   view.BX = BX;
   t.innerHTML = h; t.classList.toggle('ph', PH);
-  { const a = $('axis'); a.innerHTML = ax; a.style.top = t.offsetTop + 'px'; a.style.left = t.offsetLeft + 'px'; a.style.height = t.offsetHeight + 'px'; }
+  { const a = $('axis'); a.innerHTML = ax; const H = t.offsetHeight; a.style.height = H + 'px'; a.style.marginBottom = -H + 'px'; a.style.width = BX + 'px'; }
   PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, events.some(isW) ? (wW ? WCX + wW + 8 : WAX + 8) : 0, laterEnd) - TW); applyPan();
 
   // place cards at their own date: as many card columns as the screen fits;
@@ -791,7 +791,7 @@ function updateCtx() {
   if (rl._k !== key) { rl._k = key; rl.className = 'readline' + (HZ ? ' v' : ''); rl.style.cssText = HZ ? `left:${LX()}px;top:${hb}px` : `top:${lineY}px`; }
   if (rl._t !== yr) { rl._t = yr; rl.firstChild.textContent = yr; }
 }
-let ctxRaf; const onScroll = () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); };
+let ctxRaf; const onScroll = () => { syncCols(); cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); };
 addEventListener('scroll', onScroll, { passive: true }); MAIN.addEventListener('scroll', onScroll, { passive: true });
 function scrollToNow(smooth) { scrollToV(NOW, smooth); }
 function zoom(f, cx, cy) {
@@ -816,17 +816,6 @@ function zoom(f, cx, cy) {
   addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); queue(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); }, { passive: false });
   let d0 = 0, mid = 0, midx = 0, last = 0;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  // one-finger sideways swipe slides the vertical view when the Relatives group is open
-  let px0 = null, py0 = 0, pan0 = 0, pmode = null, panRaf = 0;
-  addEventListener('touchstart', e => { if (HZ || !PANMAX || e.touches.length !== 1) { px0 = null; return; } px0 = e.touches[0].clientX; py0 = e.touches[0].clientY; pan0 = PANX; pmode = null; }, { passive: true });
-  addEventListener('touchmove', e => {
-    if (px0 == null || e.touches.length !== 1) return;
-    const dx = e.touches[0].clientX - px0, dy = e.touches[0].clientY - py0;
-    if (!pmode) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) pmode = 'h'; else if (Math.abs(dy) > 8) pmode = 'v'; }
-    if (pmode === 'h') { PANX = pan0 - dx; if (!panRaf) panRaf = requestAnimationFrame(() => { panRaf = 0; applyPan(); }); }
-  }, { passive: true });   // passive: the page itself only pans up and down (touch-action), so vertical scrolling never waits on this
-  addEventListener('touchend', () => { px0 = null; }, { passive: true });
-  addEventListener('wheel', e => { if (HZ || !PANMAX || e.ctrlKey || e.metaKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); PANX += e.deltaX; applyPan(); }, { passive: false });
   addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); mid = (e.touches[0].clientY + e.touches[1].clientY) / 2; midx = (e.touches[0].clientX + e.touches[1].clientX) / 2; last = 0; } }, { passive: true });
   addEventListener('touchmove', e => {
     if (e.touches.length !== 2 || !d0) return; e.preventDefault(); if ('ongesturechange' in window) return;
