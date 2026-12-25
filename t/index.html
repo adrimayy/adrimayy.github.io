@@ -126,7 +126,9 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .htk{position:absolute;bottom:0;width:1px;background:#c9c6bd}
 .swap{transition:color .2s}
 #cols em{transition:opacity .2s}
-#cols.swY em[data-k=place],#cols.swY em[data-k=home],#cols.swY em[data-k=age-You],#cols.swA em[data-k=age-Armando]{opacity:.18}
+#cols.swY em[data-k=place],#cols.swY em[data-k=home]{opacity:.18}
+#cols.swY em[data-k=age-You]{color:#D99A1E!important}#cols.swA em[data-k=age-Armando]{color:#854F0B!important}
+#cols.swY em[data-k=age-Mom],#cols.swA em[data-k=age-Dad]{opacity:.18}
 .hgrp{position:absolute;left:0;height:20px;background:color-mix(in srgb,var(--line) 55%,var(--paper));border-top:1px solid var(--line);cursor:pointer}
 .hgrp span{position:sticky;left:8px;display:inline-block;font-size:12px;font-weight:600;line-height:20px;color:var(--ink);-webkit-user-select:none;user-select:none}
 .hgrid{position:absolute;top:0;width:1px;background:rgba(0,0,0,.045);pointer-events:none}
@@ -465,6 +467,10 @@ function render() {
     }
   }
   let ageLabs = '';
+  // before you / Armando were born, Mom's / Dad's ages sit in your / Armando's age column, right beside their schooling
+  const bornV = ((allItems.find(i => i.open) || {}).start || {}).v, armV = ((allItems.find(i => /^armando born$/i.test(i.title)) || {}).start || {}).v;
+  const hasLane = k => eras.some(e => laneName[e._lane] === k && !isNaN(e._x));
+  const shift = { Mom: hasLane('mom') && ageX[''] != null ? [ageX[''], bornV] : null, Dad: hasLane('dad') && ageX.Armando != null ? [ageX.Armando, armV] : null };
   // age columns
   cols.forEach(([p, name], c) => {
     if (ageX[p] == null) return;
@@ -473,7 +479,8 @@ function render() {
     ageLabs += `<em data-k="age-${p || 'You'}" style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p) : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return;
-      h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${x}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
+      const sh = shift[p], ax = sh && sh[1] != null && b.e.start.v < sh[1] ? sh[0] : x;
+      h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${ax}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
   $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
