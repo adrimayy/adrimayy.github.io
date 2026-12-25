@@ -77,8 +77,6 @@ if (el) {
     ['Quito', -0.180, -78.468],
     ['Medellín', 6.244, -75.581],
     ['Madrid', 40.417, -3.704],
-    ['Vienna', 48.208, 16.373],                                    // Austria: Dec 26-28
-    ['Budapest', 47.498, 19.040],                                  // Hungary: a few days from Madrid
     ['Accra', 5.603, -0.187], ['Cape Coast', 5.106, -1.247],      // Ghana: Accra + the Cape Coast castles
     ['Hanoi', 21.028, 105.854], ['Ho Chi Minh City', 10.776, 106.701], // Vietnam: north to south by train
     ['Singapore', 1.290, 103.852],                                 // a stopover on the way home from Asia
@@ -90,9 +88,9 @@ if (el) {
     ['Sydney', -33.869, 151.209], ['Melbourne', -37.814, 144.963], // Australia
     ['Amsterdam', 52.370, 4.895]                                   // Netherlands: my top place-to-live match
   ];
-  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Vienna', 'Budapest', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'Buenos Aires', 'Yogyakarta', 'Sydney', 'Amsterdam']);
+  const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Madrid', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'Buenos Aires', 'Yogyakarta', 'Sydney', 'Amsterdam']);
   // trips with a date (the rest are someday)
-  const planCities = new Set(['Madrid', 'Vienna', 'Budapest', 'Medellín', 'Quito', 'Taipei', 'Tokyo', 'Osaka', 'Seoul', 'Busan']);
+  const planCities = new Set(['Madrid', 'Medellín', 'Quito', 'Taipei', 'Tokyo', 'Osaka', 'Seoul', 'Busan']);
   for (const [name, lat, lng] of wantCities)
     places.push({ name, lat, lng, want: true, later: !planCities.has(name), rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
