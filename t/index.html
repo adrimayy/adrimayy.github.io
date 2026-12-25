@@ -96,6 +96,34 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .nowline{position:absolute;height:2px;background:var(--now);transform:translateY(-50%);z-index:4}
 .readline{position:fixed;left:0;right:0;height:0;border-top:1px dashed rgba(40,40,40,.45);pointer-events:none;z-index:6}
 .readline::before{content:'';position:absolute;left:0;top:-5px;border:4.5px solid transparent;border-left:6px solid rgba(40,40,40,.6)}
+.rbub{position:absolute;left:2px;top:-10px;background:#fff;border:1px solid rgba(40,40,40,.55);border-radius:9px;padding:1px 6px;font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.readline.v{left:auto;right:auto;bottom:0;width:0;height:auto;border-top:0;border-left:1px dashed rgba(40,40,40,.45)}
+.readline.v::before{display:none}
+.readline.v .rbub{left:0;top:2px;transform:translateX(-50%)}
+#cols span[data-g]{cursor:pointer;-webkit-user-select:none;user-select:none}
+#cols span.cg{color:var(--soft)}
+body.hz main{max-width:none;margin:0;padding:0 0 24px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+body.hz #cols{max-width:none;padding:0;overflow:hidden}
+body.hz #cols>div{height:24px}
+body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
+.hax{position:absolute;bottom:4px;font-size:12px;color:#4a4a50;transform:translateX(-50%);white-space:nowrap}
+.hax.big{color:var(--ink);font-weight:600}
+.hax.m{font-size:10px;color:#8a8a90}
+.htk{position:absolute;bottom:0;width:1px;background:#c9c6bd}
+.hgrp{position:absolute;left:0;height:20px;background:color-mix(in srgb,var(--line) 55%,var(--paper));border-top:1px solid var(--line);cursor:pointer}
+.hgrp span{position:sticky;left:8px;display:inline-block;font-size:12px;font-weight:600;line-height:20px;color:var(--ink);-webkit-user-select:none;user-select:none}
+.hgrid{position:absolute;top:0;width:1px;background:rgba(0,0,0,.045);pointer-events:none}
+.hera{position:absolute;border-radius:4px;overflow:clip;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center}
+.hera b{position:sticky;left:4px;font-weight:500;white-space:nowrap;padding:0 4px;display:flex;align-items:center;gap:3px}
+.hera b .lg,.hera b .fl{margin-right:0}
+.hpill{position:absolute;height:18px;border-radius:9px;padding:0 8px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.hage{position:absolute;font-size:10.5px;font-weight:600;transform:translateX(-50%);line-height:16px;cursor:pointer}
+.hlab{position:absolute;left:0;font-size:10px;font-weight:600;line-height:16px;pointer-events:none}
+.hlab{z-index:2}
+.hlab b{position:sticky;left:0;font-weight:600;background:var(--paper);padding:0 5px 0 8px;border-radius:0 8px 8px 0}
+.hnow{position:absolute;top:0;width:2px;background:var(--now);transform:translateX(-50%);z-index:4;pointer-events:none}
+.hhatch{position:absolute;top:0;background:repeating-linear-gradient(45deg,rgba(0,0,0,.035) 0 4px,transparent 4px 8px);pointer-events:none;z-index:0}
+.hera,.hpill,.hage{z-index:1}
 .nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
 .era{cursor:pointer}
 .mini{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);z-index:2;cursor:pointer;box-shadow:0 0 0 2px var(--paper)}
@@ -241,10 +269,24 @@ function load() {
 let PY = 72; try { PY = +localStorage.getItem('tl-py') || 72; } catch (e) {}
 let allItems = [], Y0, Y1, open = new Set(), view = { eras: [], lanes: 0 };
 let hidden = new Set(['world', 'presidents', 'sky']); try { const sv = localStorage.getItem('tl-hide3'); if (sv) hidden = new Set(JSON.parse(sv)); } catch (e) {}
-const PADT = 24, GAP = 8;
+const PADT = 24, GAP = 8, PADL = 24;
+let PX = 140; try { PX = +localStorage.getItem('tl-px') || 140; } catch (e) {}
+let HZ = false;   // phone turned sideways: time runs left to right (rows per lane, like Parallel)
+const isHZ = () => /[?&]hz=1/.test(location.search) || (innerWidth > innerHeight && innerHeight <= 540 && matchMedia('(pointer: coarse)').matches);
+let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('tl-col') || '[]')); } catch (e) {}
+function toggleGroup(g) {
+  const v = readV(); collapsed.has(g) ? collapsed.delete(g) : collapsed.add(g);
+  try { localStorage.setItem('tl-col', JSON.stringify([...collapsed])); } catch (e) {}
+  render(); scrollToV(v);
+}
 
 function render() {
-  TT = HB = null; fineRange = null;
+  HZ = isHZ();
+  if (!HZ && document.body.classList.contains('hz')) { const a = $('cols').firstChild; a.innerHTML = ''; a.style.transform = a.style.width = ''; $('track').innerHTML = ''; $('track').style.width = ''; }   // clear the wide sideways strips first, or phones widen the page
+  if (HZ && !document.body.classList.contains('hz')) scrollTo(0, 0);              // turning sideways: start at the top rows
+  document.body.classList.toggle('hz', HZ);
+  if (HZ) return renderH();
+  TT = HB = TL = null; fineRange = null; $('track').style.width = '';
   const items = allItems.filter(i => !i.layer || !hidden.has(i.layer));
   const eras = items.filter(i => i.kind === 'era').sort((a, b) => a.start.v - b.start.v);
   const events = items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v);
@@ -290,7 +332,15 @@ function render() {
     const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW * nsub(l);
     if (LAB[key] && LW * nsub(l) >= 16) laneLabs += `<em style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${PH ? LAB[key][1] : LAB[key][0]}</em>`; return true;
   };
-  ORDER.forEach(([g, keys]) => { const x0 = cx; let any = false; keys.forEach(k => { any = put(k) || any; }); if (any) { groups.push([g, x0, cx]); cx += GG; } });
+  ORDER.forEach(([g, keys]) => {
+    const x0 = cx;
+    if (collapsed.has(g)) {                                   // folded: a narrow stub with just the name
+      if (!keys.some(k => k[0] === '@' ? cols.some(c => c[0] === k.slice(1)) : laneName.indexOf(k) >= 0)) return;
+      keys.forEach(k => { if (k[0] !== '@') { const l = laneName.indexOf(k); if (l >= 0) used.add(l); } });
+      cx += PH ? 24 : 44; groups.push([g, x0, cx, 1]); cx += GG; return;
+    }
+    let any = false; keys.forEach(k => { any = put(k) || any; }); if (any) { groups.push([g, x0, cx]); cx += GG; }
+  });
   const rest0 = cx; let anyRest = false;
   lanes.forEach((_, l) => { if (!used.has(l)) { laneX[l] = cx; cx += LW * nsub(l); anyRest = true; } });
   if (anyRest) { groups.push(['', rest0, cx]); cx += GG; }
@@ -312,8 +362,8 @@ function render() {
 
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
-  eras.forEach(e => { e._x = laneX[e._lane] + (e._sub || 0) * LW; e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; });
-  eras.forEach((e, i) => { const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}</div>`; });
+  eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; });
+  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
@@ -330,6 +380,7 @@ function render() {
   let ageLabs = '';
   // age columns
   cols.forEach(([p, name], c) => {
+    if (ageX[p] == null) return;
     const x = ageX[p], mine = bdays.filter(b => b.w.p === p);
     const col = (mine[0] && mine[0].e.color) || '#2C2C2A';
     ageLabs += `<em style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' ? (PH ? p[0] : p) : p === 'Bruno' ? (PH ? '🐶' : 'Bruno') : 'age'}</em>`;
@@ -337,7 +388,7 @@ function render() {
     mine.forEach(b => { if (+b.w.age % step) return;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${x}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b]) => `<span style="left:${a}px;width:${b - a}px">${g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? `<span style="right:0">World</span>` : `<span style="left:${WCX}px;width:${wW}px">World events</span>`) : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   events.forEach((e, k) => {
     const fg = e.color || '#2C2C2A';
@@ -389,18 +440,128 @@ function render() {
     const k = +c.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render();
   }));
 }
+// ---------- render sideways (phone in landscape): time runs left to right, one row per lane, groups fold like Parallel ----------
+function renderH() {
+  TT = HB = TL = null; fineRange = null; LXv = Math.round(innerWidth * 0.3);
+  const items = allItems.filter(i => !i.layer || !hidden.has(i.layer));
+  const eras = items.filter(i => i.kind === 'era').sort((a, b) => a.start.v - b.start.v);
+  const events = items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v);
+  const dots = items.filter(i => i.kind === 'dot');
+  const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]);
+  Y0 = Math.floor(Math.min(...all)); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
+  const x = v => PADL + (v - Y0) * PX, W = x(Y1) + 40;
+  // lanes: same rules as the vertical view
+  const lanes = [], named = {}, subs = [];
+  items.forEach(i => { if (i.kind === 'era' && i.lane && named[i.lane] === undefined) { named[i.lane] = lanes.length; lanes.push(Infinity); } });
+  eras.forEach(e => {
+    const end = e.end ? e.end.v : Y1; let l;
+    if (e.lane) { l = named[e.lane]; if (l === undefined) { l = named[e.lane] = lanes.length; lanes.push(Infinity); }
+      const sb = subs[l] || (subs[l] = []); let k = sb.findIndex(se => se <= e.start.v + 0.006); if (k < 0) { k = sb.length; sb.push(0); } sb[k] = end; e._sub = k; }
+    else { l = lanes.findIndex(le => le <= e.start.v + 1e-6); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = end; e._sub = 0; }
+    e._lane = l; e._end = end;
+  });
+  const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
+  const nsub = l => Math.max(1, (subs[l] || []).length);
+  const PEOPLE = [['', 'You'], ['Armando', 'Armando'], ['Mom', 'Mom'], ['Dad', 'Dad'], ['Bruno', 'Bruno']];
+  const who = e => { const m = /^(Mom|Dad|Armando|Bruno)?\s*turned (\d+)/i.exec(e.title); return m ? { p: m[1] || '', age: m[2] } : null; };
+  const bdays = dots.map(e => ({ e, w: who(e) })).filter(b => b.w);
+  const plain = dots.filter(e => !who(e));
+  const cols = PEOPLE.filter(([p]) => bdays.some(b => b.w.p === p));
+  const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW);
+  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
+  const ROWH = 22, AGEH = 17, HEADH = 22;
+  let yy = 6, h = '', rowN = 0;
+  const laneY = [], ageY = {}, used = new Set();
+  const head = (g, label) => { h += `<div class="hgrp" data-g="${g}" style="top:${yy}px;width:${W}px"><span>${collapsed.has(g) ? '▸' : '▾'} ${esc(label)}</span></div>`; yy += HEADH; };
+  ORDER.forEach(([g, keys]) => {
+    const present = keys.filter(k => k[0] === '@' ? cols.some(c => c[0] === k.slice(1)) : laneName.indexOf(k) >= 0);
+    if (!present.length) return;
+    head(g, g === 'Armando' ? 'Armando' : g);
+    present.forEach(k => {
+      if (k[0] === '@') { if (!collapsed.has(g)) { ageY[k.slice(1)] = yy; yy += AGEH; } return; }
+      const l = laneName.indexOf(k); used.add(l); if (!collapsed.has(g)) { laneY[l] = yy; yy += ROWH * nsub(l); }
+    });
+    yy += 4;
+  });
+  if (lanes.some((_, l) => !used.has(l))) { head('More', 'More'); if (!collapsed.has('More')) lanes.forEach((_, l) => { if (!used.has(l)) { laneY[l] = yy; yy += ROWH * nsub(l); } }); yy += 4; }
+  // bars, with the name pinned to the left edge of the screen while the bar runs off it
+  view = { eras, lanes: lanes.length };
+  eras.forEach((e, i) => {
+    e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; e._row = laneY[e._lane] == null ? 1e9 : laneY[e._lane] + e._sub;
+    if (laneY[e._lane] == null) return;
+    const left = x(e.start.v), wd = Math.max(3, x(e._end) - left - 2), top = laneY[e._lane] + e._sub * ROWH + 2;
+    const c = e.color || ERA_COLORS[i % ERA_COLORS.length], dk = dark(c);
+    const logo = e.logo ? `<img class="lg" src="${dk ? whiteLogo(e.logo) : e.logo}" alt="">` : '';
+    h += `<div class="hera" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${wd > 14 ? `<b>${logo}${flagImgs(e.flag.slice(0, 2), 'fl')}${e.approx ? '~' : ''}${esc(e.title)}</b>` : ''}</div>`;
+  });
+  // ages: each number sits at the birthday
+  const LABS = { '': 'age', Armando: 'Armando', Mom: 'Mom', Dad: 'Dad', Bruno: 'Bruno' };
+  Object.entries(ageY).forEach(([p, ay]) => {
+    const mine = bdays.filter(b => b.w.p === p), col = (mine[0] && mine[0].e.color) || '#2C2C2A';
+    const step = PX >= 22 ? 1 : 5;
+    mine.forEach(b => { if (+b.w.age % step) return; h += `<div class="hage" data-d="${dots.indexOf(b.e)}" style="left:${x(b.e.start.v)}px;top:${ay}px;color:${col}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
+    h += `<div class="hlab" style="top:${ay}px;width:${W}px;color:${col}"><b>${LABS[p]}</b></div>`;
+  });
+  // events as pills, packed into as few rows as fit
+  const pills = (g, list) => {
+    if (!list.length) return;
+    head(g, g === 'Yours' ? 'Your events' : 'World events');
+    if (collapsed.has(g)) { yy += 4; return; }
+    const rows = [];
+    list.forEach(({ e, k, d }) => {
+      const left = x(e.start.v), est = 18 + [...e.title].length * 6.7 + (e.logo ? 18 : 0) + e.flag.length * 20;
+      const wd = Math.max(d ? 10 : 24, Math.min(220, Math.max(est, e.end ? x(e.end.v) - left : 0)));
+      let r = rows.findIndex(end => end + 6 <= left); if (r < 0) { r = rows.length; rows.push(0); } rows[r] = left + wd;
+      const base = e.color || '#2C2C2A', bg = `color-mix(in srgb, ${base} 16%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
+      const bd = e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : '';
+      h += `<div class="hpill${e.layer === 'estimates' ? ' est' : ''}" ${d ? `data-d="${k}"` : `data-w="${k}"`} style="left:${left}px;top:${yy + 2 + r * 22}px;max-width:${wd}px;${d ? `width:10px;padding:0;height:10px;margin-top:4px;background:${base}` : `background:${bg};color:${tx}${bd}`}">${d ? '' : `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${esc(e.title)}`}</div>`;
+    });
+    yy += rows.length * 22 + 8;
+  };
+  pills('Yours', [...events.map((e, k) => ({ e, k })).filter(o => !isW(o.e)), ...plain.map(e => ({ e, k: dots.indexOf(e), d: 1 }))].sort((a, b) => a.e.start.v - b.e.start.v));
+  pills('World', events.map((e, k) => ({ e, k })).filter(o => isW(o.e)));
+  const H = yy + 20;
+  // year grid, future hatch, now line
+  let grid = '', axis = '';
+  const step = PX >= 34 ? 1 : PX >= 14 ? 5 : 10;
+  for (let yr = Y0; yr <= Y1; yr++) {
+    const big = yr % 5 === 0;
+    grid += `<div class="hgrid" style="left:${x(yr)}px;height:${H}px${big ? ';background:rgba(0,0,0,.08)' : ''}"></div>`;
+    axis += `<div class="htk" style="left:${x(yr)}px;height:${big ? 7 : 4}px"></div>`;
+    if (yr % step === 0 && Math.abs(x(yr) - x(NOW)) > 26) axis += `<div class="hax${big ? ' big' : ''}" style="left:${x(yr)}px">${yr}</div>`;
+    if (yr < Y1 && PX >= 80) for (let m = 1; m < 12; m++) {
+      const q = m % 3 === 0; if (!q && PX < 240) continue;
+      axis += `<div class="htk" style="left:${x(yr + m / 12)}px;height:${q ? 4 : 2}px"></div>`;
+      if ((PX >= 240 && (q || PX >= 520)) && Math.abs(x(yr + m / 12) - x(NOW)) > 18) axis += `<div class="hax m" style="left:${x(yr + m / 12)}px;bottom:9px">${MON[m]}</div>`;
+    }
+  }
+  axis += `<div class="hax" style="left:${x(NOW)}px;color:var(--now);font-weight:600">now</div>`;
+  h = grid + `<div class="hhatch" style="left:${x(NOW)}px;width:${W - x(NOW)}px;height:${H}px"></div><div class="hnow" style="left:${x(NOW)}px;height:${H}px"></div>` + h;
+  const t = $('track'); t.innerHTML = h; t.classList.remove('ph');
+  t.style.height = H + 'px'; t.style.width = W + 'px';
+  const ax = $('cols').firstChild; ax.innerHTML = axis; ax.style.width = W + 'px';
+  t.querySelectorAll('.hera,.hpill,.hage').forEach(el => el.addEventListener('click', ev => {
+    ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
+    $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'era' ? `${e.start.label} – ${e.end ? e.end.label : 'now'}` : dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}${e.link ? `<div style="margin-top:3px"><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : ''}`;
+    $('tip').classList.add('on');
+  }));
+  requestAnimationFrame(updateCtx);
+}
 function dateText(e) { return e.end ? `${e.start.label} – ${e.end.label}` : e.start.label; }
 const dark = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) < 140; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const attr = s => /^(https?:|\/)/i.test(s) ? esc(s) : '#';
-let TT = null, HB = null;
+let TT = null, HB = null, TL = null;
+const MAIN = document.querySelector('main'), SX = () => MAIN.scrollLeft;     // sideways view scrolls inside main, so phones don't widen the page
+const trackLeft = () => TL != null ? TL : (TL = $('track').offsetLeft);
+let LXv = 0; const LX = () => LXv;                   // sideways: where the reading line stands (fixed at render, so a rotation reads the old spot)
 const trackTop = () => TT != null ? TT : (TT = $('track').getBoundingClientRect().top + scrollY);
 const headBottom = () => HB != null ? HB : (HB = document.querySelector('header').getBoundingClientRect().height);
 // Days and hours, drawn only around what's on screen (there are too many to draw for the whole life)
 let fineRange = null;
 function drawFine() {
   const f = $('fine'); if (!f) return;
-  const pd = PY / 365; if (pd < 3) { if (f.firstChild) f.innerHTML = ''; return; }
+  const pd = PY / 365; if (HZ || pd < 3) { if (f.firstChild) f.innerHTML = ''; return; }
   const BX = view.BX, top = trackTop(), yv = v => PADT + (v - Y0) * PY;
   const c0 = Y0 + (scrollY - top - PADT) / PY, c1 = Y0 + (scrollY + innerHeight - top - PADT) / PY;
   if (fineRange && c0 >= fineRange[0] && c1 <= fineRange[1]) return;          // still inside what's drawn
@@ -425,21 +586,39 @@ function drawFine() {
 }
 // Readable context: what each column says at the line just under the header
 let lastCtx = '';
+function readV() {
+  if (HZ) return Y0 + (LX() + SX() - trackLeft() - PADL) / PX;
+  return Y0 + (headBottom() + 48 + scrollY - trackTop() - PADT) / PY;
+}
+function scrollToV(v, smooth) {
+  if (!isFinite(v)) return;
+  if (HZ) MAIN.scrollTo({ left: trackLeft() + PADL + (v - Y0) * PX - LX(), behavior: smooth ? 'smooth' : 'auto' });
+  else scrollTo({ top: trackTop() + PADT + (v - Y0) * PY - (headBottom() + 48), behavior: smooth ? 'smooth' : 'auto' });
+}
 function updateCtx() {
   drawFine();
-  const hb = headBottom();
-  const lineY = hb + 48, v = Y0 + (lineY + scrollY - trackTop() - PADT) / PY;
+  const hb = headBottom(), lineY = hb + 48, v = readV();
+  if (HZ) $('cols').firstChild.style.transform = `translateX(${-SX()}px)`;
   if (!isFinite(v)) return;
-  const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => a._x - b._x);
-  const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12 + 1e-9)), dd = Math.min(dim(Math.floor(v), mi), 1 + Math.floor((v - Math.floor(v) - mi / 12) * 12 * dim(Math.floor(v), mi) + 1e-6)), yr = PY / 365 >= 14 ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
+  const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => HZ ? a._row - b._row : (isNaN(a._x) ? 1e9 : a._x) - (isNaN(b._x) ? 1e9 : b._x));
+  const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12 + 1e-9)), dd = Math.min(dim(Math.floor(v), mi), 1 + Math.floor((v - Math.floor(v) - mi / 12) * 12 * dim(Math.floor(v), mi) + 1e-6)), fine = (HZ ? PX : PY) / 365 >= 14, yr = fine ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
   const html = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${e._who || ''}${esc(e.title)}</span>`).join('');
   if (html !== lastCtx) { $('ctx').innerHTML = html; lastCtx = html; }
-  let rl = $('readline'); if (!rl) { rl = document.createElement('div'); rl.id = 'readline'; rl.className = 'readline'; document.body.appendChild(rl); }
-  if (rl._y !== lineY) { rl.style.top = lineY + 'px'; rl._y = lineY; }
+  let rl = $('readline'); if (!rl) { rl = document.createElement('div'); rl.id = 'readline'; rl.innerHTML = '<span class="rbub"></span>'; document.body.appendChild(rl); }
+  const key = HZ ? 'h' + LX() + ':' + hb : 'v' + lineY;
+  if (rl._k !== key) { rl._k = key; rl.className = 'readline' + (HZ ? ' v' : ''); rl.style.cssText = HZ ? `left:${LX()}px;top:${hb}px` : `top:${lineY}px`; }
+  if (rl._t !== yr) { rl._t = yr; rl.firstChild.textContent = yr; }
 }
-let ctxRaf; addEventListener('scroll', () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, { passive: true });
-function scrollToNow(smooth) { scrollTo({ top: trackTop() + PADT + (NOW - Y0) * PY - (headBottom() + 48), behavior: smooth ? 'smooth' : 'auto' }); }
-function zoom(f, cy) {
+let ctxRaf; const onScroll = () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); };
+addEventListener('scroll', onScroll, { passive: true }); MAIN.addEventListener('scroll', onScroll, { passive: true });
+function scrollToNow(smooth) { scrollToV(NOW, smooth); }
+function zoom(f, cx, cy) {
+  if (HZ) {                                                 // keep the date under the finger (default: the reading line) in place
+    const c = cx == null ? LX() : cx, anchor = (SX() + c - trackLeft() - PADL) / PX + Y0;
+    const np = Math.max(8, Math.min(60000, Math.round(PX * f))); if (np === PX) return;
+    PX = np; try { localStorage.setItem('tl-px', PX); } catch (e) {}
+    render(); MAIN.scrollTo({ left: trackLeft() + PADL + (anchor - Y0) * PX - c }); return;
+  }
   // keep the date under cy (default: middle of the screen) in place while zooming
   if (cy == null) cy = innerHeight / 2;
   const anchor = (scrollY + cy - trackTop() - PADT) / PY + Y0;
@@ -449,24 +628,24 @@ function zoom(f, cy) {
 }
 // Pinch (touch), ctrl/⌘ + scroll or trackpad pinch (desktop), and + / − keys
 (() => {
-  let pend = 1, py = null, raf = 0;
-  const flush = () => { raf = 0; if (Math.abs(pend - 1) > 0.01) { const f = pend; pend = 1; zoom(f, py); } };
-  const queue = (f, y) => { pend *= f; py = y; if (!raf) raf = requestAnimationFrame(flush); };
-  addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); queue(Math.exp(-e.deltaY * 0.01), e.clientY); }, { passive: false });
-  let d0 = 0, mid = 0, last = 0;
+  let pend = 1, px = null, py = null, raf = 0;
+  const flush = () => { raf = 0; if (Math.abs(pend - 1) > 0.01) { const f = pend; pend = 1; zoom(f, px, py); } };
+  const queue = (f, x, y) => { pend *= f; px = x; py = y; if (!raf) raf = requestAnimationFrame(flush); };
+  addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); queue(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); }, { passive: false });
+  let d0 = 0, mid = 0, midx = 0, last = 0;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); mid = (e.touches[0].clientY + e.touches[1].clientY) / 2; last = 0; } }, { passive: true });
+  addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); mid = (e.touches[0].clientY + e.touches[1].clientY) / 2; midx = (e.touches[0].clientX + e.touches[1].clientX) / 2; last = 0; } }, { passive: true });
   addEventListener('touchmove', e => {
     if (e.touches.length !== 2 || !d0) return; e.preventDefault(); if ('ongesturechange' in window) return;
     const d = dist(e.touches), now = performance.now(); if (now - last < 90) return; last = now;
-    queue(d / d0, mid); d0 = d;
+    queue(d / d0, midx, mid); d0 = d;
   }, { passive: false });
   addEventListener('touchend', e => { if (e.touches.length < 2) d0 = 0; }, { passive: true });
   // iOS Safari: block its own page zoom (which breaks the sticky header) and use its pinch scale instead
-  let gs = 1, gy = innerHeight / 2;
-  addEventListener('gesturestart', e => { e.preventDefault(); gs = 1; gy = e.clientY || innerHeight / 2; d0 = 0; }, { passive: false });
-  addEventListener('gesturechange', e => { e.preventDefault(); const now = performance.now(); if (now - last < 90) return; last = now; queue(e.scale / gs, gy); gs = e.scale; }, { passive: false });
-  addEventListener('gestureend', e => { e.preventDefault(); queue(e.scale / gs, gy); gs = 1; }, { passive: false });
+  let gs = 1, gx = innerWidth / 2, gy = innerHeight / 2;
+  addEventListener('gesturestart', e => { e.preventDefault(); gs = 1; gx = e.clientX || LX(); gy = e.clientY || innerHeight / 2; d0 = 0; }, { passive: false });
+  addEventListener('gesturechange', e => { e.preventDefault(); const now = performance.now(); if (now - last < 90) return; last = now; queue(e.scale / gs, gx, gy); gs = e.scale; }, { passive: false });
+  addEventListener('gestureend', e => { e.preventDefault(); queue(e.scale / gs, gx, gy); gs = 1; }, { passive: false });
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea,select')) return;
     if (e.key === '+' || e.key === '=') { e.preventDefault(); zoom(2); } else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoom(1 / 2); }
@@ -498,16 +677,18 @@ $('sh').onclick = async () => {
 };
 $('ky').onclick = () => { const l = $('legend'); l.hidden = !l.hidden; $('ky').setAttribute('aria-expanded', !l.hidden); };
 document.querySelectorAll('[data-layer]').forEach(cb => { cb.checked = !hidden.has(cb.dataset.layer); cb.onchange = () => {
-  const mid = (scrollY + innerHeight / 2 - trackTop() - PADT) / PY + Y0;
+  const mid = readV();
   cb.checked ? hidden.delete(cb.dataset.layer) : hidden.add(cb.dataset.layer);
   try { localStorage.setItem('tl-hide3', JSON.stringify([...hidden])); } catch (e) {}
-  open.clear(); render(); scrollTo({ top: trackTop() + PADT + (mid - Y0) * PY - innerHeight / 2 });
+  open.clear(); render(); scrollToV(mid);
 }; });
-document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,.agecol,.dot.wd,#tip')) $('tip').classList.remove('on'); });
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,.agecol,.dot.wd,.hera,.hpill,.hage,#tip')) $('tip').classList.remove('on'); });
+let rz, rzV = null; addEventListener('resize', () => { if (rzV == null && Y0 != null) rzV = readV(); clearTimeout(rz); rz = setTimeout(() => { const v = rzV; rzV = null; render(); if (v != null) scrollToV(v); }, 150); });   // turning the phone keeps the same date on the reading line
+$('cols').addEventListener('click', ev => { const g = ev.target.closest('[data-g]'); if (g) toggleGroup(g.dataset.g); });
+$('track').addEventListener('click', ev => { const g = ev.target.closest('.hgrp'); if (g) toggleGroup(g.dataset.g); });
 addEventListener('hashchange', () => location.reload());
 
-load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); const o = allItems.find(i => i.open); if (o) scrollTo({ top: trackTop() + PADT + (o.start.v - Y0) * PY - (headBottom() + 48) }); }); /* opens at the row marked in the sheet's "open" column (else the top); "Now" jumps to today */ })
+load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); const o = allItems.find(i => i.open); if (o) scrollToV(o.start.v); }); /* opens at the row marked in the sheet's "open" column (else the top); "Now" jumps to today */ })
   .catch(err => {
     document.querySelector('.tools').remove(); document.querySelector('.legend').remove();
     $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : err === 'timeout' ? 'Couldn’t reach the sheet. Try reloading.' : 'Nothing here.'}</p>`;
