@@ -157,6 +157,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hera,.hpill,.hage{z-index:1}
 .nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
 .era{cursor:pointer}
+.era.dogl span{top:6px;transform:translateX(-50%) rotate(180deg)}
 .era.ride img{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:3px;object-fit:contain}
 .hera.ride img{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:3px;object-fit:contain}
 .mini{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);z-index:2;cursor:pointer;box-shadow:0 0 0 2px var(--paper)}
@@ -400,7 +401,7 @@ function render() {
 
   // birthdays: one column per person, each showing the age number right at its date
   const PEOPLE = [['', 'You'], ['Armando', 'Armando'], ['Mom', 'Mom'], ['Dad', 'Dad'], ['Bruno', 'Bruno']];
-  const who = e => { const m = /^(Mom|Dad|Armando|Bruno)?\s*turned (\d+)/i.exec(e.title); return m ? { p: m[1] || '', age: m[2] } : null; };
+  const who = e => { const m = /^(Mom|Dad|Armando|Bruno|Paulito|Valentino|Charlie)?\s*turned (\d+)/i.exec(e.title); return m ? { p: /^(Paulito|Valentino|Charlie)$/i.test(m[1] || '') ? 'Bruno' : m[1] || '', age: m[2] } : null; };   // the earlier dogs' ages sit on their bars in Bruno's column
   const bdays = dots.map(e => ({ e, w: who(e) })).filter(x => x.w);
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(x => x.w.p === p));
@@ -453,7 +454,7 @@ function render() {
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
-  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}</div>`; });
+  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
@@ -476,7 +477,7 @@ function render() {
   cols.forEach(([p, name], c) => {
     if (ageX[p] == null) return;
     const x = ageX[p], mine = bdays.filter(b => b.w.p === p);
-    const col = (mine[0] && mine[0].e.color) || '#2C2C2A';
+    const col = ((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || mine[0] || {}).e || {}).color || '#2C2C2A';
     ageLabs += `<em data-k="age-${p || 'You'}" style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p) : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return;
@@ -575,7 +576,7 @@ function renderH() {
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
   const nsub = l => Math.max(1, (subs[l] || []).length);
   const PEOPLE = [['', 'You'], ['Armando', 'Armando'], ['Mom', 'Mom'], ['Dad', 'Dad'], ['Bruno', 'Bruno']];
-  const who = e => { const m = /^(Mom|Dad|Armando|Bruno)?\s*turned (\d+)/i.exec(e.title); return m ? { p: m[1] || '', age: m[2] } : null; };
+  const who = e => { const m = /^(Mom|Dad|Armando|Bruno|Paulito|Valentino|Charlie)?\s*turned (\d+)/i.exec(e.title); return m ? { p: /^(Paulito|Valentino|Charlie)$/i.test(m[1] || '') ? 'Bruno' : m[1] || '', age: m[2] } : null; };   // the earlier dogs' ages sit on their bars in Bruno's column
   const bdays = dots.map(e => ({ e, w: who(e) })).filter(b => b.w);
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(b => b.w.p === p));
@@ -612,9 +613,9 @@ function renderH() {
   // ages: each number sits at the birthday
   const LABS = { '': 'age', Armando: 'Armando', Mom: 'Mom', Dad: 'Dad', Bruno: 'Bruno' };
   Object.entries(ageY).forEach(([p, ay]) => {
-    const mine = bdays.filter(b => b.w.p === p), col = (mine[0] && mine[0].e.color) || '#2C2C2A';
+    const mine = bdays.filter(b => b.w.p === p), col = ((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || mine[0] || {}).e || {}).color || '#2C2C2A';
     const step = PX >= 22 ? 1 : 5;
-    mine.forEach(b => { if (+b.w.age % step) return; h += `<div class="hage" data-d="${dots.indexOf(b.e)}" style="left:${x(b.e.start.v)}px;top:${ay}px;color:${col}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
+    mine.forEach(b => { if (+b.w.age % step) return; h += `<div class="hage" data-d="${dots.indexOf(b.e)}" style="left:${x(b.e.start.v)}px;top:${ay}px;color:${b.e.color || col}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
     h += `<div class="hlab" style="top:${ay}px;width:${W}px;color:${col}"><b>${LABS[p]}</b></div>`;
   });
   // events as pills, packed into as few rows as fit
