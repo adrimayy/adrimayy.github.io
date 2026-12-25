@@ -67,6 +67,14 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .span::before,.span::after{content:'';position:absolute;left:-3px;width:9px;height:2px;background:inherit}
 .span::before{top:0}.span::after{bottom:0}
 .card.rng{border-left:3px solid currentColor}
+.gc{font-style:normal;display:inline-block;min-width:17px;height:17px;line-height:17px;padding:0 5px;margin-left:5px;border-radius:9px;background:color-mix(in srgb,currentColor 85%,transparent);font-size:11px;text-align:center;vertical-align:1px}
+.gc span{color:#fff}
+.card.grp{box-shadow:3px 3px 0 -1px color-mix(in srgb,currentColor 22%,transparent),6px 6px 0 -2px color-mix(in srgb,currentColor 12%,transparent)}
+.moreb{position:absolute;right:-6px;bottom:-8px;z-index:4;font:600 11px Barlow,sans-serif;padding:1px 7px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#track.ph .card:not(.open) b .lg,#track.ph .card:not(.open) b .fl,#track.ph .card:not(.open) b .ri{display:none}
+#track.ph .card:not(.open) b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:1.2}
+#track.ph .card{padding:3px 7px}
+.era.sm{font-size:10.5px}.era.sm .elogo{width:12px;height:12px;top:3px}.era.sm .eflag img{width:12px;height:9px}
 .ri{width:9px;height:11px;vertical-align:-1px;margin-right:3px;flex:none}
 .card{position:absolute;border-radius:8px;padding:5px 9px;font-size:12.5px;line-height:1.25;cursor:pointer;display:flex;gap:8px;align-items:flex-start;border:1px solid transparent;transition:border-color .15s;z-index:3}
 .card.open{z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.12)}
@@ -261,6 +269,38 @@ ICON.armando = ICON.school;
 const GICON = { You: ICON.you, Armando: ICON.you, Family: ICON.family, History: ICON.history };
 const RANGE_ICON = '<svg class="ri" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-label="a stretch of time"><path d="M1 1h7M1 10h7M4.5 2.5v6"/></svg>';   // marks events that span dates
 const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="/img/flags/${c}.svg" alt="">`).join('');
+// Semantic zoom: related events fold into one summary card when zoomed out, and open up as you zoom in (or tap the card).
+// Groups come from the sheet's "group" column, from titles that share a prefix ("Europe trip · Rome"), and from one-day events inside a trip's dates.
+let openGroups = new Set();
+const isWorld = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW);
+const ek = e => e.key || (e.title + '|' + e.start.v);
+function groupEvents(events, expanded) {
+  const by = new Map(), add = (key, title, e, parent) => { if (!by.has(key)) by.set(key, { key, title, parent: null, kids: [] }); const g = by.get(key); if (parent) g.parent = e; g.kids.push(e); };
+  const taken = new Set();
+  events.forEach(e => { if (e.group && !isWorld(e)) { add('g:' + e.group, e.group, e); taken.add(e); } });
+  // shared prefix before " · ", at least two within a month of each other
+  const pre = new Map();
+  events.forEach(e => { if (taken.has(e) || isWorld(e)) return; const m = /^(.{3,40}?) · /.exec(e.title); if (m) { const k = m[1].toLowerCase(); (pre.get(k) || pre.set(k, []).get(k)).push(e); } });
+  pre.forEach((list, k) => { if (list.length < 2) return; list.sort((a, b) => a.start.v - b.start.v); if (list[list.length - 1].start.v - list[0].start.v > 0.25) return; const t = /^(.{3,40}?) · /.exec(list[0].title)[1]; list.forEach(e => { add('p:' + k, t, e); taken.add(e); }); });
+  // one-day events inside a trip (a travel-colored stretch of up to ~2 months)
+  const trips = events.filter(e => e.end && !taken.has(e) && !isWorld(e) && /^#?1D9E75$/i.test(e.color) && e.end.v - e.start.v <= 0.17);
+  trips.forEach(t => {
+    const kids = events.filter(e => e !== t && !taken.has(e) && !isWorld(e) && /^#?1D9E75$/i.test(e.color) && e.start.v >= t.start.v - 1e-6 && e.start.v <= t.end.v + 0.003 && (!e.end || e.end.v <= t.end.v + 0.003));   // travel things that happened during the trip
+    if (!kids.length) return;
+    add('t:' + t.title + t.start.v, t.title, t, true); taken.add(t); kids.forEach(e => { add('t:' + t.title + t.start.v, t.title, e); taken.add(e); });
+  });
+  const out = events.filter(e => !taken.has(e));
+  by.forEach(g => {
+    if (g.kids.length < 2) { out.push(...g.kids); return; }
+    if (expanded || openGroups.has(g.key)) { g.kids.forEach(e => { e._grp = g.key; e._grpTitle = g.title; }); out.push(...g.kids); return; }
+    const kids = g.kids.slice().sort((a, b) => a.start.v - b.start.v), head = g.parent || kids[0];
+    const s0 = kids[0].start, e1 = kids.reduce((m, e) => { const v = (e.end || e.start); return v.v > m.v ? v : m; }, kids[0].end || kids[0].start);
+    const flags = [...new Set(kids.flatMap(e => e.flag))];
+    out.push({ isGroup: true, key: g.key, title: g.title, kids, start: s0, end: e1.v > s0.v + 0.002 ? e1 : null, kind: 'event', color: head.color || kids[0].color, logo: head.logo || (kids.find(e => e.logo) || {}).logo || '', flag: flags.slice(0, 5),
+      detail: kids.filter(e => e !== g.parent).map(e => e.title.replace(/^.{3,40}? · /, '')).join(' · '), planned: kids.every(e => e.planned), approx: false, layer: kids.every(e => e.layer === 'estimates') ? 'estimates' : '', notes: '', link: '', photo: '' });
+  });
+  return out.sort((a, b) => a.start.v - b.start.v);
+}
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
   const get = (r, k) => { const i = head.indexOf(k); return i >= 0 ? (r[i] || '').trim() : ''; };
@@ -272,7 +312,7 @@ function toItems(rows) {
     items.push({ title: /^(school|armando)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: parseDate(get(r, 'end')),
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase() });
+      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group') });
   }
   return items;
 }
@@ -325,7 +365,8 @@ function render() {
   TT = HB = TL = null; fineRange = null; $('track').style.width = '';
   const items = allItems.filter(i => !i.layer || !hidden.has(i.layer));
   const eras = items.filter(i => i.kind === 'era').sort((a, b) => a.start.v - b.start.v);
-  const events = items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v);
+  items.forEach(i => { i._grp = i._grpTitle = null; });
+  const events = groupEvents(items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v), PY >= 280);
   const dots = items.filter(i => i.kind === 'dot');
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]);
   Y0 = Math.floor(Math.min(...all)); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
@@ -345,7 +386,7 @@ function render() {
     e._lane = l; e._end = end;
   });
   const PH = innerWidth < 600;                               // phone: thin bands (names show in the bar at the top)
-  const LW = PH && lanes.length > 4 ? 9 : 26;
+  const LW = PH ? (lanes.length > 4 ? 9 : PY < 150 ? 18 : 26) : 26;   // phone, zoomed out: slimmer bars leave more room for your events
   const BX = PH ? 38 : 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
 
   // birthdays: one column per person, each showing the age number right at its date
@@ -400,7 +441,7 @@ function render() {
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; });
-  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}</div>`; });
+  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
@@ -438,9 +479,9 @@ function render() {
     h += `<div class="dot${isW(e) ? ' wd' : ''}" data-w="${k}" style="left:${ax}px;top:${y(e.start.v)}px;${e.approx ? `background:#fff;box-shadow:inset 0 0 0 2px ${fg}` : `background:${fg}`}"></div>`;
     const base = e.color || '#2C2C2A';
     const bg = `color-mix(in srgb, ${base} 13%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
-    const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '');
-    const when = `${e.approx ? '~' : ''}${dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}`;
-    h += `<div class="card${open.has(k) ? ' open' : ''}${e.end ? ' rng' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${e.logo && !e.photo ? `<img class="lg" src="${e.logo}" alt="" loading="lazy">` : ''}${flagImgs(e.flag, 'fl')}${e.end ? RANGE_ICON : ''}${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
+    const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '') + (e._grp ? `<div><a href="#" class="fold" data-g="${esc(e._grp)}">Fold back into ${esc(e._grpTitle)}</a></div>` : '');
+    const when = `${e.approx ? '~' : ''}${dateText(e)}${e.isGroup ? ` · ${e.kids.length} events · tap to open` : e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}`;
+    h += `<div class="card${!e.isGroup && open.has(ek(e)) ? ' open' : ''}${e.end ? ' rng' : ''}${e.isGroup ? ' grp' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${e.logo && !e.photo ? `<img class="lg" src="${e.logo}" alt="" loading="lazy">` : ''}${flagImgs(e.flag, 'fl')}${e.end ? RANGE_ICON : ''}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${!e.isGroup && e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
   h += '<div id="fine"></div>';
@@ -454,6 +495,7 @@ function render() {
   const cards = [...t.querySelectorAll('.card')];
   cards.forEach((c, k) => { if (PH && isW(events[k])) c.style.display = 'none'; else c.style.width = (isW(events[k]) ? wW : pW) + 'px'; });
   const hts = cards.map(c => c.style.display === 'none' ? 0 : c.offsetHeight);   // measure all at once (one layout), then place
+  const LIM = Math.max(24, PY * 0.3), lastVis = { p: null, w: null }, badges = [];
   cards.forEach((c, k) => {
     if (c.style.display === 'none') return;
     const e = events[k], w = isW(e), cb = w ? zones.w : zones.p, ax = w ? WAX : AXX, x0 = w ? WCX : CX, cw = w ? wW : pW;
@@ -461,6 +503,11 @@ function render() {
     const want = dy - Math.min(12, ch / 2);
     let col = cb.findIndex(b => b + 4 <= want), top = want;
     if (col < 0) { col = cb.indexOf(Math.min(...cb)); top = cb[col] + 4; }
+    const zk = w ? 'w' : 'p', lv = lastVis[zk];
+    if (top - want > LIM && lv && !c.classList.contains('open')) {   // too far from its date: count it on the card above instead
+      c.style.display = 'none'; if (!lv.n) badges.push(lv); lv.n = (lv.n || 0) + 1; lv.v0 = lv.v0 == null ? e.start.v : lv.v0; lv.v1 = e.start.v; return;
+    }
+    lastVis[zk] = { el: c, n: 0, v0: null };
     cb[col] = top + ch; bottom = Math.max(bottom, top + ch);
     const x = x0 + col * (cw + 8);
     c.style.left = x + 'px'; c.style.top = top + 'px';
@@ -470,6 +517,9 @@ function render() {
   const H = Math.max(y(Y1) + 30, bottom + 30);
   t.style.height = H + 'px';
   t.insertAdjacentHTML('afterbegin', `<svg class="leads" width="100%" height="${H}">${paths}</svg>`);
+  badges.forEach(b => { const btn = document.createElement('button'); btn.className = 'moreb'; btn.textContent = '+' + b.n; btn.title = `${b.n} more nearby · tap to zoom in`;
+    btn.onclick = ev => { ev.stopPropagation(); const v = (b.v0 + b.v1) / 2; zoom(PY < 140 ? 4 : 2, null, trackTop() + PADT + (v - Y0) * PY - scrollY); };
+    b.el.appendChild(btn); });
   t.querySelectorAll('.era,.mini,.agecol,.dot.wd').forEach(el => el.addEventListener('click', ev => {
     ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
     $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
@@ -477,8 +527,11 @@ function render() {
   }));
   requestAnimationFrame(updateCtx);
   cards.forEach(c => c.addEventListener('click', ev => {
-    if (ev.target.closest('a')) return;
-    const k = +c.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render();
+    const f = ev.target.closest('a.fold'); if (f) { ev.preventDefault(); openGroups.delete(f.dataset.g); open.clear(); render(); return; }
+    if (ev.target.closest('a,.moreb')) return;
+    const e = events[+c.dataset.k];
+    if (e.isGroup) { openGroups.add(e.key); render(); return; }
+    open.has(ek(e)) ? open.delete(ek(e)) : open.add(ek(e)); render();
   }));
 }
 // ---------- render sideways (phone in landscape): time runs left to right, one row per lane, groups fold like Parallel ----------
@@ -486,7 +539,8 @@ function renderH() {
   TT = HB = TL = null; fineRange = null; LXv = Math.round(innerWidth * 0.3);
   const items = allItems.filter(i => !i.layer || !hidden.has(i.layer));
   const eras = items.filter(i => i.kind === 'era').sort((a, b) => a.start.v - b.start.v);
-  const events = items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v);
+  items.forEach(i => { i._grp = i._grpTitle = null; });
+  const events = groupEvents(items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v), PX >= 560);
   const dots = items.filter(i => i.kind === 'dot');
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]);
   Y0 = Math.floor(Math.min(...all)); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
@@ -557,7 +611,7 @@ function renderH() {
       const base = e.color || '#2C2C2A', tx = `color-mix(in srgb, ${base} 72%, #000)`;
       const cls = `hev${e.end ? ' rg' : ''}${e.layer === 'estimates' ? ' es' : ''}${e.planned ? ' pl' : ''}`;
       const mark = e.end ? `<i class="hbar" style="width:${bw}px;background:${base}"></i>` : `<i class="hdot${e.approx ? ' ap' : ''}" style="background:${base};color:${base}"></i>`;
-      h += `<div class="${cls}" ${d ? `data-d="${k}"` : `data-w="${k}"`} title="${esc(e.title)} · ${esc(dateText(e))}" style="left:${left}px;top:${yy + 2 + r * 22}px;width:${wd}px;color:${tx}">${mark}${d ? '' : `<span>${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${esc(e.title)}</span>`}</div>`;
+      h += `<div class="${cls}" ${d ? `data-d="${k}"` : `data-w="${k}"`} title="${esc(e.title)} · ${esc(dateText(e))}" style="left:${left}px;top:${yy + 2 + r * 22}px;width:${wd}px;color:${tx}">${mark}${d ? '' : `<span>${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</span>`}</div>`;
     });
     yy += rows.length * 22 + 8;
   };
@@ -584,7 +638,8 @@ function renderH() {
   t.style.height = H + 'px'; t.style.width = W + 'px';
   const ax = $('cols').firstChild; ax.innerHTML = axis; ax.style.width = W + 'px';
   t.querySelectorAll('.hera,.hpill,.hev,.hage').forEach(el => el.addEventListener('click', ev => {
-    ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
+    ev.stopPropagation(); if (el.dataset.w != null && events[+el.dataset.w].isGroup) { openGroups.add(events[+el.dataset.w].key); const v = readV(); render(); scrollToV(v); return; }
+    const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
     $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'era' ? `${e.start.label} – ${e.end ? e.end.label : 'now'}` : dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}${e.link ? `<div style="margin-top:3px"><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : ''}`;
     $('tip').classList.add('on');
   }));
