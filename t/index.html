@@ -420,8 +420,7 @@ function render() {
     e._lane = l; e._end = end;
   });
   const PH = innerWidth < 600;                               // phone: thin bands (names show in the bar at the top)
-  const nMain = lanes.length - ['mom', 'dad', 'dogs'].filter(k => named[k] !== undefined).length;   // parents' school bars don't count toward crowding
-  const LW = PH ? (nMain > 4 ? 9 : PY < 150 ? 18 : 26) : 26;   // phone, zoomed out: slimmer bars leave more room for your events
+  const LW = PH ? (PY < 150 ? 18 : 26) : 26;   // never thinner than this: when columns run out of room the view slides sideways instead (see PANMAX)   // phone, zoomed out: slimmer bars leave more room for your events
   const BX = PH ? 38 : 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
 
   // birthdays: one column per person, each showing the age number right at its date
@@ -479,7 +478,8 @@ function render() {
     const hasW = events.some(isW);
     pN = wN = 1; WAX = TW - 8; pW = hasW ? WAX - 16 - CX : TW - CX; WCX = WAX; wW = 0;
     if (WX != null) { WAX = WCX = WX; pW = TW - CX; }
-    if (relW) { pW += relW; if (WX == null) { WAX += relW; WCX = WAX; } }   // phone: world events are dots on their own line at the right edge (tap for details); without them, cards run to the same margin as the left side
+    if (relW) { pW += relW; if (WX == null) { WAX += relW; WCX = WAX; } }
+    if (pW < 210) { const d = 210 - pW; pW = 210; if (WX == null) { WAX += d; WCX = WAX; } }   // cards keep a readable width; the rest is a sideways swipe away   // phone: world events are dots on their own line at the right edge (tap for details); without them, cards run to the same margin as the left side
   }
 
   const t = $('track'); let h = '';
@@ -536,7 +536,7 @@ function render() {
   h += '<div id="fine"></div>';
   view.BX = BX;
   t.innerHTML = h; t.classList.toggle('ph', PH);
-  PANMAX = relW; applyPan();
+  PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, events.some(isW) ? WAX + 8 : 0) - TW); applyPan();
 
   // place cards at their own date: as many card columns as the screen fits;
   // each card goes in the first column that's free at its date, so it sits next to its time
