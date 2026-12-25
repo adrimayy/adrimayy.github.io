@@ -445,7 +445,7 @@ function render() {
     const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW * nsub(l);
     if (LAB[key] && LW * nsub(l) >= 16) laneLabs += `<em data-k="${key}" style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${!PH ? LAB[key][0] : key === 'us-president' ? flagImgs(['us'], 'fl ci') : key === 'mx-president' ? flagImgs(['mx'], 'fl ci') : ICON[key] || LAB[key][1]}</em>`; return true;
   };
-  ORDER.forEach(([g, keys]) => {
+  const placeGroup = ([g, keys]) => {
     const x0 = cx;
     if (collapsed.has(g)) {                                   // folded: a narrow stub with just the name
       if (!keys.some(k => k[0] === '@' ? cols.some(c => c[0] === k.slice(1)) : laneName.indexOf(k) >= 0)) return;
@@ -453,12 +453,16 @@ function render() {
       cx += PH ? 24 : 44; groups.push([g, x0, cx, 1]); cx += GG; return;
     }
     let any = false; keys.forEach(k => { any = put(k) || any; }); if (any) { groups.push([g, x0, cx]); cx += GG; }
-  });
+  };
+  // phone: your own history comes first; world history sits to the right of your events, a swipe away
+  const later = PH ? ORDER.filter(o => o[0] === 'History') : [];
+  ORDER.filter(o => !later.includes(o)).forEach(placeGroup);
+  const laterLanes = new Set(later.flatMap(([, k]) => k.map(x => laneName.indexOf(x)).filter(l => l >= 0)));
   const RIDE = { mom: 'school', dad: 'armando' };          // parents' school goes in your and Armando's school columns (empty before you were born), labeled Mom:/Dad:
   Object.entries(RIDE).forEach(([k, host]) => { const l = laneName.indexOf(k), hl = laneName.indexOf(host); if (l >= 0) { used.add(l); laneX[l] = hl >= 0 && laneX[hl] != null ? laneX[hl] : NaN; } });
   { const dl = laneName.indexOf('dogs'); if (dl >= 0) { used.add(dl); laneX[dl] = ageX.Bruno == null ? NaN : ageX.Bruno + Math.max(0, (AW - LW) / 2 + 2); } }   // the dogs before Bruno live in Bruno's column
   const rest0 = cx; let anyRest = false;
-  lanes.forEach((_, l) => { if (!used.has(l)) { laneX[l] = cx; cx += LW * nsub(l); anyRest = true; } });
+  lanes.forEach((_, l) => { if (!used.has(l) && !laterLanes.has(l)) { laneX[l] = cx; cx += LW * nsub(l); anyRest = true; } });
   if (anyRest) { groups.push(['', rest0, cx]); cx += GG; }
   const AXX = cx + 6;                                       // axis (events) x
   const W = innerWidth < 600 ? 0 : 236;                      // card width (0 = fill on phones)
@@ -468,7 +472,7 @@ function render() {
   // an open Relatives group doesn't squeeze anything: everything to its right moves over, and you swipe sideways to reach it
   const rg = groups.find(g => g[0] === 'Relatives' && !g[3]), relW = rg ? rg[2] - rg[1] + GG : 0;
   const TW = $('track').clientWidth, avail = TW - CX + relW;
-  let pN, pW, WAX, WCX, wN, wW;
+  let pN, pW, WAX, WCX, wN, wW, laterEnd = 0;
   if (W) {
     const n = Math.floor((avail - 24 + 8) / (W + 8));
     if (n >= 2) { wN = 1; pN = n - wN; pW = W; wW = W; }
@@ -476,10 +480,9 @@ function render() {
     WAX = CX + pN * (pW + 8) + 6; WCX = WAX + 16;
   } else {
     const hasW = events.some(isW);
-    pN = wN = 1; WAX = TW - 8; pW = hasW ? WAX - 16 - CX : TW - CX; WCX = WAX; wW = 0;
-    if (WX != null) { WAX = WCX = WX; pW = TW - CX; }
-    if (relW) { pW += relW; if (WX == null) { WAX += relW; WCX = WAX; } }
-    if (pW < 210) { const d = 210 - pW; pW = 210; if (WX == null) { WAX += d; WCX = WAX; } }   // cards keep a readable width; the rest is a sideways swipe away   // phone: world events are dots on their own line at the right edge (tap for details); without them, cards run to the same margin as the left side
+    pN = wN = 1; wW = 0; pW = Math.max(110, TW - CX + relW);   // cards fill the screen width your columns leave (an open Relatives group pushes them over rather than squeezing them)
+    if (later.length) { const c0 = cx = CX + pW + 14, g0 = groups.length; later.forEach(placeGroup); laterEnd = groups.length > g0 ? cx - GG : 0; if (!laterEnd) cx = c0; }
+    WAX = WCX = WX != null ? WX : hasW ? cx + 8 : TW - 8;
   }
 
   const t = $('track'); let h = '';
@@ -536,7 +539,7 @@ function render() {
   h += '<div id="fine"></div>';
   view.BX = BX;
   t.innerHTML = h; t.classList.toggle('ph', PH);
-  PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, events.some(isW) ? WAX + 8 : 0) - TW); applyPan();
+  PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, events.some(isW) ? WAX + 8 : 0, laterEnd) - TW); applyPan();
 
   // place cards at their own date: as many card columns as the screen fits;
   // each card goes in the first column that's free at its date, so it sits next to its time
