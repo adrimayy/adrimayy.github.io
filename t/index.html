@@ -391,7 +391,7 @@ function updateCtx() {
   if (rl._y !== lineY) { rl.style.top = lineY + 'px'; rl._y = lineY; }
 }
 let ctxRaf; addEventListener('scroll', () => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, { passive: true });
-function scrollToNow(smooth) { scrollTo({ top: trackTop() + PADT + (NOW - Y0) * PY - innerHeight * 0.45, behavior: smooth ? 'smooth' : 'auto' }); }
+function scrollToNow(smooth) { scrollTo({ top: trackTop() + PADT + (NOW - Y0) * PY - (headBottom() + 48), behavior: smooth ? 'smooth' : 'auto' }); }
 function zoom(f, cy) {
   // keep the date under cy (default: middle of the screen) in place while zooming
   if (cy == null) cy = innerHeight / 2;
@@ -442,7 +442,7 @@ document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,.a
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
 addEventListener('hashchange', () => location.reload());
 
-load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); const o = allItems.find(i => i.open); if (o) scrollTo({ top: trackTop() + PADT + (o.start.v - Y0) * PY - 120 }); }); /* opens at the row marked in the sheet's "open" column (else the top); "Now" jumps to today */ })
+load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); const o = allItems.find(i => i.open); if (o) scrollTo({ top: trackTop() + PADT + (o.start.v - Y0) * PY - (headBottom() + 48) }); }); /* opens at the row marked in the sheet's "open" column (else the top); "Now" jumps to today */ })
   .catch(err => {
     document.querySelector('.tools').remove(); document.querySelector('.legend').remove();
     $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : err === 'timeout' ? 'Couldn’t reach the sheet. Try reloading.' : 'Nothing here.'}</p>`;
