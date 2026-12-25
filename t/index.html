@@ -50,9 +50,10 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .era .st span{transform:rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .era span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;max-height:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis}
 .hatch{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,255,255,.62) 0 4px,transparent 4px 8px);pointer-events:none;border-radius:0 0 5px 5px}
-.tick{position:absolute;height:1px;background:#c9c6bd}
-.yr{position:absolute;font-size:13px;color:#4a4a50;transform:translateY(-50%);text-align:right;width:42px;left:0}
-.mo{position:absolute;left:0;font-size:10.5px;color:#8a8a90;transform:translateY(-50%);text-align:right;line-height:1}
+.tick{position:absolute;height:1px;background:#c9c6bd;transform:translateX(var(--pan,0px));z-index:4}
+.yr{position:absolute;font-size:13px;color:#4a4a50;transform:translate(var(--pan,0px),-50%);z-index:4;text-align:right;width:42px;left:0}
+.mo{position:absolute;left:0;font-size:10.5px;color:#8a8a90;transform:translate(var(--pan,0px),-50%);z-index:4;text-align:right;line-height:1}
+.axbg{position:absolute;left:0;top:0;background:var(--paper);z-index:3;transform:translateX(var(--pan,0px));pointer-events:none}
 .yr.big{color:var(--ink);font-weight:600;font-size:14px}
 #ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem;height:2.1rem;display:flex;flex-wrap:nowrap;align-items:center;gap:.3rem;font-size:13.5px;line-height:1.2;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 #ctx::-webkit-scrollbar{display:none}
@@ -165,7 +166,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hnow{position:absolute;top:0;width:2px;background:var(--now);transform:translateX(-50%);z-index:4;pointer-events:none}
 .hhatch{position:absolute;top:0;background:repeating-linear-gradient(45deg,rgba(0,0,0,.035) 0 4px,transparent 4px 8px);pointer-events:none;z-index:0}
 .hera,.hpill,.hage{z-index:1}
-.nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
+.nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translate(var(--pan,0px),-100%);z-index:4}
 .era{cursor:pointer}
 .era.ride img{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:3px;object-fit:contain}
 .hera.ride img{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:3px;object-fit:contain}
@@ -381,7 +382,7 @@ let PANX = 0, PANMAX = 0;   // sideways offset of the vertical view while the Re
 function applyPan() {
   PANX = HZ ? 0 : Math.max(0, Math.min(PANMAX, PANX));
   const tr = PANX ? `translateX(${-PANX}px)` : '';
-  $('track').style.transform = tr; if (!HZ) $('cols').firstChild.style.transform = tr;
+  $('track').style.transform = tr; $('track').style.setProperty('--pan', PANX + 'px'); if (!HZ) $('cols').firstChild.style.transform = tr;   // the date axis rides back by the same amount, so it stays put
 }
 let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('tl-col') || '[]')); if (!localStorage.getItem('tl-rel0')) { collapsed.add('Relatives'); localStorage.setItem('tl-rel0', '1'); localStorage.setItem('tl-col', JSON.stringify([...collapsed])); } } catch (e) {}
 function toggleGroup(g) {
@@ -486,7 +487,7 @@ function render() {
     if (hasW) { wW = Math.min(240, Math.max(160, TW - 130)); WCX = WAX + 14; } else WCX = WAX;   // world events get cards like yours, beside their own line
   }
 
-  const t = $('track'); let h = '';
+  const t = $('track'); let h = `<div class="axbg" style="width:${BX - 1}px;height:${y(Y1) + 40}px"></div>`;
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
   eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || (LW > 14 && eh > 36) ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span style="max-height:${Math.round(eh - (tall || ftall ? 34 : 12))}px">${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}</div>` : ''}</div>`; });
@@ -622,7 +623,7 @@ function renderH() {
   let yy = 6, h = '', rowN = 0;
   const laneY = [], ageY = {}, used = new Set();
   const head = (g, label) => { h += `<div class="hgrp" data-g="${g}" style="top:${yy}px;width:${W}px"><span>${collapsed.has(g) ? '▸' : '▾'} ${esc(label)}</span></div>`; yy += HEADH; };
-  ORDER.forEach(([g, keys]) => {
+  const placeRows = ([g, keys]) => {
     const present = keys.filter(k => k[0] === '@' ? cols.some(c => c[0] === k.slice(1)) : laneName.indexOf(k) >= 0);
     if (!present.length) return;
     head(g, g === 'Armando' ? 'Armando' : g);
@@ -631,7 +632,28 @@ function renderH() {
       const l = laneName.indexOf(k); used.add(l); if (!collapsed.has(g)) { laneY[l] = yy; yy += ROWH * nsub(l); }
     });
     yy += 4;
-  });
+  };
+  const pills = (g, list) => {
+    if (!list.length) return;
+    head(g, g === 'Yours' ? 'Your events' : 'History events');
+    if (collapsed.has(g)) { yy += 4; return; }
+    const rows = [];
+    list.forEach(({ e, k, d }) => {
+      // one day = a dot at its date with the name beside it; a stretch of time = a bar exactly as long as it lasted
+      const left = x(e.start.v), lab = d ? 0 : 22 + [...e.title].length * 7.4 + (e.logo ? 20 : 0) + e.flag.length * 22 + (e.isGroup ? 30 : 0);   // generous: group badges and wide letters must not run into the next label
+      const bw = e.end ? Math.max(4, x(e.end.v) - left) : 0, wd = Math.max(d ? 10 : lab, bw);
+      let r = rows.findIndex(end => end + 8 <= left); if (r < 0) { r = rows.length; rows.push(0); } rows[r] = left + wd;
+      const base = e.color || '#2C2C2A', tx = `color-mix(in srgb, ${base} 72%, #000)`;
+      const cls = `hev${e.end ? ' rg' : ''}${e.layer === 'estimates' ? ' es' : ''}${e.planned ? ' pl' : ''}`;
+      const mark = e.end ? `<i class="hbar" style="width:${bw}px;background:${base}"></i>` : `<i class="hdot${e.approx ? ' ap' : ''}" style="background:${base};color:${base}"></i>`;
+      h += `<div class="${cls}" ${d ? `data-d="${k}"` : `data-w="${k}"`} title="${esc(e.title)} · ${esc(dateText(e))}" style="left:${left}px;top:${yy + 2 + r * 22}px;width:${wd}px;color:${tx}">${mark}${d ? '' : `<span>${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</span>`}</div>`;
+    });
+    yy += rows.length * 22 + 8;
+  };
+  // your own history first: your rows, your events, then world history and its events
+  ORDER.filter(o => o[0] !== 'History').forEach(placeRows);
+  pills('Yours', [...events.map((e, k) => ({ e, k })).filter(o => !isW(o.e)), ...plain.map(e => ({ e, k: dots.indexOf(e), d: 1 }))].sort((a, b) => a.e.start.v - b.e.start.v));
+  ORDER.filter(o => o[0] === 'History').forEach(placeRows);
   const RIDE = { mom: 'school', dad: 'armando' };
   Object.entries(RIDE).forEach(([key, host]) => { const l = laneName.indexOf(key), hl = laneName.indexOf(host); if (l >= 0) { used.add(l); laneY[l] = hl >= 0 && laneY[hl] != null ? laneY[hl] : null; } });
   { const dl = laneName.indexOf('dogs'); if (dl >= 0) { used.add(dl); laneY[dl] = ageY.Bruno == null ? null : ageY.Bruno - (ROWH - AGEH) / 2 - 2; } }
@@ -655,25 +677,7 @@ function renderH() {
     h += `<div class="hlab" style="top:${ay}px;width:${W}px;color:${col}"><b>${LABS[p]}</b></div>`;
   });
   // events as pills, packed into as few rows as fit
-  const pills = (g, list) => {
-    if (!list.length) return;
-    head(g, g === 'Yours' ? 'Your events' : 'History events');
-    if (collapsed.has(g)) { yy += 4; return; }
-    const rows = [];
-    list.forEach(({ e, k, d }) => {
-      // one day = a dot at its date with the name beside it; a stretch of time = a bar exactly as long as it lasted
-      const left = x(e.start.v), lab = d ? 0 : 22 + [...e.title].length * 7.4 + (e.logo ? 20 : 0) + e.flag.length * 22 + (e.isGroup ? 30 : 0);   // generous: group badges and wide letters must not run into the next label
-      const bw = e.end ? Math.max(4, x(e.end.v) - left) : 0, wd = Math.max(d ? 10 : lab, bw);
-      let r = rows.findIndex(end => end + 8 <= left); if (r < 0) { r = rows.length; rows.push(0); } rows[r] = left + wd;
-      const base = e.color || '#2C2C2A', tx = `color-mix(in srgb, ${base} 72%, #000)`;
-      const cls = `hev${e.end ? ' rg' : ''}${e.layer === 'estimates' ? ' es' : ''}${e.planned ? ' pl' : ''}`;
-      const mark = e.end ? `<i class="hbar" style="width:${bw}px;background:${base}"></i>` : `<i class="hdot${e.approx ? ' ap' : ''}" style="background:${base};color:${base}"></i>`;
-      h += `<div class="${cls}" ${d ? `data-d="${k}"` : `data-w="${k}"`} title="${esc(e.title)} · ${esc(dateText(e))}" style="left:${left}px;top:${yy + 2 + r * 22}px;width:${wd}px;color:${tx}">${mark}${d ? '' : `<span>${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</span>`}</div>`;
-    });
-    yy += rows.length * 22 + 8;
-  };
   pills('World', events.map((e, k) => ({ e, k })).filter(o => isW(o.e)));
-  pills('Yours', [...events.map((e, k) => ({ e, k })).filter(o => !isW(o.e)), ...plain.map(e => ({ e, k: dots.indexOf(e), d: 1 }))].sort((a, b) => a.e.start.v - b.e.start.v));
   const H = yy + 20;
   // year grid, future hatch, now line
   let grid = '', axis = '';
@@ -691,7 +695,7 @@ function renderH() {
   }
   axis += `<div class="hax" style="left:${x(NOW)}px;color:var(--now);font-weight:600">now</div>`;
   h = grid + `<div class="hhatch" style="left:${x(NOW)}px;width:${W - x(NOW)}px;height:${H}px"></div><div class="hnow" style="left:${x(NOW)}px;height:${H}px"></div>` + h;
-  const t = $('track'); t.innerHTML = h; t.classList.remove('ph'); t.style.transform = '';
+  const t = $('track'); t.innerHTML = h; t.classList.remove('ph'); t.style.transform = ''; t.style.setProperty('--pan', '0px');
   t.style.height = H + 'px'; t.style.width = W + 'px';
   const ax = $('cols').firstChild; ax.innerHTML = axis; ax.style.width = W + 'px';
   t.querySelectorAll('.hera,.hpill,.hev,.hage').forEach(el => el.addEventListener('click', ev => {
