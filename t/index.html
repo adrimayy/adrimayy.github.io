@@ -155,6 +155,8 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hage{position:absolute;font-size:10.5px;font-weight:600;transform:translateX(-50%);line-height:16px;cursor:pointer}
 .hlab{position:absolute;left:0;font-size:10px;font-weight:600;line-height:16px;pointer-events:none}
 .hlab{z-index:2}
+.era.ongo{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
+.hera.ongo{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 50px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 50px),transparent)}
 .hera.inage b{left:58px;background:inherit;z-index:1;border-radius:3px}
 .era .st{z-index:1;background:inherit;border-radius:3px}
 .hlab b{position:sticky;left:0;font-weight:600;background:var(--paper);padding:0 5px 0 8px;border-radius:0 8px 8px 0}
@@ -323,7 +325,7 @@ function toItems(rows) {
     const title = get(r, 'title'), start = parseDate(get(r, 'start'));
     if (!title || !start) continue;
     const st = get(r, 'status').toLowerCase();
-    items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: parseDate(get(r, 'end')),
+    items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: /^(ongoing|now|present)$/i.test(get(r, 'end').trim()) ? Object.assign(parseDate(new Date().toISOString().slice(0, 10)), { ongoing: true }) : parseDate(get(r, 'end')),   // 'ongoing' = still going: the bar runs to today and fades out
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
       flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group') });
@@ -459,7 +461,7 @@ function render() {
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
-  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || (LW > 14 && eh > 36) ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span style="max-height:${Math.round(eh - (tall || ftall ? 34 : 12))}px">${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}</div>` : ''}</div>`; });
+  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || (LW > 14 && eh > 36) ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span style="max-height:${Math.round(eh - (tall || ftall ? 34 : 12))}px">${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}</div>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
@@ -485,7 +487,7 @@ function render() {
     const col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
     ageLabs += `<em data-k="age-${p || 'You'}" style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p === 'Bruno' ? 'Dogs' : p) : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
-    mine.forEach(b => { if (+b.w.age % step) return;
+    mine.forEach(b => { if (+b.w.age % step) return; if (LW < 14 && (b.e.color || '').toUpperCase() === '#FFFFFF') return;   // ages on a bar need a bar wide enough to hold them
       const sh = shift[p], ax = sh && sh[1] != null && b.e.start.v < sh[1] ? sh[0] : x;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${ax}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
@@ -613,7 +615,7 @@ function renderH() {
     const left = x(e.start.v), wd = Math.max(3, x(e._end) - left - 2), top = laneY[e._lane] + e._sub * ROWH + 2;
     const c = e.color || ERA_COLORS[i % ERA_COLORS.length], dk = dark(c);
     const logo = e.logo ? `<img class="lg" src="${dk ? whiteLogo(e.logo) : e.logo}" alt="">` : '';
-    h += `<div class="hera${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${wd > 14 ? `<b>${logo}${flagImgs(e.flag.slice(0, 2), 'fl')}${e.approx ? '~' : ''}${RIDE[laneName[e._lane]] ? esc(e._who) : ''}${esc(e.title)}</b>` : ''}</div>`;
+    h += `<div class="hera${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${wd > 14 ? `<b>${logo}${flagImgs(e.flag.slice(0, 2), 'fl')}${e.approx ? '~' : ''}${RIDE[laneName[e._lane]] ? esc(e._who) : ''}${esc(e.title)}</b>` : ''}</div>`;
   });
   // ages: each number sits at the birthday
   const LABS = { '': 'age', Armando: 'Armando', Mom: 'Mom', Dad: 'Dad', Bruno: 'Dogs' };
