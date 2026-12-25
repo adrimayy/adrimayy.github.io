@@ -51,10 +51,14 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .era .st span{transform:rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .era span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;max-height:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis}
 .hatch{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,255,255,.62) 0 4px,transparent 4px 8px);pointer-events:none;border-radius:0 0 5px 5px}
-.tick{position:absolute;height:1px;background:#c9c6bd;transform:translateX(var(--pan,0px));z-index:4}
-.yr{position:absolute;font-size:13px;color:#4a4a50;transform:translate(var(--pan,0px),-50%);z-index:4;text-align:right;width:42px;left:0}
-.mo{position:absolute;left:0;font-size:10.5px;color:#8a8a90;transform:translate(var(--pan,0px),-50%);z-index:4;text-align:right;line-height:1}
-.axbg{position:absolute;left:0;top:0;background:var(--paper);z-index:3;transform:translateX(var(--pan,0px));pointer-events:none}
+.tick{position:absolute;height:1px;background:#c9c6bd}
+.yr{position:absolute;font-size:13px;color:#4a4a50;transform:translateY(-50%);text-align:right;width:42px;left:0}
+.mo{position:absolute;left:0;font-size:10.5px;color:#8a8a90;transform:translateY(-50%);text-align:right;line-height:1}
+.axbg{position:absolute;left:0;top:0;background:var(--paper)}
+#axis{position:absolute;z-index:9;pointer-events:none;width:0;overflow:visible}
+body.hz #axis{display:none}
+main{position:relative}
+body.pannable #track{will-change:transform}
 .yr.big{color:var(--ink);font-weight:600;font-size:14px}
 #ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem;height:2.1rem;display:flex;flex-wrap:nowrap;align-items:center;gap:.3rem;font-size:13.5px;line-height:1.2;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 #ctx::-webkit-scrollbar{display:none}
@@ -171,7 +175,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hnow{position:absolute;top:0;width:2px;background:var(--now);transform:translateX(-50%);z-index:4;pointer-events:none}
 .hhatch{position:absolute;top:0;background:repeating-linear-gradient(45deg,rgba(0,0,0,.035) 0 4px,transparent 4px 8px);pointer-events:none;z-index:0}
 .hera,.hpill,.hage{z-index:1}
-.nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translate(var(--pan,0px),-100%);z-index:4}
+.nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
 .era{cursor:pointer}
 .era.ride img{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:3px;object-fit:contain}
 .hera.ride img{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:3px;object-fit:contain}
@@ -210,7 +214,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
   <div id="ctx" aria-live="polite"></div>
   <div id="cols"><div></div></div>
 </header>
-<main><div id="track"></div></main>
+<main><div id="axis"></div><div id="track"></div></main>
 <div id="tip" role="status"></div>
 <script>
 (() => {
@@ -387,7 +391,7 @@ let PANX = 0, PANMAX = 0;   // sideways offset of the vertical view while the Re
 function applyPan() {
   PANX = HZ ? 0 : Math.max(0, Math.min(PANMAX, PANX)); document.body.classList.toggle('pannable', !HZ && PANMAX > 0);
   const tr = PANX ? `translateX(${-PANX}px)` : '';
-  $('track').style.transform = tr; $('track').style.setProperty('--pan', PANX + 'px'); if (!HZ) $('cols').firstChild.style.transform = tr;   // the date axis rides back by the same amount, so it stays put
+  $('track').style.transform = tr; if (!HZ) $('cols').firstChild.style.transform = tr;   // the date axis rides back by the same amount, so it stays put
 }
 let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('tl-col') || '[]')); if (!localStorage.getItem('tl-rel0')) { collapsed.add('Relatives'); localStorage.setItem('tl-rel0', '1'); localStorage.setItem('tl-col', JSON.stringify([...collapsed])); } } catch (e) {}
 function toggleGroup(g) {
@@ -493,7 +497,7 @@ function render() {
     if (hasW) { wW = Math.min(240, Math.max(160, TW - 130)); WCX = WAX + 14; } else WCX = WAX;   // world events get cards like yours, beside their own line
   }
 
-  const t = $('track'); let h = `<div class="axbg" style="width:${BX - 1}px;height:${y(Y1) + 40}px"></div>`;
+  const t = $('track'); let h = '', ax = `<div class="axbg" style="width:${BX - 1}px;height:${y(Y1) + 40}px"></div>`;   // ax: the date axis, drawn in its own layer so sideways swipes never move or repaint it
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
   eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${eh > 160 ? ' stk' : ''}${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || (LW > 14 && eh > 36) ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span style="max-height:${Math.round(eh - (tall || ftall ? 34 : 12))}px">${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}</div>` : ''}</div>`; });
@@ -502,12 +506,12 @@ function render() {
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
   for (let yr = Y0; yr <= Y1; yr++) {
     const big = yr % 5 === 0 || yr === Y0 || yr === Y1;
-    h += `<div class="tick" style="left:${BX - (big ? 8 : 5)}px;width:${big ? 6 : 3}px;top:${y(yr)}px"></div>`;
-    if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 24) h += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px;width:${BX - 10}px">${PH ? (big ? yr : "'" + String(yr).slice(2)) : yr}</div>`;
+    ax += `<div class="tick" style="left:${BX - (big ? 8 : 5)}px;width:${big ? 6 : 3}px;top:${y(yr)}px"></div>`;
+    if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 24) ax += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px;width:${BX - 10}px">${PH ? (big ? yr : "'" + String(yr).slice(2)) : yr}</div>`;
     if (yr < Y1 && PY >= 36) for (let m = 1; m < 12; m++) {
       const q = m % 3 === 0, lab = PY >= 150 || (q && PY >= 60);
-      h += `<div class="tick" style="left:${BX - (q ? 5 : 3)}px;width:${q ? 3 : 2}px;top:${y(yr + m / 12)}px"></div>`;
-      if (lab && Math.abs(y(yr + m / 12) - y(NOW)) > 10) h += `<div class="mo" style="top:${y(yr + m / 12)}px;width:${BX - 10}px">${MON[m]}</div>`;
+      ax += `<div class="tick" style="left:${BX - (q ? 5 : 3)}px;width:${q ? 3 : 2}px;top:${y(yr + m / 12)}px"></div>`;
+      if (lab && Math.abs(y(yr + m / 12) - y(NOW)) > 10) ax += `<div class="mo" style="top:${y(yr + m / 12)}px;width:${BX - 10}px">${MON[m]}</div>`;
     }
   }
   let ageLabs = '';
@@ -543,10 +547,11 @@ function render() {
     const when = `${e.approx ? '~' : ''}${dateText(e)}${e.isGroup ? ` · ${e.kids.length} events · tap to open` : e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}`;
     h += `<div class="card${!e.isGroup && open.has(ek(e)) ? ' open' : ''}${e.end ? ' rng' : ''}${e.isGroup ? ' grp' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${e.logo && !e.photo ? `<img class="lg" src="${e.logo}" alt="" loading="lazy">` : ''}${flagImgs(e.flag, 'fl')}${e.end ? RANGE_ICON : ''}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${!e.isGroup && e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
-  h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
-  h += '<div id="fine"></div>';
+  h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div>`; ax += `<div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
+  ax += '<div id="fine"></div>';
   view.BX = BX;
   t.innerHTML = h; t.classList.toggle('ph', PH);
+  { const a = $('axis'); a.innerHTML = ax; a.style.top = t.offsetTop + 'px'; a.style.left = t.offsetLeft + 'px'; a.style.height = t.offsetHeight + 'px'; }
   PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, events.some(isW) ? (wW ? WCX + wW + 8 : WAX + 8) : 0, laterEnd) - TW); applyPan();
 
   // place cards at their own date: as many card columns as the screen fits;
