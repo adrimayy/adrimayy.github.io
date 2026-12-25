@@ -95,8 +95,11 @@ main{position:relative}
 .card.open .one{white-space:normal}
 #track.ph .card{padding:3px 8px}
 #track.ph .card:not(.open) small{display:none}
-.agew{position:absolute;pointer-events:none}
-.agecol{position:sticky;top:calc(var(--hh,120px) + 42px);font-size:11px;font-weight:600;line-height:12px;height:12px;text-align:center;cursor:pointer;pointer-events:auto}
+.agecol{position:absolute;font-size:11px;font-weight:600;line-height:1;transform:translateY(-50%);text-align:center;cursor:pointer}
+.agecol.cur{visibility:hidden}
+#agerail{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}
+.agenow{position:absolute;top:0;transform:translateY(-50%);text-align:center;font-size:11px;font-weight:700;line-height:1}
+.agenow b{background:var(--paper);padding:1px 3px;border-radius:4px;font-weight:700}
 .grp{position:absolute;top:4px;font-size:11px;font-weight:600;color:var(--ink);border-bottom:1.5px solid #c9c6bd;padding-bottom:2px;white-space:nowrap;overflow:visible}
 .agehead{position:absolute;font-size:9.5px;font-weight:600;text-align:center;top:4px;letter-spacing:.02em}
 .card:hover,.card.open{border-color:currentColor}
@@ -391,7 +394,7 @@ const PADT = 24, GAP = 8, PADL = 24;
 let PX = 140; try { PX = +localStorage.getItem('tl-px') || 140; } catch (e) {}
 let HZ = false;   // phone turned sideways: time runs left to right (rows per lane, like Parallel)
 const isHZ = () => /[?&]hz=1/.test(location.search) || (innerWidth > innerHeight && innerHeight <= 540 && matchMedia('(pointer: coarse)').matches);
-let RELS = [], lastHB = null;
+let RELS = [], lastHB = null, AGES = [], RAILS = [], railHid = [];
 let PANX = 0, PANMAX = 0;   // sideways offset of the vertical view while the Relatives group is open
 // sideways room in the vertical view is real page width: the phone scrolls it natively (smooth), the header row and
 // the date axis stay put on their own (sticky), and only the column labels follow along (syncCols)
@@ -537,20 +540,22 @@ function render() {
   const hasLane = k => eras.some(e => laneName[e._lane] === k && !isNaN(e._x));
   const shift = { Mom: hasLane('mom') && ageX[''] != null ? [ageX[''], bornV] : null, Dad: hasLane('dad') && ageX.Armando != null ? [ageX.Armando, armV] : null };
   // age columns
+  AGES = []; RAILS = [];
   cols.forEach(([p, name], c) => {
     if (ageX[p] == null) return;
     const x = ageX[p], mine = bdays.filter(b => b.w.p === p);
     const col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
     ageLabs += `<em data-k="age-${p || 'You'}"${isRel(p) ? ` class="rel" title="${esc(p)}"` : ''} style="left:${x}px;width:${colW(p)}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p === 'Bruno' ? 'Dogs' : p) : isRel(p) ? esc(relLab(p)) : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
-    // each age rides the reading line while it's in that year of their life; the moment the line reaches their next birthday, the new age pushes it off
+    // ages sit where the person turned them; the reading line carries their current age (updateCtx), hiding the label it stands for
     const shown = mine.filter(b => !(+b.w.age % step) && !(LW < 14 && (b.e.color || '').toUpperCase() === '#FFFFFF')).sort((a, b) => a.e.start.v - b.e.start.v);   // ages on a bar need a bar wide enough to hold them
-    const dv = (RELS.find(r => r.name === p) || {}).dv;
-    shown.forEach((b, k) => {
-      const sh = shift[p], ax = sh && sh[1] != null && b.e.start.v < sh[1] ? sh[0] : x, v0 = b.e.start.v;
-      let v1 = k + 1 < shown.length ? shown[k + 1].e.start.v : v0 + step; if (dv != null) v1 = Math.min(v1, dv);
-      if (sh && sh[1] != null && v0 < sh[1]) v1 = Math.min(v1, sh[1]);   // Mom's/Dad's ages leave your column once you're born
-      h += `<div class="agew" style="left:${ax}px;width:${ax === x ? colW(p) : AW}px;top:${y(v0) - 6}px;height:${Math.max(12, y(v1) - y(v0))}px"><div class="agecol" data-d="${dots.indexOf(b.e)}" style="color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div></div>`; });
+    const sh = shift[p], rail = { p, x, col, w: colW(p), sx: sh && sh[1] != null ? sh[0] : null, until: sh && sh[1] != null ? sh[1] : null, dv: (RELS.find(r => r.name === p) || {}).dv, step, items: [] };
+    shown.forEach(b => {
+      const v0 = b.e.start.v, ax = rail.until != null && v0 < rail.until ? rail.sx : x, id = AGES.length;
+      rail.items.push({ v: v0, age: b.w.age, id, color: b.e.color || '#2C2C2A', planned: b.e.planned });
+      AGES.push(rail);
+      h += `<div class="agecol" id="ag${id}" data-d="${dots.indexOf(b.e)}" style="left:${ax}px;width:${ax === x ? colW(p) : AW}px;top:${y(v0)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
+    if (rail.items.length) RAILS.push(rail);
   });
   $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
@@ -572,7 +577,7 @@ function render() {
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div>`; ax += `<div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
   ax += '<div id="fine"></div>';
   view.BX = BX;
-  t.innerHTML = h; t.classList.toggle('ph', PH);
+  t.innerHTML = h + `<div id="agerail">${RAILS.map((r, k) => `<div class="agenow" id="an${k}" style="left:${r.x}px;width:${r.w}px"></div>`).join('')}</div>`; t.classList.toggle('ph', PH); railHid = []; lastRail = null;
   document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
   { const a = $('axis'); a.innerHTML = ax; const H = t.offsetHeight; a.style.height = H + 'px'; a.style.marginBottom = -H + 'px'; a.style.width = BX + 'px'; }
   PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, events.some(isW) ? (wW ? WCX + wW + 8 : WAX + 8) : 0, laterEnd) - TW); applyPan();
@@ -789,9 +794,29 @@ function scrollToV(v, smooth) {
   if (HZ) MAIN.scrollTo({ left: trackLeft() + PADL + (v - Y0) * PX - LX(), behavior: smooth ? 'smooth' : 'auto' });
   else scrollTo({ top: trackTop() + PADT + (v - Y0) * PY - (headBottom() + 48), behavior: smooth ? 'smooth' : 'auto' });
 }
+// the age each person has at the reading line, carried along it; the label at their last birthday hides meanwhile
+let lastRail = null;
+function updateRail(v) {
+  const rl = $('agerail'); if (!rl || !isFinite(v)) return;
+  rl.style.transform = `translateY(${PADT + (v - Y0) * PY}px)`;
+  const key = Math.floor(v * 3650); if (key === lastRail) return; lastRail = key;
+  railHid.forEach(id => { const el = $('ag' + id); if (el) el.classList.remove('cur'); }); railHid = [];
+  RAILS.forEach((r, k) => {
+    const el = $('an' + k); if (!el) return;
+    let lo = -1; for (let i = 0; i < r.items.length; i++) { if (r.items[i].v <= v) lo = i; else break; }
+    const it = lo >= 0 ? r.items[lo] : null;
+    if (!it || (r.dv != null && v >= r.dv) || (lo === r.items.length - 1 && v >= it.v + r.step)) { if (el.innerHTML) el.innerHTML = ''; return; }
+    const left = r.until != null && v < r.until ? r.sx : r.x;
+    const wh = it.color.toUpperCase() === '#FFFFFF';   // ages drawn on a bar (the dogs) keep the bar's color behind them
+    el.style.left = left + 'px'; el.style.color = it.color; el.style.opacity = it.planned ? .55 : '';
+    const txt = `<b${wh ? ` style="background:${r.col}"` : ''}>${it.age}</b>`; if (el.innerHTML !== txt) el.innerHTML = txt;
+    const st = $('ag' + it.id); if (st) { st.classList.add('cur'); railHid.push(it.id); }
+  });
+}
 function updateCtx() {
   drawFine();
   const hb = headBottom(), lineY = hb + 48, v = readV();
+  if (!HZ) updateRail(v);
   if (HZ) $('cols').firstChild.style.transform = `translateX(${-SX()}px)`;
   if (!isFinite(v)) return;
   const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => HZ ? a._row - b._row : (isNaN(a._x) ? 1e9 : a._x) - (isNaN(b._x) ? 1e9 : b._x));
