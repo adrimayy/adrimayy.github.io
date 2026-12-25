@@ -394,7 +394,7 @@ function render() {
     e._lane = l; e._end = end;
   });
   const PH = innerWidth < 600;                               // phone: thin bands (names show in the bar at the top)
-  const nMain = lanes.length - ['mom', 'dad'].filter(k => named[k] !== undefined).length;   // parents' school bars don't count toward crowding
+  const nMain = lanes.length - ['mom', 'dad', 'dogs'].filter(k => named[k] !== undefined).length;   // parents' school bars don't count toward crowding
   const LW = PH ? (nMain > 4 ? 9 : PY < 150 ? 18 : 26) : 26;   // phone, zoomed out: slimmer bars leave more room for your events
   const BX = PH ? 38 : 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
 
@@ -429,6 +429,7 @@ function render() {
   });
   const RIDE = { mom: 'school', dad: 'armando' };          // parents' school goes in your and Armando's school columns (empty before you were born), labeled Mom:/Dad:
   Object.entries(RIDE).forEach(([k, host]) => { const l = laneName.indexOf(k), hl = laneName.indexOf(host); if (l >= 0) { used.add(l); laneX[l] = hl >= 0 && laneX[hl] != null ? laneX[hl] : NaN; } });
+  { const dl = laneName.indexOf('dogs'); if (dl >= 0) { used.add(dl); laneX[dl] = ageX.Bruno == null ? NaN : ageX.Bruno + Math.max(0, (AW - LW) / 2 + 2); } }   // the dogs before Bruno live in Bruno's column
   const rest0 = cx; let anyRest = false;
   lanes.forEach((_, l) => { if (!used.has(l)) { laneX[l] = cx; cx += LW * nsub(l); anyRest = true; } });
   if (anyRest) { groups.push(['', rest0, cx]); cx += GG; }
@@ -596,6 +597,7 @@ function renderH() {
   });
   const RIDE = { mom: 'school', dad: 'armando' };
   Object.entries(RIDE).forEach(([key, host]) => { const l = laneName.indexOf(key), hl = laneName.indexOf(host); if (l >= 0) { used.add(l); laneY[l] = hl >= 0 && laneY[hl] != null ? laneY[hl] : null; } });
+  { const dl = laneName.indexOf('dogs'); if (dl >= 0) { used.add(dl); laneY[dl] = ageY.Bruno == null ? null : ageY.Bruno - (ROWH - AGEH) / 2 - 2; } }
   if (lanes.some((_, l) => !used.has(l))) { head('More', 'More'); if (!collapsed.has('More')) lanes.forEach((_, l) => { if (!used.has(l)) { laneY[l] = yy; yy += ROWH * nsub(l); } }); yy += 4; }
   // bars, with the name pinned to the left edge of the screen while the bar runs off it
   view = { eras, lanes: lanes.length };
