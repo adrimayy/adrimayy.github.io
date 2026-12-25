@@ -482,7 +482,8 @@ function render() {
     const hasW = events.some(isW);
     pN = wN = 1; wW = 0; pW = Math.max(110, TW - CX + relW);   // cards fill the screen width your columns leave (an open Relatives group pushes them over rather than squeezing them)
     if (later.length) { const c0 = cx = CX + pW + 14, g0 = groups.length; later.forEach(placeGroup); laterEnd = groups.length > g0 ? cx - GG : 0; if (!laterEnd) cx = c0; }
-    WAX = WCX = WX != null ? WX : hasW ? cx + 8 : TW - 8;
+    WAX = WX != null ? WX : hasW ? cx + 8 : TW - 8;
+    if (hasW) { wW = Math.min(240, Math.max(160, TW - 130)); WCX = WAX + 14; } else WCX = WAX;   // world events get cards like yours, beside their own line
   }
 
   const t = $('track'); let h = '';
@@ -518,7 +519,7 @@ function render() {
       const sh = shift[p], ax = sh && sh[1] != null && b.e.start.v < sh[1] ? sh[0] : x;
       h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${ax}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? (PH ? (WX != null ? '' : `<span style="right:0">History</span>`) : `<span style="left:${WCX}px;width:${wW}px">History events</span>`) : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   const spanLanes = [];
   events.forEach((e, k) => {
@@ -539,14 +540,14 @@ function render() {
   h += '<div id="fine"></div>';
   view.BX = BX;
   t.innerHTML = h; t.classList.toggle('ph', PH);
-  PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, events.some(isW) ? WAX + 8 : 0, laterEnd) - TW); applyPan();
+  PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, events.some(isW) ? (wW ? WCX + wW + 8 : WAX + 8) : 0, laterEnd) - TW); applyPan();
 
   // place cards at their own date: as many card columns as the screen fits;
   // each card goes in the first column that's free at its date, so it sits next to its time
   const zones = { p: Array(pN).fill(-1e9), w: Array(wN).fill(-1e9) };
   let paths = '', bottom = -1e9;
   const cards = [...t.querySelectorAll('.card')];
-  cards.forEach((c, k) => { if (PH && isW(events[k])) c.style.display = 'none'; else c.style.width = (isW(events[k]) ? wW : pW) + 'px'; });
+  cards.forEach((c, k) => { c.style.width = (isW(events[k]) ? wW : pW) + 'px'; });
   const hts = cards.map(c => c.style.display === 'none' ? 0 : c.offsetHeight);   // measure all at once (one layout), then place
   const LIM = Math.max(24, PY * 0.3), lastVis = { p: null, w: null }, badges = [];
   cards.forEach((c, k) => {
