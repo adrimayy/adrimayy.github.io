@@ -178,8 +178,8 @@ function bothTerms(title, detail) {
   return (mx ? `${es} · ${us}` : `${us} · ${es}`) + rest;
 }
 // School logos, matched from a row's title and detail (site icons from each school's own domain)
-const LOGOS = [[/columbia/i, 'columbia.edu'], [/\b(JMMES|EHMS|EHHS)\b|john m\. marshall|east hampton (middle|high) school/i, 'easthamptonschools.org'], [/tec de monterrey/i, 'tec.mx'], [/\burjc\b|rey juan carlos/i, 'urjc.es']];
-function logoOf(title, detail) { const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return `https://www.google.com/s2/favicons?domain=${dom}&sz=64`; return ''; }
+const LOGOS = [[/columbia/i, 'g:columbia.edu'], [/\b(JMMES|EHMS|EHHS)\b|john m\. marshall|east hampton (middle|high) school/i, 'easthampton'], [/tec de monterrey/i, 'g:tec.mx'], [/\burjc\b|rey juan carlos/i, 'urjc'], [/anglo mexicano/i, 'anglo']];
+function logoOf(title, detail) { const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return dom.startsWith('g:') ? `https://www.google.com/s2/favicons?domain=${dom.slice(2)}&sz=64` : `/img/logos/schools/${dom}.png`; return ''; }
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
   const get = (r, k) => { const i = head.indexOf(k); return i >= 0 ? (r[i] || '').trim() : ''; };
