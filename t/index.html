@@ -95,7 +95,8 @@ main{position:relative}
 .card.open .one{white-space:normal}
 #track.ph .card{padding:3px 8px}
 #track.ph .card:not(.open) small{display:none}
-.agecol{position:absolute;font-size:11px;font-weight:600;line-height:1;transform:translateY(-50%);text-align:center;cursor:pointer}
+.agew{position:absolute;pointer-events:none}
+.agecol{position:sticky;top:calc(var(--hh,120px) + 3px);font-size:11px;font-weight:600;line-height:12px;height:12px;text-align:center;cursor:pointer;pointer-events:auto}
 .grp{position:absolute;top:4px;font-size:11px;font-weight:600;color:var(--ink);border-bottom:1.5px solid #c9c6bd;padding-bottom:2px;white-space:nowrap;overflow:visible}
 .agehead{position:absolute;font-size:9.5px;font-weight:600;text-align:center;top:4px;letter-spacing:.02em}
 .card:hover,.card.open{border-color:currentColor}
@@ -353,7 +354,7 @@ function toItems(rows) {
     const color = b.color || RELC[k % RELC.length], last = died ? died.start.v : NOW;
     b.color = color; if (died && !died.color) died.color = color;   // their birth and death cards wear their column's color
     for (let n = 1; ; n++) { const d = parseDate(`${y0 + n}-${mo}-${dd}`); if (!d || d.v > last) break; items.push({ title: `${name} turned ${n}`, start: d, end: null, kind: 'dot', planned: false, flag: [], logo: '', color, layer: 'relatives', approx: !(m && m[3]) }); }
-    return { name, color, bv: b.start.v };
+    return { name, color, bv: b.start.v, dv: died ? died.start.v : null };
   });
   return items;
 }
@@ -542,9 +543,14 @@ function render() {
     const col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
     ageLabs += `<em data-k="age-${p || 'You'}"${isRel(p) ? ` class="rel" title="${esc(p)}"` : ''} style="left:${x}px;width:${colW(p)}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p === 'Bruno' ? 'Dogs' : p) : isRel(p) ? esc(relLab(p)) : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
-    mine.forEach(b => { if (+b.w.age % step) return; if (LW < 14 && (b.e.color || '').toUpperCase() === '#FFFFFF') return;   // ages on a bar need a bar wide enough to hold them
-      const sh = shift[p], ax = sh && sh[1] != null && b.e.start.v < sh[1] ? sh[0] : x;
-      h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${ax}px;width:${ax === x ? colW(p) : AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
+    // each age sticks under the header while you scroll through that year of their life; the next birthday pushes it off
+    const shown = mine.filter(b => !(+b.w.age % step) && !(LW < 14 && (b.e.color || '').toUpperCase() === '#FFFFFF')).sort((a, b) => a.e.start.v - b.e.start.v);   // ages on a bar need a bar wide enough to hold them
+    const dv = (RELS.find(r => r.name === p) || {}).dv;
+    shown.forEach((b, k) => {
+      const sh = shift[p], ax = sh && sh[1] != null && b.e.start.v < sh[1] ? sh[0] : x, v0 = b.e.start.v;
+      let v1 = k + 1 < shown.length ? shown[k + 1].e.start.v : v0 + step; if (dv != null) v1 = Math.min(v1, dv);
+      if (sh && sh[1] != null && v0 < sh[1]) v1 = Math.min(v1, sh[1]);   // Mom's/Dad's ages leave your column once you're born
+      h += `<div class="agew" style="left:${ax}px;width:${ax === x ? colW(p) : AW}px;top:${y(v0) - 6}px;height:${Math.max(12, y(v1) - y(v0))}px"><div class="agecol" data-d="${dots.indexOf(b.e)}" style="color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div></div>`; });
   });
   $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
