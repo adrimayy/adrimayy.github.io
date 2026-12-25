@@ -272,7 +272,7 @@ const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="/img
 // Semantic zoom: related events fold into one summary card when zoomed out, and open up as you zoom in (or tap the card).
 // Groups come from the sheet's "group" column, from titles that share a prefix ("Europe trip · Rome"), and from one-day events inside a trip's dates.
 let openGroups = new Set();
-const isWorld = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW);
+const isWorld = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'));
 const ek = e => e.key || (e.title + '|' + e.start.v);
 function groupEvents(events, pxYear, need) {   // a group opens once its span on screen has room for each of its cards (need = px per card)
   const by = new Map(), add = (key, title, e, parent) => { if (!by.has(key)) by.set(key, { key, title, parent: null, kids: [] }); const g = by.get(key); if (parent) g.parent = e; g.kids.push(e); };
@@ -427,7 +427,7 @@ function render() {
   const W = innerWidth < 600 ? 0 : 236;                      // card width (0 = fill on phones)
   const CX = AXX + (PH ? 12 : 22);
   // two card zones: your events next to the main axis, world events in their own column on the right with their own line
-  const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW);
+  const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'));
   const TW = $('track').clientWidth, avail = TW - CX;
   let pN, pW, WAX, WCX, wN, wW;
   if (W) {
@@ -564,7 +564,7 @@ function renderH() {
   const bdays = dots.map(e => ({ e, w: who(e) })).filter(b => b.w);
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(b => b.w.p === p));
-  const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW);
+  const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'));
   const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['mom', '@Mom', 'dad', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
   const ROWH = 22, AGEH = 17, HEADH = 22;
   let yy = 6, h = '', rowN = 0;
