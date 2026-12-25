@@ -96,7 +96,7 @@ main{position:relative}
 #track.ph .card{padding:3px 8px}
 #track.ph .card:not(.open) small{display:none}
 .agew{position:absolute;pointer-events:none}
-.agecol{position:sticky;top:calc(var(--hh,120px) + 3px);font-size:11px;font-weight:600;line-height:12px;height:12px;text-align:center;cursor:pointer;pointer-events:auto}
+.agecol{position:sticky;top:calc(var(--hh,120px) + 42px);font-size:11px;font-weight:600;line-height:12px;height:12px;text-align:center;cursor:pointer;pointer-events:auto}
 .grp{position:absolute;top:4px;font-size:11px;font-weight:600;color:var(--ink);border-bottom:1.5px solid #c9c6bd;padding-bottom:2px;white-space:nowrap;overflow:visible}
 .agehead{position:absolute;font-size:9.5px;font-weight:600;text-align:center;top:4px;letter-spacing:.02em}
 .card:hover,.card.open{border-color:currentColor}
@@ -543,7 +543,7 @@ function render() {
     const col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
     ageLabs += `<em data-k="age-${p || 'You'}"${isRel(p) ? ` class="rel" title="${esc(p)}"` : ''} style="left:${x}px;width:${colW(p)}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p === 'Bruno' ? 'Dogs' : p) : isRel(p) ? esc(relLab(p)) : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
-    // each age sticks under the header while you scroll through that year of their life; the next birthday pushes it off
+    // each age rides the reading line while it's in that year of their life; the moment the line reaches their next birthday, the new age pushes it off
     const shown = mine.filter(b => !(+b.w.age % step) && !(LW < 14 && (b.e.color || '').toUpperCase() === '#FFFFFF')).sort((a, b) => a.e.start.v - b.e.start.v);   // ages on a bar need a bar wide enough to hold them
     const dv = (RELS.find(r => r.name === p) || {}).dv;
     shown.forEach((b, k) => {
