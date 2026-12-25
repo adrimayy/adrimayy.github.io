@@ -75,6 +75,10 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .grp{position:absolute;top:4px;font-size:11px;font-weight:600;color:var(--ink);border-bottom:1.5px solid #c9c6bd;padding-bottom:2px;white-space:nowrap;overflow:visible}
 .agehead{position:absolute;font-size:9.5px;font-weight:600;text-align:center;top:4px;letter-spacing:.02em}
 .card:hover,.card.open{border-color:currentColor}
+.card b .lg{width:14px;height:14px;border-radius:3px;margin-right:4px;flex:none}
+.lg{width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;background:#fff}
+.elogo{position:absolute;left:50%;top:4px;transform:translateX(-50%);width:16px;height:16px;border-radius:4px;background:#fff;padding:1px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.era.hl span{top:calc(50% + 11px);max-height:calc(100% - 34px)}
 .card img{width:30px;height:30px;object-fit:cover;border-radius:6px;flex:none}
 .card.open img{width:96px;height:96px}
 .card b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -173,6 +177,9 @@ function bothTerms(title, detail) {
   if (!es) return title;
   return (mx ? `${es} · ${us}` : `${us} · ${es}`) + rest;
 }
+// School logos, matched from a row's title and detail (site icons from each school's own domain)
+const LOGOS = [[/columbia/i, 'columbia.edu'], [/\b(JMMES|EHMS|EHHS)\b|john m\. marshall|east hampton (middle|high) school/i, 'easthamptonschools.org'], [/tec de monterrey/i, 'tec.mx'], [/\burjc\b|rey juan carlos/i, 'urjc.es']];
+function logoOf(title, detail) { const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return `https://www.google.com/s2/favicons?domain=${dom}&sz=64`; return ''; }
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
   const get = (r, k) => { const i = head.indexOf(k); return i >= 0 ? (r[i] || '').trim() : ''; };
@@ -184,7 +191,7 @@ function toItems(rows) {
     items.push({ title: /^(school|armando)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: parseDate(get(r, 'end')),
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase() });
+      logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase() });
   }
   return items;
 }
@@ -289,7 +296,7 @@ function render() {
   const t = $('track'); let h = '';
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] + (e._sub || 0) * LW; e._who = laneName[e._lane] === 'armando' ? 'Armando: ' : ''; });
-  eras.forEach((e, i) => h += `<div class="era${e.approx ? ' approx' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && y(e._end) - y(e.start.v) > 36 ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}</div>`);
+  eras.forEach((e, i) => { const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 54; h += `<div class="era${e.approx ? ' approx' : ''}${tall ? ' hl' : ''}" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${LW > 14 && eh > 36 && (!tall || eh > 88) ? `<span>${e.approx ? '~' : ''}${esc(e.title)}</span>` : ''}${tall ? `<img class="elogo" src="${e.logo}" alt="" loading="lazy">` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
@@ -324,7 +331,7 @@ function render() {
     const bg = `color-mix(in srgb, ${base} 13%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
     const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : '');
     const when = `${e.approx ? '~' : ''}${dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}`;
-    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
+    h += `<div class="card${open.has(k) ? ' open' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${e.logo && !e.photo ? `<img class="lg" src="${e.logo}" alt="" loading="lazy">` : ''}${esc(e.title)}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div><div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
   h += '<div id="fine"></div>';
@@ -356,7 +363,7 @@ function render() {
   t.insertAdjacentHTML('afterbegin', `<svg class="leads" width="100%" height="${H}">${paths}</svg>`);
   t.querySelectorAll('.era,.mini,.agecol,.dot.wd').forEach(el => el.addEventListener('click', ev => {
     ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
-    $('tip').innerHTML = `<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
+    $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
     $('tip').classList.add('on');
   }));
   requestAnimationFrame(updateCtx);
@@ -408,7 +415,7 @@ function updateCtx() {
   if (!isFinite(v)) return;
   const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => a._x - b._x);
   const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12 + 1e-9)), dd = Math.min(dim(Math.floor(v), mi), 1 + Math.floor((v - Math.floor(v) - mi / 12) * 12 * dim(Math.floor(v), mi) + 1e-6)), yr = PY / 365 >= 14 ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
-  const html = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${e._who || ''}${esc(e.title)}</span>`).join('');
+  const html = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${e._who || ''}${esc(e.title)}</span>`).join('');
   if (html !== lastCtx) { $('ctx').innerHTML = html; lastCtx = html; }
   let rl = $('readline'); if (!rl) { rl = document.createElement('div'); rl.id = 'readline'; rl.className = 'readline'; document.body.appendChild(rl); }
   if (rl._y !== lineY) { rl.style.top = lineY + 'px'; rl._y = lineY; }
