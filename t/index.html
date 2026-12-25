@@ -122,6 +122,18 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hera{position:absolute;border-radius:4px;overflow:clip;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center}
 .hera b{position:sticky;left:4px;font-weight:500;white-space:nowrap;padding:0 4px;display:flex;align-items:center;gap:3px}
 .hera b .lg,.hera b .fl{margin-right:0}
+.hev{position:absolute;height:20px;white-space:nowrap;font-size:12px;font-weight:600;line-height:16px;cursor:pointer;z-index:1}
+.hev>span{position:relative;display:inline-flex;align-items:center;gap:3px;padding:0 4px 0 9px;border-radius:4px;background:color-mix(in srgb,var(--paper) 82%,transparent)}
+.hev .hdot{position:absolute;z-index:2;left:-4px;top:4px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--paper)}
+.hev .hdot.ap{background:#fff!important;box-shadow:inset 0 0 0 2px currentColor,0 0 0 2px var(--paper)}
+.hev .htick{position:absolute;left:-.5px;top:12px;width:1px;height:8px;opacity:.6}
+.hev .hbar{position:absolute;z-index:2;left:0;top:16px;height:3px;border-radius:1px}
+.hev .hbar::before,.hev .hbar::after{content:'';position:absolute;top:-3px;width:2px;height:9px;background:inherit}
+.hev .hbar::before{left:0}.hev .hbar::after{right:0}
+.hev.rg>span{padding-left:4px}
+.hev.pl{opacity:.72}.hev.pl .hdot{background:#fff!important;box-shadow:inset 0 0 0 1.5px currentColor,0 0 0 2px var(--paper)}
+.hev.es>span{font-style:italic}
+.hev .lg,.hev .fl{margin-right:0}
 .hpill{position:absolute;height:18px;border-radius:9px;padding:0 8px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .hage{position:absolute;font-size:10.5px;font-weight:600;transform:translateX(-50%);line-height:16px;cursor:pointer}
 .hlab{position:absolute;left:0;font-size:10px;font-weight:600;line-height:16px;pointer-events:none}
@@ -222,7 +234,7 @@ const whiteLogo = src => { const m = LOGOS.find(l => l[2] && src === `/img/logos
 function logoOf(title, detail) { const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return dom.startsWith('g:') ? `https://www.google.com/s2/favicons?domain=${dom.slice(2)}&sz=64` : `/img/logos/schools/${dom}.png`; return ''; }
 // Country flags: every home base gets one; events only outside the US; other bars only when abroad (not Mexico or the US)
 const FLAGS = [[/tampico|mexico/i, 'mx', 2], [/east hampton|nyc|new york|mcallen|texas/i, 'us', 1], [/madrid|spain|urjc|rey juan carlos/i, 'es'], [/vienna|austria/i, 'at'], [/budapest|hungary/i, 'hu'],
-  [/rome|milan|italy/i, 'it'], [/vatican/i, 'va'], [/bern\b|switzerland/i, 'ch'], [/saarbr|germany/i, 'de'], [/paris|france/i, 'fr'], [/japan/i, 'jp'], [/korea/i, 'kr'], [/puerto rico|san juan/i, 'pr'], [/\bcanada\b/i, 'ca']];
+  [/\brome\b|milan|italy/i, 'it'], [/vatican/i, 'va'], [/bern\b|switzerland/i, 'ch'], [/saarbr|germany/i, 'de'], [/paris|france/i, 'fr'], [/japan/i, 'jp'], [/korea/i, 'kr'], [/puerto rico|san juan/i, 'pr'], [/\bcanada\b/i, 'ca']];
 function flagsOf(title, detail, lane, kind, layer) {
   if (layer === 'world' || layer === 'presidents' || layer === 'sky') return [];
   const place = lane === 'place';
@@ -538,12 +550,14 @@ function renderH() {
     if (collapsed.has(g)) { yy += 4; return; }
     const rows = [];
     list.forEach(({ e, k, d }) => {
-      const left = x(e.start.v), est = 18 + [...e.title].length * 6.7 + (e.logo ? 18 : 0) + e.flag.length * 20;
-      const wd = Math.max(d ? 10 : 24, Math.min(220, Math.max(est, e.end ? x(e.end.v) - left : 0)));
-      let r = rows.findIndex(end => end + 6 <= left); if (r < 0) { r = rows.length; rows.push(0); } rows[r] = left + wd;
-      const base = e.color || '#2C2C2A', bg = `color-mix(in srgb, ${base} 16%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
-      const bd = e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : '';
-      h += `<div class="hpill${e.layer === 'estimates' ? ' est' : ''}" ${d ? `data-d="${k}"` : `data-w="${k}"`} style="left:${left}px;top:${yy + 2 + r * 22}px;max-width:${wd}px;${d ? `width:10px;padding:0;height:10px;margin-top:4px;background:${base}` : `background:${bg};color:${tx}${bd}`}">${d ? '' : `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${esc(e.title)}`}</div>`;
+      // one day = a dot at its date with the name beside it; a stretch of time = a bar exactly as long as it lasted
+      const left = x(e.start.v), lab = d ? 0 : 22 + [...e.title].length * 6.7 + (e.logo ? 18 : 0) + e.flag.length * 20;
+      const bw = e.end ? Math.max(4, x(e.end.v) - left) : 0, wd = Math.max(d ? 10 : lab, bw);
+      let r = rows.findIndex(end => end + 8 <= left); if (r < 0) { r = rows.length; rows.push(0); } rows[r] = left + wd;
+      const base = e.color || '#2C2C2A', tx = `color-mix(in srgb, ${base} 72%, #000)`;
+      const cls = `hev${e.end ? ' rg' : ''}${e.layer === 'estimates' ? ' es' : ''}${e.planned ? ' pl' : ''}`;
+      const mark = e.end ? `<i class="hbar" style="width:${bw}px;background:${base}"></i>` : `<i class="hdot${e.approx ? ' ap' : ''}" style="background:${base};color:${base}"></i>`;
+      h += `<div class="${cls}" ${d ? `data-d="${k}"` : `data-w="${k}"`} title="${esc(e.title)} · ${esc(dateText(e))}" style="left:${left}px;top:${yy + 2 + r * 22}px;width:${wd}px;color:${tx}">${mark}${d ? '' : `<span>${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${esc(e.title)}</span>`}</div>`;
     });
     yy += rows.length * 22 + 8;
   };
@@ -569,7 +583,7 @@ function renderH() {
   const t = $('track'); t.innerHTML = h; t.classList.remove('ph');
   t.style.height = H + 'px'; t.style.width = W + 'px';
   const ax = $('cols').firstChild; ax.innerHTML = axis; ax.style.width = W + 'px';
-  t.querySelectorAll('.hera,.hpill,.hage').forEach(el => el.addEventListener('click', ev => {
+  t.querySelectorAll('.hera,.hpill,.hev,.hage').forEach(el => el.addEventListener('click', ev => {
     ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
     $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc(e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'era' ? `${e.start.label} – ${e.end ? e.end.label : 'now'}` : dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}${e.link ? `<div style="margin-top:3px"><a href="${attr(e.link)}" target="_blank" rel="noopener">Open link →</a></div>` : ''}`;
     $('tip').classList.add('on');
@@ -711,7 +725,7 @@ document.querySelectorAll('[data-layer]').forEach(cb => { cb.checked = !hidden.h
   try { localStorage.setItem('tl-hide3', JSON.stringify([...hidden])); } catch (e) {}
   open.clear(); render(); scrollToV(mid);
 }; });
-document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,.agecol,.dot.wd,.hera,.hpill,.hage,#tip')) $('tip').classList.remove('on'); });
+document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,.agecol,.dot.wd,.hera,.hpill,.hev,.hage,#tip')) $('tip').classList.remove('on'); });
 let rz, rzV = null; addEventListener('resize', () => { if (rzV == null && Y0 != null) rzV = readV(); clearTimeout(rz); rz = setTimeout(() => { const v = rzV; rzV = null; render(); if (v != null) scrollToV(v); }, 150); });   // turning the phone keeps the same date on the reading line
 $('cols').addEventListener('click', ev => { const g = ev.target.closest('[data-g]'); if (g) toggleGroup(g.dataset.g); });
 $('track').addEventListener('click', ev => { const g = ev.target.closest('.hgrp'); if (g) toggleGroup(g.dataset.g); });
