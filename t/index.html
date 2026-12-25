@@ -274,7 +274,7 @@ const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="/img
 let openGroups = new Set();
 const isWorld = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW);
 const ek = e => e.key || (e.title + '|' + e.start.v);
-function groupEvents(events, expanded) {
+function groupEvents(events, pxYear, need) {   // a group opens once its span on screen has room for each of its cards (need = px per card)
   const by = new Map(), add = (key, title, e, parent) => { if (!by.has(key)) by.set(key, { key, title, parent: null, kids: [] }); const g = by.get(key); if (parent) g.parent = e; g.kids.push(e); };
   const taken = new Set();
   events.forEach(e => { if (e.group && !isWorld(e)) { add('g:' + e.group, e.group, e); taken.add(e); } });
@@ -292,7 +292,8 @@ function groupEvents(events, expanded) {
   const out = events.filter(e => !taken.has(e));
   by.forEach(g => {
     if (g.kids.length < 2) { out.push(...g.kids); return; }
-    if (expanded || openGroups.has(g.key)) { g.kids.forEach(e => { e._grp = g.key; e._grpTitle = g.title; }); out.push(...g.kids); return; }
+    const v0 = Math.min(...g.kids.map(e => e.start.v)), v1 = Math.max(...g.kids.map(e => (e.end || e.start).v));
+    if (openGroups.has(g.key) || Math.max(v1 - v0, 1 / 52) * pxYear >= g.kids.length * need) { g.kids.forEach(e => { e._grp = g.key; e._grpTitle = g.title; }); out.push(...g.kids); return; }
     const kids = g.kids.slice().sort((a, b) => a.start.v - b.start.v), head = g.parent || kids[0];
     const s0 = kids[0].start, e1 = kids.reduce((m, e) => { const v = (e.end || e.start); return v.v > m.v ? v : m; }, kids[0].end || kids[0].start);
     const flags = [...new Set(kids.flatMap(e => e.flag))];
@@ -366,7 +367,7 @@ function render() {
   const items = allItems.filter(i => !i.layer || !hidden.has(i.layer));
   const eras = items.filter(i => i.kind === 'era').sort((a, b) => a.start.v - b.start.v);
   items.forEach(i => { i._grp = i._grpTitle = null; });
-  const events = groupEvents(items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v), PY >= 280);
+  const events = groupEvents(items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v), PY, innerWidth < 600 ? 50 : 34);
   const dots = items.filter(i => i.kind === 'dot');
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]);
   Y0 = Math.floor(Math.min(...all)); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
@@ -540,7 +541,7 @@ function renderH() {
   const items = allItems.filter(i => !i.layer || !hidden.has(i.layer));
   const eras = items.filter(i => i.kind === 'era').sort((a, b) => a.start.v - b.start.v);
   items.forEach(i => { i._grp = i._grpTitle = null; });
-  const events = groupEvents(items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v), PX >= 560);
+  const events = groupEvents(items.filter(i => i.kind === 'event').sort((a, b) => a.start.v - b.start.v), PX, 110);
   const dots = items.filter(i => i.kind === 'dot');
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]);
   Y0 = Math.floor(Math.min(...all)); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
