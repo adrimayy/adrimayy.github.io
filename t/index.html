@@ -125,6 +125,8 @@ main{position:relative}
 #cols span[data-g]{cursor:pointer;-webkit-user-select:none;user-select:none}
 #cols span.cg{color:var(--soft)}
 .ci{vertical-align:-2px}
+#cols em.rel{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:599px){#cols em.rel{font-size:8.5px}}
 #cols em .fl{margin:0;width:14px;height:10px}
 body.hz main{max-width:none;margin:0;padding:0 0 24px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 body.hz #cols{max-width:none;padding:0;overflow:hidden}
@@ -390,6 +392,8 @@ let PANX = 0, PANMAX = 0;   // sideways offset of the vertical view while the Re
 // the date axis stay put on their own (sticky), and only the column labels follow along (syncCols)
 function applyPan() {
   document.body.style.minWidth = !HZ && PANMAX ? (document.documentElement.clientWidth + PANMAX) + 'px' : '';
+  // a wider body would re-center main and slide it out from under the column labels: pin it where the labels are
+  const mn = document.querySelector('main'); if (mn) mn.style.margin = !HZ && PANMAX ? `0 0 0 ${Math.max(0, (document.documentElement.clientWidth - 1240) / 2)}px` : '';
   if (!HZ) syncCols(); else if (scrollX) scrollTo(0, scrollY);
 }
 function syncCols() { if (!HZ) { const tr = scrollX ? `translateX(${-scrollX}px)` : ''; const c = $('cols').firstChild; if (c.style.transform !== tr) c.style.transform = tr; } }
@@ -441,6 +445,10 @@ function render() {
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(x => x.w.p === p));
   const AW = PH ? 19 : 26;
+  // relatives' columns are wider so their names fit; "Tío Manuel" shows as "Manuel", or "T. Manuel" when another relative shares the name
+  const isRel = p => RELS.some(r => r.name === p), colW = p => isRel(p) ? (PH ? 42 : 52) : AW;
+  const PRE = /^(abuelo|abuela|t[íi]o|t[íi]a)\s+/i, bare = n => n.replace(PRE, '');
+  const relLab = n => { const b = bare(n); if (b === n || RELS.filter(r => bare(r.name) === b).length < 2) return b; return (/^ab/i.test(n) ? 'Ab. ' : 'T. ') + b; };
   // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
   const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'us-president', 'mx-president', '#w']]];
@@ -452,7 +460,7 @@ function render() {
   const GG = PH ? 5 : 9;                                    // gap between groups
   const put = key => {
     if (key === '#w') { if (!anyW) return false; WX = cx + 8; cx += 16; return true; }
-    if (key[0] === '@') { const p = key.slice(1); if (!cols.some(c => c[0] === p)) return false; ageX[p] = cx; cx += AW; return true; }
+    if (key[0] === '@') { const p = key.slice(1); if (!cols.some(c => c[0] === p)) return false; ageX[p] = cx; cx += colW(p); return true; }
     const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW * nsub(l);
     if (LAB[key] && LW * nsub(l) >= 16) laneLabs += `<em data-k="${key}" style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${!PH ? LAB[key][0] : key === 'us-president' ? flagImgs(['us'], 'fl ci') : key === 'mx-president' ? flagImgs(['mx'], 'fl ci') : ICON[key] || LAB[key][1]}</em>`; return true;
   };
@@ -524,11 +532,11 @@ function render() {
     if (ageX[p] == null) return;
     const x = ageX[p], mine = bdays.filter(b => b.w.p === p);
     const col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
-    ageLabs += `<em data-k="age-${p || 'You'}" style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p === 'Bruno' ? 'Dogs' : p) : RELS.some(r => r.name === p) ? `<span title="${esc(p)}">${esc(PH ? (p.split(' ').length > 1 ? p.split(' ').map(w => w[0]).join('').slice(0, 2) : p.slice(0, 2)) : p.split(' ')[0])}</span>` : 'age'}</em>`;
+    ageLabs += `<em data-k="age-${p || 'You'}"${isRel(p) ? ` class="rel" title="${esc(p)}"` : ''} style="left:${x}px;width:${colW(p)}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p === 'Bruno' ? 'Dogs' : p) : isRel(p) ? esc(relLab(p)) : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return; if (LW < 14 && (b.e.color || '').toUpperCase() === '#FFFFFF') return;   // ages on a bar need a bar wide enough to hold them
       const sh = shift[p], ax = sh && sh[1] != null && b.e.start.v < sh[1] ? sh[0] : x;
-      h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${ax}px;width:${AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
+      h += `<div class="agecol" data-d="${dots.indexOf(b.e)}" style="left:${ax}px;width:${ax === x ? colW(p) : AW}px;top:${y(b.e.start.v)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
   });
   $('cols').firstChild.innerHTML = groups.filter(g => g[0]).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
