@@ -124,6 +124,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hax.big{color:var(--ink);font-weight:600}
 .hax.m{font-size:10px;color:#8a8a90}
 .htk{position:absolute;bottom:0;width:1px;background:#c9c6bd}
+.swap{transition:color .2s}
 .hgrp{position:absolute;left:0;height:20px;background:color-mix(in srgb,var(--line) 55%,var(--paper));border-top:1px solid var(--line);cursor:pointer}
 .hgrp span{position:sticky;left:8px;display:inline-block;font-size:12px;font-weight:600;line-height:20px;color:var(--ink);-webkit-user-select:none;user-select:none}
 .hgrid{position:absolute;top:0;width:1px;background:rgba(0,0,0,.045);pointer-events:none}
@@ -710,6 +711,15 @@ function updateCtx() {
   const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12 + 1e-9)), dd = Math.min(dim(Math.floor(v), mi), 1 + Math.floor((v - Math.floor(v) - mi / 12) * 12 * dim(Math.floor(v), mi) + 1e-6)), fine = (HZ ? PX : PY) / 365 >= 14, yr = fine ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
   const html = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${e._who || ''}${esc(e.title)}</span>`).join('');
   if (html !== lastCtx) { $('ctx').innerHTML = html; lastCtx = html; }
+  // before you (and Armando) were born, your school columns hold Mom's (and Dad's) schooling: the column heading follows whose years you're reading
+  [['You', born && born.v, 'Mom', '#D99A1E', 'Mom: '], ['Armando', ((allItems.find(i => /^armando born$/i.test(i.title)) || {}).start || {}).v, 'Dad', '#854F0B', 'Dad: ']].forEach(([g, bv, lab, col, who]) => {
+    const el = HZ ? document.querySelector(`.hgrp[data-g="${g}"] span`) : document.querySelector(`#cols [data-g="${g}"]:not(.cg)`);
+    if (!el) return;
+    if (el.dataset.o == null) el.dataset.o = el.innerHTML;
+    const swap = bv != null && v < bv && view.eras.some(e => e._who === who);
+    const want = swap ? (HZ ? el.dataset.o.replace(/You|Armando/, lab) : lab) : el.dataset.o;
+    if (el.innerHTML !== want) { el.innerHTML = want; el.style.color = swap ? col : ''; el.classList.toggle('swap', swap); }
+  });
   let rl = $('readline'); if (!rl) { rl = document.createElement('div'); rl.id = 'readline'; rl.innerHTML = '<span class="rbub"></span>'; document.body.appendChild(rl); }
   const key = HZ ? 'h' + LX() + ':' + hb : 'v' + lineY;
   if (rl._k !== key) { rl._k = key; rl.className = 'readline' + (HZ ? ' v' : ''); rl.style.cssText = HZ ? `left:${LX()}px;top:${hb}px` : `top:${lineY}px`; }
