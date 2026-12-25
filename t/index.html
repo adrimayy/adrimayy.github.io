@@ -157,6 +157,7 @@ function bothTerms(title, detail) {
   if (m) { const n = +m[1]; rest = m[2]; us = title.slice(0, title.length - rest.length); es = n <= 6 ? `${n}º primaria` : n <= 9 ? `${n - 6}º secundaria` : n <= 12 ? `${n - 9}º prepa` : null; }
   else if (/^kinder$/i.test(title)) { es = 'Kinder'; us = 'Pre-K'; }
   else if (/^preprimaria$/i.test(title)) { es = 'Preprimaria'; us = 'Kindergarten'; }
+  else if (/^(fall|spring) \d{4}$/i.test(title) && /columbia|tec de monterrey|urjc/i.test(detail)) return mx ? `Universidad · ${title}` : `${title} · universidad`;
   if (!es) return title;
   return (mx ? `${es} · ${us}` : `${us} · ${es}`) + rest;
 }
