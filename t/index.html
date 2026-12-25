@@ -217,14 +217,14 @@ function logoOf(title, detail) { const t = title + ' ' + detail; for (const [re,
 const FLAGS = [[/tampico|mexico/i, 'mx', 2], [/east hampton|nyc|new york|mcallen|texas/i, 'us', 1], [/madrid|spain|urjc|rey juan carlos/i, 'es'], [/vienna|austria/i, 'at'], [/budapest|hungary/i, 'hu'],
   [/rome|milan|italy/i, 'it'], [/vatican/i, 'va'], [/bern\b|switzerland/i, 'ch'], [/saarbr|germany/i, 'de'], [/paris|france/i, 'fr'], [/japan/i, 'jp'], [/korea/i, 'kr'], [/puerto rico|san juan/i, 'pr'], [/\bcanada\b/i, 'ca']];
 function flagsOf(title, detail, lane, kind, layer) {
-  if (layer === 'world' || layer === 'presidents' || layer === 'sky') return '';
+  if (layer === 'world' || layer === 'presidents' || layer === 'sky') return [];
   const place = lane === 'place';
-  if (!place && kind === 'dot') return '';
+  if (!place && kind === 'dot') return [];
   const t = (title + ' · ' + detail.replace(/on the way to \S+/i, '')), out = [];
   for (const [re, f, us] of FLAGS) { const m = re.exec(t); if (m && (place || (us !== 1 && !(us === 2 && kind === 'era'))) && !out.some(o => o[1] === f)) out.push([m.index, f]); }
   return out.sort((a, b) => a[0] - b[0]).map(o => o[1]);
 }
-const flagImgs = (fs, cls) => fs.map(c => `<img class="${cls}" src="/img/flags/${c}.svg" alt="">`).join('');
+const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="/img/flags/${c}.svg" alt="">`).join('');
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
   const get = (r, k) => { const i = head.indexOf(k); return i >= 0 ? (r[i] || '').trim() : ''; };
@@ -689,7 +689,7 @@ $('track').addEventListener('click', ev => { const g = ev.target.closest('.hgrp'
 addEventListener('hashchange', () => location.reload());
 
 load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); const o = allItems.find(i => i.open); if (o) scrollToV(o.start.v); }); /* opens at the row marked in the sheet's "open" column (else the top); "Now" jumps to today */ })
-  .catch(err => {
+  .catch(err => { if (err instanceof Error) console.error(err);
     document.querySelector('.tools').remove(); document.querySelector('.legend').remove();
     $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : err === 'timeout' ? 'Couldn’t reach the sheet. Try reloading.' : 'Nothing here.'}</p>`;
   });
