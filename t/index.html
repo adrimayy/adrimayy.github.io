@@ -41,11 +41,12 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}
 main{max-width:1240px;margin:0 auto;padding:0 1.1rem 40vh;touch-action:pan-x pan-y}
 body:not(.hz) main{overflow-x:clip}
+body.pannable main{touch-action:pan-y pinch-zoom}
 body:not(.hz) #cols{overflow-x:clip}
 #track{position:relative}
 svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .era{position:absolute;width:22px;border-radius:4px;color:#173404;font-size:12px;font-weight:500;overflow:hidden;overflow:clip}
-.era .st{position:sticky;top:calc(var(--hb, 0px) + 4px);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px}
+.era .st{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px}
 .era .st span,.era .st .elogo,.era .st .eflag{position:static;transform:none}
 .era .st span{transform:rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .era span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;max-height:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis}
@@ -95,7 +96,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .card:hover,.card.open{border-color:currentColor}
 .card b .lg{width:14px;height:14px;border-radius:3px;margin-right:4px;flex:none}
 .lg{width:14px;height:14px;object-fit:contain;vertical-align:-2px;margin-right:4px}
-.elogo{position:absolute;left:50%;top:4px;transform:translateX(-50%);width:16px;height:16px;object-fit:contain;filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff)}
+.elogo{position:absolute;left:50%;top:4px;transform:translateX(-50%);width:16px;height:16px;object-fit:contain}
 .eflag{position:absolute;left:50%;top:4px;transform:translateX(-50%);display:flex;flex-direction:column;gap:2px}
 .eflag img{width:16px;height:12px;border-radius:2px;box-shadow:0 0 0 .5px rgba(0,0,0,.25);display:block}
 .fl{width:16px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
@@ -164,7 +165,8 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .era.ongo{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
 .hera.ongo{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 50px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 50px),transparent)}
 .hera.inage b{left:58px;background:inherit;z-index:1;border-radius:3px}
-.era .st{z-index:1;background:inherit;border-radius:3px}
+.era.stk .st{position:sticky;top:calc(var(--hb, 0px) + 4px)}   /* only bars taller than a label's travel need to stick; fewer sticky layers keeps scrolling smooth */
+.era.dogl .st{z-index:1;background:inherit;border-radius:3px}
 .hlab b{position:sticky;left:0;font-weight:600;background:var(--paper);padding:0 5px 0 8px;border-radius:0 8px 8px 0}
 .hnow{position:absolute;top:0;width:2px;background:var(--now);transform:translateX(-50%);z-index:4;pointer-events:none}
 .hhatch{position:absolute;top:0;background:repeating-linear-gradient(45deg,rgba(0,0,0,.035) 0 4px,transparent 4px 8px);pointer-events:none;z-index:0}
@@ -380,10 +382,10 @@ const PADT = 24, GAP = 8, PADL = 24;
 let PX = 140; try { PX = +localStorage.getItem('tl-px') || 140; } catch (e) {}
 let HZ = false;   // phone turned sideways: time runs left to right (rows per lane, like Parallel)
 const isHZ = () => /[?&]hz=1/.test(location.search) || (innerWidth > innerHeight && innerHeight <= 540 && matchMedia('(pointer: coarse)').matches);
-let RELS = [];
+let RELS = [], lastHB = null;
 let PANX = 0, PANMAX = 0;   // sideways offset of the vertical view while the Relatives group is open
 function applyPan() {
-  PANX = HZ ? 0 : Math.max(0, Math.min(PANMAX, PANX));
+  PANX = HZ ? 0 : Math.max(0, Math.min(PANMAX, PANX)); document.body.classList.toggle('pannable', !HZ && PANMAX > 0);
   const tr = PANX ? `translateX(${-PANX}px)` : '';
   $('track').style.transform = tr; $('track').style.setProperty('--pan', PANX + 'px'); if (!HZ) $('cols').firstChild.style.transform = tr;   // the date axis rides back by the same amount, so it stays put
 }
@@ -494,7 +496,7 @@ function render() {
   const t = $('track'); let h = `<div class="axbg" style="width:${BX - 1}px;height:${y(Y1) + 40}px"></div>`;
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
-  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || (LW > 14 && eh > 36) ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span style="max-height:${Math.round(eh - (tall || ftall ? 34 : 12))}px">${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}</div>` : ''}</div>`; });
+  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${eh > 160 ? ' stk' : ''}${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || (LW > 14 && eh > 36) ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span style="max-height:${Math.round(eh - (tall || ftall ? 34 : 12))}px">${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}</div>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
@@ -768,7 +770,7 @@ function updateCtx() {
   const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12 + 1e-9)), dd = Math.min(dim(Math.floor(v), mi), 1 + Math.floor((v - Math.floor(v) - mi / 12) * 12 * dim(Math.floor(v), mi) + 1e-6)), fine = (HZ ? PX : PY) / 365 >= 14, yr = fine ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
   const html = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>`;   // the bars themselves keep their names in view (below), so no chips here
   if (html !== lastCtx) { $('ctx').innerHTML = html; lastCtx = html; }
-  document.documentElement.style.setProperty('--hb', hb + 'px');
+  if (hb !== lastHB) { document.documentElement.style.setProperty('--hb', hb + 'px'); lastHB = hb; }   // only when it changes: setting it restyles every sticky label
   // before you (and Armando) were born, your school columns hold Mom's (and Dad's) schooling: the column heading follows whose years you're reading
   [['You', born && born.v, 'Mom', '#D99A1E', 'Mom: '], ['Armando', ((allItems.find(i => /^armando born$/i.test(i.title)) || {}).start || {}).v, 'Dad', '#854F0B', 'Dad: ']].forEach(([g, bv, lab, col, who]) => {
     const el = HZ ? document.querySelector(`.hgrp[data-g="${g}"] span`) : document.querySelector(`#cols [data-g="${g}"]:not(.cg)`);
@@ -810,14 +812,14 @@ function zoom(f, cx, cy) {
   let d0 = 0, mid = 0, midx = 0, last = 0;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   // one-finger sideways swipe slides the vertical view when the Relatives group is open
-  let px0 = null, py0 = 0, pan0 = 0, pmode = null;
+  let px0 = null, py0 = 0, pan0 = 0, pmode = null, panRaf = 0;
   addEventListener('touchstart', e => { if (HZ || !PANMAX || e.touches.length !== 1) { px0 = null; return; } px0 = e.touches[0].clientX; py0 = e.touches[0].clientY; pan0 = PANX; pmode = null; }, { passive: true });
   addEventListener('touchmove', e => {
     if (px0 == null || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - px0, dy = e.touches[0].clientY - py0;
     if (!pmode) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) pmode = 'h'; else if (Math.abs(dy) > 8) pmode = 'v'; }
-    if (pmode === 'h') { e.preventDefault(); PANX = pan0 - dx; applyPan(); }
-  }, { passive: false });
+    if (pmode === 'h') { PANX = pan0 - dx; if (!panRaf) panRaf = requestAnimationFrame(() => { panRaf = 0; applyPan(); }); }
+  }, { passive: true });   // passive: the page itself only pans up and down (touch-action), so vertical scrolling never waits on this
   addEventListener('touchend', () => { px0 = null; }, { passive: true });
   addEventListener('wheel', e => { if (HZ || !PANMAX || e.ctrlKey || e.metaKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); PANX += e.deltaX; applyPan(); }, { passive: false });
   addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); mid = (e.touches[0].clientY + e.touches[1].clientY) / 2; midx = (e.touches[0].clientX + e.touches[1].clientX) / 2; last = 0; } }, { passive: true });
