@@ -40,6 +40,8 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}
 main{max-width:1240px;margin:0 auto;padding:0 1.1rem 40vh;touch-action:pan-x pan-y}
+body:not(.hz) main{overflow-x:clip}
+body:not(.hz) #cols{overflow-x:clip}
 #track{position:relative}
 svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .era{position:absolute;width:22px;border-radius:4px;color:#173404;font-size:12px;font-weight:500;overflow:hidden;overflow:clip}
@@ -281,7 +283,7 @@ const ICON = {
   Bruno: svgI('M4.2 10.4c0-1.6 1.3-3 2.8-3s2.8 1.4 2.8 3c0 1.2-1 1.8-2.8 1.8s-2.8-.6-2.8-1.8z', 'Dogs', '<circle cx="3.4" cy="6.6" r="1.1"/><circle cx="5.6" cy="4.3" r="1.1"/><circle cx="8.4" cy="4.3" r="1.1"/><circle cx="10.6" cy="6.6" r="1.1"/>')
 };
 ICON.armando = ICON.mom = ICON.dad = ICON.school;
-const GICON = { You: ICON.you, Armando: ICON.you, Family: ICON.family, History: ICON.history };
+const GICON = { You: ICON.you, Armando: ICON.you, Family: ICON.family, Relatives: ICON.family, History: ICON.history };
 const RANGE_ICON = '<svg class="ri" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-label="a stretch of time"><path d="M1 1h7M1 10h7M4.5 2.5v6"/></svg>';   // marks events that span dates
 const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="/img/flags/${c}.svg" alt="">`).join('');
 // Semantic zoom: related events fold into one summary card when zoomed out, and open up as you zoom in (or tap the card).
@@ -328,8 +330,17 @@ function toItems(rows) {
     items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: /^(ongoing|now|present)$/i.test(get(r, 'end').trim()) ? Object.assign(parseDate(new Date().toISOString().slice(0, 10)), { ongoing: true }) : parseDate(get(r, 'end')),   // 'ongoing' = still going: the bar runs to today and fades out
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group') });
+      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), _raw: get(r, 'start') });
   }
+  // relatives: a "<Name> born" row (layer relatives) gets an age column of its own; ages run to "<Name> died" or today
+  const RELC = ['#8E5A9B', '#3E7CB1', '#C0584D', '#4F8A6B', '#B07D2B', '#6A6AB0', '#A0527A', '#5F7F95'];
+  RELS = items.filter(i => i.layer === 'relatives' && /^(.+?) born$/i.test(i.title)).sort((a, b) => a.start.v - b.start.v).map((b, k) => {
+    const name = /^(.+?) born$/i.exec(b.title)[1], died = items.find(i => i.layer === 'relatives' && i.title.toLowerCase() === name.toLowerCase() + ' died');
+    const m = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/.exec(b._raw || ''), y0 = m ? +m[1] : Math.floor(b.start.v), mo = m && m[2] ? m[2].padStart(2, '0') : '07', dd = m && m[3] ? m[3].padStart(2, '0') : '01';
+    const color = b.color || RELC[k % RELC.length], last = died ? died.start.v : NOW;
+    for (let n = 1; ; n++) { const d = parseDate(`${y0 + n}-${mo}-${dd}`); if (!d || d.v > last) break; items.push({ title: `${name} turned ${n}`, start: d, end: null, kind: 'dot', planned: false, flag: [], logo: '', color, layer: 'relatives', approx: !(m && m[3]) }); }
+    return { name, color, bv: b.start.v };
+  });
   return items;
 }
 function load() {
@@ -365,7 +376,14 @@ const PADT = 24, GAP = 8, PADL = 24;
 let PX = 140; try { PX = +localStorage.getItem('tl-px') || 140; } catch (e) {}
 let HZ = false;   // phone turned sideways: time runs left to right (rows per lane, like Parallel)
 const isHZ = () => /[?&]hz=1/.test(location.search) || (innerWidth > innerHeight && innerHeight <= 540 && matchMedia('(pointer: coarse)').matches);
-let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('tl-col') || '[]')); } catch (e) {}
+let RELS = [];
+let PANX = 0, PANMAX = 0;   // sideways offset of the vertical view while the Relatives group is open
+function applyPan() {
+  PANX = HZ ? 0 : Math.max(0, Math.min(PANMAX, PANX));
+  const tr = PANX ? `translateX(${-PANX}px)` : '';
+  $('track').style.transform = tr; if (!HZ) $('cols').firstChild.style.transform = tr;
+}
+let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('tl-col') || '[]')); if (!localStorage.getItem('tl-rel0')) { collapsed.add('Relatives'); localStorage.setItem('tl-rel0', '1'); localStorage.setItem('tl-col', JSON.stringify([...collapsed])); } } catch (e) {}
 function toggleGroup(g) {
   const v = readV(); collapsed.has(g) ? collapsed.delete(g) : collapsed.add(g);
   try { localStorage.setItem('tl-col', JSON.stringify([...collapsed])); } catch (e) {}
@@ -407,15 +425,15 @@ function render() {
   const BX = PH ? 38 : 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
 
   // birthdays: one column per person, each showing the age number right at its date
-  const PEOPLE = [['', 'You'], ['Armando', 'Armando'], ['Mom', 'Mom'], ['Dad', 'Dad'], ['Bruno', 'Bruno']];
-  const who = e => { const m = /^(Mom|Dad|Armando|Bruno|Paulito|Valentino|Charlie)?\s*turned (\d+)/i.exec(e.title); return m ? { p: /^(Paulito|Valentino|Charlie)$/i.test(m[1] || '') ? 'Bruno' : m[1] || '', age: m[2] } : null; };   // the earlier dogs' ages sit on their bars in Bruno's column
+  const PEOPLE = [['', 'You'], ['Armando', 'Armando'], ['Mom', 'Mom'], ['Dad', 'Dad'], ['Bruno', 'Bruno'], ...RELS.map(r => [r.name, r.name])];
+  const who = e => { const m = /^(?:(.+?)\s+)?turned (\d+)$/i.exec(e.title); return m ? { p: /^(Paulito|Valentino|Charlie)$/i.test(m[1] || '') ? 'Bruno' : m[1] || '', age: m[2] } : null; };   // the earlier dogs' ages sit on their bars in Bruno's column
   const bdays = dots.map(e => ({ e, w: who(e) })).filter(x => x.w);
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(x => x.w.p === p));
   const AW = PH ? 19 : 26;
   // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
-  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president', '#w']]];
+  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'us-president', 'mx-president', '#w']]];
   const nsub = l => Math.max(1, (subs[l] || []).length);
   const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], armando: ['sch.', 'S'], mom: ['sch.', 'S'], dad: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
   let laneLabs = '';
@@ -448,7 +466,9 @@ function render() {
   const CX = AXX + (PH ? 12 : 22);
   // two card zones: your events next to the main axis, world events in their own column on the right with their own line
   const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'));
-  const TW = $('track').clientWidth, avail = TW - CX;
+  // an open Relatives group doesn't squeeze anything: everything to its right moves over, and you swipe sideways to reach it
+  const rg = groups.find(g => g[0] === 'Relatives' && !g[3]), relW = rg ? rg[2] - rg[1] + GG : 0;
+  const TW = $('track').clientWidth, avail = TW - CX + relW;
   let pN, pW, WAX, WCX, wN, wW;
   if (W) {
     const n = Math.floor((avail - 24 + 8) / (W + 8));
@@ -458,7 +478,8 @@ function render() {
   } else {
     const hasW = events.some(isW);
     pN = wN = 1; WAX = TW - 8; pW = hasW ? WAX - 16 - CX : TW - CX; WCX = WAX; wW = 0;
-    if (WX != null) { WAX = WCX = WX; pW = TW - CX; }   // phone: world events are dots on their own line at the right edge (tap for details); without them, cards run to the same margin as the left side
+    if (WX != null) { WAX = WCX = WX; pW = TW - CX; }
+    if (relW) { pW += relW; if (WX == null) { WAX += relW; WCX = WAX; } }   // phone: world events are dots on their own line at the right edge (tap for details); without them, cards run to the same margin as the left side
   }
 
   const t = $('track'); let h = '';
@@ -488,7 +509,7 @@ function render() {
     if (ageX[p] == null) return;
     const x = ageX[p], mine = bdays.filter(b => b.w.p === p);
     const col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
-    ageLabs += `<em data-k="age-${p || 'You'}" style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p === 'Bruno' ? 'Dogs' : p) : 'age'}</em>`;
+    ageLabs += `<em data-k="age-${p || 'You'}" style="left:${x}px;width:${AW}px;color:${col}">${p === 'Mom' || p === 'Dad' || p === 'Bruno' ? (PH ? ICON[p] : p === 'Bruno' ? 'Dogs' : p) : RELS.some(r => r.name === p) ? `<span title="${esc(p)}">${esc(PH ? (p.split(' ').length > 1 ? p.split(' ').map(w => w[0]).join('').slice(0, 2) : p.slice(0, 2)) : p.split(' ')[0])}</span>` : 'age'}</em>`;
     const step = PY >= 15 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return; if (LW < 14 && (b.e.color || '').toUpperCase() === '#FFFFFF') return;   // ages on a bar need a bar wide enough to hold them
       const sh = shift[p], ax = sh && sh[1] != null && b.e.start.v < sh[1] ? sh[0] : x;
@@ -515,6 +536,7 @@ function render() {
   h += '<div id="fine"></div>';
   view.BX = BX;
   t.innerHTML = h; t.classList.toggle('ph', PH);
+  PANMAX = relW; applyPan();
 
   // place cards at their own date: as many card columns as the screen fits;
   // each card goes in the first column that's free at its date, so it sits next to its time
@@ -585,13 +607,13 @@ function renderH() {
   });
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
   const nsub = l => Math.max(1, (subs[l] || []).length);
-  const PEOPLE = [['', 'You'], ['Armando', 'Armando'], ['Mom', 'Mom'], ['Dad', 'Dad'], ['Bruno', 'Bruno']];
-  const who = e => { const m = /^(Mom|Dad|Armando|Bruno|Paulito|Valentino|Charlie)?\s*turned (\d+)/i.exec(e.title); return m ? { p: /^(Paulito|Valentino|Charlie)$/i.test(m[1] || '') ? 'Bruno' : m[1] || '', age: m[2] } : null; };   // the earlier dogs' ages sit on their bars in Bruno's column
+  const PEOPLE = [['', 'You'], ['Armando', 'Armando'], ['Mom', 'Mom'], ['Dad', 'Dad'], ['Bruno', 'Bruno'], ...RELS.map(r => [r.name, r.name])];
+  const who = e => { const m = /^(?:(.+?)\s+)?turned (\d+)$/i.exec(e.title); return m ? { p: /^(Paulito|Valentino|Charlie)$/i.test(m[1] || '') ? 'Bruno' : m[1] || '', age: m[2] } : null; };   // the earlier dogs' ages sit on their bars in Bruno's column
   const bdays = dots.map(e => ({ e, w: who(e) })).filter(b => b.w);
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(b => b.w.p === p));
   const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'));
-  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['History', ['world', 'us-president', 'mx-president']]];
+  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'us-president', 'mx-president']]];
   const ROWH = 22, AGEH = 17, HEADH = 22;
   let yy = 6, h = '', rowN = 0;
   const laneY = [], ageY = {}, used = new Set();
@@ -621,7 +643,7 @@ function renderH() {
     h += `<div class="hera${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${wd > 14 ? `<b>${logo}${flagImgs(e.flag.slice(0, 2), 'fl')}${e.approx ? '~' : ''}${RIDE[laneName[e._lane]] ? esc(e._who) : ''}${esc(e.title)}</b>` : ''}</div>`;
   });
   // ages: each number sits at the birthday
-  const LABS = { '': 'age', Armando: 'Armando', Mom: 'Mom', Dad: 'Dad', Bruno: 'Dogs' };
+  const LABS = { '': 'age', Armando: 'Armando', Mom: 'Mom', Dad: 'Dad', Bruno: 'Dogs' }; RELS.forEach(r => { LABS[r.name] = esc(r.name); });
   Object.entries(ageY).forEach(([p, ay]) => {
     const mine = bdays.filter(b => b.w.p === p), col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
     const step = PX >= 22 ? 1 : 5;
@@ -665,7 +687,7 @@ function renderH() {
   }
   axis += `<div class="hax" style="left:${x(NOW)}px;color:var(--now);font-weight:600">now</div>`;
   h = grid + `<div class="hhatch" style="left:${x(NOW)}px;width:${W - x(NOW)}px;height:${H}px"></div><div class="hnow" style="left:${x(NOW)}px;height:${H}px"></div>` + h;
-  const t = $('track'); t.innerHTML = h; t.classList.remove('ph');
+  const t = $('track'); t.innerHTML = h; t.classList.remove('ph'); t.style.transform = '';
   t.style.height = H + 'px'; t.style.width = W + 'px';
   const ax = $('cols').firstChild; ax.innerHTML = axis; ax.style.width = W + 'px';
   t.querySelectorAll('.hera,.hpill,.hev,.hage').forEach(el => el.addEventListener('click', ev => {
@@ -774,6 +796,17 @@ function zoom(f, cx, cy) {
   addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); queue(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); }, { passive: false });
   let d0 = 0, mid = 0, midx = 0, last = 0;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  // one-finger sideways swipe slides the vertical view when the Relatives group is open
+  let px0 = null, py0 = 0, pan0 = 0, pmode = null;
+  addEventListener('touchstart', e => { if (HZ || !PANMAX || e.touches.length !== 1) { px0 = null; return; } px0 = e.touches[0].clientX; py0 = e.touches[0].clientY; pan0 = PANX; pmode = null; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (px0 == null || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - px0, dy = e.touches[0].clientY - py0;
+    if (!pmode) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) pmode = 'h'; else if (Math.abs(dy) > 8) pmode = 'v'; }
+    if (pmode === 'h') { e.preventDefault(); PANX = pan0 - dx; applyPan(); }
+  }, { passive: false });
+  addEventListener('touchend', () => { px0 = null; }, { passive: true });
+  addEventListener('wheel', e => { if (HZ || !PANMAX || e.ctrlKey || e.metaKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); PANX += e.deltaX; applyPan(); }, { passive: false });
   addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); mid = (e.touches[0].clientY + e.touches[1].clientY) / 2; midx = (e.touches[0].clientX + e.touches[1].clientX) / 2; last = 0; } }, { passive: true });
   addEventListener('touchmove', e => {
     if (e.touches.length !== 2 || !d0) return; e.preventDefault(); if ('ongesturechange' in window) return;
