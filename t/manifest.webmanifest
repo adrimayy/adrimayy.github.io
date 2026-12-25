@@ -1,0 +1,11 @@
+{
+  "name": "Timeline",
+  "short_name": "Timeline",
+  "start_url": "/t/",
+  "scope": "/t/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#fbfaf7",
+  "theme_color": "#fbfaf7",
+  "icons": [{ "src": "/favicon.png?v=2", "sizes": "any", "type": "image/png" }]
+}

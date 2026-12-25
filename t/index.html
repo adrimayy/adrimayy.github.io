@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Timeline">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="/favicon.png?v=2">
 <title>Timeline</title>
 <link rel="icon" href="/favicon.png?v=2" type="image/png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
@@ -18,6 +25,10 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 .tools{display:flex;gap:.4rem}
 .tools button{font:500 .9rem Barlow,sans-serif;min-width:34px;height:34px;padding:0 .7rem;border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;color:var(--ink)}
 .tools button.ic{padding:0;width:34px}
+.tools button[hidden]{display:none}
+@media (max-width:420px){.tools{gap:.3rem}.tools button{padding:0 .55rem}.tools button.ic{width:32px;min-width:32px}.bar{gap:.5rem}}
+#fstip{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);max-width:min(92vw,420px);background:var(--ink);color:#fff;font-size:13.5px;line-height:1.35;padding:.6rem .85rem;border-radius:10px;z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+#fstip[hidden]{display:none}
 .tools button:hover{border-color:var(--accent);color:var(--accent)}
 .legend{font-size:.8rem;color:var(--soft);padding:0 1.1rem .7rem;max-width:1240px;margin:0 auto}
 .legend[hidden]{display:none}
@@ -99,6 +110,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
       <button id="zi" class="ic" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <button id="tn">Now</button>
       <button id="ky" aria-expanded="false">Key</button>
+      <button id="fs" class="ic" aria-label="Full screen" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9"/></svg></button>
       <button id="sh" class="ic" aria-label="Share"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9"/></svg></button>
     </div>
   </div>
@@ -437,6 +449,24 @@ function zoom(f, cy) {
   });
 })();
 $('zi').onclick = () => zoom(2); $('zo').onclick = () => zoom(1 / 2); $('tn').onclick = () => scrollToNow(true);
+// Full screen: the Fullscreen API where the browser has it; on iPhone (no API for pages) a Home Screen copy opens without the address bar
+(() => {
+  const d = document, el = d.documentElement, fb = $('fs');
+  const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+  const api = el.requestFullscreen ? 'requestFullscreen' : el.webkitRequestFullscreen ? 'webkitRequestFullscreen' : null;
+  const canApi = api && (d.fullscreenEnabled || d.webkitFullscreenEnabled);
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (standalone || (!canApi && !ios)) return;
+  fb.hidden = false;
+  const tip = Object.assign(d.createElement('div'), { id: 'fstip', hidden: true }); d.body.appendChild(tip);
+  let tt; const show = t => { tip.textContent = t; tip.hidden = false; clearTimeout(tt); tt = setTimeout(() => tip.hidden = true, 6000); };
+  tip.onclick = () => tip.hidden = true;
+  fb.onclick = async () => {
+    if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+    if (canApi) { try { await el[api](); return; } catch (e) {} }
+    show('Safari on iPhone can\'t hide the address bar for a page. For full screen, tap Share, then "Add to Home Screen", and open Timeline from there.');
+  };
+})();
 $('sh').onclick = async () => {
   const url = location.href;
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch (e) {} }
