@@ -95,6 +95,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .fl{width:16px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
 .elogo.wl{filter:none}
 .era.hl span{top:calc(50% + 11px);max-height:calc(100% - 34px)}
+.era.ride img,.era img{transition:none}
 .card > img{width:30px;height:30px;object-fit:cover;border-radius:6px;flex:none}
 .card.open > img{width:96px;height:96px}
 .card b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -721,8 +722,23 @@ function updateCtx() {
   if (!isFinite(v)) return;
   const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => HZ ? a._row - b._row : (isNaN(a._x) ? 1e9 : a._x) - (isNaN(b._x) ? 1e9 : b._x));
   const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12 + 1e-9)), dd = Math.min(dim(Math.floor(v), mi), 1 + Math.floor((v - Math.floor(v) - mi / 12) * 12 * dim(Math.floor(v), mi) + 1e-6)), fine = (HZ ? PX : PY) / 365 >= 14, yr = fine ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
-  const html = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>` + here.map(e => `<span style="background:${e.color ? `color-mix(in srgb, ${e.color} 45%, #fff)` : '#eee'}">${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${e._who || ''}${esc(e.title)}</span>`).join('');
+  const html = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>`;   // the bars themselves keep their names in view (below), so no chips here
   if (html !== lastCtx) { $('ctx').innerHTML = html; lastCtx = html; }
+  // sticky bar labels: each bar's logo and name stay inside the part of the bar that's on screen
+  if (!HZ) {
+    const tt = trackTop(), vt = scrollY + hb - tt, vb = scrollY + innerHeight - tt;
+    $('track').querySelectorAll('.era').forEach(el => {
+      const top = el.offsetTop, h = el.offsetHeight; if (top + h < vt - 50 || top > vb + 50) return;
+      const a = Math.max(0, vt - top), b = Math.min(h, vb - top), sp = el.querySelector('span'), lg = el.querySelector('.elogo,.eflag,img'), hl = el.classList.contains('hl');
+      if (lg) lg.style.top = Math.min(Math.max(a, 0) + 4, Math.max(4, h - 24)) + 'px';
+      if (!sp) return;
+      const a2 = a + (hl ? 26 : 0), room = b - a2;
+      if (room < 24) { sp.style.visibility = 'hidden'; return; }
+      sp.style.visibility = '';
+      sp.style.maxHeight = (room - 8) + 'px';
+      sp.style.top = (el.classList.contains('dogl') ? a2 + 6 : (a2 + b) / 2) + 'px';
+    });
+  }
   // before you (and Armando) were born, your school columns hold Mom's (and Dad's) schooling: the column heading follows whose years you're reading
   [['You', born && born.v, 'Mom', '#D99A1E', 'Mom: '], ['Armando', ((allItems.find(i => /^armando born$/i.test(i.title)) || {}).start || {}).v, 'Dad', '#854F0B', 'Dad: ']].forEach(([g, bv, lab, col, who]) => {
     const el = HZ ? document.querySelector(`.hgrp[data-g="${g}"] span`) : document.querySelector(`#cols [data-g="${g}"]:not(.cg)`);
