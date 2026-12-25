@@ -50,7 +50,10 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .era span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;max-height:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis}
 .hatch{position:absolute;background:repeating-linear-gradient(45deg,rgba(255,255,255,.62) 0 4px,transparent 4px 8px);pointer-events:none;border-radius:0 0 5px 5px}
 .tick{position:absolute;height:1px;background:#c9c6bd}
-.yr{position:absolute;font-size:13px;color:#4a4a50;transform:translateY(-50%);text-align:right;width:42px;left:0}
+.yr{font-size:13px;color:#4a4a50;text-align:right;line-height:18px;height:18px}
+.yrw{position:absolute;left:0}
+.yrw .yr{position:sticky;top:calc(var(--hh,120px) + 2px);background:linear-gradient(90deg,transparent,var(--paper) 40%);padding-right:0}
+.yr.nearnow{visibility:hidden}
 .mo{position:absolute;left:0;font-size:10.5px;color:#8a8a90;transform:translateY(-50%);text-align:right;line-height:1}
 .axbg{position:absolute;left:-1.2rem;top:0;background:var(--paper);box-sizing:content-box;padding-left:1.2rem}
 #axis{position:sticky;left:1.1rem;z-index:5;pointer-events:none;overflow:visible}
@@ -445,10 +448,10 @@ function render() {
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(x => x.w.p === p));
   const AW = PH ? 19 : 26;
-  // relatives' columns are wider so their names fit; "Tío Manuel" shows as "Manuel", or "T. Manuel" when another relative shares the name
-  const isRel = p => RELS.some(r => r.name === p), colW = p => isRel(p) ? (PH ? 42 : 52) : AW;
-  const PRE = /^(abuelo|abuela|t[íi]o|t[íi]a)\s+/i, bare = n => n.replace(PRE, '');
-  const relLab = n => { const b = bare(n); if (b === n || RELS.filter(r => bare(r.name) === b).length < 2) return b; return (/^ab/i.test(n) ? 'Ab. ' : 'T. ') + b; };
+  // relatives' columns are as wide as their names (written exactly as in the sheet: "Abuelita Lupita", "Tía Tizel")
+  const isRel = p => RELS.some(r => r.name === p), relLab = n => n;
+  const mctx = document.createElement('canvas').getContext('2d'); mctx.font = `600 ${PH ? 8.5 : 10}px ${getComputedStyle(document.body).fontFamily}`;
+  const colW = p => isRel(p) ? Math.max(AW, Math.ceil(mctx.measureText(p).width) + (PH ? 6 : 10)) : AW;
   // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
   const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'us-president', 'mx-president', '#w']]];
@@ -512,16 +515,20 @@ function render() {
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
+  const yrs = [];
   for (let yr = Y0; yr <= Y1; yr++) {
     const big = yr % 5 === 0 || yr === Y0 || yr === Y1;
     ax += `<div class="tick" style="left:${BX - (big ? 8 : 5)}px;width:${big ? 6 : 3}px;top:${y(yr)}px"></div>`;
-    if ((big || PY >= 40) && Math.abs(y(yr) - y(NOW)) > 24) ax += `<div class="yr${big ? ' big' : ''}" style="top:${y(yr)}px;width:${BX - 10}px">${PH ? (big ? yr : "'" + String(yr).slice(2)) : yr}</div>`;
+    if (big || PY >= 40) yrs.push([yr, big]);
     if (yr < Y1 && PY >= 36) for (let m = 1; m < 12; m++) {
       const q = m % 3 === 0, lab = PY >= 150 || (q && PY >= 60);
       ax += `<div class="tick" style="left:${BX - (q ? 5 : 3)}px;width:${q ? 3 : 2}px;top:${y(yr + m / 12)}px"></div>`;
       if (lab && Math.abs(y(yr + m / 12) - y(NOW)) > 10) ax += `<div class="mo" style="top:${y(yr + m / 12)}px;width:${BX - 10}px">${MON[m]}</div>`;
     }
   }
+  // year labels stick under the header while you scroll through that year, then the next year pushes them up
+  yrs.forEach(([yr, big], k) => { const top = y(yr), nxt = k + 1 < yrs.length ? y(yrs[k + 1][0]) : y(Y1) + 20, lab = PH ? (big ? yr : "'" + String(yr).slice(2)) : yr;
+    ax += `<div class="yrw" style="top:${top - 9}px;height:${nxt - top}px;width:${BX - 10}px"><div class="yr${big ? ' big' : ''}${Math.abs(top - y(NOW)) > 24 ? '' : ' nearnow'}">${lab}</div></div>`; });
   let ageLabs = '';
   // before you / Armando were born, Mom's / Dad's ages sit in your / Armando's age column, right beside their schooling
   const bornV = ((allItems.find(i => i.open) || {}).start || {}).v, armV = ((allItems.find(i => /^armando born$/i.test(i.title)) || {}).start || {}).v;
@@ -559,6 +566,7 @@ function render() {
   ax += '<div id="fine"></div>';
   view.BX = BX;
   t.innerHTML = h; t.classList.toggle('ph', PH);
+  document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
   { const a = $('axis'); a.innerHTML = ax; const H = t.offsetHeight; a.style.height = H + 'px'; a.style.marginBottom = -H + 'px'; a.style.width = BX + 'px'; }
   PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, events.some(isW) ? (wW ? WCX + wW + 8 : WAX + 8) : 0, laterEnd) - TW); applyPan();
 
