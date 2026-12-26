@@ -74,7 +74,7 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     await p.goto(base + '?hz=0&src=' + src); await p.waitForFunction(() => document.querySelector('#track .card')); return p;
   }
   const S = await (async () => sheet())();
-  const quill = async (vp, init) => { const p = await open(S, vp, init); await p.click('#jw'); await p.waitForSelector('#quill:not([hidden])'); return p; };
+  const quill = async (vp, init) => { const p = await open(S, vp, init); if (vp && vp.width < 600) { assert.strictEqual(await p.isHidden('#jw'), true, 'phones open the quill from Add'); await p.click('#ad'); await p.click('[data-k=journal]'); } else await p.click('#jw'); await p.waitForSelector('#quill:not([hidden])'); return p; };
   const st = p => p.evaluate(() => ({ text: qText.value, L: qL.value, R: qR.value, nl: qNL.textContent, nr: qNR.textContent, active: document.activeElement.id, caret: document.activeElement.selectionStart, prev: qPrev.disabled, next: qNext.disabled, one: qForm.classList.contains('one') }));
   const typeLong = async p => { await p.click('#qL'); await p.keyboard.insertText(LONG.slice(0, 2000)); await p.keyboard.type(LONG.slice(2000, 2100)); };
 
@@ -310,6 +310,14 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     const c = await ctx(undefined, OWN), p = await c.newPage(); await p.goto(base + '?hz=1&src=' + S); await p.waitForTimeout(1500);
     const ok = await p.evaluate(() => { const el = [...document.querySelectorAll('[data-w]')].find(e => /Plain event/.test(e.title || e.textContent)); if (!el) return 'no pill'; el.click(); return document.getElementById('tip').innerHTML.includes('ownact'); });
     assert.strictEqual(ok, true); await c.close();
+  });
+
+  // ---------- phones: no sideways slack ----------
+  await t('on phones the page never scrolls sideways (that is what made scrolling stutter)', async () => {
+    for (const width of [360, 375, 390, 414, 430]) {
+      const p = await open(S, { width, height: 844 }, OWN); const sw = await p.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(sw <= width, `${width}px wide phone: page is ${sw}px`); await p.context().close();
+    }
   });
 
   // ---------- adding and editing any row ----------

@@ -27,6 +27,9 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 .tools button.ic{padding:0;width:34px}
 .tools button[hidden]{display:none}
 @media (max-width:440px){.tools{gap:.3rem}.tools button{padding:0 .55rem}.tools button.ic{width:32px;min-width:32px}.bar{gap:.5rem}}
+@media (max-width:600px){#jw{display:none!important}}   /* on a phone the quill lives in the Add form (Journal tab), so the toolbar fits without sideways scrolling */
+.tools .ico{display:none}.bar{min-width:0}.tools{min-width:0;overflow-x:auto;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}   /* a toolbar that is too wide scrolls inside itself, never the page */
+@media (max-width:440px){.tools .ico{display:block}.tools .txt{display:none}#tn,#ky{width:32px;min-width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}#fs{display:none!important}}
 @media (max-width:400px){.tools{gap:.22rem}.tools button{padding:0 .45rem;height:32px}.tools button.ic{width:30px;min-width:30px}h1{font-size:1.25rem}.bar{gap:.4rem;padding-left:.9rem;padding-right:.9rem}}
 #fstip{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);max-width:min(92vw,420px);background:var(--ink);color:#fff;font-size:13.5px;line-height:1.35;padding:.6rem .85rem;border-radius:10px;z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.2)}
 #fstip[hidden]{display:none}
@@ -338,8 +341,8 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
       <button id="or" class="ic" hidden></button>
       <button id="ad" class="ic" aria-label="Add to the timeline" title="Add to the timeline" hidden><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M8 5v6M5 8h6"/></svg></button>
       <button id="jw" class="ic" aria-label="Write a journal entry" title="Write a journal entry" hidden><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2C9 3 5.5 6.5 4 12l1.5-.5C6.5 8 9.5 5 14 2zM4 12l-1.5 2.5M2 14.5h6"/></svg></button>
-      <button id="tn">Now</button>
-      <button id="ky" aria-expanded="false">Key</button>
+      <button id="tn" aria-label="Now"><svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg><span class="txt">Now</span></button>
+      <button id="ky" aria-label="Key" aria-expanded="false"><svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg><span class="txt">Key</span></button>
       <button id="fs" class="ic" aria-label="Full screen" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9"/></svg></button>
       <button id="sh" class="ic" aria-label="Share"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9"/></svg></button>
     </div>
@@ -692,7 +695,9 @@ function toggleGroup(g) {
   render(); scrollToV(v);
 }
 
-function render() {
+let LWFIT = 0;   // on a phone, a thinner bar width found to fit everything on the screen
+function render(fitting) {
+  if (fitting !== true) LWFIT = 0;
   HZ = isHZ();
   { const ob = $('or'); ob.hidden = !isDesk(); ob.innerHTML = HZ ? ORI_V : ORI_H; ob.setAttribute('aria-label', HZ ? 'Switch to up-and-down view' : 'Switch to sideways view'); ob.title = ob.getAttribute('aria-label'); }
   if (!HZ && document.body.classList.contains('hz')) { const a = $('cols').firstChild; a.innerHTML = ''; a.style.transform = a.style.width = ''; $('track').innerHTML = ''; $('track').style.width = ''; }   // clear the wide sideways strips first, or phones widen the page
@@ -724,7 +729,7 @@ function render() {
     e._lane = l; e._end = end;
   });
   const PH = innerWidth < 600;                               // phone: thin bands (names show in the bar at the top)
-  const LW = PH ? (PY < 150 || (relOff && document.documentElement.clientWidth < 430) ? 18 : 26) : 26;   // a narrow phone keeps slim bars so your events still fit beside them (no sideways wobble)   // never thinner than this: when columns run out of room the view slides sideways instead (see PANMAX)   // phone, zoomed out: slimmer bars leave more room for your events
+  const LW = LWFIT || (PH ? (PY < 150 || (relOff && document.documentElement.clientWidth < 430) ? 18 : 26) : 26);   // a narrow phone keeps slim bars so your events still fit beside them (no sideways wobble)   // never thinner than this: when columns run out of room the view slides sideways instead (see PANMAX)   // phone, zoomed out: slimmer bars leave more room for your events
   const BX = PH ? 38 : 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
 
   // birthdays: one column per person, each showing the age number right at its date
@@ -753,7 +758,7 @@ function render() {
       const r = RELS.find(q => q.name === p); if (r && r.side && lastSide && r.side !== lastSide) { cx += GG; sideX.push([r.side, cx]); } else if (r && r.side && !lastSide) sideX.push([r.side, cx]); if (r) lastSide = r.side;
       ageX[p] = cx; cx += colW(p); return true; }
     const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW * nsub(l);
-    if (LAB[key] && LW * nsub(l) >= 16) laneLabs += `<em data-k="${key}" style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${!PH ? LAB[key][0] : key === 'us-president' ? flagImgs(['us'], 'fl ci') : key === 'mx-president' ? flagImgs(['mx'], 'fl ci') : ICON[key] || LAB[key][1]}</em>`; return true;
+    if (LAB[key] && LW * nsub(l) >= 12) laneLabs += `<em data-k="${key}" style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${!PH ? LAB[key][0] : key === 'us-president' ? flagImgs(['us'], 'fl ci') : key === 'mx-president' ? flagImgs(['mx'], 'fl ci') : ICON[key] || LAB[key][1]}</em>`; return true;
   };
   const placeGroup = ([g, keys]) => {
     const x0 = cx;
@@ -782,6 +787,7 @@ function render() {
   // an open Relatives group doesn't squeeze anything: everything to its right moves over, and you swipe sideways to reach it
   const rg = groups.find(g => g[0] === 'Relatives' && !g[3]), relW = rg ? rg[2] - rg[1] + GG : 0;
   const TW = Math.min(1240, document.documentElement.clientWidth) - 2 * parseFloat(getComputedStyle($('track').parentNode).paddingLeft), avail = TW - CX + relW;   // the screen's width, not the (possibly widened) page's
+  if (!W && !relW && TW - CX < 86 && LW > 9) { LWFIT = Math.max(9, LW - 2); return render(true); }   // phone: too many rows for the cards to fit beside them, so thin the bars rather than let the page slide sideways (that sideways slack is what makes scrolling stutter)
   let pN, pW, WAX, WCX, wN, wW, laterEnd = 0, LAX = 0, LCX = 0, lW = 0, JAX = 0, JCX = 0, jW = 0;
   // love life gets its own card column between yours and History when there's room (computers); on a phone it shares yours
   const hasL = !!W && events.some(e => e.layer === 'love'), lN = hasL ? 1 : 0, isL = e => hasL && e.layer === 'love' && !isW(e);
