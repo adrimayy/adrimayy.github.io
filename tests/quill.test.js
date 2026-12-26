@@ -367,9 +367,8 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     assert.deepStrictEqual([acts[0].fields.title, acts[0].fields.layer, acts[0].fields.lane, acts[0].fields.start], ['Tía Rosa born', 'relatives', 'mom side', '1950-04-03']);
     assert.deepStrictEqual([acts[1].fields.title, acts[1].fields.start, acts[1].fields.lane], ['Tía Rosa died', '2019-09-09', 'mom side']); await p.context().close();
   });
-  await t('a dot is a dot', async () => {
-    const p = await adder(); const n = api.actions.length; await p.click('[data-k=dot]'); await p.fill('#aTitle', 'Bruno turned 7'); await p.fill('#aStart', '2027-06-19');
-    const [a] = await saveAdder(p, n); assert.strictEqual(a.fields.kind, 'dot'); await p.context().close();
+  await t('there is no Dot option (dots are only birthdays)', async () => {
+    const p = await adder(); assert.strictEqual(await p.locator('#aForm .akinds [data-k=dot]').count(), 0); assert.strictEqual(await p.locator('#aForm .akinds button').count(), 5); await p.context().close();
   });
   await t('Journal entry opens the book and quill', async () => {
     const p = await adder(); await p.click('[data-k=journal]'); assert.strictEqual(await p.isHidden('#adder'), true); assert.strictEqual(await p.isVisible('#quill'), true); await p.context().close();
