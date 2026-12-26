@@ -310,7 +310,9 @@ const whiteLogo = src => { const m = LOGOS.find(l => l[2] && src === `/img/logos
 function logoOf(title, detail) { const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return dom.startsWith('g:') ? `https://www.google.com/s2/favicons?domain=${dom.slice(2)}&sz=64` : `/img/logos/schools/${dom}.png`; return ''; }
 // Country flags: every home base gets one; events only outside the US; other bars only when abroad (not Mexico or the US)
 const FLAGS = [[/tampico|mexico|monterrey|guadalajara|canc[uú]n|veracruz|tamaulipas/i, 'mx', 2], [/east hampton|nyc|new york|mcallen|texas/i, 'us', 1], [/madrid|spain|urjc|rey juan carlos/i, 'es'], [/vienna|austria/i, 'at'], [/budapest|hungary/i, 'hu'],
-  [/\brome\b|milan|italy/i, 'it'], [/vatican/i, 'va'], [/bern\b|switzerland/i, 'ch'], [/saarbr|germany/i, 'de'], [/paris|france/i, 'fr'], [/japan/i, 'jp'], [/korea/i, 'kr'], [/puerto rico|san juan/i, 'pr'], [/\bcanada\b|montr[eé]al|qu[eé]bec|toronto|vancouver/i, 'ca'], [/\bchile\b/i, 'cl'], [/argentin/i, 'ar']];
+  [/\brome\b|milan|italy/i, 'it'], [/vatican/i, 'va'], [/bern\b|switzerland/i, 'ch'], [/saarbr|germany/i, 'de'], [/paris|france/i, 'fr'], [/japan/i, 'jp'], [/korea/i, 'kr'], [/puerto rico|san juan/i, 'pr'], [/\bcanada\b|montr[eé]al|qu[eé]bec|toronto|vancouver/i, 'ca'], [/\bchile\b/i, 'cl'], [/argentin/i, 'ar'],
+  [/colombia|medell[ií]n|bogot[aá]/i, 'co'], [/ecuador|quito/i, 'ec'], [/taiwan|taipei/i, 'tw'], [/netherlands|amsterdam/i, 'nl'], [/\bperu\b|cusco|machu picchu/i, 'pe'], [/vietnam|hanoi|ho chi minh/i, 'vn'], [/singapore/i, 'sg'],
+  [/brazil|rio de janeiro/i, 'br'], [/\bturkey\b|istanbul/i, 'tr'], [/\bindia\b|delhi|taj mahal/i, 'in'], [/egypt|cairo|luxor/i, 'eg'], [/\bghana\b|accra/i, 'gh'], [/\bchina\b|beijing|shanghai/i, 'cn'], [/indonesia|\bbali\b|yogyakarta/i, 'id'], [/australia|sydney|melbourne/i, 'au']];
 function flagsOf(title, detail, lane, kind, layer) {
   if (layer === 'world' || layer === 'presidents' || layer === 'sky') return [];
   const place = lane === 'place';
