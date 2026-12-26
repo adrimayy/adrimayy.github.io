@@ -247,25 +247,54 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 #book .done{font:inherit;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;background:#7d7d7d;border:2px solid #000;box-shadow:inset 2px 2px 0 #aaa,inset -2px -2px 0 #565656;width:min(400px,92vw);padding:4px 0;cursor:pointer}
 #book .done:hover{background:#7e86b8;box-shadow:inset 2px 2px 0 #b6bde8,inset -2px -2px 0 #4c5384}
 #book .bkm{height:100%;display:flex;align-items:center;justify-content:center;padding-top:6px;box-sizing:border-box}#book .bkm img,#book .bkm video{max-width:100%;max-height:100%;border:3px solid #3a2a17;background:#1d1408;box-sizing:border-box}#book .bkm em{font-style:normal;color:#6b5a3a;font-size:20px}
-#adder{position:fixed;inset:0;z-index:60;background:rgba(20,20,24,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:4vh 10px}
+#adder{position:fixed;inset:0;z-index:60;background:rgba(20,20,24,.4);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:5vh 12px}
 #adder[hidden]{display:none}
-#aForm{background:var(--paper);color:var(--ink);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);width:min(560px,100%);padding:16px 18px;display:flex;flex-direction:column;gap:10px;font-size:14px}
-#aForm .ahead{display:flex;justify-content:space-between;align-items:center}#aForm .ahead b{font-size:17px;font-weight:600}
-#aForm .ax{border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--soft)}
-#aForm .akinds{display:flex;gap:6px;flex-wrap:wrap}#aForm .akinds button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;cursor:pointer}
-#aForm .akinds button[aria-checked="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-#aForm .ahint{margin:0;color:var(--soft);font-size:12.5px;min-height:1em}
-#aForm .af{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}#aForm .af span{font-size:12px;color:var(--soft)}
-#aForm input:not([type=checkbox]):not([type=color]),#aForm select,#aForm textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:inherit;min-width:0}
-#aForm .acol{flex:0 0 64px}#aForm input[type=color]{width:100%;height:33px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
-#aForm .arow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}#aForm .ac{display:flex;gap:6px;align-items:center;white-space:nowrap;padding-bottom:7px}
-#aForm .amore summary{cursor:pointer;color:var(--soft);font-size:13px}#aForm .amore[open]{display:flex;flex-direction:column;gap:8px}
-#aForm .aph{display:flex;gap:8px;align-items:center}#aForm #aPhP img{width:44px;height:44px;object-fit:cover;border-radius:6px;vertical-align:middle}
-#aForm .abtns{display:flex;gap:8px;justify-content:flex-end}#aForm .abtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}#aForm .abtn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}#aForm .abtn:disabled{opacity:.6;cursor:wait}
-#aMsg{min-height:1em;color:#a5201a;font-size:13px}
+#aForm{background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.22);width:min(600px,100%);display:flex;flex-direction:column;font-size:14px;overflow:hidden}
+#aForm .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#aForm .ahead{display:flex;align-items:center;gap:10px;padding:14px 16px 0}#aForm .ahead b{font-size:13px;font-weight:600;color:var(--soft);letter-spacing:.02em;text-transform:uppercase;flex:1}
+#aForm .ax{border:0;background:none;width:30px;height:30px;border-radius:8px;font-size:22px;line-height:1;cursor:pointer;color:var(--soft)}#aForm .ax:hover{background:#f1f0ec}
+/* what kind of thing: one row of icon tabs */
+#aForm .akinds{display:flex;gap:4px;padding:10px 12px 0;overflow-x:auto;scrollbar-width:none}
+#aForm .akinds button{flex:1;min-width:76px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;border-radius:10px;padding:8px 4px 7px;font:inherit;font-size:12px;color:var(--soft);cursor:pointer}
+#aForm .akinds button svg{width:20px;height:20px}#aForm .akinds button:hover{background:#f5f4f0;color:var(--ink)}
+#aForm .akinds button[aria-checked="true"]{background:#f1f0ec;color:var(--ink);font-weight:600}
+#aForm .abody{padding:6px 18px 16px;display:flex;flex-direction:column;gap:14px}
+/* a preview of the card, the way it will look */
+#aForm .aprev{border-radius:10px;padding:8px 11px;display:flex;gap:9px;align-items:center;transition:background .15s;min-height:40px}
+#aForm .aprev i{width:10px;height:10px;border-radius:50%;flex:none}#aForm .aprev div{min-width:0}#aForm .aprev b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#aForm .aprev small{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#aForm .aprev.isbar{border-radius:5px}#aForm .aprev.dotk{background:none!important;padding-left:2px}
+#aForm .atitle{font:inherit;font-size:21px;font-weight:600;border:0;border-bottom:1.5px solid var(--line);padding:4px 0 6px;outline:none;background:none;color:inherit;width:100%}
+#aForm .atitle:focus{border-color:var(--ink)}#aForm .adetail{font:inherit;border:0;outline:none;background:none;color:var(--soft);padding:0;width:100%;margin-top:-6px}
+#aForm .sec{display:flex;flex-direction:column;gap:7px}#aForm .sec > span{font-size:11.5px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+#aForm .line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#aForm input[type=date],#aForm input[type=time],#aForm input[type=url],#aForm input[type=password],#aForm input.ain,#aForm textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff;color:inherit;min-width:0}
+#aForm input:focus,#aForm textarea:focus{outline:2px solid rgba(15,122,108,.25);border-color:var(--accent)}
+#aForm .to{color:var(--soft)}
+/* chips: toggles and one-of-many choices */
+#aForm .apill{position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);white-space:nowrap}
+#aForm .apill:hover{border-color:#cfccc4}#aForm .apill[aria-pressed="true"],#aForm .apill[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+#aForm .apill i{width:8px;height:8px;border-radius:50%;flex:none}
+#aForm .apill input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+#aForm .apill:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+#aForm .apill:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+#aForm .seg{display:flex;flex-wrap:wrap;gap:6px}#aForm .seg .glab{width:100%;font-size:11.5px;color:var(--soft);margin-top:2px}
+#aForm .rank .apill b{display:inline-block;border-radius:50%;background:currentColor}
+#aForm .sw{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#aForm .sw button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+#aForm .sw button[aria-checked="true"]{box-shadow:0 0 0 2px var(--ink)}
+#aForm .sw label{position:relative;width:24px;height:24px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);box-shadow:0 0 0 1px var(--line);cursor:pointer;overflow:hidden}
+#aForm .sw input[type=color]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+#aForm .amore{border-top:1px solid var(--line);padding-top:10px}#aForm .amore summary{cursor:pointer;color:var(--soft);font-size:13px;list-style:none}#aForm .amore summary::before{content:'+ '}#aForm .amore[open] summary::before{content:'– '}
+#aForm .amore[open]{display:flex;flex-direction:column;gap:9px}#aForm .amore .ain,#aForm .amore textarea,#aForm .amore input[type=url]{width:100%;box-sizing:border-box}
+#aForm .aph{display:flex;gap:8px;align-items:center}#aForm #aPhP img{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle}
+#aForm .afoot{display:flex;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);background:#fbfaf7;position:sticky;bottom:0}
+#aForm .afoot #aPass{flex:1}#aMsg{flex:1;min-height:1em;color:#a5201a;font-size:13px}
+#aForm .abtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 16px;font:inherit;cursor:pointer}#aForm .abtn.pri{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}#aForm .abtn:disabled{opacity:.6;cursor:wait}
+#aForm select.hid{display:none}
 #aForm .aT,#aForm .aE,#aForm .aP,#aForm .aB,#aForm .aV{display:none}
 #aForm[data-kind=event] .aT,#aForm[data-kind=event] .aV,#aForm[data-kind=period] .aE,#aForm[data-kind=period] .aV,#aForm[data-kind=bar] .aE,#aForm[data-kind=bar] .aB,#aForm[data-kind=person] .aP,#aForm[data-kind=dot] .aT,#aForm[data-kind=dot] .aV{display:flex}
 #aForm[data-edit] .aPd,#aForm[data-edit] .akinds button[data-k=journal]{display:none}
+@media (max-width:560px){#adder{padding:0;align-items:flex-end}#aForm{border-radius:16px 16px 0 0;max-height:94vh;overflow:auto}#aForm .akinds button{min-width:54px;font-size:11px;padding:7px 2px}}
 #quill{position:fixed;inset:0;z-index:60;background:rgba(16,10,4,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:'VT323',monospace;-webkit-font-smoothing:none}
 #quill[hidden]{display:none}
 #quill .qtop{display:flex;gap:8px;width:min(840px,96vw)}
@@ -331,22 +360,23 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 <div id="tip" role="status"></div>
 <div id="book" role="dialog" aria-modal="true" aria-label="Diary entry" hidden><div class="ttl" id="bkTtl"></div><div class="bk"><div class="side"><div class="pg" id="bkPg"></div><div class="tx" id="bkTx"></div></div><div class="side s2"><div class="pg" id="bkPg2"></div><div class="tx" id="bkTx2"></div></div><button type="button" class="ar l" id="bkPrev" aria-label="Previous page">&#9664;</button><button type="button" class="ar r" id="bkNext" aria-label="Next page">&#9654;</button></div><button type="button" class="done" id="bkDone">Done</button></div>
 <div id="quill" role="dialog" aria-modal="true" aria-label="Write a journal entry" hidden><div class="qtop"><input type="date" id="qDate" class="mcf" aria-label="Date" required><input type="time" id="qTime" class="mcf" aria-label="Time"><input id="qTitle" class="mcf" placeholder="Title (optional)" maxlength="120" aria-label="Title" autocomplete="off"></div><form class="qbook" id="qForm" autocomplete="off"><div class="qpage"><textarea id="qL" aria-label="Left page" spellcheck="true"></textarea><div class="qn" id="qNL"></div></div><div class="qpage s2"><textarea id="qR" aria-label="Right page" spellcheck="true"></textarea><div class="qn" id="qNR"></div></div><div class="qmeasure" id="qMeas" aria-hidden="true"></div><button type="button" class="ar l" id="qPrev" aria-label="Previous pages">&#9664;</button><button type="button" class="ar r" id="qNext" aria-label="Next pages">&#9654;</button><textarea id="qText" hidden></textarea></form><div class="qmedia"><label class="qadd" id="qAddL">Add photos / videos<input type="file" id="qFiles" accept="image/*,video/*" multiple hidden></label><div id="qThumbs"></div></div><input type="password" id="qPass" class="mcf" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden><div class="qmsg" id="qMsg" role="status"></div><div class="qbtns"><button type="submit" form="qForm" class="done" id="qSave">Sign and save</button><button type="button" class="done" id="qCancel">Done</button></div></div>
-<div id="adder" role="dialog" aria-modal="true" aria-labelledby="aTtl" hidden><form id="aForm" autocomplete="off" data-kind="event">
+<div id="adder" role="dialog" aria-modal="true" aria-labelledby="aTtl" hidden><form id="aForm" autocomplete="off" data-kind="event" novalidate>
 <div class="ahead"><b id="aTtl">Add to the timeline</b><button type="button" id="aX" class="ax" aria-label="Close">&times;</button></div>
-<div class="akinds" role="radiogroup" aria-label="What is it?"><button type="button" data-k="event" role="radio">Event</button><button type="button" data-k="period" role="radio">Time period</button><button type="button" data-k="bar" role="radio">Bar in a row</button><button type="button" data-k="person" role="radio">Person</button><button type="button" data-k="dot" role="radio">Dot</button><button type="button" data-k="journal" role="radio">Journal entry</button></div>
-<p class="ahint" id="aHint"></p>
-<label class="af"><span id="aTitleL">Title</span><input id="aTitle" required maxlength="200"></label>
-<label class="af"><span id="aDetailL">Detail</span><input id="aDetail" maxlength="300"></label>
-<div class="arow"><label class="af"><span id="aStartL">Start</span><input type="date" id="aStart" required></label><label class="af aT"><span>Time</span><input type="time" id="aTime"></label><label class="af aE"><span>End</span><input type="date" id="aEnd"></label><label class="ac aE"><input type="checkbox" id="aOngoing"> ongoing</label></div>
-<div class="arow aP"><label class="af"><span>Side of the family</span><select id="aSide"><option value="mom side">Mom's side</option><option value="dad side">Dad's side</option></select></label><label class="af aPd"><span>Died (optional)</span><input type="date" id="aDied"></label></div>
-<label class="af aB"><span>Row</span><select id="aLane"></select></label>
-<label class="af aV"><span>Section</span><select id="aLayer"><option value="">Your events</option><option value="love">Love life</option><option value="journal">Journal &amp; diary</option><option value="family">Family</option><option value="estimates">Estimates</option><option value="world">History</option><option value="sky">Sky</option></select></label>
-<div class="arow"><label class="af"><span>Importance</span><select id="aRank"><option value="1">Milestone</option><option value="2" selected>Notable</option><option value="3">Small</option></select></label><label class="af"><span>Group</span><input id="aGroup" list="aGroups" maxlength="80"></label><label class="af acol"><span>Color</span><input type="color" id="aColor" value="#2c2c2a"></label></div>
-<div class="arow"><label class="ac"><input type="checkbox" id="aApprox"> approximate date</label><label class="ac"><input type="checkbox" id="aPlanned"> planned</label></div>
-<details class="amore"><summary>Link, notes, photo</summary><label class="af"><span>Link</span><input type="url" id="aLink" placeholder="https://"></label><label class="af"><span>Notes</span><textarea id="aNotes" rows="2" maxlength="2000"></textarea></label><div class="aph"><label class="abtn" id="aPhL">Add a photo<input type="file" id="aPhoto" accept="image/*" hidden></label><span id="aPhP"></span></div></details>
-<input type="password" id="aPass" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden>
-<div id="aMsg" role="status"></div>
-<div class="abtns"><button type="submit" id="aSave" class="abtn pri">Add</button><button type="button" id="aCancel" class="abtn">Cancel</button></div>
+<div class="akinds" role="radiogroup" aria-label="What is it?"><button type="button" data-k="event" role="radio" aria-checked="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="3.2" fill="currentColor"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2"/></svg>Event</button><button type="button" data-k="period" role="radio" aria-checked="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 6v8M16 6v8M4 10h12"/></svg>Time period</button><button type="button" data-k="bar" role="radio" aria-checked="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="7" width="14" height="6" rx="2"/></svg>Bar</button><button type="button" data-k="person" role="radio" aria-checked="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="7" r="3"/><path d="M4 17c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/></svg>Person</button><button type="button" data-k="dot" role="radio" aria-checked="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="2.4" fill="currentColor"/></svg>Dot</button><button type="button" data-k="journal" role="radio" aria-checked="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 3h9a1 1 0 0 1 1 1v13H6a1 1 0 0 1-1-1z"/><path d="M8 7h4M8 10h4"/></svg>Journal</button></div>
+<div class="abody">
+<div class="aprev" id="aPrev" aria-hidden="true"><i></i><div><b></b><small></small></div></div>
+<div><label class="sr" for="aTitle" id="aTitleL">Title</label><input id="aTitle" class="atitle" maxlength="200" placeholder="What happened?"><label class="sr" for="aDetail" id="aDetailL">Detail</label><input id="aDetail" class="adetail" maxlength="300" placeholder="Add a short detail"></div>
+<div class="sec"><span id="aStartL">When</span><div class="line"><input type="date" id="aStart" aria-label="Start date"><input type="time" id="aTime" class="aT" aria-label="Time"><span class="to aE">to</span><input type="date" id="aEnd" class="aE" aria-label="End date"><label class="apill aE"><input type="checkbox" id="aOngoing">ongoing</label></div>
+<div class="line"><label class="apill"><input type="checkbox" id="aApprox">≈ approximate</label><label class="apill"><input type="checkbox" id="aPlanned">planned</label></div></div>
+<div class="sec aP"><span>Family</span><div class="seg" data-for="aSide"></div><select id="aSide" class="hid"><option value="mom side">Mom's side</option><option value="dad side">Dad's side</option></select>
+<div class="line aPd"><span class="to">died</span><input type="date" id="aDied" aria-label="Died (optional)"></div></div>
+<div class="sec aB"><span>Row</span><div class="seg" data-for="aLane"></div><select id="aLane" class="hid"></select></div>
+<div class="sec aV"><span>Section</span><div class="seg" data-for="aLayer"></div><select id="aLayer" class="hid"><option value="">Your events</option><option value="love">Love life</option><option value="journal">Journal &amp; diary</option><option value="family">Family</option><option value="estimates">Estimates</option><option value="world">History</option><option value="sky">Sky</option></select></div>
+<div class="sec"><span>Importance</span><div class="seg rank" data-for="aRank"></div><select id="aRank" class="hid"><option value="1">Milestone</option><option value="2" selected>Notable</option><option value="3">Small</option></select></div>
+<div class="sec"><span>Color</span><div class="sw" id="aSw"><label title="Pick any color"><input type="color" id="aColor" value="#2c2c2a" aria-label="Pick any color"></label></div></div>
+<details class="amore"><summary>Group, link, notes, photo</summary><input id="aGroup" class="ain" list="aGroups" maxlength="80" placeholder="Group (cards with the same group fold together)" aria-label="Group"><input type="url" id="aLink" placeholder="Link: https://" aria-label="Link"><textarea id="aNotes" rows="2" maxlength="2000" placeholder="Notes" aria-label="Notes"></textarea><div class="aph"><label class="apill" id="aPhL">Add a photo<input type="file" id="aPhoto" accept="image/*"></label><span id="aPhP"></span></div></details>
+</div>
+<div class="afoot"><input type="password" id="aPass" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden><div id="aMsg" role="status"></div><button type="button" id="aCancel" class="abtn">Cancel</button><button type="submit" id="aSave" class="abtn pri">Add</button></div>
 </form><datalist id="aGroups"></datalist></div>
 <div id="lb" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden><button type="button" class="lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lb-slide"><img class="lb-img" id="lbImg" alt=""></div><div class="lb-cap" id="lbCap"></div></div>
 <script>
@@ -1559,9 +1589,9 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
   const showHidToggle = () => { Q('hidL').hidden = !allItems.some(i => i.secret); Q('hidCb').checked = SHOWSECRET; };
   Q('hidCb').onchange = () => { SHOWSECRET = Q('hidCb').checked; qStore('tl-showhid', SHOWSECRET ? '1' : undefined); const v = readV(); render(); scrollToV(v); };
   // ---- "Add to the timeline": any kind of row (event, time period, bar in a row, person, dot), and editing an existing one ----
-  const LANES = [['place', 'Where you live'], ['home', 'Home'], ['school', 'School'], ['instagram', 'Instagram'], ['estimates', 'Estimates'], ['armando', 'Armando'], ['mom', 'Mom'], ['dad', 'Dad'], ['dogs', 'Dogs'], ['world', 'History · world'], ['olympics', 'History · Olympics'], ['worldcup', 'History · World Cup'], ['us-president', 'History · US president'], ['mx-president', 'History · Mexican president']];
+  const LANES = [['place', 'Where you live'], ['home', 'Home'], ['school', 'School'], ['instagram', 'Instagram'], ['estimates', 'Estimates'], ['armando', 'Armando'], ['mom', 'Mom'], ['dad', 'Dad'], ['dogs', 'Dogs'], ['world', 'History · World events'], ['olympics', 'History · Olympics'], ['worldcup', 'History · World Cup'], ['us-president', 'History · US president'], ['mx-president', 'History · Mexican president']];
   const LANELAYER = { armando: 'family', mom: 'family', dad: 'family', dogs: 'family', estimates: 'estimates', world: 'world', olympics: 'world', worldcup: 'world', 'us-president': 'presidents', 'mx-president': 'presidents' };
-  const HINTS = { event: 'Something that happened on one day.', period: 'Something that lasted a while, shown as a card with a bracket: a trip, a class, a job.', bar: 'A colored bar in one of the rows on the left: where you lived, a school year, a president.', person: 'A relative: adds “Name born” (and “Name died”), so they get an age column.', dot: 'A small marker on the line, like a birthday.' };
+  const HINTS_UNUSED = { event: 'Something that happened on one day.', period: 'Something that lasted a while, shown as a card with a bracket: a trip, a class, a job.', bar: 'A colored bar in one of the rows on the left: where you lived, a school year, a president.', person: 'A relative: adds “Name born” (and “Name died”), so they get an age column.', dot: 'A small marker on the line, like a birthday.' };
   let aKind = 'event', aEdit = null, aColorTouched = false, aPhotoFile = null, aOrig = {};
   const hex = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); return m ? '#' + m[1].toLowerCase() : ''; };
   const optionFor = (sel, v, label) => { if (v && ![...Q(sel).options].some(o => o.value === v)) Q(sel).add(new Option(label || v, v)); Q(sel).value = v; };
@@ -1576,16 +1606,54 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
     allItems.filter(i => i.kind === b.kind && (i.lane || '').toLowerCase() === b.lane && (i.layer || '') === b.layer && hex(i.color)).forEach(i => { const c = hex(i.color); n[c] = (n[c] || 0) + 1; });
     return Object.entries(n).sort((x, y) => y[1] - x[1])[0]?.[0] || (b.kind === 'dot' ? '#ffffff' : '#2c2c2a');
   }
-  const aRecolor = () => { if (!aColorTouched) Q('aColor').value = aDefaultColor(); };
+  const aRecolor = () => { if (!aColorTouched) Q('aColor').value = aDefaultColor(); aSwatches(); };
+  // the hidden selects hold the choice; these chips are what you click
+  const SECDOT = { '': '#2C2C2A', love: '#C2416B', journal: '#B07D2B', family: '#7A8B3A', estimates: '#8E8E93', world: '#5E7186', sky: '#3E5C9A' };
+  const LANEGRP = { place: 'You', home: 'You', school: 'You', instagram: 'You', estimates: 'You', armando: 'Family', mom: 'Family', dad: 'Family', dogs: 'Family', world: 'History', olympics: 'History', worldcup: 'History', 'us-president': 'History', 'mx-president': 'History' };
+  function aSegs() {
+    Q('aForm').querySelectorAll('.seg[data-for]').forEach(box => {
+      const sel = Q(box.dataset.for); let last = null, h = '';
+      [...sel.options].forEach(o => {
+        if (sel.id === 'aLane') { const g = LANEGRP[o.value] || 'Other'; if (g !== last) { h += `<span class="glab">${g}</span>`; last = g; } }
+        const dot = sel.id === 'aLayer' ? `<i style="background:${SECDOT[o.value] || '#999'}"></i>` : sel.id === 'aRank' ? `<b style="width:${[0, 11, 8, 5][+o.value]}px;height:${[0, 11, 8, 5][+o.value]}px"></b>` : '';
+        h += `<button type="button" class="apill" role="radio" data-v="${esc(o.value)}" aria-checked="${o.value === sel.value}">${dot}${esc(o.text.replace(/^History · /, ''))}</button>`;
+      });
+      box.setAttribute('role', 'radiogroup'); box.innerHTML = h;
+      box.querySelectorAll('button').forEach(b => b.onclick = () => { sel.value = b.dataset.v; sel.dispatchEvent(new Event('change')); aSegs(); aPreview(); });
+    });
+  }
+  // color: the colors this row or section already uses, a few others, and any color you like
+  function aSwatches() {
+    const b = aBase(), n = {};
+    allItems.filter(i => (i.layer || '') === b.layer && (b.kind !== 'era' || (i.lane || '').toLowerCase() === b.lane) && hex(i.color)).forEach(i => { const c = hex(i.color); n[c] = (n[c] || 0) + 1; });
+    const cur = hex(Q('aColor').value), list = [...new Set([aDefaultColor(), ...Object.entries(n).sort((x, y) => y[1] - x[1]).map(x => x[0]), '#2c2c2a', '#0f7a6c', '#3e7cb1', '#c0584d', '#b07d2b', '#8e5a9b', '#c2416b'])].filter(c => c !== '#ffffff' || b.kind === 'dot').slice(0, 9);
+    const box = Q('aSw'), pick = box.querySelector('label'); box.querySelectorAll('button').forEach(x => x.remove());
+    list.forEach(c => { const x = document.createElement('button'); x.type = 'button'; x.style.background = c; x.setAttribute('role', 'radio'); x.setAttribute('aria-label', c); x.setAttribute('aria-checked', c === cur); x.onclick = () => { Q('aColor').value = c; aColorTouched = true; aSwatches(); aPreview(); }; box.insertBefore(x, pick); });
+    pick.style.boxShadow = list.includes(cur) ? '' : `0 0 0 2px ${cur}`;
+  }
+  // a live preview of the card
+  function aPreview() {
+    const c = Q('aColor').value || '#2c2c2a', el = Q('aPrev'), b = el.querySelector('b'), sm = el.querySelector('small');
+    const tm = (aKind === 'event' || aKind === 'dot') && Q('aTime').value, st = Q('aStart').value && parseDate(Q('aStart').value + (tm ? ' ' + Q('aTime').value : ''));
+    const en = (aKind === 'period' || aKind === 'bar') && (Q('aOngoing').checked ? { label: 'now' } : Q('aEnd').value && parseDate(Q('aEnd').value));
+    const nm = Q('aTitle').value.trim() || Q('aTitle').placeholder;
+    b.textContent = aKind === 'person' ? `${nm} ${aOrig.suffix || 'born'}` : nm;
+    sm.textContent = [st ? (Q('aApprox').checked ? '~' : '') + st.label + (en ? ' – ' + en.label : '') : '', Q('aDetail').value.trim()].filter(Boolean).join(' · ');
+    el.className = 'aprev' + (aKind === 'bar' ? ' isbar' : aKind === 'dot' ? ' dotk' : '');
+    el.style.background = aKind === 'bar' ? c : `color-mix(in srgb, ${c} 13%, #fff)`; el.style.color = aKind === 'bar' ? (dark(c) ? '#fff' : '#2C2C2A') : `color-mix(in srgb, ${c} 72%, #000)`;
+    el.querySelector('i').style.background = c; el.style.opacity = Q('aPlanned').checked ? .7 : 1; el.style.border = Q('aPlanned').checked ? `1px dashed ${c}` : '1px solid transparent';
+  }
+  ['aTitle', 'aDetail', 'aStart', 'aTime', 'aEnd', 'aOngoing', 'aApprox', 'aPlanned', 'aColor'].forEach(id => Q(id).addEventListener('input', () => aPreview()));
+  ['aOngoing', 'aApprox', 'aPlanned'].forEach(id => Q(id).addEventListener('change', () => aPreview()));
   function setKind(k) {
     if (k === 'journal') { closeAdder(); openQuill(); return; }
     aKind = k; Q('aForm').dataset.kind = k;
     Q('aForm').querySelectorAll('.akinds button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === k));
-    Q('aHint').textContent = HINTS[k] || '';
-    Q('aTitleL').textContent = k === 'person' ? 'Name (as you call them)' : 'Title';
-    Q('aDetailL').textContent = k === 'person' ? 'Full name · how they are related' : 'Detail';
-    Q('aStartL').textContent = k === 'person' ? 'Born' : k === 'event' || k === 'dot' ? 'Date' : 'Start';
-    aRecolor();
+    const PH = { event: 'What happened?', period: 'What was it? A trip, a class, a job…', bar: 'What goes in the row? A home, a school year…', person: 'Name (as you call them)', dot: 'What is the marker for?' };
+    Q('aTitleL').textContent = k === 'person' ? 'Name (as you call them)' : 'Title'; Q('aTitle').placeholder = PH[k];
+    Q('aDetailL').textContent = k === 'person' ? 'Full name · how they are related' : 'Detail'; Q('aDetail').placeholder = k === 'person' ? 'Full name · how they are related' : 'Add a short detail';
+    Q('aStartL').textContent = k === 'person' ? 'Born' : 'When';
+    aRecolor(); aSegs(); aPreview();
   }
   function openAdder(it) {
     Q('aForm').reset(); aEdit = it || null; aPhotoFile = null; Q('aPhP').textContent = ''; aOrig = {}; aColorTouched = false;
@@ -1614,8 +1682,11 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
       if (hex(r.color)) { Q('aColor').value = hex(r.color); aColorTouched = true; }
       Q('aApprox').checked = /^yes$/i.test(r.approx); Q('aPlanned').checked = /^plan/i.test(r.status); Q('aLink').value = r.link || ''; Q('aNotes').value = r.notes || '';
       if (r.photo) Q('aPhP').textContent = 'has a photo (adding one replaces it)';
-      if (r.link || r.notes || r.photo) Q('aForm').querySelector('.amore').open = true;
+      Q('aEnd').disabled = Q('aOngoing').checked; aSegs(); aSwatches(); aPreview();
+      Q('aForm').querySelector('.amore').open = !!(r.group || r.link || r.notes || r.photo);
     }
+    if (!aEdit) Q('aForm').querySelector('.amore').open = false;
+    Q('aEnd').disabled = Q('aOngoing').checked; aSegs(); aSwatches(); aPreview();
     Q('adder').hidden = false; Q('aTitle').focus();
   }
   function closeAdder() { Q('adder').hidden = true; }
@@ -1625,7 +1696,7 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
   Q('adder').addEventListener('click', ev => { if (ev.target.id === 'adder') closeAdder(); });
   Q('aForm').querySelectorAll('.akinds button').forEach(b => b.onclick = () => setKind(b.dataset.k));
   ['aLane', 'aLayer', 'aSide'].forEach(id => Q(id).addEventListener('change', aRecolor));
-  Q('aColor').addEventListener('input', () => { aColorTouched = true; });
+  Q('aColor').addEventListener('input', () => { aColorTouched = true; aSwatches(); });
   Q('aOngoing').onchange = () => { Q('aEnd').disabled = Q('aOngoing').checked; };
   Q('aPhoto').onchange = () => { const f = Q('aPhoto').files[0]; if (!f) return; aPhotoFile = f; Q('aPhP').innerHTML = `<img src="${URL.createObjectURL(f)}" alt=""> <a href="#" id="aPhX">remove</a>`; Q('aPhX').onclick = e => { e.preventDefault(); aPhotoFile = null; Q('aPhP').textContent = ''; }; };
   function aFields() {

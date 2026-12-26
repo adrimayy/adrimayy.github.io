@@ -322,16 +322,16 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
   });
   await t('an event: one day, optional time, in the section you pick', async () => {
     const p = await adder(); const n = api.actions.length;
-    await p.fill('#aTitle', 'Got my license'); await p.fill('#aDetail', 'Riverhead'); await p.fill('#aStart', '2025-03-04'); await p.fill('#aTime', '10:30'); await p.selectOption('#aRank', '1'); await p.fill('#aGroup', 'Driving');
+    await p.fill('#aTitle', 'Got my license'); await p.fill('#aDetail', 'Riverhead'); await p.fill('#aStart', '2025-03-04'); await p.fill('#aTime', '10:30'); await p.click('[data-for=aRank] [data-v="1"]'); await p.click('.amore summary'); await p.fill('#aGroup', 'Driving');
     const [a] = await saveAdder(p, n); assert.strictEqual(a.action, 'add');
     assert.deepStrictEqual(a.fields, { start: '2025-03-04 10:30', end: '', title: 'Got my license', detail: 'Riverhead', kind: 'event', lane: '', layer: '', status: 'done', color: a.fields.color, approx: '', rank: '1', group: 'Driving', link: '', notes: '' });
     assert.match(a.fields.color, /^#[0-9A-F]{6}$/); await p.waitForEvent('load', { timeout: 6000 }); await p.context().close();
   });
   await t('History puts it in the world row; Love life and others set the section', async () => {
     const p = await adder(); let n = api.actions.length;
-    await p.fill('#aTitle', 'Moon landing'); await p.fill('#aStart', '1969-07-20'); await p.selectOption('#aLayer', 'world');
+    await p.fill('#aTitle', 'Moon landing'); await p.fill('#aStart', '1969-07-20'); await p.click('[data-for=aLayer] [data-v="world"]');
     let [a] = await saveAdder(p, n); assert.strictEqual(a.fields.layer, 'world'); assert.strictEqual(a.fields.lane, 'world'); await p.context().close();
-    const q = await adder(); n = api.actions.length; await q.fill('#aTitle', 'First kiss'); await q.fill('#aStart', '2025-01-01'); await q.selectOption('#aLayer', 'love');
+    const q = await adder(); n = api.actions.length; await q.fill('#aTitle', 'First kiss'); await q.fill('#aStart', '2025-01-01'); await q.click('[data-for=aLayer] [data-v="love"]');
     [a] = await saveAdder(q, n); assert.strictEqual(a.fields.layer, 'love'); assert.strictEqual(a.fields.lane, ''); await q.context().close();
   });
   await t('a time period has an end, or is ongoing', async () => {
@@ -348,21 +348,21 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     const [b] = await saveAdder(q, m); assert.strictEqual(b.fields.status, 'planned'); await q.context().close();
   });
   await t('a bar goes in the row you pick, takes that row’s usual color, and family rows get the family section', async () => {
-    const p = await adder(); let n = api.actions.length; await p.click('[data-k=bar]'); await p.selectOption('#aLane', 'home');
+    const p = await adder(); let n = api.actions.length; await p.click('[data-k=bar]'); await p.click('[data-for=aLane] [data-v="home"]');
     assert.strictEqual(await p.inputValue('#aColor'), '#abcdef', 'most common color in that row');
     await p.fill('#aTitle', 'New apartment'); await p.fill('#aStart', '2027-06-01'); await p.check('#aOngoing');
     let [a] = await saveAdder(p, n); assert.deepStrictEqual([a.fields.kind, a.fields.lane, a.fields.layer, a.fields.end, a.fields.color], ['era', 'home', '', 'ongoing', '#ABCDEF']); await p.context().close();
-    const q = await adder(); n = api.actions.length; await q.click('[data-k=bar]'); await q.selectOption('#aLane', 'mom'); await q.fill('#aTitle', 'Job'); await q.fill('#aStart', '2019-01-01'); await q.fill('#aEnd', '2020-01-01');
+    const q = await adder(); n = api.actions.length; await q.click('[data-k=bar]'); await q.click('[data-for=aLane] [data-v="mom"]'); await q.fill('#aTitle', 'Job'); await q.fill('#aStart', '2019-01-01'); await q.fill('#aEnd', '2020-01-01');
     [a] = await saveAdder(q, n); assert.strictEqual(a.fields.layer, 'family'); await q.context().close();
   });
   await t('a color you choose is not overwritten when you change rows', async () => {
     const p = await adder(); await p.click('[data-k=bar]'); await p.evaluate(() => { aColor.value = '#123456'; aColor.dispatchEvent(new Event('input')); });
-    await p.selectOption('#aLane', 'home'); assert.strictEqual(await p.inputValue('#aColor'), '#123456'); await p.context().close();
+    await p.click('[data-for=aLane] [data-v="home"]'); assert.strictEqual(await p.inputValue('#aColor'), '#123456'); await p.context().close();
   });
   await t('a person adds “Name born”, and “Name died” when there is a date', async () => {
     const p = await adder(); const n = api.actions.length; await p.click('[data-k=person]');
     assert.strictEqual(await p.textContent('#aTitleL'), 'Name (as you call them)'); await p.fill('#aTitle', 'Tía Rosa'); await p.fill('#aDetail', "Rosa Guzmán · Mom's aunt");
-    await p.fill('#aStart', '1950-04-03'); await p.selectOption('#aSide', 'mom side'); await p.fill('#aDied', '2019-09-09');
+    await p.fill('#aStart', '1950-04-03'); await p.click('[data-for=aSide] [data-v="mom side"]'); await p.fill('#aDied', '2019-09-09');
     const acts = await saveAdder(p, n); assert.strictEqual(acts.length, 2);
     assert.deepStrictEqual([acts[0].fields.title, acts[0].fields.layer, acts[0].fields.lane, acts[0].fields.start], ['Tía Rosa born', 'relatives', 'mom side', '1950-04-03']);
     assert.deepStrictEqual([acts[1].fields.title, acts[1].fields.start, acts[1].fields.lane], ['Tía Rosa died', '2019-09-09', 'mom side']); await p.context().close();
