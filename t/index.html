@@ -133,6 +133,14 @@ main{position:relative}
 #cols span[data-g]{cursor:pointer;-webkit-user-select:none;user-select:none}
 #cols span.cg{color:var(--soft)}
 .ci{vertical-align:-2px}
+/* Full-screen photo (like Miel's viewer, without arrows): light background, tap the space or × to close */
+.card.open > img[src]{cursor:zoom-in}
+.lightbox{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;flex-direction:column;cursor:zoom-out}
+.lightbox[hidden]{display:none}
+.lb-slide{flex:1;display:flex;align-items:center;justify-content:center;padding:calc(72px + env(safe-area-inset-top)) 24px calc(64px + env(safe-area-inset-bottom));box-sizing:border-box;min-height:0}
+.lb-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 8px 30px rgba(36,48,46,.14);cursor:default;touch-action:pan-x pinch-zoom}
+.lb-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lb-cap{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));text-align:center;color:var(--soft);font-size:13px;letter-spacing:.06em;pointer-events:none}
 #cols em.rel{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:599px){#cols em.rel{font-size:8.5px}}
 #cols em .fl{margin:0;width:14px;height:10px}
@@ -224,6 +232,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 </header>
 <main><div id="axis"></div><div id="track"></div></main>
 <div id="tip" role="status"></div>
+<div id="lb" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden><button type="button" class="lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lb-slide"><img class="lb-img" id="lbImg" alt=""></div><div class="lb-cap" id="lbCap"></div></div>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -348,6 +357,9 @@ function unlockPhotos(root) {
     encCache.get(path).then(u => { if (u) img.src = u; });
   });
 }
+let lbOpener = null;
+function openLB(src, cap) { lbOpener = document.activeElement; $('lbImg').src = src; $('lbCap').textContent = cap || ''; $('lb').hidden = false; document.body.style.overflow = 'hidden'; $('lbClose').focus(); }
+function closeLB() { $('lb').hidden = true; document.body.style.overflow = ''; if (lbOpener && lbOpener.focus) lbOpener.focus({ preventScroll: true }); }
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
   const get = (r, k) => { const i = head.indexOf(k); return i >= 0 ? (r[i] || '').trim() : ''; };
@@ -646,6 +658,7 @@ function render() {
   cards.forEach(c => c.addEventListener('click', ev => {
     const f = ev.target.closest('a.fold'); if (f) { ev.preventDefault(); openGroups.delete(f.dataset.g); open.clear(); render(); return; }
     if (ev.target.closest('a,.moreb')) return;
+    if (c.classList.contains('open') && ev.target.matches('.card > img') && ev.target.src) { openLB(ev.target.src, c.querySelector('b') && c.querySelector('b').textContent); return; }   // an open card's photo opens full screen
     const e = events[+c.dataset.k];
     if (e.isGroup) { openGroups.add(e.key); render(); return; }
     open.has(ek(e)) ? open.delete(ek(e)) : open.add(ek(e)); render();
@@ -877,7 +890,7 @@ function zoom(f) {
 (() => {
   let pend = 1, px = null, py = null, raf = 0;
   const flush = () => { raf = 0; if (Math.abs(pend - 1) > 0.01) { const f = pend; pend = 1; zoom(f, px, py); } };
-  const queue = (f, x, y) => { pend *= f; px = x; py = y; if (!raf) raf = requestAnimationFrame(flush); };
+  const queue = (f, x, y) => { if (!$('lb').hidden) return; pend *= f; px = x; py = y; if (!raf) raf = requestAnimationFrame(flush); };
   addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); queue(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); }, { passive: false });
   let d0 = 0, mid = 0, midx = 0, last = 0;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
@@ -895,9 +908,12 @@ function zoom(f) {
   addEventListener('gestureend', e => { e.preventDefault(); queue(e.scale / gs, gx, gy); gs = 1; }, { passive: false });
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea,select')) return;
+    if (!$('lb').hidden) return;
     if (e.key === '+' || e.key === '=') { e.preventDefault(); zoom(2); } else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoom(1 / 2); }
   });
 })();
+$('lb').onclick = e => { if (!e.target.closest('.lb-img')) closeLB(); };
+addEventListener('keydown', e => { if (!$('lb').hidden && e.key === 'Escape') closeLB(); });
 $('zi').onclick = () => zoom(2); $('zo').onclick = () => zoom(1 / 2); $('tn').onclick = () => scrollToNow(true);
 // Full screen: the Fullscreen API where the browser has it; on iPhone (no API for pages) a Home Screen copy opens without the address bar
 (() => {
