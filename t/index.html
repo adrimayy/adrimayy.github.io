@@ -114,7 +114,7 @@ main{position:relative}
 .era.hl span{top:calc(50% + 11px);max-height:calc(100% - 34px)}
 .era.ride img,.era img{transition:none}
 .card > img{width:30px;height:30px;object-fit:cover;border-radius:6px;flex:none}
-.card.open > img{width:140px;height:140px}
+.card.open{flex-wrap:wrap}.card.open > img{width:min(140px,100%);height:auto;aspect-ratio:1}.card.open > span{flex:1 1 80px;min-width:0}   /* in a slim column the photo sits on top and the words go underneath */
 .card > img:not([src]){background:rgba(0,0,0,.06)}
 .card b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.open b{white-space:normal}
