@@ -935,7 +935,7 @@ $('zi').onclick = () => zoom(2); $('zo').onclick = () => zoom(1 / 2); $('tn').on
   const d = document, el = d.documentElement, fb = $('fs');
   const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
   const api = el.requestFullscreen ? 'requestFullscreen' : el.webkitRequestFullscreen ? 'webkitRequestFullscreen' : null;
-  const canApi = api && (d.fullscreenEnabled || d.webkitFullscreenEnabled);
+  const canApi = !!api;   // some browsers (Firefox with certain privacy settings) report fullscreenEnabled = false yet still allow it: try, and explain if it's refused
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (standalone || (!canApi && !ios)) return;
   fb.hidden = false;
@@ -944,7 +944,7 @@ $('zi').onclick = () => zoom(2); $('zo').onclick = () => zoom(1 / 2); $('tn').on
   tip.onclick = () => tip.hidden = true;
   fb.onclick = async () => {
     if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
-    if (canApi) { try { await el[api](); return; } catch (e) {} }
+    if (canApi) { try { await el[api](); return; } catch (e) { if (!ios) { show('Your browser blocked full screen for this page. Try its own full-screen shortcut (F11, or ⌃⌘F on a Mac).'); return; } } }
     show('Safari on iPhone can\'t hide the address bar for a page. For full screen, tap Share, then "Add to Home Screen", and open Timeline from there.');
   };
 })();
