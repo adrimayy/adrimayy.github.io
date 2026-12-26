@@ -114,7 +114,7 @@ main{position:relative}
 .era.hl span{top:calc(50% + 11px);max-height:calc(100% - 34px)}
 .era.ride img,.era img{transition:none}
 .card > img{width:30px;height:30px;object-fit:cover;border-radius:6px;flex:none}
-.card.sec{opacity:.55;border-style:dashed!important;border-color:currentColor}.own{margin-top:4px;font-size:12px}.own a{color:inherit}.own .warn{color:#a5201a;font-weight:600}
+.card.sec{opacity:.55;border-style:dashed!important;border-color:currentColor}.own{margin-top:5px;font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.own .ownact{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;border-radius:6px;color:inherit;background:rgba(0,0,0,.06)}.own .ownact:hover{background:rgba(0,0,0,.13)}.own .ownact.danger{background:#a5201a;color:#fff}.own .ownact.danger:hover{background:#c4271f}.own .warn{color:#a5201a;font-weight:600}
 .card.open{flex-wrap:wrap}.card.open > img{width:min(140px,100%);height:auto;aspect-ratio:1}.card.open > span{flex:1 1 80px;min-width:0}   /* in a slim column the photo sits on top and the words go underneath */
 .card > img:not([src]){background:rgba(0,0,0,.06)}
 .card b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -485,7 +485,15 @@ function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) 
 let BOOKS = [], SHOWSECRET = false; try { SHOWSECRET = localStorage.getItem('tl-showhid') === '1'; } catch (e) {}   // items with a full diary entry (sheet column "entry"), read as a paged book
 // on your own device (journal script set up and your passphrase remembered), an open card can be hidden or deleted
 const ownTools = e => { if (!e || e.isGroup || !e.rawTitle || !JOURNALURL) return ''; let t = ''; try { t = localStorage.getItem('tl-jtok') || ''; } catch (x) {} if (!t) return '';
-  return `<div class="own" data-uid="${e.uid}"><a href="#" class="ownact" data-act="${e.secret ? 'unhide' : 'hide'}">${e.secret ? 'Unhide' : 'Hide'}</a> · <a href="#" class="ownact" data-act="ask">Delete…</a></div>`; };
+  return `<div class="own" data-uid="${e.uid}">${ownBtn(e.secret ? 'unhide' : 'hide')}${ownBtn('ask')}</div>`; };
+const OWNI = {
+  hide: ['Hide', '<path d="M2 8s2.2-4.5 6-4.5S14 8 14 8s-2.2 4.5-6 4.5S2 8 2 8z"/><circle cx="8" cy="8" r="1.8"/><path d="M2.5 13.5l11-11"/>'],
+  unhide: ['Unhide', '<path d="M2 8s2.2-4.5 6-4.5S14 8 14 8s-2.2 4.5-6 4.5S2 8 2 8z"/><circle cx="8" cy="8" r="1.8"/>'],
+  ask: ['Delete', '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5M7 7v4M9 7v4"/>'],
+  delete: ['Delete for good', '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5M7 7v4M9 7v4"/>'],
+  no: ['Keep', '<path d="M4 4l8 8M12 4l-8 8"/>'],
+};
+const ownBtn = a => `<a href="#" class="ownact${a === 'delete' ? ' danger' : ''}" data-act="${a}" role="button" aria-label="${OWNI[a][0]}" title="${OWNI[a][0]}"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${OWNI[a][1]}</svg></a>`;
 const bookLink = e => (e && e.bk != null ? `<div><a href="#" class="readbook" data-bk="${e.bk}">Read the entry \u2192</a></div>` : '') + ownTools(e);
 let PHOTOKEY = '', JOURNALURL = '', keyP = null; const encCache = new Map();
 // a locked file is in the repo (img/b/…), or, for ones uploaded from the quill, in your Drive behind the Apps Script: drv/<small>.<full>.bin
@@ -1492,7 +1500,7 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
     ev.preventDefault(); ev.stopPropagation();
     const box = a.closest('.own'), it = allItems.find(i => i.uid === +box.dataset.uid); if (!it) return;
     const act = a.dataset.act;
-    if (act === 'ask') { box.innerHTML = `<span class="warn">Delete “${esc(it.rawTitle)}” for good?</span> <a href="#" class="ownact" data-act="delete">Delete</a> · <a href="#" class="ownact" data-act="no">Keep</a>`; return; }
+    if (act === 'ask') { box.innerHTML = `<span class="warn">Delete “${esc(it.rawTitle)}” for good?</span>${ownBtn('delete')}${ownBtn('no')}`; return; }
     if (act === 'no') { box.outerHTML = ownTools(it); return; }
     box.textContent = act === 'delete' ? 'Deleting…' : act === 'hide' ? 'Hiding…' : 'Unhiding…';
     try {
