@@ -25,7 +25,32 @@ function theSheet() {
   return (sid ? SpreadsheetApp.openById(sid) : SpreadsheetApp.getActive()).getSheetByName(SHEET_NAME);
 }
 
-// hide, unhide or delete one row, found by its start and title exactly as the sheet shows them
+// any row from the page's "Add to timeline" form: only the timeline's own columns, dates kept as text
+const FIELDS = ['start', 'end', 'title', 'detail', 'kind', 'status', 'color', 'link', 'photo', 'notes', 'lane', 'open', 'approx', 'layer', 'group', 'rank'];
+const DATE_RE = /^\d{4}(-\d{1,2}(-\d{1,2}( \d{1,2}:\d{2})?)?)?$/;
+function cleanFields(f) {
+  const o = {};
+  FIELDS.forEach(k => { if (f && Object.prototype.hasOwnProperty.call(f, k)) o[k] = String(f[k] == null ? '' : f[k]).trim().slice(0, 2000); });
+  if ('start' in o) { if (!DATE_RE.test(o.start)) throw new Error('the start date is not a date'); o.start = "'" + o.start; }
+  if ('end' in o && o.end && !/^(ongoing|now|present)$/i.test(o.end)) { if (!DATE_RE.test(o.end)) throw new Error('the end date is not a date'); o.end = "'" + o.end; }
+  if ('kind' in o && !/^(event|era|dot)$/.test(o.kind)) throw new Error('unknown kind');
+  if ('photo' in o && o.photo && !/^(enc:drv\/[\w-]+\.[\w-]+\.bin|https:\/\/\S+|\/img\/\S+)$/.test(o.photo)) throw new Error('that photo link is not allowed');
+  if ('link' in o && o.link && !/^https?:\/\/\S+$/.test(o.link)) throw new Error('the link has to start with http');
+  return o;
+}
+function addRow(d, out) {
+  let f; try { f = cleanFields(d.fields); } catch (x) { return out({ ok: false, error: x.message }); }
+  if (!f.title || !f.start) return out({ ok: false, error: 'a row needs a title and a start date' });
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const sh = theSheet(), head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim().toLowerCase());
+    const row = head.map(h => Object.prototype.hasOwnProperty.call(f, h) ? f[h] : '');
+    sh.appendRow(row);
+    return out({ ok: true, row: sh.getLastRow() });
+  } finally { lock.releaseLock(); }
+}
+
+// hide, unhide, delete or edit one row, found by its start and title exactly as the sheet shows them
 function changeRow(d, out) {
   const m = d.match || {}, norm = v => String(v == null ? '' : v).trim().replace(/^'/, '');
   if (!norm(m.title)) return out({ ok: false, error: 'which row?' });
@@ -42,6 +67,12 @@ function changeRow(d, out) {
       let iH = head.indexOf('hidden');
       if (iH < 0) { iH = head.length; sh.getRange(1, iH + 1).setValue('hidden'); }
       sh.getRange(r + 1, iH + 1).setValue(d.action === 'hide' ? 'yes' : '');
+      return out({ ok: true });
+    }
+    if (d.action === 'update') {
+      let f; try { f = cleanFields(d.fields); } catch (x) { return out({ ok: false, error: x.message }); }
+      if ('title' in f && !f.title) return out({ ok: false, error: 'a row needs a title' });
+      Object.keys(f).forEach(k => { const i = head.indexOf(k); if (i >= 0) sh.getRange(r + 1, i + 1).setValue(f[k]); });
       return out({ ok: true });
     }
     if (d.action === 'delete') {
@@ -85,6 +116,7 @@ function doPost(e) {
   if (!pass) return out({ ok: false, error: 'no passphrase set in Script Properties' });
   if (d.token !== pass) return out({ ok: false, error: 'wrong passphrase' });
   if (d.check) return out({ ok: true });
+  if (d.action === 'add') return addRow(d, out);
   if (d.action) return changeRow(d, out);
   if (d.upload) {   // one locked file (base64); the page gets back its Drive id
     const blob = Utilities.newBlob(Utilities.base64Decode(d.upload), 'application/octet-stream', Utilities.getUuid() + '.bin');

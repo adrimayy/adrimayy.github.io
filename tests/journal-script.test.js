@@ -172,5 +172,47 @@ t('it works on rows that were not written by the quill too', () => {
   assert.strictEqual(w.rows[1][w.rows[0].indexOf('hidden')], 'yes');
 });
 
+// ---- adding and editing any row ----
+t('add writes any kind of row into the matching columns, dates as text', () => {
+  const w = world(); const r = w.post({ token: P, action: 'add', fields: { start: '2015-11-02', end: '2015-11-07', title: 'Drove to East Hampton', detail: 'red Honda', kind: 'event', rank: '1', group: 'Moves', color: '#2C2C2A', approx: 'yes', status: 'done' } });
+  assert.deepStrictEqual(r, { ok: true, row: 2 }); const x = w.row(1);
+  assert.strictEqual(x.start, "'2015-11-02"); assert.strictEqual(x.end, "'2015-11-07"); assert.strictEqual(x.title, 'Drove to East Hampton'); assert.strictEqual(x.group, 'Moves'); assert.strictEqual(x.approx, 'yes'); assert.strictEqual(x.entry, '');
+});
+t('add keeps ongoing ends and month-only or year-only dates', () => {
+  const w = world(); w.post({ token: P, action: 'add', fields: { start: '2023-08', end: 'ongoing', title: 'Casa de María', kind: 'era', lane: 'home' } });
+  w.post({ token: P, action: 'add', fields: { start: '1996', title: 'Old thing', kind: 'dot' } });
+  assert.strictEqual(w.row(1).end, 'ongoing'); assert.strictEqual(w.row(1).start, "'2023-08"); assert.strictEqual(w.row(2).start, "'1996"); assert.strictEqual(w.row(1).lane, 'home');
+});
+t('add refuses rows without a title or a real date, odd kinds, and bad links', () => {
+  const w = world();
+  assert.match(w.post({ token: P, action: 'add', fields: { start: '2020-01-01' } }).error, /title/);
+  assert.match(w.post({ token: P, action: 'add', fields: { title: 'x', start: 'last week' } }).error, /start date/);
+  assert.match(w.post({ token: P, action: 'add', fields: { title: 'x', start: '2020', end: 'soon' } }).error, /end date/);
+  assert.match(w.post({ token: P, action: 'add', fields: { title: 'x', start: '2020', kind: 'party' } }).error, /kind/);
+  assert.match(w.post({ token: P, action: 'add', fields: { title: 'x', start: '2020', link: 'javascript:alert(1)' } }).error, /http/);
+  assert.match(w.post({ token: P, action: 'add', fields: { title: 'x', start: '2020', photo: 'file:///etc/passwd' } }).error, /photo/);
+  assert.strictEqual(w.rows.length, 1);
+});
+t('add ignores columns that are not the timeline’s (like the entry text or hidden)', () => {
+  const w = world(); w.post({ token: P, action: 'add', fields: { title: 'x', start: '2020', entry: 'sneaky', hidden: 'yes', media: 'enc:drv/a.b.bin' } });
+  assert.strictEqual(w.row(1).entry, ''); assert.strictEqual(w.row(1).media, '');
+});
+t('add needs the passphrase', () => { const w = world(); assert.strictEqual(w.post({ token: 'x', action: 'add', fields: { title: 'x', start: '2020' } }).ok, false); assert.strictEqual(w.rows.length, 1); });
+t('update changes only the fields sent, on the matched row', () => {
+  const w = world(); seed(w);
+  assert.ok(w.post({ token: P, action: 'update', match: { start: '2026-01-02 09:30', title: 'Journal · Two' }, fields: { title: 'Journal · Two (renamed)', start: '2026-01-02 10:00', rank: '1' } }).ok);
+  const x = w.row(2); assert.strictEqual(x.title, 'Journal · Two (renamed)'); assert.strictEqual(x.start, "'2026-01-02 10:00"); assert.strictEqual(x.rank, '1');
+  assert.strictEqual(x.media, 'enc:drv/T1.F1.bin', 'untouched'); assert.ok(x.entry.includes('b')); assert.strictEqual(w.row(1).title, 'Journal · One');
+});
+t('update can clear a field but not the title', () => {
+  const w = world(); seed(w);
+  assert.ok(w.post({ token: P, action: 'update', match: { start: '2026-01-01', title: 'Journal · One' }, fields: { group: '' } }).ok); assert.strictEqual(w.row(1).group, '');
+  assert.match(w.post({ token: P, action: 'update', match: { start: '2026-01-01', title: 'Journal · One' }, fields: { title: ' ' } }).error, /title/);
+});
+t('update with a bad date changes nothing', () => {
+  const w = world(); seed(w); w.post({ token: P, action: 'update', match: { start: '2026-01-01', title: 'Journal · One' }, fields: { start: 'tomorrow', rank: '1' } });
+  assert.strictEqual(w.row(1).rank, '3'); assert.strictEqual(w.row(1).start, "'2026-01-01");
+});
+
 console.log(`${pass}/${pass + fail} journal script cases pass`);
 if (fail) process.exit(1);

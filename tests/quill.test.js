@@ -40,6 +40,11 @@ function sheet({ endpoint = true, key = true, extra = [] } = {}) {
     row({ start: '2026-12-20 13:14', title: 'Journal · Timed', kind: 'event', layer: 'journal', rank: '2', entry: 'At lunch.' }),
     row({ start: '2026-11-01', title: 'Secret thing', kind: 'event', rank: '2', hidden: 'yes' }),
     row({ start: '2026-10-01', title: 'Plain event', kind: 'event', rank: '2' }),
+    row({ start: '2016-01-01', end: '2017-03-01', title: 'Casa de Springs', kind: 'era', lane: 'home', color: '#ABCDEF' }),
+    row({ start: '2017-03-01', end: '2018-03-01', title: 'Casa de María', kind: 'era', lane: 'home', color: '#ABCDEF' }),
+    row({ start: '2023-08', end: '2023-09', title: 'Month thing', detail: 'month only', kind: 'event', rank: '2', group: 'Summer', approx: 'yes', link: 'https://example.com/x' }),
+    row({ start: '1943-01-15', title: 'Abuelito born', detail: "Dad's father", kind: 'event', layer: 'relatives', lane: 'dad side' }),
+    row({ start: '2020-02-02', title: 'Abuelito died', kind: 'event', layer: 'relatives', lane: 'dad side' }),
     ...extra];
   if (key) rows.push(row({ start: '2026-01-01', title: 'photo key', detail: KEY64 }));
   if (endpoint) rows.push(row({ start: '2026-01-01', title: 'journal endpoint', detail: `http://localhost:${apiServer.address().port}/exec` }));
@@ -305,6 +310,102 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     const c = await ctx(undefined, OWN), p = await c.newPage(); await p.goto(base + '?hz=1&src=' + S); await p.waitForTimeout(1500);
     const ok = await p.evaluate(() => { const el = [...document.querySelectorAll('[data-w]')].find(e => /Plain event/.test(e.title || e.textContent)); if (!el) return 'no pill'; el.click(); return document.getElementById('tip').innerHTML.includes('ownact'); });
     assert.strictEqual(ok, true); await c.close();
+  });
+
+  // ---------- adding and editing any row ----------
+  const adder = async (init = OWN) => { const p = await open(S, undefined, init); await p.click('#ad'); await p.waitForSelector('#adder:not([hidden])'); return p; };
+  const lastAction = () => api.actions[api.actions.length - 1];
+  const saveAdder = async (p, n) => { await p.click('#aSave'); await p.waitForFunction(() => /Saved|Not saved/.test(aMsg.textContent), null, { timeout: 8000 }); return api.actions.slice(n); };
+  await t('the add button only shows when the journal script is set up', async () => {
+    const a = await open(sheet({ endpoint: false })); assert.strictEqual(await a.isHidden('#ad'), true); await a.context().close();
+    const b = await open(S); assert.strictEqual(await b.isVisible('#ad'), true); await b.context().close();
+  });
+  await t('an event: one day, optional time, in the section you pick', async () => {
+    const p = await adder(); const n = api.actions.length;
+    await p.fill('#aTitle', 'Got my license'); await p.fill('#aDetail', 'Riverhead'); await p.fill('#aStart', '2025-03-04'); await p.fill('#aTime', '10:30'); await p.selectOption('#aRank', '1'); await p.fill('#aGroup', 'Driving');
+    const [a] = await saveAdder(p, n); assert.strictEqual(a.action, 'add');
+    assert.deepStrictEqual(a.fields, { start: '2025-03-04 10:30', end: '', title: 'Got my license', detail: 'Riverhead', kind: 'event', lane: '', layer: '', status: 'done', color: a.fields.color, approx: '', rank: '1', group: 'Driving', link: '', notes: '' });
+    assert.match(a.fields.color, /^#[0-9A-F]{6}$/); await p.waitForEvent('load', { timeout: 6000 }); await p.context().close();
+  });
+  await t('History puts it in the world row; Love life and others set the section', async () => {
+    const p = await adder(); let n = api.actions.length;
+    await p.fill('#aTitle', 'Moon landing'); await p.fill('#aStart', '1969-07-20'); await p.selectOption('#aLayer', 'world');
+    let [a] = await saveAdder(p, n); assert.strictEqual(a.fields.layer, 'world'); assert.strictEqual(a.fields.lane, 'world'); await p.context().close();
+    const q = await adder(); n = api.actions.length; await q.fill('#aTitle', 'First kiss'); await q.fill('#aStart', '2025-01-01'); await q.selectOption('#aLayer', 'love');
+    [a] = await saveAdder(q, n); assert.strictEqual(a.fields.layer, 'love'); assert.strictEqual(a.fields.lane, ''); await q.context().close();
+  });
+  await t('a time period has an end, or is ongoing', async () => {
+    const p = await adder(); let n = api.actions.length; await p.click('[data-k=period]'); assert.strictEqual(await p.isVisible('#aEnd'), true); assert.strictEqual(await p.isVisible('#aTime'), false);
+    await p.fill('#aTitle', 'Madrid trip'); await p.fill('#aStart', '2026-12-24'); await p.fill('#aEnd', '2027-01-06');
+    let [a] = await saveAdder(p, n); assert.strictEqual(a.fields.end, '2027-01-06'); assert.strictEqual(a.fields.kind, 'event'); assert.strictEqual(a.fields.status, 'done'); await p.context().close();
+    const q = await adder(); n = api.actions.length; await q.click('[data-k=period]'); await q.fill('#aTitle', 'Columbia'); await q.fill('#aStart', '2025-08-24'); await q.check('#aOngoing');
+    assert.strictEqual(await q.isDisabled('#aEnd'), true); [a] = await saveAdder(q, n); assert.strictEqual(a.fields.end, 'ongoing'); await q.context().close();
+  });
+  await t('a future date counts as planned on its own; the planned box forces it', async () => {
+    const p = await adder(); const n = api.actions.length; await p.fill('#aTitle', 'Graduate'); await p.fill('#aStart', '2029-05-16');
+    const [a] = await saveAdder(p, n); assert.strictEqual(a.fields.status, ''); await p.context().close();
+    const q = await adder(); const m = api.actions.length; await q.fill('#aTitle', 'Maybe'); await q.fill('#aStart', '2020-01-01'); await q.check('#aPlanned');
+    const [b] = await saveAdder(q, m); assert.strictEqual(b.fields.status, 'planned'); await q.context().close();
+  });
+  await t('a bar goes in the row you pick, takes that row’s usual color, and family rows get the family section', async () => {
+    const p = await adder(); let n = api.actions.length; await p.click('[data-k=bar]'); await p.selectOption('#aLane', 'home');
+    assert.strictEqual(await p.inputValue('#aColor'), '#abcdef', 'most common color in that row');
+    await p.fill('#aTitle', 'New apartment'); await p.fill('#aStart', '2027-06-01'); await p.check('#aOngoing');
+    let [a] = await saveAdder(p, n); assert.deepStrictEqual([a.fields.kind, a.fields.lane, a.fields.layer, a.fields.end, a.fields.color], ['era', 'home', '', 'ongoing', '#ABCDEF']); await p.context().close();
+    const q = await adder(); n = api.actions.length; await q.click('[data-k=bar]'); await q.selectOption('#aLane', 'mom'); await q.fill('#aTitle', 'Job'); await q.fill('#aStart', '2019-01-01'); await q.fill('#aEnd', '2020-01-01');
+    [a] = await saveAdder(q, n); assert.strictEqual(a.fields.layer, 'family'); await q.context().close();
+  });
+  await t('a color you choose is not overwritten when you change rows', async () => {
+    const p = await adder(); await p.click('[data-k=bar]'); await p.evaluate(() => { aColor.value = '#123456'; aColor.dispatchEvent(new Event('input')); });
+    await p.selectOption('#aLane', 'home'); assert.strictEqual(await p.inputValue('#aColor'), '#123456'); await p.context().close();
+  });
+  await t('a person adds “Name born”, and “Name died” when there is a date', async () => {
+    const p = await adder(); const n = api.actions.length; await p.click('[data-k=person]');
+    assert.strictEqual(await p.textContent('#aTitleL'), 'Name (as you call them)'); await p.fill('#aTitle', 'Tía Rosa'); await p.fill('#aDetail', "Rosa Guzmán · Mom's aunt");
+    await p.fill('#aStart', '1950-04-03'); await p.selectOption('#aSide', 'mom side'); await p.fill('#aDied', '2019-09-09');
+    const acts = await saveAdder(p, n); assert.strictEqual(acts.length, 2);
+    assert.deepStrictEqual([acts[0].fields.title, acts[0].fields.layer, acts[0].fields.lane, acts[0].fields.start], ['Tía Rosa born', 'relatives', 'mom side', '1950-04-03']);
+    assert.deepStrictEqual([acts[1].fields.title, acts[1].fields.start, acts[1].fields.lane], ['Tía Rosa died', '2019-09-09', 'mom side']); await p.context().close();
+  });
+  await t('a dot is a dot', async () => {
+    const p = await adder(); const n = api.actions.length; await p.click('[data-k=dot]'); await p.fill('#aTitle', 'Bruno turned 7'); await p.fill('#aStart', '2027-06-19');
+    const [a] = await saveAdder(p, n); assert.strictEqual(a.fields.kind, 'dot'); await p.context().close();
+  });
+  await t('Journal entry opens the book and quill', async () => {
+    const p = await adder(); await p.click('[data-k=journal]'); assert.strictEqual(await p.isHidden('#adder'), true); assert.strictEqual(await p.isVisible('#quill'), true); await p.context().close();
+  });
+  await t('nothing is sent without a title, or with the end before the start', async () => {
+    const p = await adder(); const n = api.actions.length; await p.fill('#aTitle', ''); await p.click('#aSave'); assert.strictEqual(api.actions.length, n);
+    await p.click('[data-k=period]'); await p.fill('#aTitle', 'Backwards'); await p.fill('#aStart', '2020-05-05'); await p.fill('#aEnd', '2020-01-01'); await p.click('#aSave');
+    assert.match(await p.textContent('#aMsg'), /before the start/); assert.strictEqual(api.actions.length, n); await p.context().close();
+  });
+  await t('without a remembered passphrase it asks first', async () => {
+    const p = await adder(''); const n = api.posts; await p.fill('#aTitle', 'x'); await p.click('#aSave');
+    assert.strictEqual(await p.isVisible('#aPass'), true); assert.strictEqual(api.posts, n); await p.context().close();
+  });
+  await t('a photo is locked, uploaded, and set as the row’s photo', async () => {
+    const p = await adder(); const n = api.actions.length, f0 = api.n; await p.fill('#aTitle', 'With photo'); await p.fill('#aStart', '2024-01-01');
+    await p.click('.amore summary'); await p.setInputFiles('#aPhoto', [{ name: 'a.png', mimeType: 'image/png', buffer: PNG }]);
+    const [a] = await saveAdder(p, n); const m = /^enc:drv\/(F\d+)\.(F\d+)\.bin$/.exec(a.fields.photo); assert.ok(m, a.fields.photo); assert.strictEqual(api.n - f0, 2);
+    assert.strictEqual(decrypt(api.files[m[1]]).subarray(0, 2).toString('hex'), 'ffd8'); await p.context().close();
+  });
+  await t('edit opens the form filled in, and keeps a month-only date as it was', async () => {
+    const p = await open(S, undefined, OWN); await openCard(p, 'Month thing'); await p.click('.card.open .ownact[data-act="edit"]');
+    assert.strictEqual(await p.textContent('#aTtl'), 'Edit'); assert.strictEqual(await p.getAttribute('[data-k=period]', 'aria-checked'), 'true');
+    assert.strictEqual(await p.inputValue('#aTitle'), 'Month thing'); assert.strictEqual(await p.inputValue('#aGroup'), 'Summer'); assert.strictEqual(await p.isChecked('#aApprox'), true);
+    assert.strictEqual(await p.inputValue('#aLink'), 'https://example.com/x'); assert.strictEqual(await p.isVisible('[data-k=journal]'), false);
+    await p.fill('#aDetail', 'changed'); const n = api.actions.length; const [a] = await saveAdder(p, n);
+    assert.strictEqual(a.action, 'update'); assert.deepStrictEqual(a.match, { start: '2023-08', title: 'Month thing' });
+    assert.strictEqual(a.fields.start, '2023-08', 'month-only start kept'); assert.strictEqual(a.fields.end, '2023-09'); assert.strictEqual(a.fields.detail, 'changed'); await p.context().close();
+  });
+  await t('editing a date you change writes the new full date', async () => {
+    const p = await open(S, undefined, OWN); await openCard(p, 'Month thing'); await p.click('.card.open .ownact[data-act="edit"]');
+    await p.fill('#aStart', '2023-08-15'); const n = api.actions.length; const [a] = await saveAdder(p, n); assert.strictEqual(a.fields.start, '2023-08-15'); await p.context().close();
+  });
+  await t('a timed entry edits with its time', async () => {
+    const p = await open(S, undefined, OWN); await openCard(p, 'Journal · Timed'); await p.click('.card.open .ownact[data-act="edit"]');
+    assert.strictEqual(await p.inputValue('#aStart'), '2026-12-20'); assert.strictEqual(await p.inputValue('#aTime'), '13:14'); assert.strictEqual(await p.inputValue('#aLayer'), 'journal');
+    const n = api.actions.length; const [a] = await saveAdder(p, n); assert.strictEqual(a.fields.start, '2026-12-20 13:14'); assert.strictEqual(a.fields.layer, 'journal'); assert.ok(!('entry' in a.fields)); await p.context().close();
   });
 
   // ---------- the reader ----------
