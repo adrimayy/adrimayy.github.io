@@ -89,15 +89,14 @@ if (el) {
     ['Amsterdam', 52.370, 4.895]                                   // Netherlands: my top place-to-live match
   ];
   const firsts = new Set(['Tokyo', 'Seoul', 'Taipei', 'Beijing', 'Delhi', 'Cairo', 'Rio de Janeiro', 'Quito', 'Medellín', 'Singapore', 'Accra', 'Hanoi', 'Istanbul', 'Cusco', 'Buenos Aires', 'Yogyakarta', 'Sydney', 'Amsterdam']);
-  // trips with a date (the rest are someday)
-  const planCities = new Set(['Medellín', 'Quito', 'Taipei', 'Tokyo', 'Osaka', 'Seoul', 'Busan']);
+  // every trip has a planned year on the timeline now
   for (const [name, lat, lng] of wantCities)
-    places.push({ name, lat, lng, want: true, later: !planCities.has(name), rank: firsts.has(name) ? 30 : 110 });
+    places.push({ name, lat, lng, want: true, later: false, rank: firsts.has(name) ? 30 : 110 });
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
   const visited = new Set(['USA', 'CAN', 'MEX', 'PRI', 'FRA', 'DEU', 'CHE', 'ITA', 'VAT', 'ESP']);
-  const wishlist = new Set(['COL', 'ECU', 'TWN', 'JPN', 'KOR']);
-  const someday = new Set(['TUR', 'EGY', 'IND', 'CHN', 'VNM', 'SGP', 'ARG', 'GHA', 'BRA', 'PER', 'IDN', 'AUS', 'NLD']);
+  const wishlist = new Set(['COL', 'ECU', 'TWN', 'JPN', 'KOR', 'NLD', 'PER', 'VNM', 'SGP', 'ARG', 'BRA', 'TUR', 'IND', 'EGY', 'GHA', 'CHN', 'IDN', 'AUS']);
+  const someday = new Set();   // every trip now has a planned year on the timeline
   const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', later: '#f6dcaa', border: 'rgba(95,105,100,.5)' };
 
   const canvas = document.createElement('canvas');
