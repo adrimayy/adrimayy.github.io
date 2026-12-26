@@ -859,7 +859,7 @@ function renderH() {
   t.querySelectorAll('.hera,.hpill,.hev,.hage').forEach(el => el.addEventListener('click', ev => {
     ev.stopPropagation(); if (el.dataset.w != null && events[+el.dataset.w].isGroup) { openGroups.add(events[+el.dataset.w].key); const v = readV(); render(); scrollToV(v); return; }
     const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
-    $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc((e._who || '') + e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'era' ? `${e.start.label} – ${e.end ? e.end.label : 'now'}` : dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}</div><div class="d" style="font-weight:600">${sinceText(e)}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}${e.link ? `<div style="margin-top:3px"><a href="${attr(e.link)}" target="_blank" rel="noopener">${/wikipedia\.org/.test(e.link) ? 'Read more on Wikipedia →' : 'Open link →'}</a></div>` : ''}`;
+    $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc((e._who || '') + e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'era' ? `${e.start.label} – ${e.end ? e.end.label : 'now'}` : dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}</div><div class="d" style="font-weight:600">${sinceText(e)}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}${e.link ? `<div style="margin-top:3px"><a href="${attr(e.link)}" target="_blank" rel="noopener">${/wikipedia\.org/.test(e.link) ? 'Read more on Wikipedia →' : 'Open link →'}</a></div>` : ''}${e._grp && openGroups.has(e._grp) ? `<div style="margin-top:4px"><a href="#" class="fold" data-g="${esc(e._grp)}">Fold back into ${esc(e._grpTitle || 'its group')} ↩</a></div>` : ''}`;
     $('tip').classList.add('on');
   }));
   requestAnimationFrame(updateCtx);
@@ -961,6 +961,7 @@ let ctxRaf; const onScroll = () => { syncCols(); cancelAnimationFrame(ctxRaf); c
 addEventListener('scroll', onScroll, { passive: true }); MAIN.addEventListener('scroll', onScroll, { passive: true });
 function scrollToNow(smooth) { scrollToV(NOW, smooth); }
 function zoom(f) {
+  if (f < 1) openGroups.clear();   // zooming out folds opened groups back up
   // the date on the reading line stays on the reading line, whether you zoom with the buttons, keys or a pinch
   const v = readV();
   if (HZ) { const np = Math.max(8, Math.min(60000, Math.round(PX * f))); if (np === PX) return; PX = np; try { localStorage.setItem('tl-px', PX); } catch (e) {} }
@@ -1037,6 +1038,7 @@ document.querySelectorAll('[data-layer]').forEach(cb => { cb.checked = !hidden.h
   open.clear(); render(); scrollToV(mid);
 }; });
 document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,.agecol,.dot.wd,.hera,.hpill,.hev,.hage,#tip')) $('tip').classList.remove('on'); });
+$('tip').addEventListener('click', ev => { const f = ev.target.closest('a.fold'); if (!f) return; ev.preventDefault(); openGroups.delete(f.dataset.g); $('tip').classList.remove('on'); const v = readV(); render(); scrollToV(v); });   // sideways: fold an opened group back up
 let rz, rzV = null; addEventListener('resize', () => { if (rzV == null && Y0 != null) rzV = readV(); clearTimeout(rz); rz = setTimeout(() => { const v = rzV; rzV = null; render(); if (v != null) scrollToV(v); }, 150); });   // turning the phone keeps the same date on the reading line
 $('cols').addEventListener('click', ev => { const g = ev.target.closest('[data-g]'); if (g) toggleGroup(g.dataset.g); });
 $('track').addEventListener('click', ev => { const g = ev.target.closest('.hgrp'); if (g) toggleGroup(g.dataset.g); });
