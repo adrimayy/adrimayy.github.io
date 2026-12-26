@@ -244,6 +244,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 #book .ar.l{left:18px}#book .ar.r{right:18px}
 #book .done{font:inherit;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;background:#7d7d7d;border:2px solid #000;box-shadow:inset 2px 2px 0 #aaa,inset -2px -2px 0 #565656;width:min(400px,92vw);padding:4px 0;cursor:pointer}
 #book .done:hover{background:#7e86b8;box-shadow:inset 2px 2px 0 #b6bde8,inset -2px -2px 0 #4c5384}
+#book .bkm{height:100%;display:flex;align-items:center;justify-content:center;padding-top:6px;box-sizing:border-box}#book .bkm img,#book .bkm video{max-width:100%;max-height:100%;border:3px solid #3a2a17;background:#1d1408;box-sizing:border-box}#book .bkm em{font-style:normal;color:#6b5a3a;font-size:20px}
 #book .ttl{color:#fff;font-size:22px;text-shadow:2px 2px 0 #3f3f3f;max-width:92vw;text-align:center}
 </style>
 </head>
@@ -446,12 +447,12 @@ let RANKHID = 0, RANKHIDW = 0;
 function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) <= lim || (e._grp && openGroups.has(e._grp))); const gone = list.filter(e => !out.includes(e)), cnt = l => l.reduce((n, e) => n + (e.isGroup ? e.kids.length : 1), 0); RANKHID = cnt(gone.filter(e => !isWorld(e))); RANKHIDW = cnt(gone.filter(e => isWorld(e))); return out; }
 // Encrypted photos (enc:path): AES-GCM files in the repo, readable only with the key kept in your sheet
 let BOOKS = [];   // items with a full diary entry (sheet column "entry"), read as a paged book
-const bookLink = e => e && e.entry ? `<div><a href="#" class="readbook" data-bk="${e.bk}">Read the entry \u2192</a></div>` : '';
+const bookLink = e => e && e.bk != null ? `<div><a href="#" class="readbook" data-bk="${e.bk}">Read the entry \u2192</a></div>` : '';
 let PHOTOKEY = '', keyP = null; const encCache = new Map();
-function decryptTo(path) {
+function decryptTo(path, type = 'image/jpeg') {
   if (!PHOTOKEY || !crypto.subtle) return Promise.resolve('');
   if (!keyP) keyP = crypto.subtle.importKey('raw', Uint8Array.from(atob(PHOTOKEY.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - PHOTOKEY.length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
-  if (!encCache.has(path)) encCache.set(path, fetch('/' + path.replace(/^\//, '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(async buf => { const k = await keyP, b = new Uint8Array(buf); const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); return URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' })); }).catch(() => ''));
+  if (!encCache.has(path)) encCache.set(path, fetch('/' + path.replace(/^\//, '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(async buf => { const k = await keyP, b = new Uint8Array(buf); const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); return URL.createObjectURL(new Blob([plain], { type })); }).catch(() => ''));
   return encCache.get(path);
 }
 function unlockPhotos(root) {
@@ -480,7 +481,7 @@ function toItems(rows) {
     items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: /^(ongoing|now|present)$/i.test(get(r, 'end').trim()) ? Object.assign(parseDate(new Date().toISOString().slice(0, 10)), { ongoing: true }) : parseDate(get(r, 'end')),   // 'ongoing' = still going: the bar runs to today and fades out
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      entry: get(r, 'entry'), flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase(), Math.floor(start.v)), logo: get(r, 'layer').toLowerCase() === 'world' ? titleLogo(title) : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
+      entry: get(r, 'entry'), media: get(r, 'media').split('|').map(m => m.trim()).filter(Boolean), flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase(), Math.floor(start.v)), logo: get(r, 'layer').toLowerCase() === 'world' ? titleLogo(title) : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
   }
   // a US place gets its flag when it's away from home: while you lived in Mexico (your place bars), McAllen or Texas is worth flagging
   const mxHome = items.filter(i => i.kind === 'era' && (i.lane || '').toLowerCase() === 'place' && i.flag.includes('mx'));
@@ -510,7 +511,7 @@ function toItems(rows) {
     const d = items.find(i => i.kind === 'dot' && i.title.toLowerCase() === 'turned ' + m[1] && Math.abs(i.start.v - e.start.v) < 0.01); if (!d) return;
     d.photo = e.photo; d.bd = e; items.splice(items.indexOf(e), 1);
   });
-  BOOKS = items.filter(i => i.entry); BOOKS.forEach((b, n) => { b.bk = n; });
+  BOOKS = items.filter(i => i.entry || (i.media && i.media.length)); BOOKS.forEach((b, n) => { b.bk = n; });
   return items;
 }
 function load() {
@@ -1285,22 +1286,34 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
   // two pages side by side when the screen is wide enough, one on a phone
   const isSpread = () => window.innerWidth >= 800 && window.innerHeight >= 420;
   const step = () => $('book').classList.contains('spread') ? 2 : 1;
+  // a page is text, or {m: path} for a photo or video from the entry (enc: ones unlock with your sheet's key)
+  function fillPage(box, pg) {
+    box.textContent = '';
+    if (pg == null) return;
+    if (typeof pg === 'string') { box.textContent = pg; return; }
+    const vid = /\.(v\.bin|mp4|mov|webm)$/i.test(pg.m), wrap = document.createElement('div'); wrap.className = 'bkm'; box.appendChild(wrap);
+    const el = document.createElement(vid ? 'video' : 'img');
+    if (vid) { el.controls = true; el.playsInline = true; el.preload = 'metadata'; } else el.alt = '';
+    const put = u => { if (u) { el.src = u; wrap.appendChild(el); } else wrap.innerHTML = '<em>(locked: open the timeline with your sheet to see this)</em>'; };
+    if (/^enc:/.test(pg.m)) { const path = pg.m.slice(4); decryptTo(vid ? path : path.replace(/\.bin$/, '.f.bin'), vid ? 'video/mp4' : 'image/jpeg').then(put); } else put(pg.m);
+  }
   function showPage() {
     const n = bkPages.length, two = step() === 2;
     if (two) bkAt -= bkAt % 2;
-    $('bkTx').textContent = bkPages[bkAt];
+    fillPage($('bkTx'), bkPages[bkAt]);
     $('bkPg').textContent = `Page ${bkAt + 1} of ${n}`;
-    $('bkTx2').textContent = two && bkAt + 1 < n ? bkPages[bkAt + 1] : '';
+    fillPage($('bkTx2'), two && bkAt + 1 < n ? bkPages[bkAt + 1] : null);
     $('bkPg2').textContent = two && bkAt + 1 < n ? `Page ${bkAt + 2} of ${n}` : '';
     $('bkPrev').disabled = bkAt === 0; $('bkNext').disabled = bkAt + step() >= n;
   }
   function openBook(e) {
     bk = e; bkOpener = document.activeElement; $('book').classList.toggle('spread', isSpread()); $('book').hidden = false;
     $('bkTtl').textContent = `${e.title} · ${e.start.label}`;
-    const go = () => { bkPages = paginate(e.entry); bkAt = 0; showPage(); $('bkNext').focus(); };
+    const go = () => { bkPages = bookPages(e); bkAt = 0; showPage(); $('bkNext').focus(); };
     (document.fonts && document.fonts.load) ? document.fonts.load("21px 'VT323'").then(go, go) : go();
   }
-  function closeBook() { $('book').hidden = true; bk = null; if (bkOpener && bkOpener.focus) bkOpener.focus(); }
+  const bookPages = e => [...(e.entry ? paginate(e.entry) : []), ...(e.media || []).map(m => ({ m }))];
+  function closeBook() { $('book').hidden = true; bk = null; fillPage($('bkTx'), null); fillPage($('bkTx2'), null); if (bkOpener && bkOpener.focus) bkOpener.focus(); }
   const turn = d => { const n = bkAt + d * step(); if (n >= 0 && n < bkPages.length) { bkAt = n; showPage(); } };
   document.addEventListener('click', ev => {
     const a = ev.target.closest && ev.target.closest('.readbook'); if (!a) return;
@@ -1315,7 +1328,7 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
   let bx = null; const bkEl = document.querySelector('#book .bk');
   bkEl.addEventListener('touchstart', ev => { bx = ev.touches[0].clientX; }, { passive: true });
   bkEl.addEventListener('touchend', ev => { if (bx == null) return; const dx = ev.changedTouches[0].clientX - bx; bx = null; if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1); });
-  window.addEventListener('resize', () => { if (!bk) return; $('book').classList.toggle('spread', isSpread()); const first = bkPages.slice(0, bkAt).join(' ').length; bkPages = paginate(bk.entry); let c = 0; bkAt = 0; while (bkAt < bkPages.length - 1 && c + bkPages[bkAt].length < first) { c += bkPages[bkAt].length + 1; bkAt++; } showPage(); });
+  window.addEventListener('resize', () => { if (!bk) return; $('book').classList.toggle('spread', isSpread()); const f = bkPages.length > 1 ? bkAt / (bkPages.length - 1) : 0; bkPages = bookPages(bk); bkAt = Math.round(f * (bkPages.length - 1)); showPage(); });
 })();
 </script>
 </body>
