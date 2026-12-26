@@ -556,7 +556,7 @@ function render() {
     WAX = CX + pN * (pW + 8) + 6; WCX = WAX + 16;
   } else {
     const hasW = events.some(isW);
-    pN = wN = 1; wW = 0; pW = Math.max(110, TW - CX + relW);   // cards fill the screen width your columns leave (an open Relatives group pushes them over rather than squeezing them)
+    pN = wN = 1; wW = 0; pW = relW ? Math.max(110, TW - CX + relW) : Math.max(84, TW - CX);   // with Relatives closed the cards squeeze to fit: a page a few px wider than the phone wobbles sideways on every swipe   // cards fill the screen width your columns leave (an open Relatives group pushes them over rather than squeezing them)
     if (later.length) { const c0 = cx = CX + pW + 14, g0 = groups.length; later.forEach(placeGroup); laterEnd = groups.length > g0 ? cx - GG : 0; if (!laterEnd) cx = c0; }
     WAX = WX != null ? WX : hasW ? cx + 8 : TW - 8;
     if (hasW) { wW = Math.min(240, Math.max(160, TW - 130)); WCX = WAX + 14; } else WCX = WAX;   // world events get cards like yours, beside their own line
@@ -852,17 +852,17 @@ function updateRail(v) {
   const rl = $('agerail'); if (!rl || !isFinite(v)) return;
   rl.style.transform = `translateY(${PADT + (v - Y0) * PY}px)`;
   const key = Math.floor(v * 3650); if (key === lastRail) return; lastRail = key;
-  railHid.forEach(id => { const el = $('ag' + id); if (el) el.classList.remove('cur'); }); railHid = [];
   RAILS.forEach((r, k) => {
     const el = $('an' + k); if (!el) return;
     let lo = -1; for (let i = 0; i < r.items.length; i++) { if (r.items[i].v <= v) lo = i; else break; }
     const it = lo >= 0 ? r.items[lo] : null;
-    if (!it || (r.dv != null && v >= r.dv) || (lo === r.items.length - 1 && v >= it.v + r.step)) { if (el.innerHTML) el.innerHTML = ''; return; }
+    if (!it || (r.dv != null && v >= r.dv) || (lo === r.items.length - 1 && v >= it.v + r.step)) { if (el._k) { el.innerHTML = ''; el._k = ''; } if (r._cur != null) { const o = $('ag' + r._cur); if (o) o.classList.remove('cur'); r._cur = null; } return; }
     const left = r.until != null && v < r.until ? r.sx : r.x;
-    const wh = it.color.toUpperCase() === '#FFFFFF';   // ages drawn on a bar (the dogs) keep the bar's color behind them
-    el.style.left = left + 'px'; el.style.color = it.color; el.style.opacity = it.planned ? .55 : '';
-    const txt = `<b${wh ? ` style="background:${r.col}"` : ''}>${it.age}</b>`; if (el.innerHTML !== txt) el.innerHTML = txt;
-    const st = $('ag' + it.id); if (st) { st.classList.add('cur'); railHid.push(it.id); }
+    const k2 = it.id + ':' + left; if (el._k !== k2) {   // touch the page only when the age actually changes, not on every scrolled frame
+      el._k = k2; const wh = it.color.toUpperCase() === '#FFFFFF';   // ages drawn on a bar (the dogs) keep the bar's color behind them
+      el.style.left = left + 'px'; el.style.color = it.color; el.style.opacity = it.planned ? .55 : '';
+      el.innerHTML = `<b${wh ? ` style="background:${r.col}"` : ''}>${it.age}</b>`; }
+    if (it.id !== r._cur) { if (r._cur != null) { const o = $('ag' + r._cur); if (o) o.classList.remove('cur'); } const st = $('ag' + it.id); if (st) st.classList.add('cur'); r._cur = it.id; }
   });
 }
 function updateCtx() {
@@ -911,11 +911,12 @@ function zoom(f) {
   let d0 = 0, mid = 0, midx = 0, last = 0;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); mid = (e.touches[0].clientY + e.touches[1].clientY) / 2; midx = (e.touches[0].clientX + e.touches[1].clientX) / 2; last = 0; } }, { passive: true });
+  // passive: a blocking touch listener makes the phone wait on this script before every scroll (touch-action on main already stops the browser's own pinch)
   addEventListener('touchmove', e => {
-    if (e.touches.length !== 2 || !d0) return; e.preventDefault(); if ('ongesturechange' in window) return;
+    if (e.touches.length !== 2 || !d0 || 'ongesturechange' in window) return;
     const d = dist(e.touches), now = performance.now(); if (now - last < 90) return; last = now;
     queue(d / d0, midx, mid); d0 = d;
-  }, { passive: false });
+  }, { passive: true });
   addEventListener('touchend', e => { if (e.touches.length < 2) d0 = 0; }, { passive: true });
   // iOS Safari: block its own page zoom (which breaks the sticky header) and use its pinch scale instead
   let gs = 1, gx = innerWidth / 2, gy = innerHeight / 2;
