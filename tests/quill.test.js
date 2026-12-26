@@ -329,6 +329,19 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     assert.notStrictEqual(after, before); assert.ok(/\d{4}/.test(after)); await c.close();
   });
 
+  await t('on a phone, love life and the journal are tabs over the card column', async () => {
+    const p = await open(S, { width: 390, height: 844 }); assert.strictEqual(await p.locator('#cols [data-sec]').count(), 3);
+    await p.evaluate(() => document.querySelector('#cols [data-sec=journal]').click()); await p.waitForTimeout(300);
+    const titles = await p.evaluate(() => [...document.querySelectorAll('#track .card b')].map(b => b.textContent));
+    assert.ok(titles.length && titles.every(t => /Diary|Journal/.test(t)), titles.join(' | '));
+    assert.strictEqual(await p.evaluate(() => localStorage.getItem('tl-phsec')), 'journal');
+    await p.evaluate(() => document.querySelector('#cols [data-sec=yours]').click()); await p.waitForTimeout(300);
+    assert.ok(!(await p.evaluate(() => [...document.querySelectorAll('#track .card b')].some(b => /Diary/.test(b.textContent))))); await p.context().close();
+  });
+  await t('on a computer there are no tabs (love and journal have their own columns)', async () => {
+    const p = await open(S); assert.strictEqual(await p.locator('#cols [data-sec]').count(), 0); await p.context().close();
+  });
+
   // ---------- adding and editing any row ----------
   const adder = async (init = OWN) => { const p = await open(S, undefined, init); await p.click('#ad'); await p.waitForSelector('#adder:not([hidden])'); return p; };
   const lastAction = () => api.actions[api.actions.length - 1];

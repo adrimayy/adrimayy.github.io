@@ -137,7 +137,7 @@ main{position:relative}
 .readline.v::before{display:none}
 .readline.v .rbub{left:0;top:2px;transform:translateX(-50%)}
 #cols span[data-g]{cursor:pointer;-webkit-user-select:none;user-select:none}
-#cols span.cg{color:var(--soft)}#cols span.fl{border:0;background:var(--paper);padding:0 2px;z-index:2}
+#cols span.cg{color:var(--soft)}#cols em.phtabs{display:flex;gap:2px;justify-content:flex-start;text-align:left}#cols em.phtabs b{font-weight:600;color:var(--soft);padding:1px 4px;border-radius:5px;cursor:pointer;font-size:11px}#cols em.phtabs b[aria-selected="true"]{background:var(--ink);color:#fff}#cols span.fl{border:0;background:var(--paper);padding:0 2px;z-index:2}
 .ci{vertical-align:-2px}
 /* Full-screen photo (like Miel's viewer, without arrows): light background, tap the space or × to close */
 .card.open > img[src]{cursor:zoom-in}
@@ -696,7 +696,7 @@ function toggleGroup(g) {
   render(); scrollToV(v);
 }
 
-let LWFIT = 0;   // on a phone, a thinner bar width found to fit everything on the screen
+let LWFIT = 0, PHSEC = 'yours'; try { PHSEC = localStorage.getItem('tl-phsec') || 'yours'; } catch (e) {}   // on a phone, a thinner bar width found to fit everything on the screen
 function render(fitting) {
   if (fitting !== true) LWFIT = 0;
   HZ = isHZ();
@@ -712,7 +712,10 @@ function render(fitting) {
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
   const eras = items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v);
   items.forEach(i => { i._grp = i._grpTitle = null; });
-  const events = byRank(groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PY, innerWidth < 600 ? 50 : 34)); SHOWN = events;
+  // a phone has room for one card column: love life and the journal are tabs over it instead of columns of their own
+  const PHTABS = innerWidth < 600 && items.some(i => i.kind === 'event' && (i.layer === 'love' || i.layer === 'journal'));
+  const phOk = i => !PHTABS || i.layer === 'world' || i.layer === 'sky' || (PHSEC === 'love' ? i.layer === 'love' : PHSEC === 'journal' ? i.layer === 'journal' : i.layer !== 'love' && i.layer !== 'journal');
+  const events = byRank(groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives') && phOk(i)).sort((a, b) => a.start.v - b.start.v), PY, innerWidth < 600 ? 50 : 34)); SHOWN = events;
   const dots = items.filter(i => i.kind === 'dot' && i.start.v >= Y0);
   const y = v => PADT + (v - Y0) * PY;
 
@@ -864,7 +867,7 @@ function render(fitting) {
   });
   const relG = groups.find(g => g[0] === 'Relatives' && !g[3]), SIDE = { 'dad side': "Dad's side", 'mom side': "Mom's side" };
   const sideLab = relG && sideX.length ? sideX.map(([sd, sx], k) => `<span class="side" style="left:${sx}px;width:${(k + 1 < sideX.length ? sideX[k + 1][1] - GG : relG[2]) - sx}px">${k ? '' : 'Relatives · '}${SIDE[sd] || sd}</span>`).join('') : '';
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0] && !(sideLab && g === relG)).map(([g, a, b, c, fl]) => `<span data-g="${g}" class="${c ? 'cg' : ''}${fl ? ' fl' : ''}" style="${fl ? 'right:6px;left:auto;width:auto' : `left:${a}px;width:${b - a}px`}">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + sideLab.replaceAll('<span class="side"', '<span class="side" data-g="Relatives"') + ageLabs + RAILS.map((r, k) => `<i class="agehd" id="ah${k}" style="left:${r.x}px;width:${r.w}px;color:${r.col}"></i>`).join('') + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (hasL ? `<span style="left:${LCX}px;width:${lW}px">Love life</span>` : '') + (hasJ ? `<span style="left:${JCX}px;width:${jW}px">Journal &amp; diary</span>` : '') + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0] && !(sideLab && g === relG)).map(([g, a, b, c, fl]) => `<span data-g="${g}" class="${c ? 'cg' : ''}${fl ? ' fl' : ''}" style="${fl ? 'right:6px;left:auto;width:auto' : `left:${a}px;width:${b - a}px`}">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + sideLab.replaceAll('<span class="side"', '<span class="side" data-g="Relatives"') + ageLabs + RAILS.map((r, k) => `<i class="agehd" id="ah${k}" style="left:${r.x}px;width:${r.w}px;color:${r.col}"></i>`).join('') + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? (PHSEC === 'love' && PHTABS ? 'Love life' : PHSEC === 'journal' && PHTABS ? 'Journal' : 'Yours') : 'Your events'}</span>` + (PHTABS ? `<em class="phtabs" role="tablist" style="left:${CX}px;width:${pW}px">${[['yours', 'you'], ['love', 'love'], ['journal', 'journal']].map(([k, l]) => `<b role="tab" data-sec="${k}" aria-selected="${PHSEC === k}">${l}</b>`).join('')}</em>` : '') + (hasL ? `<span style="left:${LCX}px;width:${lW}px">Love life</span>` : '') + (hasJ ? `<span style="left:${JCX}px;width:${jW}px">Journal &amp; diary</span>` : '') + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   const spanLanes = [];
   events.forEach((e, k) => {
@@ -1245,7 +1248,7 @@ document.querySelectorAll('[data-layer]').forEach(cb => { cb.checked = !hidden.h
 document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,.agecol,.dot.wd,.hera,.hpill,.hev,.hage,#tip')) $('tip').classList.remove('on'); });
 $('tip').addEventListener('click', ev => { const f = ev.target.closest('a.fold'); if (!f) return; ev.preventDefault(); openGroups.delete(f.dataset.g); $('tip').classList.remove('on'); const v = readV(); render(); scrollToV(v); });   // sideways: fold an opened group back up
 let rz, rzV = null; addEventListener('resize', () => { if (rzV == null && Y0 != null) rzV = readV(); clearTimeout(rz); rz = setTimeout(() => { const v = rzV; rzV = null; render(); if (v != null) scrollToV(v); }, 150); });   // turning the phone keeps the same date on the reading line
-$('cols').addEventListener('click', ev => { const r = ev.target.closest('em.rel'); if (r) { openRelative(r.title); return; } const g = ev.target.closest('[data-g]'); if (g) toggleGroup(g.dataset.g); });
+$('cols').addEventListener('click', ev => { const sb = ev.target.closest('[data-sec]'); if (sb) { let v = readV(); PHSEC = sb.dataset.sec; try { localStorage.setItem('tl-phsec', PHSEC); } catch (e) {} render(); const span = innerHeight / PY, near = SHOWN.filter(e => e.layer !== 'world' && e.layer !== 'sky'); if (near.length && !near.some(e => Math.abs(e.start.v - v) < span)) v = near.reduce((a, e) => Math.abs(e.start.v - v) < Math.abs(a.start.v - v) ? e : a).start.v; scrollToV(v); return; }   /* nothing of that section on screen: jump to its nearest card */ const r = ev.target.closest('em.rel'); if (r) { openRelative(r.title); return; } const g = ev.target.closest('[data-g]'); if (g) toggleGroup(g.dataset.g); });
 function openRelative(name) {
   const it = allItems.find(i => i.layer === 'relatives' && i.title.toLowerCase() === (name + ' born').toLowerCase()); if (!it || !window._tlGoTo) return;
   window._tlGoTo(it);
