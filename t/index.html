@@ -72,7 +72,8 @@ main{position:relative}
 #ctx::-webkit-scrollbar{display:none}
 #ctx span{flex:none}
 #cols{max-width:1240px;margin:0 auto;padding:0 1.1rem}
-#cols>div{position:relative;height:36px}
+#cols>div{position:relative;height:50px}
+#cols .agehd{position:absolute;bottom:17px;font-style:normal;font-size:13px;font-weight:700;text-align:center;line-height:1;font-variant-numeric:tabular-nums;contain:layout style}
 #cols em{position:absolute;bottom:3px;font-style:normal;font-size:11px;letter-spacing:-.01em;font-weight:600;text-align:center}
 #cols span{position:absolute;top:1px;overflow:hidden;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;border-bottom:1.5px solid #d8d5cc;line-height:1.3}
 #ctx span{padding:.2rem .5rem;border-radius:6px;color:#2C2C2A;white-space:nowrap}
@@ -103,10 +104,6 @@ main{position:relative}
 #track.ph .card{padding:3px 8px}
 #track.ph .card:not(.open) small{display:none}
 .agecol{position:absolute;font-size:11px;font-weight:600;line-height:1;transform:translateY(-50%);text-align:center;cursor:pointer}
-.agecol.cur{visibility:hidden}
-#agerail{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}
-.agenow{contain:layout style;position:absolute;top:0;transform:translateY(-50%);text-align:center;font-size:11px;font-weight:700;line-height:1}
-.agenow b{background:var(--paper);padding:1px 3px;border-radius:4px;font-weight:700}
 .grp{position:absolute;top:4px;font-size:11px;font-weight:600;color:var(--ink);border-bottom:1.5px solid #c9c6bd;padding-bottom:2px;white-space:nowrap;overflow:visible}
 .agehead{position:absolute;font-size:9.5px;font-weight:600;text-align:center;top:4px;letter-spacing:.02em}
 .card:hover,.card.open{border-color:currentColor}
@@ -854,9 +851,10 @@ function render(fitting) {
     // ages sit where the person turned them; the reading line carries their current age (updateCtx), hiding the label it stands for
     const shown = mine.filter(b => !(+b.w.age % step) && !(LW < 14 && (b.e.color || '').toUpperCase() === '#FFFFFF')).sort((a, b) => a.e.start.v - b.e.start.v);   // ages on a bar need a bar wide enough to hold them
     const sh = shift[p], rail = { p, x, col, w: colW(p), sx: sh && sh[1] != null ? sh[0] : null, until: sh && sh[1] != null ? sh[1] : null, dv: (RELS.find(r => r.name === p) || {}).dv, step, items: [] };
+    // the header shows every age, even ones too cramped to draw in a thin column (the dogs' ages on their bar)
+    mine.filter(b => !(+b.w.age % step)).sort((a, b) => a.e.start.v - b.e.start.v).forEach(b => rail.items.push({ v: b.e.start.v, age: b.w.age, id: -1, color: b.e.color || '#2C2C2A', planned: b.e.planned }));
     shown.forEach(b => {
       const v0 = b.e.start.v, ax = rail.until != null && v0 < rail.until ? rail.sx : x, id = AGES.length;
-      rail.items.push({ v: v0, age: b.w.age, id, color: b.e.color || '#2C2C2A', planned: b.e.planned });
       AGES.push(rail);
       const ph = b.e.bd ? `<span class="agb">${b.e.photo ? (/^enc:/.test(b.e.photo) ? `<img data-enc="${esc(b.e.photo.slice(4))}" alt="">` : `<img src="${attr(b.e.photo)}" alt="">`) : ''}<em>${b.w.age}</em></span>` : b.w.age;
       h += `<div class="agecol${b.e.bd ? ' hasph' : ''}" id="ag${id}" data-d="${dots.indexOf(b.e)}" title="${b.e.bd ? esc(b.e.bd.title) : ''}" style="left:${ax}px;width:${ax === x ? colW(p) : AW}px;top:${y(v0)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${ph}</div>`; });
@@ -864,7 +862,7 @@ function render(fitting) {
   });
   const relG = groups.find(g => g[0] === 'Relatives' && !g[3]), SIDE = { 'dad side': "Dad's side", 'mom side': "Mom's side" };
   const sideLab = relG && sideX.length ? sideX.map(([sd, sx], k) => `<span class="side" style="left:${sx}px;width:${(k + 1 < sideX.length ? sideX[k + 1][1] - GG : relG[2]) - sx}px">${k ? '' : 'Relatives · '}${SIDE[sd] || sd}</span>`).join('') : '';
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0] && !(sideLab && g === relG)).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + sideLab.replaceAll('<span class="side"', '<span class="side" data-g="Relatives"') + ageLabs + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (hasL ? `<span style="left:${LCX}px;width:${lW}px">Love life</span>` : '') + (hasJ ? `<span style="left:${JCX}px;width:${jW}px">Journal &amp; diary</span>` : '') + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0] && !(sideLab && g === relG)).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + sideLab.replaceAll('<span class="side"', '<span class="side" data-g="Relatives"') + ageLabs + RAILS.map((r, k) => `<i class="agehd" id="ah${k}" style="left:${r.x}px;width:${r.w}px;color:${r.col}"></i>`).join('') + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (hasL ? `<span style="left:${LCX}px;width:${lW}px">Love life</span>` : '') + (hasJ ? `<span style="left:${JCX}px;width:${jW}px">Journal &amp; diary</span>` : '') + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   const spanLanes = [];
   events.forEach((e, k) => {
@@ -884,7 +882,7 @@ function render(fitting) {
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div>`; ax += `<div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
   ax += '<div id="fine"></div>';
   view.BX = BX;
-  t.innerHTML = h + `<div id="agerail">${RAILS.map((r, k) => `<div class="agenow" id="an${k}" style="left:${r.x}px;width:${r.w}px"></div>`).join('')}</div>`; t.classList.toggle('ph', PH); railHid = []; lastRail = null; unlockPhotos(t);
+  t.innerHTML = h; t.classList.toggle('ph', PH); railHid = []; lastRail = null; unlockPhotos(t);
   document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
   { const a = $('axis'); a.innerHTML = ax; const H = t.offsetHeight; a.style.height = H + 'px'; a.style.marginBottom = -H + 'px'; a.style.width = BX + 'px'; }
   PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, hasL ? LCX + lW + 8 : 0, hasJ ? JCX + jW + 8 : 0, events.some(isW) ? (wW ? WCX + wW + 8 : WAX + 8) : 0, laterEnd) - TW); applyPan();
@@ -1108,21 +1106,19 @@ function scrollToV(v, smooth) {
 }
 // the age each person has at the reading line, carried along it; the label at their last birthday hides meanwhile
 let lastRail = null;
+// each age column's header shows that person's age at the reading line; it changes only when the age does, and nothing moves while you scroll
 function updateRail(v) {
-  const rl = $('agerail'); if (!rl || !isFinite(v)) return;
-  rl.style.transform = `translateY(${PADT + (v - Y0) * PY}px)`;
+  if (!isFinite(v)) return;
   const key = Math.floor(v * 3650); if (key === lastRail) return; lastRail = key;
   RAILS.forEach((r, k) => {
-    const el = $('an' + k); if (!el) return;
+    const el = $('ah' + k); if (!el) return;
     let lo = -1; for (let i = 0; i < r.items.length; i++) { if (r.items[i].v <= v) lo = i; else break; }
     const it = lo >= 0 ? r.items[lo] : null;
-    if (!it || (r.dv != null && v >= r.dv) || (lo === r.items.length - 1 && v >= it.v + r.step)) { if (el._k) { el.innerHTML = ''; el._k = ''; } if (r._cur != null) { const o = $('ag' + r._cur); if (o) o.classList.remove('cur'); r._cur = null; } return; }
-    const left = r.until != null && v < r.until ? r.sx : r.x;
-    const k2 = it.id + ':' + left; if (el._k !== k2) {   // touch the page only when the age actually changes, not on every scrolled frame
-      el._k = k2; const wh = it.color.toUpperCase() === '#FFFFFF';   // ages drawn on a bar (the dogs) keep the bar's color behind them
-      el.style.left = left + 'px'; el.style.color = it.color; el.style.opacity = it.planned ? .55 : '';
-      el.innerHTML = `<b${wh ? ` style="background:${r.col}"` : ''}>${it.age}</b>`; }
-    if (it.id !== r._cur) { if (r._cur != null) { const o = $('ag' + r._cur); if (o) o.classList.remove('cur'); } const st = $('ag' + it.id); if (st) st.classList.add('cur'); r._cur = it.id; }
+    const gone = !it || (r.dv != null && v >= r.dv) || (lo === r.items.length - 1 && v >= it.v + r.step);
+    const left = !gone && r.until != null && v < r.until ? r.sx : r.x;   // before you were born, Mom's age sits over your column (where her years are drawn)
+    const k2 = gone ? '' : it.v + ':' + left;
+    if (el._k === k2) return; el._k = k2;
+    el.textContent = gone ? '' : it.age; el.style.left = left + 'px'; el.style.color = gone ? '' : it.color.toUpperCase() === '#FFFFFF' ? r.col : it.color; el.style.opacity = !gone && it.planned ? .55 : '';
   });
 }
 function updateCtx() {
