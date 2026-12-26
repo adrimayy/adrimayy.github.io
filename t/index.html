@@ -204,6 +204,25 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .mini.tr{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);width:9px;height:8px;box-shadow:none}
 .age{position:absolute;font-size:9.5px;line-height:1;transform:translateY(-50%);white-space:nowrap;font-weight:500;pointer-events:none}
 #tip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(92vw,520px);background:#fff;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.12);padding:.7rem .9rem;border-radius:12px;font-size:14px;z-index:20;display:none}
+#srch{max-width:1240px;margin:0 auto;padding:0 1.1rem .55rem;position:relative}
+#srch[hidden]{display:none}
+#srch input{width:100%;font:16px Barlow,system-ui,sans-serif;padding:.45rem .7rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);outline:none;-webkit-appearance:none}
+#srch input:focus{border-color:var(--accent)}
+#sres{position:absolute;left:1.1rem;right:1.1rem;top:calc(100% - .35rem);margin:0;padding:.25rem 0;list-style:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.12);max-height:min(60vh,420px);overflow:auto;z-index:30}
+#sres[hidden]{display:none}
+#sres li{display:flex;align-items:center;gap:.5rem;padding:.45rem .75rem;cursor:pointer;line-height:1.25}
+#sres li.on,#sres li:hover{background:color-mix(in srgb,var(--accent) 9%,#fff)}
+#sres li i{flex:none;width:9px;height:9px;border-radius:50%}
+#sres li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sres li small{flex:none;color:var(--soft);font-size:12.5px}
+#sres li.none{color:var(--soft);cursor:default}
+.card.hit,.agecol.hit .agb{animation:hit 1.6s ease-out 1}
+@keyframes hit{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+.agecol.hasph{display:flex;justify-content:center}
+.agb{position:relative;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;overflow:hidden;background:currentColor;color:#fff;font-size:11.5px;box-shadow:0 0 0 1.5px var(--paper),0 0 0 2.5px currentColor}
+.agb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.agb img[src]+em{text-shadow:0 0 3px rgba(0,0,0,.9),0 0 1px #000}
+.agb em{position:relative;font-style:normal}
 #tip.on{display:block}#tip .d{color:var(--soft);font-size:13px}
 .empty{padding:4rem 1.25rem;text-align:center;color:var(--soft)}
 </style>
@@ -215,12 +234,14 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
     <div class="tools">
       <button id="zo" class="ic" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <button id="zi" class="ic" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <button id="sb" class="ic" aria-label="Search" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6 14 14"/></svg></button>
       <button id="tn">Now</button>
       <button id="ky" aria-expanded="false">Key</button>
       <button id="fs" class="ic" aria-label="Full screen" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9"/></svg></button>
       <button id="sh" class="ic" aria-label="Share"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9"/></svg></button>
     </div>
   </div>
+  <div id="srch" hidden><input id="sq" type="search" placeholder="Search your timeline" autocomplete="off" aria-label="Search your timeline" aria-controls="sres"><ul id="sres" role="listbox" hidden></ul></div>
   <div class="legend" id="legend" hidden>
     <div class="lg-row"><span><i style="background:#2C2C2A"></i>you</span><span><i style="background:#1D9E75"></i>travel</span><span><i style="background:#D85A30"></i>music</span><span><i style="background:#7F77DD"></i>leadership</span><span><i style="background:#26215C"></i>sky</span><span><i style="background:#D99A1E;border-radius:1px;transform:rotate(45deg) scale(.8)"></i>Mom</span><span><i style="background:#854F0B;border-radius:1px"></i>Dad</span><span><i style="background:#1597B3;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Armando</span><span><i style="background:#7A8B3A"></i>Bruno</span><span><i style="background:#5E7186"></i>world</span></div>
     <div class="lg-row"><span><i style="background:#85B7EB;border-radius:2px"></i>Democrat · PAN</span><span><i style="background:#F09595;border-radius:2px"></i>Republican</span><span><i style="background:#97C459;border-radius:2px"></i>PRI</span><span><i style="background:#ED93B1;border-radius:2px"></i>Morena</span><span><i style="background:#E2A27A;border-radius:2px"></i>Tampico</span><span><i style="background:#8FCBA6;border-radius:2px"></i>East Hampton</span><span><i style="background:#9DB3CC;border-radius:2px"></i>NYC</span><span style="color:var(--soft)">homes take their town's color</span></div>
@@ -406,6 +427,12 @@ function toItems(rows) {
     if (items.some(i => i.kind === 'dot' && i.title.toLowerCase() === (pre + 'turned 0').toLowerCase())) return;
     items.push({ title: pre + 'turned 0', start: b.start, end: null, kind: 'dot', planned: false, flag: [], logo: '', color: (f.color || '').toUpperCase() === '#FFFFFF' ? '#7A8B3A' : f.color, layer: f.layer, approx: b.approx });
   });
+  // a birthday card ("18th birthday", with its photo) and the 18 in your age column are the same moment: the age label carries the photo and the card goes
+  items.slice().forEach(e => {
+    const m = /^(\d+)(?:st|nd|rd|th) birthday\b/i.exec(e.title); if (!m || e.kind !== 'event') return;
+    const d = items.find(i => i.kind === 'dot' && i.title.toLowerCase() === 'turned ' + m[1] && Math.abs(i.start.v - e.start.v) < 0.01); if (!d) return;
+    d.photo = e.photo; d.bd = e; items.splice(items.indexOf(e), 1);
+  });
   return items;
 }
 function load() {
@@ -435,7 +462,7 @@ function load() {
 
 // ---------- render (vertical: oldest at the top, every year the same height) ----------
 let PY = 72; try { PY = +localStorage.getItem('tl-py') || 72; } catch (e) {}
-let allItems = [], Y0, Y1, open = new Set(), view = { eras: [], lanes: 0 };
+let SHOWN = [], allItems = [], Y0, Y1, open = new Set(), view = { eras: [], lanes: 0 };
 let hidden = new Set(['world', 'presidents', 'sky']); try { const sv = localStorage.getItem('tl-hide3'); if (sv) hidden = new Set(JSON.parse(sv)); } catch (e) {}
 const PADT = 24, GAP = 8, PADL = 24;
 let PX = 140; try { PX = +localStorage.getItem('tl-px') || 140; } catch (e) {}
@@ -472,7 +499,7 @@ function render() {
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
   const eras = items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v);
   items.forEach(i => { i._grp = i._grpTitle = null; });
-  const events = groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PY, innerWidth < 600 ? 50 : 34);
+  const events = groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PY, innerWidth < 600 ? 50 : 34); SHOWN = events;
   const dots = items.filter(i => i.kind === 'dot' && i.start.v >= Y0);
   const y = v => PADT + (v - Y0) * PY;
 
@@ -603,7 +630,8 @@ function render() {
       const v0 = b.e.start.v, ax = rail.until != null && v0 < rail.until ? rail.sx : x, id = AGES.length;
       rail.items.push({ v: v0, age: b.w.age, id, color: b.e.color || '#2C2C2A', planned: b.e.planned });
       AGES.push(rail);
-      h += `<div class="agecol" id="ag${id}" data-d="${dots.indexOf(b.e)}" style="left:${ax}px;width:${ax === x ? colW(p) : AW}px;top:${y(v0)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
+      const ph = b.e.bd ? `<span class="agb">${b.e.photo ? (/^enc:/.test(b.e.photo) ? `<img data-enc="${esc(b.e.photo.slice(4))}" alt="">` : `<img src="${attr(b.e.photo)}" alt="">`) : ''}<em>${b.w.age}</em></span>` : b.w.age;
+      h += `<div class="agecol${b.e.bd ? ' hasph' : ''}" id="ag${id}" data-d="${dots.indexOf(b.e)}" title="${b.e.bd ? esc(b.e.bd.title) : ''}" style="left:${ax}px;width:${ax === x ? colW(p) : AW}px;top:${y(v0)}px;color:${b.e.color || '#2C2C2A'}${b.e.planned ? ';opacity:.55' : ''}">${ph}</div>`; });
     if (rail.items.length) RAILS.push(rail);
   });
   const relG = groups.find(g => g[0] === 'Relatives' && !g[3]), SIDE = { 'dad side': "Dad's side", 'mom side': "Mom's side" };
@@ -667,6 +695,7 @@ function render() {
     b.el.appendChild(btn); });
   t.querySelectorAll('.era,.mini,.agecol,.dot.wd').forEach(el => el.addEventListener('click', ev => {
     ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
+    if (e.bd) { const im = el.querySelector('img'), bd = e.bd; if (im && im.src) { openLB(im.src, [bd.title, bd.start.label, bd.detail].filter(Boolean).join(' · '), im.dataset.enc); return; } }
     $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc((e._who || '') + e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
     $('tip').classList.add('on');
   }));
@@ -974,6 +1003,55 @@ let rz, rzV = null; addEventListener('resize', () => { if (rzV == null && Y0 != 
 $('cols').addEventListener('click', ev => { const g = ev.target.closest('[data-g]'); if (g) toggleGroup(g.dataset.g); });
 $('track').addEventListener('click', ev => { const g = ev.target.closest('.hgrp'); if (g) toggleGroup(g.dataset.g); });
 addEventListener('hashchange', () => location.reload());
+// Search: everything with a name (events, bars, birthdays); picking one takes you there and opens it
+(() => {
+  const box = $('srch'), q = $('sq'), list = $('sres'), btn = $('sb'); let hits = [], sel = 0;
+  const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const relayout = () => { HB = null; document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'); requestAnimationFrame(updateCtx); };
+  const show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', on); if (on) { q.focus(); q.select(); find(); } else { list.hidden = true; } relayout(); };
+  btn.onclick = () => show(box.hidden);
+  const pool = () => allItems.filter(i => i.title && (i.kind !== 'dot' || i.bd) && !(i.layer === 'relatives' && / turned \d+$/i.test(i.title)) && i.title !== 'photo key');
+  function find() {
+    const t = norm(q.value.trim()); if (!t) { list.hidden = true; hits = []; return; }
+    const words = t.split(/\s+/);
+    hits = pool().map(i => { const ti = norm(i.bd ? i.bd.title : i.title), all = ti + ' ' + norm(i.bd ? i.bd.detail : i.detail) + ' ' + norm(i.bd ? i.bd.notes : i.notes) + ' ' + norm(i.group);
+      if (!words.every(w => all.includes(w))) return null;
+      return { i, s: (ti.startsWith(t) ? 0 : ti.includes(t) ? 1 : words.every(w => ti.includes(w)) ? 2 : 3) + (i.layer === 'world' || i.layer === 'presidents' || i.layer === 'sky' ? .5 : 0) }; })
+      .filter(Boolean).sort((a, b) => a.s - b.s || Math.abs(a.i.start.v - NOW) - Math.abs(b.i.start.v - NOW)).slice(0, 12).map(h => h.i);
+    sel = 0;
+    list.innerHTML = hits.length ? hits.map((i, k) => `<li role="option" data-k="${k}"${k ? '' : ' class="on"'}><i style="background:${i.color || '#2C2C2A'}"></i><span>${esc(i.bd ? i.bd.title : i.title)}</span><small>${i.approx ? '~' : ''}${i.end ? (i.start.label.slice(-4) === i.end.label.slice(-4) ? i.start.label.replace(/,? \d{4}$/, '') : i.start.label) + ' – ' + i.end.label : i.start.label}</small></li>`).join('') : '<li class="none">Nothing matches</li>';
+    list.hidden = false;
+  }
+  const mark = () => list.querySelectorAll('li').forEach((li, k) => li.classList.toggle('on', k === sel));
+  function go(it) {
+    show(false); q.blur();
+    let again = false;
+    const lay = it.layer === 'presidents' ? 'world' : it.layer; if (lay && hidden.has(lay)) { hidden.delete(lay); const cb = document.querySelector(`[data-layer="${lay}"]`); if (cb) cb.checked = true; try { localStorage.setItem('tl-hide3', JSON.stringify([...hidden])); } catch (e) {} again = true; }
+    if (it.layer === 'relatives' && collapsed.has('Relatives')) { collapsed.delete('Relatives'); try { localStorage.setItem('tl-col', JSON.stringify([...collapsed])); } catch (e) {} again = true; }
+    if (it.kind === 'event' && !HZ) { open.clear(); open.add(ek(it)); again = true; }
+    if (it.kind === 'event' && !HZ && PY < 1200) { PY = 1200; try { localStorage.setItem('tl-py', PY); } catch (e) {} again = true; }   // close enough that nearby cards spread out around it
+    if (again) render();
+    if (it.kind === 'event' && !HZ && !SHOWN.includes(it)) { const g = SHOWN.find(e => e.isGroup && e.kids.includes(it)); if (g) { openGroups.add(g.key); render(); } }
+    scrollToV(it.start.v - (HZ ? 0 : 6 / PY), true);
+    setTimeout(() => {
+      const el = it.kind === 'dot' ? [...document.querySelectorAll('.agecol.hasph')].find(a => a.title === it.bd.title)
+        : it.kind === 'event' ? document.querySelector(`.card[data-k="${SHOWN.indexOf(it)}"]`) : null;
+      if (el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+      if (it.kind === 'era') { $('tip').innerHTML = `<b style="font-weight:600">${esc(it.title)}</b>${it.detail ? ` <span class="d">· ${esc(it.detail)}</span>` : ''}<div class="d">${it.approx ? '~' : ''}${it.start.label} – ${it.end ? it.end.label : 'now'}</div>${it.notes ? `<div class="d" style="margin-top:2px">${esc(it.notes)}</div>` : ''}`; $('tip').classList.add('on'); }
+    }, 450);
+  }
+  q.addEventListener('input', find);
+  q.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); sel = (sel + 1) % hits.length; mark(); }
+    else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); sel = (sel - 1 + hits.length) % hits.length; mark(); }
+    else if (e.key === 'Enter' && hits[sel]) { e.preventDefault(); go(hits[sel]); }
+    else if (e.key === 'Escape') { e.preventDefault(); show(false); }
+  });
+  list.addEventListener('mousedown', e => e.preventDefault());
+  list.addEventListener('click', e => { const li = e.target.closest('li[data-k]'); if (li) go(hits[+li.dataset.k]); });
+  addEventListener('keydown', e => { if (e.key === '/' && !(e.target.closest && e.target.closest('input,textarea,select')) && $('lb').hidden) { e.preventDefault(); show(true); } });
+  document.addEventListener('click', e => { if (!box.hidden && !e.target.closest('#srch,#sb')) list.hidden = true; });
+})();
 
 load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); const o = allItems.find(i => i.open); if (o) scrollToV(o.start.v); }); /* opens at the row marked in the sheet's "open" column (else the top); "Now" jumps to today */ })
   .catch(err => { if (err instanceof Error) console.error(err);
