@@ -113,7 +113,8 @@ main{position:relative}
 .era.hl span{top:calc(50% + 11px);max-height:calc(100% - 34px)}
 .era.ride img,.era img{transition:none}
 .card > img{width:30px;height:30px;object-fit:cover;border-radius:6px;flex:none}
-.card.open > img{width:96px;height:96px}
+.card.open > img{width:140px;height:140px}
+.card > img:not([src]){background:rgba(0,0,0,.06)}
 .card b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.open b{white-space:normal}
 .card s{display:none;text-decoration:none;opacity:.85}
@@ -336,12 +337,24 @@ function groupEvents(events, pxYear, need) {   // a group opens once its span on
   });
   return out.sort((a, b) => a.start.v - b.start.v);
 }
+// Encrypted photos (enc:path): AES-GCM files in the repo, readable only with the key kept in your sheet
+let PHOTOKEY = '', keyP = null; const encCache = new Map();
+function unlockPhotos(root) {
+  if (!PHOTOKEY || !crypto.subtle) return;
+  if (!keyP) keyP = crypto.subtle.importKey('raw', Uint8Array.from(atob(PHOTOKEY.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - PHOTOKEY.length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+  root.querySelectorAll('img[data-enc]').forEach(img => {
+    const path = img.dataset.enc;
+    if (!encCache.has(path)) encCache.set(path, fetch('/' + path.replace(/^\//, '')).then(r => r.arrayBuffer()).then(async buf => { const k = await keyP, b = new Uint8Array(buf); const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); return URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' })); }).catch(() => ''));
+    encCache.get(path).then(u => { if (u) img.src = u; });
+  });
+}
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
   const get = (r, k) => { const i = head.indexOf(k); return i >= 0 ? (r[i] || '').trim() : ''; };
   const items = [];
   for (const r of rows) {
     const title = get(r, 'title'), start = parseDate(get(r, 'start'));
+    if (/^photo key$/i.test(title)) { PHOTOKEY = get(r, 'detail'); continue; }   // private photos: stored encrypted with the site, unlocked by this key from your sheet
     if (!title || !start) continue;
     const st = get(r, 'status').toLowerCase();
     items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: /^(ongoing|now|present)$/i.test(get(r, 'end').trim()) ? Object.assign(parseDate(new Date().toISOString().slice(0, 10)), { ongoing: true }) : parseDate(get(r, 'end')),   // 'ongoing' = still going: the bar runs to today and fades out
@@ -582,12 +595,12 @@ function render() {
     const bg = `color-mix(in srgb, ${base} 13%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
     const more = (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">${/wikipedia\.org/.test(e.link) ? 'Read more on Wikipedia →' : 'Open link →'}</a></div>` : '') + (e._grp ? `<div><a href="#" class="fold" data-g="${esc(e._grp)}">Fold back into ${esc(e._grpTitle)}</a></div>` : '');
     const when = `${e.approx ? '~' : ''}${dateText(e)}${e.isGroup ? ` · ${e.kids.length} events · tap to open` : e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}`;
-    h += `<div class="card${!e.isGroup && open.has(ek(e)) ? ' open' : ''}${e.end ? ' rng' : ''}${e.isGroup ? ' grp' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? `<img src="${attr(e.photo)}" alt="" loading="lazy">` : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${e.logo && !e.photo ? `<img class="lg" src="${e.logo}" alt="" loading="lazy">` : ''}${flagImgs(e.flag, 'fl')}${e.end ? RANGE_ICON : ''}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${!e.isGroup && e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
+    h += `<div class="card${!e.isGroup && open.has(ek(e)) ? ' open' : ''}${e.end ? ' rng' : ''}${e.isGroup ? ' grp' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? (/^enc:/.test(e.photo) ? `<img data-enc="${esc(e.photo.slice(4))}" alt="">` : `<img src="${attr(e.photo)}" alt="" loading="lazy">`) : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${e.logo && !e.photo ? `<img class="lg" src="${e.logo}" alt="" loading="lazy">` : ''}${flagImgs(e.flag, 'fl')}${e.end ? RANGE_ICON : ''}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${!e.isGroup && e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div>`; ax += `<div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
   ax += '<div id="fine"></div>';
   view.BX = BX;
-  t.innerHTML = h + `<div id="agerail">${RAILS.map((r, k) => `<div class="agenow" id="an${k}" style="left:${r.x}px;width:${r.w}px"></div>`).join('')}</div>`; t.classList.toggle('ph', PH); railHid = []; lastRail = null;
+  t.innerHTML = h + `<div id="agerail">${RAILS.map((r, k) => `<div class="agenow" id="an${k}" style="left:${r.x}px;width:${r.w}px"></div>`).join('')}</div>`; t.classList.toggle('ph', PH); railHid = []; lastRail = null; unlockPhotos(t);
   document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
   { const a = $('axis'); a.innerHTML = ax; const H = t.offsetHeight; a.style.height = H + 'px'; a.style.marginBottom = -H + 'px'; a.style.width = BX + 'px'; }
   PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, events.some(isW) ? (wW ? WCX + wW + 8 : WAX + 8) : 0, laterEnd) - TW); applyPan();
