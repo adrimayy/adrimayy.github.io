@@ -27,12 +27,14 @@ function world({ pass = 'open sesame', tz = 'America/New_York' } = {}) {
     LockService: { getScriptLock: () => ({ waitLock: () => { locks++; }, releaseLock: () => { locks--; } }) },
     SpreadsheetApp: { openById: id => id === 'SHEET123' ? g.SpreadsheetApp.getActive() : (() => { throw new Error('no sheet ' + id); })(), getActive: () => ({ getSheetByName: n => n !== 'Untitled' ? null : {
       getLastColumn: () => rows[0].length, getLastRow: () => rows.length,
-      getRange: (r, c, nr, nc) => ({ getValues: () => rows.slice(r - 1, r - 1 + nr).map(x => x.slice(c - 1, c - 1 + nc)) }),
+      getRange: (r, c, nr = 1, nc = 1) => ({ getValues: () => rows.slice(r - 1, r - 1 + nr).map(x => x.slice(c - 1, c - 1 + nc)), setValue: v => { while (rows[r - 1].length < c) rows[r - 1].push(''); rows[r - 1][c - 1] = v; } }),
+      getDataRange: () => ({ getDisplayValues: () => { const w = Math.max(...rows.map(x => x.length)); return rows.map(x => Array.from({ length: w }, (_, i) => String(x[i] ?? '').replace(/^'/, ''))); } }),
+      deleteRow: n => { rows.splice(n - 1, 1); },
       appendRow: r => rows.push(r) } }) },
     DriveApp: {
       createFolder: mkFolder,
       getFolderById: id => { if (!folders[id]) throw new Error('no folder'); return folders[id]; },
-      getFileById: id => { const f = files[id]; if (!f) throw new Error('no file'); return { getBlob: () => ({ getBytes: () => f.bytes }), getParents: () => { let done = false; return { hasNext: () => !done, next: () => { done = true; return folders[f.parent]; } }; } }; },
+      getFileById: id => { const f = files[id]; if (!f) throw new Error('no file'); return { setTrashed: v => { f.trashed = v; }, getBlob: () => ({ getBytes: () => f.bytes }), getParents: () => { let done = false; return { hasNext: () => !done, next: () => { done = true; return folders[f.parent]; } }; } }; },
     },
   };
   const fn = new Function(...Object.keys(g), src + '\nreturn { doPost, doGet };')(...Object.values(g));
@@ -120,6 +122,54 @@ t('a video-only entry has media but no card photo', () => {
 t('a script kept outside the sheet writes to the sheet named by SHEET_ID', () => {
   const w = world(); w.props.SHEET_ID = 'SHEET123'; const r = w.post({ token: P, date: '2026-12-26', text: 'from Gmail' });
   assert.ok(r.ok); assert.strictEqual(w.row(1).entry, 'Saturday, December 26, 2026\n\nfrom Gmail');
+});
+
+t('a time of day goes into the start and the heading', () => {
+  const w = world(); w.post({ token: P, date: '2026-12-26', time: '13:14', text: 'lunch' }); w.post({ token: P, date: '2026-12-26', time: '00:05', text: 'late' });
+  assert.strictEqual(w.row(1).start, "'2026-12-26 13:14"); assert.ok(w.row(1).entry.startsWith('Saturday, December 26, 2026 · 1:14 pm\n\n'));
+  assert.ok(w.row(2).entry.startsWith('Saturday, December 26, 2026 · 12:05 am'));
+});
+t('a malformed time is ignored', () => {
+  const w = world(); w.post({ token: P, date: '2026-12-26', time: '25:99', text: 'x' }); w.post({ token: P, date: '2026-12-26', time: '1pm', text: 'y' });
+  assert.strictEqual(w.row(1).start, "'2026-12-26"); assert.strictEqual(w.row(2).start, "'2026-12-26");
+});
+
+// ---- hide, unhide, delete ----
+const seed = w => { w.post({ token: P, date: '2026-01-01', title: 'One', text: 'a' }); w.post({ token: P, date: '2026-01-02', time: '09:30', title: 'Two', text: 'b', media: ['enc:drv/T1.F1.bin'] }); w.post({ token: P, date: '2026-01-03', title: 'Three', text: 'c' }); };
+t('changing rows needs the passphrase', () => {
+  const w = world(); seed(w); assert.strictEqual(w.post({ token: 'x', action: 'delete', match: { start: '2026-01-01', title: 'Journal · One' } }).ok, false); assert.strictEqual(w.rows.length, 4);
+});
+t('hide adds a hidden column the first time and marks only that row; unhide clears it', () => {
+  const w = world(); seed(w);
+  assert.deepStrictEqual(w.post({ token: P, action: 'hide', match: { start: '2026-01-02 09:30', title: 'Journal · Two' } }), { ok: true });
+  const iH = w.rows[0].indexOf('hidden'); assert.strictEqual(iH, HEAD.length, 'new column at the end'); assert.strictEqual(w.rows[2][iH], 'yes'); assert.ok(!w.rows[1][iH] && !w.rows[3][iH]);
+  w.post({ token: P, action: 'hide', match: { start: '2026-01-01', title: 'Journal · One' } }); assert.strictEqual(w.rows[0].filter(h => h === 'hidden').length, 1, 'no second hidden column');
+  w.post({ token: P, action: 'unhide', match: { start: '2026-01-02 09:30', title: 'Journal · Two' } }); assert.strictEqual(w.rows[2][iH], '');
+});
+t('delete removes just that row', () => {
+  const w = world(); seed(w); const r = w.post({ token: P, action: 'delete', match: { start: '2026-01-02 09:30', title: 'Journal · Two' } });
+  assert.ok(r.ok); assert.deepStrictEqual(w.rows.slice(1).map(x => x[2]), ['Journal · One', 'Journal · Three']);
+});
+t('delete trashes the entry’s own media in the media folder, and nothing outside it', () => {
+  const w = world(); const a = w.post({ token: P, upload: 'AAAA' }).id, b = w.post({ token: P, upload: 'BBBB' }).id, v = w.post({ token: P, upload: 'CCCC' }).id, out = w.addOutside();
+  w.post({ token: P, date: '2026-02-02', title: 'M', text: 'x', media: [`enc:drv/${a}.${b}.bin`, `enc:drv/${v}.${v}.v.bin`, `enc:drv/${out}.${out}.bin`] });
+  w.post({ token: P, action: 'delete', match: { start: '2026-02-02', title: 'Journal · M' } });
+  assert.ok(w.files[a].trashed && w.files[b].trashed && w.files[v].trashed); assert.ok(!w.files[out].trashed); assert.strictEqual(w.rows.length, 1);
+});
+t('matching ignores the leading apostrophe and surrounding spaces', () => {
+  const w = world(); seed(w); assert.ok(w.post({ token: P, action: 'hide', match: { start: " '2026-01-03 ", title: ' Journal · Three ' } }).ok);
+});
+t('a row that is gone, or two rows that look the same, are left alone', () => {
+  const w = world(); seed(w);
+  assert.match(w.post({ token: P, action: 'delete', match: { start: '2026-01-09', title: 'Journal · One' } }).error, /no longer/);
+  w.post({ token: P, date: '2026-01-01', title: 'One', text: 'twin' });
+  assert.match(w.post({ token: P, action: 'delete', match: { start: '2026-01-01', title: 'Journal · One' } }).error, /more than one/); assert.strictEqual(w.rows.length, 5);
+  assert.match(w.post({ token: P, action: 'delete', match: {} }).error, /which row/);
+  assert.match(w.post({ token: P, action: 'explode', match: { start: '2026-01-03', title: 'Journal · Three' } }).error, /unknown/);
+});
+t('it works on rows that were not written by the quill too', () => {
+  const w = world(); w.rows.push(['2020-08-31', '2027-05-01', 'Bruno', 'beagle', 'era']); assert.ok(w.post({ token: P, action: 'hide', match: { start: '2020-08-31', title: 'Bruno' } }).ok);
+  assert.strictEqual(w.rows[1][w.rows[0].indexOf('hidden')], 'yes');
 });
 
 console.log(`${pass}/${pass + fail} journal script cases pass`);

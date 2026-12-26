@@ -114,6 +114,7 @@ main{position:relative}
 .era.hl span{top:calc(50% + 11px);max-height:calc(100% - 34px)}
 .era.ride img,.era img{transition:none}
 .card > img{width:30px;height:30px;object-fit:cover;border-radius:6px;flex:none}
+.card.sec{opacity:.55;border-style:dashed!important;border-color:currentColor}.own{margin-top:4px;font-size:12px}.own a{color:inherit}.own .warn{color:#a5201a;font-weight:600}
 .card.open{flex-wrap:wrap}.card.open > img{width:min(140px,100%);height:auto;aspect-ratio:1}.card.open > span{flex:1 1 80px;min-width:0}   /* in a slim column the photo sits on top and the words go underneath */
 .card > img:not([src]){background:rgba(0,0,0,.06)}
 .card b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -250,7 +251,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 #quill .qtop{display:flex;gap:8px;width:min(840px,96vw)}
 #quill .mcf{font:inherit;font-size:21px;color:#e0e0e0;background:#000;border:2px solid #a0a0a0;outline:none;padding:2px 6px;border-radius:0;color-scheme:dark}
 #quill .mcf:focus{border-color:#fff}#quill .mcf::placeholder{color:#707070}
-#quill #qDate{flex:none;width:9.6em}#quill #qTitle{flex:1;min-width:0}
+#quill #qDate{flex:none;width:9.6em}#quill #qTime{flex:none;width:6.4em}#quill #qTitle{flex:1;min-width:0}
 /* the book itself: leather cover, two cream pages and a fold, page numbers at the foot, arrows in the corners (Bedrock's book and quill) */
 #quill .qbook{position:relative;display:flex;width:min(840px,96vw);height:min(540px,64vh);padding:14px 14px 18px;box-sizing:border-box;background:#6b4423;border:4px solid #2b1a0c;box-shadow:inset 0 0 0 3px #8a5a2e,inset 0 0 0 6px #4a2d14,8px 8px 0 rgba(0,0,0,.4);image-rendering:pixelated}
 #quill .qpage{position:relative;flex:1;min-width:0;background:#f3e6c2;padding:20px 22px 40px;box-sizing:border-box;border:2px solid #c9b07a}
@@ -300,7 +301,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
     <div class="lg-row"><span><i style="background:#3A683D;border-radius:2px"></i>Anglo Mexicano</span><span><i style="background:#800000;border-radius:2px"></i>JMMES · EHMS · EHHS (Bonac maroon)</span><span><i style="background:#B9D9EB;border-radius:2px"></i>Columbia</span><span><i style="background:#0033A0;border-radius:2px"></i>Tec de Monterrey</span><span><i style="background:#E90129;border-radius:2px"></i>Rey Juan Carlos</span></div>
     <div class="lg-row"><span><i style="background:#fff;border:2px solid #2C2C2A;box-sizing:border-box"></i>date approximate (bars: ~ before the name)</span><span><i style="background:transparent;border:1px dashed var(--soft);border-radius:3px"></i>planned</span><span><i style="background:transparent;border:1px dotted var(--soft);border-radius:3px"></i>estimate</span><span><i style="background:var(--now);width:10px;height:2px;border-radius:0;vertical-align:3px"></i>now</span></div>
     <div class="lg-row"><span><i style="background:#2C2C2A"></i>event: one day (the date on the card)</span><span><i style="background:none;border-top:2px solid #2C2C2A;border-bottom:2px solid #2C2C2A;width:9px;height:12px;border-radius:0;vertical-align:-2px;box-shadow:inset 4px 0 0 #fff,inset -4px 0 0 #fff;background-color:#2C2C2A"></i>stretch of time: a bracket by the line, and the card has a side bar</span></div>
-    <div class="lg-row layers"><b>Show</b><label><input type="checkbox" data-layer="world"> history</label><label><input type="checkbox" data-layer="family" checked> family</label><label><input type="checkbox" data-layer="sky"> sky</label><label><input type="checkbox" data-layer="estimates" checked> estimates</label></div>
+    <div class="lg-row layers"><b>Show</b><label><input type="checkbox" data-layer="world"> history</label><label><input type="checkbox" data-layer="family" checked> family</label><label><input type="checkbox" data-layer="sky"> sky</label><label><input type="checkbox" data-layer="estimates" checked> estimates</label><label id="hidL" hidden><input type="checkbox" id="hidCb"> hidden entries</label></div>
   </div>
   <div id="ctx" aria-live="polite"></div>
   <div id="cols"><div></div></div>
@@ -308,7 +309,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 <main><div id="axis"></div><div id="track"></div></main>
 <div id="tip" role="status"></div>
 <div id="book" role="dialog" aria-modal="true" aria-label="Diary entry" hidden><div class="ttl" id="bkTtl"></div><div class="bk"><div class="side"><div class="pg" id="bkPg"></div><div class="tx" id="bkTx"></div></div><div class="side s2"><div class="pg" id="bkPg2"></div><div class="tx" id="bkTx2"></div></div><button type="button" class="ar l" id="bkPrev" aria-label="Previous page">&#9664;</button><button type="button" class="ar r" id="bkNext" aria-label="Next page">&#9654;</button></div><button type="button" class="done" id="bkDone">Done</button></div>
-<div id="quill" role="dialog" aria-modal="true" aria-label="Write a journal entry" hidden><div class="qtop"><input type="date" id="qDate" class="mcf" aria-label="Date" required><input id="qTitle" class="mcf" placeholder="Title (optional)" maxlength="120" aria-label="Title" autocomplete="off"></div><form class="qbook" id="qForm" autocomplete="off"><div class="qpage"><textarea id="qL" aria-label="Left page" spellcheck="true"></textarea><div class="qn" id="qNL"></div></div><div class="qpage s2"><textarea id="qR" aria-label="Right page" spellcheck="true"></textarea><div class="qn" id="qNR"></div></div><div class="qmeasure" id="qMeas" aria-hidden="true"></div><button type="button" class="ar l" id="qPrev" aria-label="Previous pages">&#9664;</button><button type="button" class="ar r" id="qNext" aria-label="Next pages">&#9654;</button><textarea id="qText" hidden></textarea></form><div class="qmedia"><label class="qadd" id="qAddL">Add photos / videos<input type="file" id="qFiles" accept="image/*,video/*" multiple hidden></label><div id="qThumbs"></div></div><input type="password" id="qPass" class="mcf" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden><div class="qmsg" id="qMsg" role="status"></div><div class="qbtns"><button type="submit" form="qForm" class="done" id="qSave">Sign and save</button><button type="button" class="done" id="qCancel">Done</button></div></div>
+<div id="quill" role="dialog" aria-modal="true" aria-label="Write a journal entry" hidden><div class="qtop"><input type="date" id="qDate" class="mcf" aria-label="Date" required><input type="time" id="qTime" class="mcf" aria-label="Time"><input id="qTitle" class="mcf" placeholder="Title (optional)" maxlength="120" aria-label="Title" autocomplete="off"></div><form class="qbook" id="qForm" autocomplete="off"><div class="qpage"><textarea id="qL" aria-label="Left page" spellcheck="true"></textarea><div class="qn" id="qNL"></div></div><div class="qpage s2"><textarea id="qR" aria-label="Right page" spellcheck="true"></textarea><div class="qn" id="qNR"></div></div><div class="qmeasure" id="qMeas" aria-hidden="true"></div><button type="button" class="ar l" id="qPrev" aria-label="Previous pages">&#9664;</button><button type="button" class="ar r" id="qNext" aria-label="Next pages">&#9654;</button><textarea id="qText" hidden></textarea></form><div class="qmedia"><label class="qadd" id="qAddL">Add photos / videos<input type="file" id="qFiles" accept="image/*,video/*" multiple hidden></label><div id="qThumbs"></div></div><input type="password" id="qPass" class="mcf" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden><div class="qmsg" id="qMsg" role="status"></div><div class="qbtns"><button type="submit" form="qForm" class="done" id="qSave">Sign and save</button><button type="button" class="done" id="qCancel">Done</button></div></div>
 <div id="lb" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden><button type="button" class="lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lb-slide"><img class="lb-img" id="lbImg" alt=""></div><div class="lb-cap" id="lbCap"></div></div>
 <script>
 (() => {
@@ -356,6 +357,10 @@ function parseCSV(s) {
 function parseDate(raw) {
   const s = String(raw || '').trim(); if (!s) return null;
   let y, m = null, d = null, m1;
+  if ((m1 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})$/))) {   // a time of day too (journal entries written from the quill)
+    const yy = +m1[1], mo = +m1[2] - 1, dd = +m1[3], hh = +m1[4], mi = +m1[5];
+    return { v: vOf(yy, mo, dd) + (hh * 60 + mi) / 1440 / (12 * dim(yy, mo)), label: `${MON[mo]} ${dd}, ${yy} · ${(hh % 12) || 12}:${String(mi).padStart(2, '0')} ${hh < 12 ? 'am' : 'pm'}` };
+  }
   if ((m1 = s.match(/^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/))) { y = +m1[1]; m = m1[2] ? +m1[2] : null; d = m1[3] ? +m1[3] : null; }
   else if ((m1 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) { m = +m1[1]; d = +m1[2]; y = +m1[3]; if (d === 1) d = null; }
   else { const t = new Date(s); if (isNaN(t)) return null; y = t.getFullYear(); m = t.getMonth() + 1; d = t.getDate(); }
@@ -477,8 +482,11 @@ const rankOf = e => e.isGroup ? Math.min(...e.kids.map(k => k.rank || 2)) : (e.r
 let RANKHID = 0, RANKHIDW = 0;
 function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) <= lim || (e._grp && openGroups.has(e._grp))); const gone = list.filter(e => !out.includes(e)), cnt = l => l.reduce((n, e) => n + (e.isGroup ? e.kids.length : 1), 0); RANKHID = cnt(gone.filter(e => !isWorld(e))); RANKHIDW = cnt(gone.filter(e => isWorld(e))); return out; }
 // Encrypted photos (enc:path): AES-GCM files in the repo, readable only with the key kept in your sheet
-let BOOKS = [];   // items with a full diary entry (sheet column "entry"), read as a paged book
-const bookLink = e => e && e.bk != null ? `<div><a href="#" class="readbook" data-bk="${e.bk}">Read the entry \u2192</a></div>` : '';
+let BOOKS = [], SHOWSECRET = false; try { SHOWSECRET = localStorage.getItem('tl-showhid') === '1'; } catch (e) {}   // items with a full diary entry (sheet column "entry"), read as a paged book
+// on your own device (journal script set up and your passphrase remembered), an open card can be hidden or deleted
+const ownTools = e => { if (!e || e.isGroup || !e.rawTitle || !JOURNALURL) return ''; let t = ''; try { t = localStorage.getItem('tl-jtok') || ''; } catch (x) {} if (!t) return '';
+  return `<div class="own" data-uid="${e.uid}"><a href="#" class="ownact" data-act="${e.secret ? 'unhide' : 'hide'}">${e.secret ? 'Unhide' : 'Hide'}</a> · <a href="#" class="ownact" data-act="ask">Delete…</a></div>`; };
+const bookLink = e => (e && e.bk != null ? `<div><a href="#" class="readbook" data-bk="${e.bk}">Read the entry \u2192</a></div>` : '') + ownTools(e);
 let PHOTOKEY = '', JOURNALURL = '', keyP = null; const encCache = new Map();
 // a locked file is in the repo (img/b/…), or, for ones uploaded from the quill, in your Drive behind the Apps Script: drv/<small>.<full>.bin
 function fetchEnc(path) {
@@ -520,7 +528,7 @@ function toItems(rows) {
     items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: /^(ongoing|now|present)$/i.test(get(r, 'end').trim()) ? Object.assign(parseDate(new Date().toISOString().slice(0, 10)), { ongoing: true }) : parseDate(get(r, 'end')),   // 'ongoing' = still going: the bar runs to today and fades out
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      entry: get(r, 'entry'), media: get(r, 'media').split('|').map(m => m.trim()).filter(Boolean), flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase(), Math.floor(start.v)), logo: get(r, 'layer').toLowerCase() === 'world' ? titleLogo(title) : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
+      startRaw: get(r, 'start'), rawTitle: title, secret: /^(yes|true|1|hidden)$/i.test(get(r, 'hidden')), entry: get(r, 'entry'), media: get(r, 'media').split('|').map(m => m.trim()).filter(Boolean), flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase(), Math.floor(start.v)), logo: get(r, 'layer').toLowerCase() === 'world' ? titleLogo(title) : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
   }
   // a US place gets its flag when it's away from home: while you lived in Mexico (your place bars), McAllen or Texas is worth flagging
   const mxHome = items.filter(i => i.kind === 'era' && (i.lane || '').toLowerCase() === 'place' && i.flag.includes('mx'));
@@ -550,7 +558,7 @@ function toItems(rows) {
     const d = items.find(i => i.kind === 'dot' && i.title.toLowerCase() === 'turned ' + m[1] && Math.abs(i.start.v - e.start.v) < 0.01); if (!d) return;
     d.photo = e.photo; d.bd = e; items.splice(items.indexOf(e), 1);
   });
-  BOOKS = items.filter(i => i.entry || (i.media && i.media.length)); BOOKS.forEach((b, n) => { b.bk = n; });
+  items.forEach((it, n) => { it.uid = n; }); BOOKS = items.filter(i => i.entry || (i.media && i.media.length)); BOOKS.forEach((b, n) => { b.bk = n; });
   return items;
 }
 function load() {
@@ -615,7 +623,7 @@ function render() {
   document.body.classList.toggle('hz', HZ);
   if (HZ) { PANMAX = 0; applyPan(); return renderH(); }
   TT = HB = TL = null; fineRange = null; $('track').style.width = '';
-  const relOff = collapsed.has('Relatives'), items = allItems.filter(i => !i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer));   // presidents belong to History: they show whenever history does
+  const relOff = collapsed.has('Relatives'), items = allItems.filter(i => (!i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer)) && (!i.secret || SHOWSECRET));   // presidents belong to History: they show whenever history does
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.layer !== 'world' && i.layer !== 'presidents' && i.layer !== 'sky' && !(relOff && i.layer === 'relatives')).map(i => i.start.v);   // a closed Relatives group doesn't stretch the start either   // long history periods don't stretch the start
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
@@ -785,7 +793,7 @@ function render() {
     const bg = `color-mix(in srgb, ${base} 13%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
     const more = (e.isGroup ? '' : `<div class="since">${sinceText(e)}</div>`) + bookLink(e) + (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">${/wikipedia\.org/.test(e.link) ? 'Read more on Wikipedia →' : 'Open link →'}</a></div>` : '') + (e._grp ? `<div><a href="#" class="fold" data-g="${esc(e._grp)}">Fold back into ${esc(e._grpTitle)}</a></div>` : '');
     const when = `${e.approx ? '~' : ''}${dateText(e)}${e.isGroup ? ` · ${e.kids.length} events · tap to open` : e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}`;
-    h += `<div class="card${!e.isGroup && open.has(ek(e)) ? ' open' : ''}${e.end ? ' rng' : ''}${e.isGroup ? ' grp' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? (/^enc:/.test(e.photo) ? `<img data-enc="${esc(e.photo.slice(4))}" alt="">` : `<img src="${attr(e.photo)}" alt="" loading="lazy">`) : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${e.logo && !e.photo ? `<img class="lg" src="${e.logo}" alt="" loading="lazy">` : ''}${flagImgs(e.flag, 'fl')}${e.end ? RANGE_ICON : ''}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${!e.isGroup && e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
+    h += `<div class="card${e.secret ? ' sec' : ''}${!e.isGroup && open.has(ek(e)) ? ' open' : ''}${e.end ? ' rng' : ''}${e.isGroup ? ' grp' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? (/^enc:/.test(e.photo) ? `<img data-enc="${esc(e.photo.slice(4))}" alt="">` : `<img src="${attr(e.photo)}" alt="" loading="lazy">`) : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${e.logo && !e.photo ? `<img class="lg" src="${e.logo}" alt="" loading="lazy">` : ''}${flagImgs(e.flag, 'fl')}${e.end ? RANGE_ICON : ''}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${!e.isGroup && e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
   h += `<div class="nowline" style="left:${BX - 10}px;width:${AXX - BX + 18}px;top:${y(NOW)}px"></div>`; ax += `<div class="nowlab" style="left:0;width:40px;text-align:right;top:${y(NOW) + 7}px;transform:translateY(-50%);font-size:11px;font-weight:500">now</div>`;
   ax += '<div id="fine"></div>';
@@ -846,7 +854,7 @@ function render() {
 // ---------- render sideways (phone in landscape): time runs left to right, one row per lane, groups fold like Parallel ----------
 function renderH() {
   TT = HB = TL = null; fineRange = null; LXv = Math.round(innerWidth * 0.3);
-  const relOff = collapsed.has('Relatives'), items = allItems.filter(i => !i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer));   // presidents belong to History: they show whenever history does
+  const relOff = collapsed.has('Relatives'), items = allItems.filter(i => (!i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer)) && (!i.secret || SHOWSECRET));   // presidents belong to History: they show whenever history does
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.layer !== 'world' && i.layer !== 'presidents' && i.layer !== 'sky' && !(relOff && i.layer === 'relatives')).map(i => i.start.v);   // a closed Relatives group doesn't stretch the start either   // long history periods don't stretch the start
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
@@ -1251,7 +1259,7 @@ const SRCH = (() => {
     out.sort((a, b) => onlyDate ? (b.inside - a.inside) || (a.inside ? a.i.start.v - b.i.start.v : a.span - b.span) || a.s - b.s : a.s - b.s || Math.abs(a.i.start.v - now) - Math.abs(b.i.start.v - now));
     return out.slice(0, limit).map(o => o.i);
   }
-  const pool = items => items.filter(i => i.title && (i.kind !== 'dot' || i.bd) && !(/ turned \d+$/i.test(i.title)) && !/^(photo key|journal endpoint)$/i.test(i.title));
+  const pool = items => items.filter(i => i.title && (i.kind !== 'dot' || i.bd) && !(/ turned \d+$/i.test(i.title)) && !/^(photo key|journal endpoint)$/i.test(i.title) && (!i.secret || SHOWSECRET));
   return { search, pool, norm, dist };
 })();
 // SEARCH-END
@@ -1403,15 +1411,15 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
     return paths;
   }
   const showQuillBtn = () => { Q('jw').hidden = !JOURNALURL; };
-  const saveDraft = () => qStore('tl-jdraft', JSON.stringify({ date: Q('qDate').value, title: Q('qTitle').value, text: Q('qText').value }));
+  const saveDraft = () => qStore('tl-jdraft', JSON.stringify({ date: Q('qDate').value, time: Q('qTime').value, title: Q('qTitle').value, text: Q('qText').value }));
   function openQuill() {
     qOpener = document.activeElement; let dr = {}; try { dr = JSON.parse(qGet('tl-jdraft') || '{}'); } catch (e) {}
-    Q("qDate").value = dr.date || qToday(); Q('qTitle').value = dr.title || ''; Q('qText').value = dr.text || '';
+    Q("qDate").value = dr.date || qToday(); Q('qTime').value = dr.time ?? (d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`)(new Date()); Q('qTitle').value = dr.title || ''; Q('qText').value = dr.text || '';
     Q('qPass').hidden = !!qGet('tl-jtok'); Q('qMsg').textContent = ''; Q('qAddL').hidden = !PHOTOKEY || !crypto.subtle; drawThumbs(); Q('quill').hidden = false; Q('qMsg').style.color = ''; qPages = null; qLayout(Q('qText').value.length);
   }
   function closeQuill() { Q('quill').hidden = true; if (qOpener && qOpener.focus) qOpener.focus(); }
   Q('jw').onclick = openQuill; Q('qCancel').onclick = () => { saveDraft(); closeQuill(); };
-  ['qDate', 'qTitle'].forEach(id => Q(id).addEventListener('input', saveDraft));
+  ['qDate', 'qTime', 'qTitle'].forEach(id => Q(id).addEventListener('input', saveDraft));
   // the text is one string; the pages are windows onto it, refilled after every keystroke so words spill onto the next page like in the game
   let qPages = null, qOff = [], qSp = 0;
   const qTwo = () => window.innerWidth >= 760 && window.innerHeight >= 420;
@@ -1473,12 +1481,30 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
       if (qMedia.length) await post({ token, check: 1 });   // passphrase first, before any uploading
       const media = await uploadAll(token);
       Q('qMsg').textContent = 'Saving…';
-      await post({ token, date: Q('qDate').value, title: Q('qTitle').value, text: Q('qText').value, media });
+      await post({ token, date: Q('qDate').value, time: Q('qTime').value, title: Q('qTitle').value, text: Q('qText').value, media });
       qStore('tl-jtok', token); qStore('tl-jdraft'); qMedia = []; Q('qMsg').textContent = 'Saved. Putting it on the timeline…';
       setTimeout(() => location.reload(), 2500);   // the sheet takes a moment to show the new row
     } catch (e) { if (e.pass) { qStore('tl-jtok'); Q('qPass').hidden = false; Q('qPass').value = ''; } Q('qMsg').style.color = '#ff5555'; Q('qMsg').textContent = 'Not saved: ' + (e instanceof TypeError ? "couldn't reach your journal script (its deployment has to be open to Anyone, which school accounts often block)" : e.message || 'no connection') + '. Your draft is kept.'; Q('qSave').disabled = false; }
   };
-  window._tlAfterLoad = showQuillBtn;
+  // ---- hide, unhide or delete a card (any row), through the same script; the sheet is changed, then the page redraws ----
+  document.addEventListener('click', async ev => {
+    const a = ev.target.closest && ev.target.closest('.ownact'); if (!a) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const box = a.closest('.own'), it = allItems.find(i => i.uid === +box.dataset.uid); if (!it) return;
+    const act = a.dataset.act;
+    if (act === 'ask') { box.innerHTML = `<span class="warn">Delete “${esc(it.rawTitle)}” for good?</span> <a href="#" class="ownact" data-act="delete">Delete</a> · <a href="#" class="ownact" data-act="no">Keep</a>`; return; }
+    if (act === 'no') { box.outerHTML = ownTools(it); return; }
+    box.textContent = act === 'delete' ? 'Deleting…' : act === 'hide' ? 'Hiding…' : 'Unhiding…';
+    try {
+      await post({ token: qGet('tl-jtok'), action: act, match: { start: it.startRaw, title: it.rawTitle } });
+      const v = readV();
+      if (act === 'delete') { allItems = allItems.filter(i => i !== it); open.delete(ek(it)); } else it.secret = act === 'hide';
+      showHidToggle(); render(); scrollToV(v);
+    } catch (e) { if (e.pass) qStore('tl-jtok'); box.innerHTML = `<span class="warn">Not done: ${esc(e instanceof TypeError ? "couldn't reach your journal script" : e.message)}</span>`; }
+  }, true);
+  const showHidToggle = () => { Q('hidL').hidden = !allItems.some(i => i.secret); Q('hidCb').checked = SHOWSECRET; };
+  Q('hidCb').onchange = () => { SHOWSECRET = Q('hidCb').checked; qStore('tl-showhid', SHOWSECRET ? '1' : undefined); const v = readV(); render(); scrollToV(v); };
+  window._tlAfterLoad = () => { showQuillBtn(); showHidToggle(); };
 })();
 </script>
 </body>

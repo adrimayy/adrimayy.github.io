@@ -10,7 +10,7 @@ const decrypt = buf => { const d = crypto.createDecipheriv('aes-256-gcm', KEY, b
 const encrypt = buf => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', KEY, iv); return Buffer.concat([iv, c.update(buf), c.final(), c.getAuthTag()]); };
 
 // ---- the stand-in Apps Script: same requests and answers as tools/journal-apps-script.gs ----
-const api = { files: {}, entries: [], posts: 0, n: 0 };
+const api = { files: {}, entries: [], actions: [], posts: 0, n: 0, failActions: false };
 const apiServer = http.createServer((req, res) => {
   const send = (o, type = 'application/json') => { res.writeHead(200, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*' }); res.end(typeof o === 'string' ? o : JSON.stringify(o)); };
   if (req.method === 'GET') { const f = new URL(req.url, 'http://x').searchParams.get('f'); return send(api.files[f] ? api.files[f].toString('base64') : '{"ok":false}', 'text/plain'); }
@@ -18,6 +18,7 @@ const apiServer = http.createServer((req, res) => {
     api.posts++; let d; try { d = JSON.parse(body); } catch (e) { return send({ ok: false, error: 'bad request' }); }
     if (d.token !== PASS) return send({ ok: false, error: 'wrong passphrase' });
     if (d.check) return send({ ok: true });
+    if (d.action) { if (api.failActions) return send({ ok: false, error: 'that row is no longer in the sheet' }); api.actions.push(d); return send({ ok: true }); }
     if (d.upload) { const id = 'F' + (++api.n); api.files[id] = Buffer.from(d.upload, 'base64'); return send({ ok: true, id }); }
     if (!String(d.text || '').trim()) return send({ ok: false, error: 'the entry is empty' });
     api.entries.push(d); send({ ok: true, row: 99 });
@@ -27,7 +28,7 @@ const apiServer = http.createServer((req, res) => {
 // ---- a made-up sheet ----
 const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 const csv = rows => rows.map(r => r.map(v => q(String(v ?? ''))).join(',')).join('\n');
-const HEAD = ['start', 'end', 'title', 'detail', 'kind', 'status', 'color', 'link', 'photo', 'notes', 'lane', 'open', 'approx', 'layer', 'group', 'rank', 'entry', 'media'];
+const HEAD = ['start', 'end', 'title', 'detail', 'kind', 'status', 'color', 'link', 'photo', 'notes', 'lane', 'open', 'approx', 'layer', 'group', 'rank', 'entry', 'media', 'hidden'];
 const row = o => HEAD.map(h => o[h] ?? '');
 const LONG = Array.from({ length: 60 }, (_, i) => `Sentence number ${i + 1} of a long diary entry that has to spill across several pages.`).join(' ') + '\n\nThe last paragraph.';
 const SHOT = Buffer.from('/9j/fake-jpeg-bytes'), sheets = {};
@@ -36,6 +37,9 @@ function sheet({ endpoint = true, key = true, extra = [] } = {}) {
     row({ start: '2007-05-14', title: 'Born', kind: 'event', open: 'yes' }),
     row({ start: '2021-05-14', title: 'Diary · 14th birthday', kind: 'event', layer: 'journal', group: 'Diary 2021', rank: '2', entry: LONG }),
     row({ start: '2021-06-18', title: 'Diary · beach day', kind: 'event', layer: 'journal', group: 'Diary 2021', rank: '2', entry: 'Short entry.', photo: 'enc:drv/S1.S1.bin', media: 'enc:drv/S1.S1.bin' }),
+    row({ start: '2026-12-20 13:14', title: 'Journal · Timed', kind: 'event', layer: 'journal', rank: '2', entry: 'At lunch.' }),
+    row({ start: '2026-11-01', title: 'Secret thing', kind: 'event', rank: '2', hidden: 'yes' }),
+    row({ start: '2026-10-01', title: 'Plain event', kind: 'event', rank: '2' }),
     ...extra];
   if (key) rows.push(row({ start: '2026-01-01', title: 'photo key', detail: KEY64 }));
   if (endpoint) rows.push(row({ start: '2026-01-01', title: 'journal endpoint', detail: `http://localhost:${apiServer.address().port}/exec` }));
@@ -234,6 +238,73 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     const p = await quill(undefined, `localStorage.setItem('tl-jtok','wrong')`);
     await p.setInputFiles('#qFiles', [{ name: 'a.png', mimeType: 'image/png', buffer: PNG }]); await p.click('#qL'); await p.keyboard.type('x');
     await p.click('#qSave'); await p.waitForFunction(() => /Not saved/.test(qMsg.textContent)); assert.strictEqual(await p.locator('#qThumbs .qt').count(), 1); await p.context().close();
+  });
+
+  // ---------- time of day ----------
+  await t('the quill starts at the current time and sends it', async () => {
+    const p = await quill(undefined, `localStorage.setItem('tl-jtok', ${JSON.stringify(PASS)})`); const tm = await p.inputValue('#qTime');
+    assert.match(tm, /^\d{2}:\d{2}$/); const now = new Date(); assert.ok(Math.abs((+tm.slice(0, 2) * 60 + +tm.slice(3)) - (now.getHours() * 60 + now.getMinutes())) <= 2);
+    await p.fill('#qTime', '07:45'); await p.click('#qL'); await p.keyboard.type('Morning'); const n = api.entries.length;
+    await p.click('#qSave'); await p.waitForFunction(() => /Saved/.test(qMsg.textContent)); assert.strictEqual(api.entries[n].time, '07:45');
+    await p.waitForEvent('load', { timeout: 6000 }); await p.context().close();
+  });
+  await t('the time can be left blank', async () => {
+    const p = await quill(undefined, `localStorage.setItem('tl-jtok', ${JSON.stringify(PASS)})`); await p.fill('#qTime', ''); await p.click('#qL'); await p.keyboard.type('Whenever'); const n = api.entries.length;
+    await p.click('#qSave'); await p.waitForFunction(() => /Saved/.test(qMsg.textContent)); assert.strictEqual(api.entries[n].time, '');
+    await p.waitForEvent('load', { timeout: 6000 }); await p.context().close();
+  });
+  await t('the time is kept in the draft', async () => {
+    const p = await quill(); await p.fill('#qTime', '22:10'); await p.click('#qCancel'); await p.click('#jw'); assert.strictEqual(await p.inputValue('#qTime'), '22:10'); await p.context().close();
+  });
+  await t('a timed entry shows its time on the card', async () => {
+    const p = await open(S); const txt = await p.evaluate(() => [...document.querySelectorAll('#track .card')].map(c => c.textContent).find(t => /Timed/.test(t)) || '');
+    assert.match(txt, /Dec 20, 2026 · 1:14 pm/); await p.context().close();
+  });
+
+  // ---------- hiding and deleting ----------
+  const OWN = `localStorage.setItem('tl-jtok', ${JSON.stringify(PASS)})`;
+  const openCard = (p, title) => p.evaluate(t => { const c = [...document.querySelectorAll('#track .card')].find(c => c.querySelector('b') && c.querySelector('b').textContent.includes(t)); c.click(); return !!c; }, title);
+  const cardTitles = p => p.evaluate(() => [...document.querySelectorAll('#track .card')].map(c => (c.querySelector('b') || {}).textContent || ''));
+  await t('a hidden row stays off the timeline and out of search', async () => {
+    const p = await open(S); assert.ok(!(await cardTitles(p)).some(x => /Secret thing/.test(x)));
+    assert.strictEqual(await p.evaluate(() => document.body.textContent.includes('Secret thing')), false);
+    assert.strictEqual(await p.evaluate(() => hidL.hidden), false, 'the show-hidden switch appears because something is hidden'); await p.context().close();
+  });
+  await t('without your passphrase on this device there are no hide or delete links', async () => {
+    const p = await open(S); await openCard(p, 'Plain event'); assert.strictEqual(await p.locator('.card.open .ownact').count(), 0); await p.context().close();
+  });
+  await t('hide sends the row’s start and title, then the card disappears', async () => {
+    const p = await open(S, undefined, OWN); await openCard(p, 'Journal · Timed'); const n = api.actions.length;
+    await p.click('.card.open .ownact[data-act="hide"]'); await p.waitForFunction(() => ![...document.querySelectorAll('#track .card b')].some(b => /Timed/.test(b.textContent)));
+    assert.deepStrictEqual(api.actions[n].match, { start: '2026-12-20 13:14', title: 'Journal · Timed' }); assert.strictEqual(api.actions[n].action, 'hide'); await p.context().close();
+  });
+  await t('show hidden entries brings them back faded, with Unhide', async () => {
+    const p = await open(S, undefined, OWN); await p.click('#ky'); await p.check('#hidCb');
+    assert.ok((await cardTitles(p)).some(x => /Secret thing/.test(x))); assert.strictEqual(await p.locator('.card.sec').count(), 1);
+    await openCard(p, 'Secret thing'); const n = api.actions.length; await p.click('.card.open .ownact[data-act="unhide"]');
+    await p.waitForFunction(() => !document.querySelector('.card.sec')); assert.strictEqual(api.actions[n].action, 'unhide');
+    await p.reload(); await p.waitForSelector('#track .card'); assert.strictEqual(await p.isChecked('#hidCb'), true, 'the switch is remembered'); await p.context().close();
+  });
+  await t('delete asks first; Keep backs out without sending anything', async () => {
+    const p = await open(S, undefined, OWN); await openCard(p, 'Plain event'); const n = api.actions.length;
+    await p.click('.card.open .ownact[data-act="ask"]'); assert.match(await p.textContent('.card.open .own'), /Delete “Plain event” for good\?/);
+    await p.click('.card.open .ownact[data-act="no"]'); assert.strictEqual(api.actions.length, n); assert.strictEqual(await p.locator('.card.open .ownact[data-act="ask"]').count(), 1); await p.context().close();
+  });
+  await t('delete, once confirmed, removes the card', async () => {
+    const p = await open(S, undefined, OWN); await openCard(p, 'Plain event'); const n = api.actions.length;
+    await p.click('.card.open .ownact[data-act="ask"]'); await p.click('.card.open .ownact[data-act="delete"]');
+    await p.waitForFunction(() => ![...document.querySelectorAll('#track .card b')].some(b => /Plain event/.test(b.textContent)));
+    assert.deepStrictEqual(api.actions[n], { token: PASS, action: 'delete', match: { start: '2026-10-01', title: 'Plain event' } }); await p.context().close();
+  });
+  await t('if the sheet refuses, the card stays and says why', async () => {
+    api.failActions = true; const p = await open(S, undefined, OWN); await openCard(p, 'Plain event'); await p.click('.card.open .ownact[data-act="hide"]');
+    await p.waitForFunction(() => /Not done/.test(document.querySelector('.card.open .own').textContent)); assert.match(await p.textContent('.card.open .own'), /no longer in the sheet/);
+    assert.ok((await cardTitles(p)).some(x => /Plain event/.test(x))); api.failActions = false; await p.context().close();
+  });
+  await t('cards in the sideways view get the same links in their popup', async () => {
+    const c = await ctx(undefined, OWN), p = await c.newPage(); await p.goto(base + '?hz=1&src=' + S); await p.waitForTimeout(1500);
+    const ok = await p.evaluate(() => { const el = [...document.querySelectorAll('[data-w]')].find(e => /Plain event/.test(e.title || e.textContent)); if (!el) return 'no pill'; el.click(); return document.getElementById('tip').innerHTML.includes('ownact'); });
+    assert.strictEqual(ok, true); await c.close();
   });
 
   // ---------- the reader ----------

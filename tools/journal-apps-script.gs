@@ -20,6 +20,43 @@
 const SHEET_NAME = 'Untitled';
 const FOLDER_NAME = 'Timeline journal media';
 
+function theSheet() {
+  const sid = PropertiesService.getScriptProperties().getProperty('SHEET_ID');   // set when the script lives outside the sheet
+  return (sid ? SpreadsheetApp.openById(sid) : SpreadsheetApp.getActive()).getSheetByName(SHEET_NAME);
+}
+
+// hide, unhide or delete one row, found by its start and title exactly as the sheet shows them
+function changeRow(d, out) {
+  const m = d.match || {}, norm = v => String(v == null ? '' : v).trim().replace(/^'/, '');
+  if (!norm(m.title)) return out({ ok: false, error: 'which row?' });
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const sh = theSheet(), vals = sh.getDataRange().getDisplayValues(), head = vals[0].map(h => String(h).trim().toLowerCase());
+    const iS = head.indexOf('start'), iT = head.indexOf('title');
+    const hits = [];
+    for (let r = 1; r < vals.length; r++) if (norm(vals[r][iS]) === norm(m.start) && norm(vals[r][iT]) === norm(m.title)) hits.push(r);
+    if (!hits.length) return out({ ok: false, error: 'that row is no longer in the sheet' });
+    if (hits.length > 1) return out({ ok: false, error: 'more than one row has that date and title' });
+    const r = hits[0];
+    if (d.action === 'hide' || d.action === 'unhide') {
+      let iH = head.indexOf('hidden');
+      if (iH < 0) { iH = head.length; sh.getRange(1, iH + 1).setValue('hidden'); }
+      sh.getRange(r + 1, iH + 1).setValue(d.action === 'hide' ? 'yes' : '');
+      return out({ ok: true });
+    }
+    if (d.action === 'delete') {
+      const iM = head.indexOf('media'), folderId = mediaFolder().getId();
+      String(iM >= 0 ? vals[r][iM] : '').split('|').forEach(p => {   // the entry's own photos and videos go to the Drive trash with it
+        const mm = /^enc:drv\/([\w-]+)\.([\w-]+)(?:\.v)?\.bin$/.exec(p.trim()); if (!mm) return;
+        [...new Set([mm[1], mm[2]])].forEach(id => { try { const f = DriveApp.getFileById(id), ps = f.getParents(); while (ps.hasNext()) if (ps.next().getId() === folderId) { f.setTrashed(true); break; } } catch (x) {} });
+      });
+      sh.deleteRow(r + 1);
+      return out({ ok: true });
+    }
+    return out({ ok: false, error: 'unknown action' });
+  } finally { lock.releaseLock(); }
+}
+
 function mediaFolder() {
   const props = PropertiesService.getScriptProperties(), id = props.getProperty('MEDIA_FOLDER_ID');
   if (id) { try { return DriveApp.getFolderById(id); } catch (x) {} }
@@ -48,6 +85,7 @@ function doPost(e) {
   if (!pass) return out({ ok: false, error: 'no passphrase set in Script Properties' });
   if (d.token !== pass) return out({ ok: false, error: 'wrong passphrase' });
   if (d.check) return out({ ok: true });
+  if (d.action) return changeRow(d, out);
   if (d.upload) {   // one locked file (base64); the page gets back its Drive id
     const blob = Utilities.newBlob(Utilities.base64Decode(d.upload), 'application/octet-stream', Utilities.getUuid() + '.bin');
     return out({ ok: true, id: mediaFolder().createFile(blob).getId() });
@@ -57,20 +95,21 @@ function doPost(e) {
   if (!text) return out({ ok: false, error: 'the entry is empty' });
   const tz = Session.getScriptTimeZone();
   const date = /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const tm = /^([01]\d|2[0-3]):[0-5]\d$/.test(d.time || '') ? d.time : '';   // optional time of day
   const title = String(d.title || '').trim().slice(0, 120);
   const flat = text.replace(/\s+/g, ' ');
   const cut = (s, n) => s.length > n ? s.slice(0, n - 1).trim() + '…' : s;
   const [y, m, dd] = date.split('-').map(Number);
-  const heading = Utilities.formatDate(new Date(y, m - 1, dd, 12), tz, 'EEEE, MMMM d, yyyy');
+  const hr = tm ? +tm.slice(0, 2) : 0;
+  const heading = Utilities.formatDate(new Date(y, m - 1, dd, 12), tz, 'EEEE, MMMM d, yyyy') + (tm ? ` · ${(hr % 12) || 12}:${tm.slice(3)} ${hr < 12 ? 'am' : 'pm'}` : '');
 
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    const sid = PropertiesService.getScriptProperties().getProperty('SHEET_ID');   // set when the script lives outside the sheet
-    const sh = (sid ? SpreadsheetApp.openById(sid) : SpreadsheetApp.getActive()).getSheetByName(SHEET_NAME);
+    const sh = theSheet();
     const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim().toLowerCase());
     const row = new Array(head.length).fill('');
     const set = (k, v) => { const i = head.indexOf(k); if (i >= 0) row[i] = v; };
-    set('start', "'" + date);
+    set('start', "'" + date + (tm ? ' ' + tm : ''));
     set('title', 'Journal · ' + (title || cut(flat, 40)));
     set('detail', title ? cut(flat, 70) : '');
     set('kind', 'event'); set('status', 'done'); set('color', '#2C2C2A');
