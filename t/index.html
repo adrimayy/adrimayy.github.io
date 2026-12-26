@@ -554,9 +554,9 @@ function render() {
   const colW = p => isRel(p) ? Math.max(AW, Math.ceil(mctx.measureText(p).width) + (PH ? 6 : 10)) : AW;
   // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
-  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'us-president', 'mx-president', '#w']]];
+  const ORDER = [['You', ['place', 'home', 'school', 'instagram', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'us-president', 'mx-president', '#w']]];
   const nsub = l => Math.max(1, (subs[l] || []).length);
-  const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], armando: ['sch.', 'S'], mom: ['sch.', 'S'], dad: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
+  const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], instagram: ['IG', 'IG'], armando: ['sch.', 'S'], mom: ['sch.', 'S'], dad: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
   let laneLabs = '';
   const laneX = [], ageX = {}, groups = [], sideX = []; let cx = BX, lastSide = ''; const used = new Set();
   const anyW = PH && events.some(e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'))); let WX = null;   // phone: world events' dots sit in the History group, beside its bars
@@ -760,7 +760,7 @@ function renderH() {
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(b => b.w.p === p));
   const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'));
-  const ORDER = [['You', ['place', 'home', 'school', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'us-president', 'mx-president']]];
+  const ORDER = [['You', ['place', 'home', 'school', 'instagram', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'us-president', 'mx-president']]];
   const ROWH = 22, AGEH = 17, HEADH = 22;
   let yy = 6, h = '', rowN = 0;
   const laneY = [], ageY = {}, used = new Set();
