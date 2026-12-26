@@ -237,6 +237,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
       <button id="zo" class="ic" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <button id="zi" class="ic" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <button id="sb" class="ic" aria-label="Search" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6 14 14"/></svg></button>
+      <button id="or" class="ic" hidden></button>
       <button id="tn">Now</button>
       <button id="ky" aria-expanded="false">Key</button>
       <button id="fs" class="ic" aria-label="Full screen" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9"/></svg></button>
@@ -339,6 +340,8 @@ function flagsOf(title, detail, lane, kind, layer) {
   for (const [re, f, us] of FLAGS) { const m = re.exec(t); if (m && (place || (us !== 1 && !(us === 2 && kind === 'era'))) && !out.some(o => o[1] === f)) out.push([m.index, f]); }
   return out.sort((a, b) => a[0] - b[0]).map(o => o[1]);
 }
+const ORI_H = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8h13M11.5 5l3 3-3 3M4.5 5l-3 3 3 3"/></svg>';   // sideways arrows
+const ORI_V = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5v13M5 11.5l3 3 3-3M5 4.5l3-3 3 3"/></svg>';   // up-and-down arrows
 // Small line icons for the column heads (clearer than single letters on a phone)
 const svgI = (d, t, extra = '') => `<svg class="ci" viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-label="${t}"><title>${t}</title>${extra}<path d="${d}"/></svg>`;
 const ICON = {
@@ -488,7 +491,10 @@ let hidden = new Set(['world', 'presidents', 'sky']); try { const sv = localStor
 const PADT = 24, GAP = 8, PADL = 24;
 let PX = 140; try { PX = +localStorage.getItem('tl-px') || 140; } catch (e) {}
 let HZ = false;   // phone turned sideways: time runs left to right (rows per lane, like Parallel)
-const isHZ = () => /[?&]hz=1/.test(location.search) || (innerWidth > innerHeight && innerHeight <= 540 && matchMedia('(pointer: coarse)').matches);
+let ORI = ''; try { ORI = localStorage.getItem('tl-ori') || ''; } catch (e) {}   // 'h' or 'v' once you pick a layout on a computer
+const isDesk = () => matchMedia('(pointer: fine)').matches && innerWidth >= 900;
+// computers default to sideways (time left to right); phones go sideways only when turned
+const isHZ = () => /[?&]hz=1/.test(location.search) ? true : /[?&]hz=0/.test(location.search) ? false : isDesk() ? ORI !== 'v' : (innerWidth > innerHeight && innerHeight <= 540 && matchMedia('(pointer: coarse)').matches);
 let RELS = [], lastHB = null, AGES = [], RAILS = [], railHid = [];
 let PANX = 0, PANMAX = 0;   // sideways offset of the vertical view while the Relatives group is open
 // sideways room in the vertical view is real page width: the phone scrolls it natively (smooth), the header row and
@@ -509,6 +515,7 @@ function toggleGroup(g) {
 
 function render() {
   HZ = isHZ();
+  { const ob = $('or'); ob.hidden = !isDesk(); ob.innerHTML = HZ ? ORI_V : ORI_H; ob.setAttribute('aria-label', HZ ? 'Switch to up-and-down view' : 'Switch to sideways view'); ob.title = ob.getAttribute('aria-label'); }
   if (!HZ && document.body.classList.contains('hz')) { const a = $('cols').firstChild; a.innerHTML = ''; a.style.transform = a.style.width = ''; $('track').innerHTML = ''; $('track').style.width = ''; }   // clear the wide sideways strips first, or phones widen the page
   if (HZ && !document.body.classList.contains('hz')) scrollTo(0, 0);              // turning sideways: start at the top rows
   document.body.classList.toggle('hz', HZ);
@@ -986,6 +993,7 @@ $('lb').onclick = e => {   // tapping around the photo closes it; the image box 
   else if (e.target.closest('.lb-img')) return;
   closeLB(); };
 addEventListener('keydown', e => { if (!$('lb').hidden && e.key === 'Escape') closeLB(); });
+$('or').onclick = () => { const v = readV(); ORI = HZ ? 'v' : 'h'; try { localStorage.setItem('tl-ori', ORI); } catch (e) {} render(); scrollToV(v); };
 $('zi').onclick = () => zoom(2); $('zo').onclick = () => zoom(1 / 2); $('tn').onclick = () => scrollToNow(true);
 // Full screen: the Fullscreen API where the browser has it; on iPhone (no API for pages) a Home Screen copy opens without the address bar
 (() => {
