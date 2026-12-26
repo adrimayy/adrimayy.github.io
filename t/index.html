@@ -137,7 +137,7 @@ main{position:relative}
 .readline.v::before{display:none}
 .readline.v .rbub{left:0;top:2px;transform:translateX(-50%)}
 #cols span[data-g]{cursor:pointer;-webkit-user-select:none;user-select:none}
-#cols span.cg{color:var(--soft)}
+#cols span.cg{color:var(--soft)}#cols span.fl{border:0;background:var(--paper);padding:0 2px;z-index:2}
 .ci{vertical-align:-2px}
 /* Full-screen photo (like Miel's viewer, without arrows): light background, tap the space or × to close */
 .card.open > img[src]{cursor:zoom-in}
@@ -765,7 +765,8 @@ function render(fitting) {
     if (collapsed.has(g)) {                                   // folded: a narrow stub with just the name
       if (!keys.some(k => k[0] === '@' ? cols.some(c => c[0] === k.slice(1)) : laneName.indexOf(k) >= 0)) return;
       keys.forEach(k => { if (k[0] !== '@') { const l = laneName.indexOf(k); if (l >= 0) used.add(l); } });
-      cx += PH ? 24 : 44; groups.push([g, x0, cx, 1]); cx += GG; return;
+      if (PH) { groups.push([g, x0, x0, 1, 'float']); return; }   // a phone gives a folded group no column: its button floats at the right of the header
+      cx += 44; groups.push([g, x0, cx, 1]); cx += GG; return;
     }
     let any = false; keys.forEach(k => { any = put(k) || any; }); if (any) { groups.push([g, x0, cx]); cx += GG; }
   };
@@ -787,7 +788,7 @@ function render(fitting) {
   // an open Relatives group doesn't squeeze anything: everything to its right moves over, and you swipe sideways to reach it
   const rg = groups.find(g => g[0] === 'Relatives' && !g[3]), relW = rg ? rg[2] - rg[1] + GG : 0;
   const TW = Math.min(1240, document.documentElement.clientWidth) - 2 * parseFloat(getComputedStyle($('track').parentNode).paddingLeft), avail = TW - CX + relW;   // the screen's width, not the (possibly widened) page's
-  if (!W && !relW && TW - CX < 86 && LW > 9) { LWFIT = Math.max(9, LW - 2); return render(true); }   // phone: too many rows for the cards to fit beside them, so thin the bars rather than let the page slide sideways (that sideways slack is what makes scrolling stutter)
+  if (!W && !relW && TW - CX < 86 && LW > 14) { LWFIT = Math.max(14, LW - 2); return render(true); }   // never thinner than 14px   // phone: too many rows for the cards to fit beside them, so thin the bars rather than let the page slide sideways (that sideways slack is what makes scrolling stutter)
   let pN, pW, WAX, WCX, wN, wW, laterEnd = 0, LAX = 0, LCX = 0, lW = 0, JAX = 0, JCX = 0, jW = 0;
   // love life gets its own card column between yours and History when there's room (computers); on a phone it shares yours
   const hasL = !!W && events.some(e => e.layer === 'love'), lN = hasL ? 1 : 0, isL = e => hasL && e.layer === 'love' && !isW(e);
@@ -804,7 +805,7 @@ function render(fitting) {
     WCX = WAX + 16;
   } else {
     const hasW = events.some(isW);
-    pN = wN = 1; wW = 0; pW = relW ? Math.max(110, TW - CX + relW) : Math.max(64, TW - CX);   // with Relatives closed the cards squeeze to fit: a page a few px wider than the phone wobbles sideways on every swipe   // cards fill the screen width your columns leave (an open Relatives group pushes them over rather than squeezing them)
+    pN = wN = 1; wW = 0; pW = relW ? Math.max(110, TW - CX + relW) : Math.max(48, TW - CX);   // with Relatives closed the cards squeeze to fit: a page a few px wider than the phone wobbles sideways on every swipe   // cards fill the screen width your columns leave (an open Relatives group pushes them over rather than squeezing them)
     if (later.length) { const c0 = cx = CX + pW + 14, g0 = groups.length; later.forEach(placeGroup); laterEnd = groups.length > g0 ? cx - GG : 0; if (!laterEnd) cx = c0; }
     WAX = WX != null ? WX : hasW ? cx + 8 : TW - 8;
     if (hasW) { wW = Math.min(240, Math.max(160, TW - 130)); WCX = WAX + 14; } else WCX = WAX;   // world events get cards like yours, beside their own line
@@ -862,7 +863,7 @@ function render(fitting) {
   });
   const relG = groups.find(g => g[0] === 'Relatives' && !g[3]), SIDE = { 'dad side': "Dad's side", 'mom side': "Mom's side" };
   const sideLab = relG && sideX.length ? sideX.map(([sd, sx], k) => `<span class="side" style="left:${sx}px;width:${(k + 1 < sideX.length ? sideX[k + 1][1] - GG : relG[2]) - sx}px">${k ? '' : 'Relatives · '}${SIDE[sd] || sd}</span>`).join('') : '';
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0] && !(sideLab && g === relG)).map(([g, a, b, c]) => `<span data-g="${g}" class="${c ? 'cg' : ''}" style="left:${a}px;width:${b - a}px">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + sideLab.replaceAll('<span class="side"', '<span class="side" data-g="Relatives"') + ageLabs + RAILS.map((r, k) => `<i class="agehd" id="ah${k}" style="left:${r.x}px;width:${r.w}px;color:${r.col}"></i>`).join('') + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (hasL ? `<span style="left:${LCX}px;width:${lW}px">Love life</span>` : '') + (hasJ ? `<span style="left:${JCX}px;width:${jW}px">Journal &amp; diary</span>` : '') + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0] && !(sideLab && g === relG)).map(([g, a, b, c, fl]) => `<span data-g="${g}" class="${c ? 'cg' : ''}${fl ? ' fl' : ''}" style="${fl ? 'right:6px;left:auto;width:auto' : `left:${a}px;width:${b - a}px`}">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + sideLab.replaceAll('<span class="side"', '<span class="side" data-g="Relatives"') + ageLabs + RAILS.map((r, k) => `<i class="agehd" id="ah${k}" style="left:${r.x}px;width:${r.w}px;color:${r.col}"></i>`).join('') + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? 'Yours' : 'Your events'}</span>` + (hasL ? `<span style="left:${LCX}px;width:${lW}px">Love life</span>` : '') + (hasJ ? `<span style="left:${JCX}px;width:${jW}px">Journal &amp; diary</span>` : '') + (events.some(isW) ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   const spanLanes = [];
   events.forEach((e, k) => {
