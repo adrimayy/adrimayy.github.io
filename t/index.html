@@ -164,6 +164,9 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hgrp{position:absolute;left:0;height:20px;background:color-mix(in srgb,var(--line) 55%,var(--paper));border-top:1px solid var(--line);cursor:pointer}
 .hgrp span{position:sticky;left:8px;display:inline-block;font-size:12px;font-weight:600;line-height:20px;color:var(--ink);-webkit-user-select:none;user-select:none}
 .hgrid{position:absolute;top:0;width:1px;background:rgba(0,0,0,.045);pointer-events:none}
+.chip{position:absolute;width:20px;height:20px;padding:0;border-radius:6px;background:#fff;border:1.5px solid;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;overflow:hidden}
+.chip img{width:14px;height:14px;object-fit:contain;border-radius:2px}.chip img.cf{width:16px;height:12px;border-radius:1px;object-fit:cover}
+.era.chip,.hera.chip{width:20px;height:20px}
 .hera{position:absolute;border-radius:4px;overflow:clip;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center}
 .hera b{position:sticky;left:4px;font-weight:500;white-space:nowrap;padding:0 4px;display:flex;align-items:center;gap:3px}
 .hera b .lg,.hera b .fl{margin-right:0}
@@ -346,8 +349,8 @@ const FLAGS = [[/tampico|mexico|monterrey|guadalajara|canc[uú]n|veracruz|tamaul
   [/\brome\b|milan|italy/i, 'it'], [/vatican/i, 'va'], [/bern\b|switzerland/i, 'ch'], [/saarbr|germany/i, 'de'], [/paris|france/i, 'fr'], [/japan/i, 'jp'], [/korea/i, 'kr'], [/puerto rico|san juan/i, 'pr'], [/\bcanada\b|montr[eé]al|qu[eé]bec|toronto|vancouver/i, 'ca'], [/\bchile\b/i, 'cl'], [/argentin/i, 'ar'],
   [/colombia|medell[ií]n|bogot[aá]/i, 'co'], [/ecuador|quito/i, 'ec'], [/taiwan|taipei/i, 'tw'], [/netherlands|amsterdam/i, 'nl'], [/\bperu\b|cusco|machu picchu/i, 'pe'], [/vietnam|hanoi|ho chi minh/i, 'vn'], [/singapore/i, 'sg'],
   [/brazil|rio de janeiro/i, 'br'], [/\bturkey\b|istanbul/i, 'tr'], [/\bindia\b|delhi|taj mahal/i, 'in'], [/egypt|cairo|luxor/i, 'eg'], [/\bghana\b|accra/i, 'gh'], [/\bchina\b|beijing|shanghai/i, 'cn'], [/indonesia|\bbali\b|yogyakarta/i, 'id'], [/australia|sydney|melbourne/i, 'au']];
-// Olympics and World Cups: the host country's flag (Munich 1972 and the 1974/1990 West German Cups use today's German flag, Moscow 1980 Russia's)
-const HOSTS = { munich: 'de', montreal: 'ca', moscow: 'ru', 'los angeles': 'us', seoul: 'kr', barcelona: 'es', atlanta: 'us', sydney: 'au', athens: 'gr', beijing: 'cn', london: 'gb', 'rio de janeiro': 'br', tokyo: 'jp',
+// Olympics and World Cups: the host country's flag (Munich 1972 and the 1974/1990 West German Cups use today's German flag, Moscow 1980 the Soviet flag)
+const HOSTS = { munich: 'de', montreal: 'ca', moscow: 'su', 'los angeles': 'us', seoul: 'kr', barcelona: 'es', atlanta: 'us', sydney: 'au', athens: 'gr', beijing: 'cn', london: 'gb', 'rio de janeiro': 'br', tokyo: 'jp',
   paris: 'fr', amsterdam: 'nl', berlin: 'de', helsinki: 'fi', melbourne: 'au', rome: 'it', 'mexico city': 'mx', uruguay: 'uy', italy: 'it', france: 'fr', brazil: 'br', switzerland: 'ch', sweden: 'se', chile: 'cl',
   england: 'gb-eng', mexico: 'mx', 'west germany': 'de', argentina: 'ar', spain: 'es', 'united states': 'us', 'south korea and japan': ['kr', 'jp'], germany: 'de', 'south africa': 'za', russia: 'ru', qatar: 'qa', 'u.s., mexico, canada': ['us', 'mx', 'ca'] };
 function flagsOf(title, detail, lane, kind, layer) {
@@ -378,6 +381,7 @@ const ICON = {
 ICON.armando = ICON.mom = ICON.dad = ICON.school;
 const GICON = { You: ICON.you, Armando: ICON.you, Family: ICON.family, Relatives: ICON.family, History: ICON.history };
 const RANGE_ICON = '<svg class="ri" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-label="a stretch of time"><path d="M1 1h7M1 10h7M4.5 2.5v6"/></svg>';   // marks events that span dates
+const chipHTML = (e, i, cls, l, t) => `<div class="${cls} chip" data-e="${i}" title="${esc(e.title)}" style="left:${l}px;top:${t}px;border-color:${e.color || '#7D8C9C'}">${e.logo ? `<img src="${e.logo}" alt="" loading="lazy"${e.flag.length ? ` onerror="this.onerror=null;this.className='cf';this.src='/img/flags/${e.flag[0]}.svg'"` : ''}>` : `<img class="cf" src="/img/flags/${e.flag[0]}.svg" alt="">`}</div>`;
 const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="/img/flags/${c}.svg" alt="">`).join('');
 // Semantic zoom: related events fold into one summary card when zoomed out, and open up as you zoom in (or tap the card).
 // Groups come from the sheet's "group" column, from titles that share a prefix ("Europe trip · Rome"), and from one-day events inside a trip's dates.
@@ -648,7 +652,9 @@ function render() {
   const t = $('track'); let h = '', ax = `<div class="axbg" style="width:${BX - 1}px;height:${y(Y1) + 40}px"></div>`;   // ax: the date axis, drawn in its own layer so sideways swipes never move or repaint it
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
-  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v), tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${eh > 160 ? ' stk' : ''}${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || (LW > 14 && eh > 36) ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span style="max-height:${Math.round(eh - (tall || ftall ? 34 : 12))}px">${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}</div>` : ''}</div>`; });
+  eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v);
+    if (eh < 20 && LW > 14 && (e.logo || e.flag.length)) { h += chipHTML(e, i, 'era', e._x + (LW - 4) / 2 - 10, y(e.start.v) + eh / 2 - 10); return; }   // too short for a bar you can see: show its logo (or flag) instead
+    const tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38; h += `<div class="era${eh > 160 ? ' stk' : ''}${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || (LW > 14 && eh > 36) ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${LW > 14 && eh > 36 && (!(tall || ftall) || eh > 88) ? `<span style="max-height:${Math.round(eh - (tall || ftall ? 34 : 12))}px">${e.approx ? '~' : ''}${esc(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'))}</span>` : ''}</div>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
@@ -842,6 +848,7 @@ function renderH() {
     if (laneY[e._lane] == null) return;
     const left = x(e.start.v), wd = Math.max(3, x(e._end) - left - 2), top = laneY[e._lane] + e._sub * ROWH + 2;
     const c = e.color || ERA_COLORS[i % ERA_COLORS.length], dk = dark(c);
+    if (wd < 20 && (e.logo || e.flag.length)) { h += chipHTML(e, i, 'hera', left + wd / 2 - 10, top + (ROWH - 4) / 2 - 10); return; }   // a thin mark becomes its logo (or flag)
     const logo = e.logo ? `<img class="lg" src="${dk ? whiteLogo(e.logo) : e.logo}" alt="">` : '';
     h += `<div class="hera${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${wd > 14 ? `<b>${logo}${flagImgs(e.flag.slice(0, 2), 'fl')}${e.approx ? '~' : ''}${RIDE[laneName[e._lane]] ? esc(e._who) : ''}${esc(e.title)}</b>` : ''}</div>`;
   });
