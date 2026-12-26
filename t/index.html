@@ -1163,7 +1163,7 @@ const SRCH = (() => {
   document.addEventListener('click', e => { if (!box.hidden && !e.target.closest('#srch,#sb')) list.hidden = true; });
 })();
 
-load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); const o = allItems.find(i => i.open); if (o) scrollToV(o.start.v); }); /* opens at the row marked in the sheet's "open" column (else the top); "Now" jumps to today */ })
+load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); scrollToV(NOW); }); /* opens at today; the "open" row (Born) still anchors the ages */ })
   .catch(err => { if (err instanceof Error) console.error(err);
     document.querySelector('.tools').remove(); document.querySelector('.legend').remove();
     $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : err === 'timeout' ? 'Couldn’t reach the sheet. Try reloading.' : 'Nothing here.'}</p>`;
