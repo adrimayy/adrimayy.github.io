@@ -175,7 +175,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hev .hbar{position:absolute;z-index:2;left:0;top:16px;height:3px;border-radius:1px}
 .hev .hbar::before,.hev .hbar::after{content:'';position:absolute;top:-3px;width:2px;height:9px;background:inherit}
 .hev .hbar::before{left:0}.hev .hbar::after{right:0}
-.hev.rg>span{padding-left:4px}
+.hev.rg>span{padding-left:4px;position:sticky;left:8px}   /* a long stretch keeps its name in view while you scroll along it */
 .hev.pl{opacity:.72}.hev.pl .hdot{background:#fff!important;box-shadow:inset 0 0 0 1.5px currentColor,0 0 0 2px var(--paper)}
 .hev.es>span{font-style:italic}
 .hev .lg,.hev .fl{margin-right:0}
