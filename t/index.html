@@ -146,6 +146,7 @@ main{position:relative}
 .lb-cap{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));padding:4px 10px;border-radius:999px;background:rgba(251,250,247,.85);color:var(--soft);font-size:13px;letter-spacing:.06em;pointer-events:none;white-space:nowrap}
 .lb-close{background:rgba(255,255,255,.85)}
 .lb-close[hidden]{display:none}
+#cols em.rel{cursor:pointer}.hlab.rel b{cursor:pointer;pointer-events:auto}.hlab.rel b:hover,#cols em.rel:hover{text-decoration:underline}
 #cols em.rel{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:599px){#cols em.rel{font-size:8.5px}}
 #cols em .fl{margin:0;width:14px;height:10px}
@@ -986,7 +987,7 @@ function renderH() {
     const mine = bdays.filter(b => b.w.p === p), col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
     const step = PX >= 22 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return; h += `<div class="hage" data-d="${dots.indexOf(b.e)}" style="left:${x(b.e.start.v)}px;top:${ay}px;color:${b.e.color || col}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
-    h += `<div class="hlab" style="top:${ay}px;width:${W}px;color:${col}"><b>${LABS[p]}</b></div>`;
+    h += `<div class="hlab${RELS.some(r => r.name === p) ? ' rel' : ''}" data-rel="${RELS.some(r => r.name === p) ? esc(p) : ''}" style="top:${ay}px;width:${W}px;color:${col}"><b>${LABS[p]}</b></div>`;
   });
   // events as pills, packed into as few rows as fit
   pills('World', events.map((e, k) => ({ e, k })).filter(o => isW(o.e)));
@@ -1194,8 +1195,13 @@ document.querySelectorAll('[data-layer]').forEach(cb => { cb.checked = !hidden.h
 document.addEventListener('click', ev => { if (!ev.target.closest('.era,.mini,.agecol,.dot.wd,.hera,.hpill,.hev,.hage,#tip')) $('tip').classList.remove('on'); });
 $('tip').addEventListener('click', ev => { const f = ev.target.closest('a.fold'); if (!f) return; ev.preventDefault(); openGroups.delete(f.dataset.g); $('tip').classList.remove('on'); const v = readV(); render(); scrollToV(v); });   // sideways: fold an opened group back up
 let rz, rzV = null; addEventListener('resize', () => { if (rzV == null && Y0 != null) rzV = readV(); clearTimeout(rz); rz = setTimeout(() => { const v = rzV; rzV = null; render(); if (v != null) scrollToV(v); }, 150); });   // turning the phone keeps the same date on the reading line
-$('cols').addEventListener('click', ev => { const g = ev.target.closest('[data-g]'); if (g) toggleGroup(g.dataset.g); });
-$('track').addEventListener('click', ev => { const g = ev.target.closest('.hgrp'); if (g) toggleGroup(g.dataset.g); });
+$('cols').addEventListener('click', ev => { const r = ev.target.closest('em.rel'); if (r) { openRelative(r.title); return; } const g = ev.target.closest('[data-g]'); if (g) toggleGroup(g.dataset.g); });
+function openRelative(name) {
+  const it = allItems.find(i => i.layer === 'relatives' && i.title.toLowerCase() === (name + ' born').toLowerCase()); if (!it || !window._tlGoTo) return;
+  window._tlGoTo(it);
+  if (HZ) setTimeout(() => { const el = [...document.querySelectorAll('#track [data-w]')].find(e => (e.textContent || '').trim().startsWith(it.title) || e.title === it.title); if (el) el.click(); }, 600);   // sideways: open its popup, where edit lives
+}
+$('track').addEventListener('click', ev => { const r = ev.target.closest('.hlab.rel'); if (r) { openRelative(r.dataset.rel); return; } const g = ev.target.closest('.hgrp'); if (g) toggleGroup(g.dataset.g); });
 addEventListener('hashchange', () => location.reload());
 // SEARCH-BEGIN (pure: tests/search.test.js runs this block on its own)
 const SRCH = (() => {
@@ -1324,6 +1330,7 @@ const SRCH = (() => {
     list.hidden = false;
   }
   const mark = () => list.querySelectorAll('li').forEach((li, k) => li.classList.toggle('on', k === sel));
+  window._tlGoTo = it => go(it);   // a relative's name opens their born card (with edit, hide and delete)
   function go(it) {
     show(false); q.blur();
     let again = false;

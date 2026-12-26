@@ -408,6 +408,30 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     const n = api.actions.length; const [a] = await saveAdder(p, n); assert.strictEqual(a.fields.start, '2026-12-20 13:14'); assert.strictEqual(a.fields.layer, 'journal'); assert.ok(!('entry' in a.fields)); await p.context().close();
   });
 
+  // ---------- relatives ----------
+  const openRelatives = p => p.evaluate(() => document.querySelector('#cols [data-g=Relatives]').click());
+  await t('a relative’s name opens their born card, with edit', async () => {
+    const p = await open(S, undefined, OWN); await openRelatives(p); await p.waitForSelector('#cols em.rel');
+    await p.evaluate(() => [...document.querySelectorAll('#cols em.rel')].find(e => e.title === 'Abuelito').click());
+    await p.waitForFunction(() => { const c = document.querySelector('.card.open'); return c && /Abuelito born/.test(c.textContent); }, null, { timeout: 5000 });
+    await p.click('.card.open .ownact[data-act="edit"]');
+    assert.strictEqual(await p.getAttribute('[data-k=person]', 'aria-checked'), 'true'); assert.strictEqual(await p.inputValue('#aTitle'), 'Abuelito'); assert.strictEqual(await p.inputValue('#aSide'), 'dad side');
+    assert.strictEqual(await p.textContent('#aStartL'), 'Born'); assert.strictEqual(await p.isVisible('#aDied'), false, 'died is its own row when editing');
+    await p.fill('#aTitle', 'Abuelo'); const n = api.actions.length; const [a] = await saveAdder(p, n);
+    assert.deepStrictEqual(a.match, { start: '1943-01-15', title: 'Abuelito born' }); assert.strictEqual(a.fields.title, 'Abuelo born'); assert.strictEqual(a.fields.layer, 'relatives'); await p.context().close();
+  });
+  await t('editing a relative’s died row keeps it a died row', async () => {
+    const p = await open(S, undefined, OWN + ";localStorage.setItem('tl-py','2000')"); await openRelatives(p); await p.waitForTimeout(300); await openCard(p, 'Abuelito died'); await p.click('.card.open .ownact[data-act="edit"]');
+    assert.strictEqual(await p.inputValue('#aTitle'), 'Abuelito'); const n = api.actions.length; const [a] = await saveAdder(p, n);
+    assert.strictEqual(a.fields.title, 'Abuelito died'); assert.strictEqual(a.fields.start, '2020-02-02'); await p.context().close();
+  });
+  await t('sideways, a relative’s name opens their popup with edit', async () => {
+    const c = await ctx(undefined, OWN), p = await c.newPage(); await p.goto(base + '?hz=1&src=' + S); await p.waitForTimeout(1200);
+    await p.evaluate(() => document.querySelector('.hgrp[data-g=Relatives]').click()); await p.waitForTimeout(400);
+    await p.evaluate(() => [...document.querySelectorAll('.hlab.rel b')].find(b => b.textContent === 'Abuelito').click());
+    await p.waitForFunction(() => /Abuelito born/.test(tip.innerHTML) && /ownact/.test(tip.innerHTML), null, { timeout: 5000 }); await c.close();
+  });
+
   // ---------- the reader ----------
   const readBook = async (p, title) => p.evaluate(t => { for (let k = 0; k < 30; k++) { const a = document.createElement('a'); a.className = 'readbook'; a.dataset.bk = k; document.body.appendChild(a); a.click(); a.remove(); if (bkTtl.textContent.includes(t)) return k; bkDone.click(); } return -1; }, title);
   await t('a long entry reads as a two-page spread that pages to the end', async () => {
