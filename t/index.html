@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/favicon.png?v=2">
 <title>Timeline</title>
 <link rel="icon" href="/favicon.png?v=2" type="image/png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=VT323&display=swap">
 <style>
 :root{--ink:#1b1b1f;--soft:#66666e;--line:#e7e5df;--paper:#fbfaf7;--accent:#0f7a6c;--done:#5f9b45;--plan:#EF9F27;--now:#E24B4A}
 *{box-sizing:border-box}
@@ -230,6 +230,19 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .agb em{position:relative;font-style:normal}
 #tip.on{display:block}#tip .d{color:var(--soft);font-size:13px}
 .empty{padding:4rem 1.25rem;text-align:center;color:var(--soft)}
+/* diary entries open like a Minecraft book */
+.readbook{display:inline-block;margin-top:3px;font-weight:600}
+#book{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:'VT323',monospace;-webkit-font-smoothing:none}
+#book[hidden]{display:none}
+#book .bk{position:relative;width:min(400px,92vw);height:min(540px,78vh);background:#f6ecd0;border:4px solid #3a2a17;box-shadow:inset 0 0 0 4px #c9b07a,inset 0 0 0 6px #e8d8ad,6px 6px 0 rgba(0,0,0,.35);image-rendering:pixelated;padding:16px 26px 52px}
+#book .pg{position:absolute;top:10px;right:26px;font-size:18px;color:#6b5a3a}
+#book .tx{height:100%;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;font-size:21px;line-height:1.05;color:#1d1408;padding-top:20px;box-sizing:border-box}
+#book .ar{position:absolute;bottom:10px;width:44px;height:32px;border:0;background:none;color:#a5201a;font:inherit;font-size:30px;line-height:1;cursor:pointer;padding:0}
+#book .ar:focus{outline:none}#book .ar:focus-visible{outline:2px dotted #a5201a}#book .ar:hover{color:#e0362c}#book .ar:disabled{visibility:hidden}
+#book .ar.l{left:18px}#book .ar.r{right:18px}
+#book .done{font:inherit;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;background:#7d7d7d;border:2px solid #000;box-shadow:inset 2px 2px 0 #aaa,inset -2px -2px 0 #565656;width:min(400px,92vw);padding:4px 0;cursor:pointer}
+#book .done:hover{background:#7e86b8;box-shadow:inset 2px 2px 0 #b6bde8,inset -2px -2px 0 #4c5384}
+#book .ttl{color:#fff;font-size:22px;text-shadow:2px 2px 0 #3f3f3f;max-width:92vw;text-align:center}
 </style>
 </head>
 <body>
@@ -261,6 +274,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 </header>
 <main><div id="axis"></div><div id="track"></div></main>
 <div id="tip" role="status"></div>
+<div id="book" role="dialog" aria-modal="true" aria-label="Diary entry" hidden><div class="ttl" id="bkTtl"></div><div class="bk"><div class="pg" id="bkPg"></div><div class="tx" id="bkTx"></div><button type="button" class="ar l" id="bkPrev" aria-label="Previous page">&#9664;</button><button type="button" class="ar r" id="bkNext" aria-label="Next page">&#9654;</button></div><button type="button" class="done" id="bkDone">Done</button></div>
 <div id="lb" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden><button type="button" class="lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lb-slide"><img class="lb-img" id="lbImg" alt=""></div><div class="lb-cap" id="lbCap"></div></div>
 <script>
 (() => {
@@ -429,6 +443,8 @@ const rankOf = e => e.isGroup ? Math.min(...e.kids.map(k => k.rank || 2)) : (e.r
 let RANKHID = 0, RANKHIDW = 0;
 function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) <= lim || (e._grp && openGroups.has(e._grp))); const gone = list.filter(e => !out.includes(e)), cnt = l => l.reduce((n, e) => n + (e.isGroup ? e.kids.length : 1), 0); RANKHID = cnt(gone.filter(e => !isWorld(e))); RANKHIDW = cnt(gone.filter(e => isWorld(e))); return out; }
 // Encrypted photos (enc:path): AES-GCM files in the repo, readable only with the key kept in your sheet
+let BOOKS = [];   // items with a full diary entry (sheet column "entry"), read as a paged book
+const bookLink = e => e && e.entry ? `<div><a href="#" class="readbook" data-bk="${e.bk}">Read the entry \u2192</a></div>` : '';
 let PHOTOKEY = '', keyP = null; const encCache = new Map();
 function decryptTo(path) {
   if (!PHOTOKEY || !crypto.subtle) return Promise.resolve('');
@@ -462,7 +478,7 @@ function toItems(rows) {
     items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: /^(ongoing|now|present)$/i.test(get(r, 'end').trim()) ? Object.assign(parseDate(new Date().toISOString().slice(0, 10)), { ongoing: true }) : parseDate(get(r, 'end')),   // 'ongoing' = still going: the bar runs to today and fades out
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase(), Math.floor(start.v)), logo: get(r, 'layer').toLowerCase() === 'world' ? titleLogo(title) : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
+      entry: get(r, 'entry'), flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase(), Math.floor(start.v)), logo: get(r, 'layer').toLowerCase() === 'world' ? titleLogo(title) : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
   }
   // a US place gets its flag when it's away from home: while you lived in Mexico (your place bars), McAllen or Texas is worth flagging
   const mxHome = items.filter(i => i.kind === 'era' && (i.lane || '').toLowerCase() === 'place' && i.flag.includes('mx'));
@@ -492,6 +508,7 @@ function toItems(rows) {
     const d = items.find(i => i.kind === 'dot' && i.title.toLowerCase() === 'turned ' + m[1] && Math.abs(i.start.v - e.start.v) < 0.01); if (!d) return;
     d.photo = e.photo; d.bd = e; items.splice(items.indexOf(e), 1);
   });
+  BOOKS = items.filter(i => i.entry); BOOKS.forEach((b, n) => { b.bk = n; });
   return items;
 }
 function load() {
@@ -718,7 +735,7 @@ function render() {
     h += `<div class="dot${isW(e) ? ' wd' : ''}" data-w="${k}" style="left:${ax}px;top:${y(e.start.v)}px;${e.approx ? `background:#fff;box-shadow:inset 0 0 0 2px ${fg}` : `background:${fg}`}"></div>`;
     const base = e.color || '#2C2C2A';
     const bg = `color-mix(in srgb, ${base} 13%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
-    const more = (e.isGroup ? '' : `<div class="since">${sinceText(e)}</div>`) + (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">${/wikipedia\.org/.test(e.link) ? 'Read more on Wikipedia →' : 'Open link →'}</a></div>` : '') + (e._grp ? `<div><a href="#" class="fold" data-g="${esc(e._grp)}">Fold back into ${esc(e._grpTitle)}</a></div>` : '');
+    const more = (e.isGroup ? '' : `<div class="since">${sinceText(e)}</div>`) + bookLink(e) + (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">${/wikipedia\.org/.test(e.link) ? 'Read more on Wikipedia →' : 'Open link →'}</a></div>` : '') + (e._grp ? `<div><a href="#" class="fold" data-g="${esc(e._grp)}">Fold back into ${esc(e._grpTitle)}</a></div>` : '');
     const when = `${e.approx ? '~' : ''}${dateText(e)}${e.isGroup ? ` · ${e.kids.length} events · tap to open` : e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}`;
     h += `<div class="card${!e.isGroup && open.has(ek(e)) ? ' open' : ''}${e.end ? ' rng' : ''}${e.isGroup ? ' grp' : ''}" data-k="${k}" style="background:${bg};color:${tx}${e.layer === 'estimates' ? `;border:1px dotted color-mix(in srgb, ${base} 60%, #fff)` : e.planned ? `;border:1px dashed color-mix(in srgb, ${base} 55%, #fff)` : ''}">${e.photo ? (/^enc:/.test(e.photo) ? `<img data-enc="${esc(e.photo.slice(4))}" alt="">` : `<img src="${attr(e.photo)}" alt="" loading="lazy">`) : ''}<span><b class="${e.layer === 'estimates' ? 'est' : ''}">${e.logo && !e.photo ? `<img class="lg" src="${e.logo}" alt="" loading="lazy">` : ''}${flagImgs(e.flag, 'fl')}${e.end ? RANGE_ICON : ''}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</b>${e.detail ? `<s>${esc(e.detail)}</s>` : ''}<small class="one">${when}${!e.isGroup && e.detail && e.detail !== dateText(e) ? ` · ${esc(e.detail)}` : ''}</small>${more ? `<div class="more">${more}</div>` : ''}</span></div>`;
   });
@@ -765,7 +782,7 @@ function render() {
   t.querySelectorAll('.era,.mini,.agecol,.dot.wd').forEach(el => el.addEventListener('click', ev => {
     ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
     if (e.bd) { const im = el.querySelector('img'), bd = e.bd; if (im && im.src) { openLB(im.src, [bd.title, bd.start.label, bd.detail].filter(Boolean).join(' · '), im.dataset.enc); return; } }
-    $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc((e._who || '') + e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div><div class="d" style="font-weight:600">${sinceText(e)}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}`;
+    $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc((e._who || '') + e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'dot' ? e.start.label : `${e.start.label} – ${e.end ? e.end.label : 'now'}`}</div><div class="d" style="font-weight:600">${sinceText(e)}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}${bookLink(e)}`;
     $('tip').classList.add('on');
   }));
   requestAnimationFrame(updateCtx);
@@ -893,7 +910,7 @@ function renderH() {
   t.querySelectorAll('.hera,.hpill,.hev,.hage').forEach(el => el.addEventListener('click', ev => {
     ev.stopPropagation(); if (el.dataset.w != null && events[+el.dataset.w].isGroup) { openGroups.add(events[+el.dataset.w].key); const v = readV(); render(); scrollToV(v); return; }
     const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
-    $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc((e._who || '') + e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'era' ? `${e.start.label} – ${e.end ? e.end.label : 'now'}` : dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}</div><div class="d" style="font-weight:600">${sinceText(e)}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}${e.link ? `<div style="margin-top:3px"><a href="${attr(e.link)}" target="_blank" rel="noopener">${/wikipedia\.org/.test(e.link) ? 'Read more on Wikipedia →' : 'Open link →'}</a></div>` : ''}${e._grp && openGroups.has(e._grp) ? `<div style="margin-top:4px"><a href="#" class="fold" data-g="${esc(e._grp)}">Fold back into ${esc(e._grpTitle || 'its group')} ↩</a></div>` : ''}`;
+    $('tip').innerHTML = `${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}<b style="font-weight:600">${esc((e._who || '') + e.title)}</b>${e.detail ? ` <span class="d">· ${esc(e.detail)}</span>` : ''}<div class="d">${e.approx ? '~' : ''}${e.kind === 'era' ? `${e.start.label} – ${e.end ? e.end.label : 'now'}` : dateText(e)}${e.layer === 'estimates' ? ' · estimate' : e.planned ? ' · planned' : ''}</div><div class="d" style="font-weight:600">${sinceText(e)}</div>${e.notes ? `<div class="d" style="margin-top:2px">${esc(e.notes)}</div>` : ''}${bookLink(e)}${e.link ? `<div style="margin-top:3px"><a href="${attr(e.link)}" target="_blank" rel="noopener">${/wikipedia\.org/.test(e.link) ? 'Read more on Wikipedia →' : 'Open link →'}</a></div>` : ''}${e._grp && openGroups.has(e._grp) ? `<div style="margin-top:4px"><a href="#" class="fold" data-g="${esc(e._grp)}">Fold back into ${esc(e._grpTitle || 'its group')} ↩</a></div>` : ''}`;
     $('tip').classList.add('on');
   }));
   requestAnimationFrame(updateCtx);
@@ -1240,6 +1257,49 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
     document.querySelector('.tools').remove(); document.querySelector('.legend').remove();
     $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : err === 'timeout' ? 'Couldn’t reach the sheet. Try reloading.' : 'Nothing here.'}</p>`;
   });
+  // ---- book reader: a diary entry, paged like a Minecraft book ----
+  let bk = null, bkPages = [], bkAt = 0, bkOpener = null;
+  function paginate(text) {
+    const box = $('bkTx'), toks = text.replace(/\r/g, '').split(/(\s+)/).filter(t => t !== ''), pages = [];
+    const fits = (i, j) => { box.textContent = toks.slice(i, j).join('').replace(/^\s+/, ''); return box.scrollHeight <= box.clientHeight + 1; };
+    let i = 0;
+    while (i < toks.length) {
+      while (i < toks.length && /^\s+$/.test(toks[i]) && !/\n/.test(toks[i])) i++;
+      if (i >= toks.length) break;
+      let lo = i + 1, hi = toks.length;
+      if (fits(i, hi)) lo = hi; else { while (lo < hi) { const m = (lo + hi + 1) >> 1; if (fits(i, m)) lo = m; else hi = m - 1; } }
+      pages.push(toks.slice(i, lo).join('').replace(/^\s+/, '').replace(/\s+$/, ''));
+      i = lo;
+    }
+    return pages.length ? pages : [''];
+  }
+  function showPage() {
+    $('bkTx').textContent = bkPages[bkAt];
+    $('bkPg').textContent = `Page ${bkAt + 1} of ${bkPages.length}`;
+    $('bkPrev').disabled = bkAt === 0; $('bkNext').disabled = bkAt === bkPages.length - 1;
+  }
+  function openBook(e) {
+    bk = e; bkOpener = document.activeElement; $('book').hidden = false;
+    $('bkTtl').textContent = `${e.title} · ${e.start.label}`;
+    const go = () => { bkPages = paginate(e.entry); bkAt = 0; showPage(); $('bkNext').focus(); };
+    (document.fonts && document.fonts.load) ? document.fonts.load("21px 'VT323'").then(go, go) : go();
+  }
+  function closeBook() { $('book').hidden = true; bk = null; if (bkOpener && bkOpener.focus) bkOpener.focus(); }
+  const turn = d => { const n = bkAt + d; if (n >= 0 && n < bkPages.length) { bkAt = n; showPage(); } };
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest && ev.target.closest('.readbook'); if (!a) return;
+    ev.preventDefault(); ev.stopPropagation(); const e = BOOKS[+a.dataset.bk]; if (e) openBook(e);
+  }, true);
+  $('bkPrev').onclick = () => turn(-1); $('bkNext').onclick = () => turn(1); $('bkDone').onclick = closeBook;
+  $('book').addEventListener('click', ev => { if (ev.target.id === 'book') closeBook(); });
+  document.addEventListener('keydown', ev => { if ($('book').hidden) return;
+    if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { turn(1); ev.preventDefault(); }
+    else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { turn(-1); ev.preventDefault(); }
+    else if (ev.key === 'Escape') { closeBook(); ev.preventDefault(); } ev.stopPropagation(); }, true);
+  let bx = null; const bkEl = document.querySelector('#book .bk');
+  bkEl.addEventListener('touchstart', ev => { bx = ev.touches[0].clientX; }, { passive: true });
+  bkEl.addEventListener('touchend', ev => { if (bx == null) return; const dx = ev.changedTouches[0].clientX - bx; bx = null; if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1); });
+  window.addEventListener('resize', () => { if (!bk) return; const first = bkPages.slice(0, bkAt).join(' ').length; bkPages = paginate(bk.entry); let c = 0; bkAt = 0; while (bkAt < bkPages.length - 1 && c + bkPages[bkAt].length < first) { c += bkPages[bkAt].length + 1; bkAt++; } showPage(); });
 })();
 </script>
 </body>
