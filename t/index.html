@@ -346,7 +346,12 @@ const FLAGS = [[/tampico|mexico|monterrey|guadalajara|canc[uú]n|veracruz|tamaul
   [/\brome\b|milan|italy/i, 'it'], [/vatican/i, 'va'], [/bern\b|switzerland/i, 'ch'], [/saarbr|germany/i, 'de'], [/paris|france/i, 'fr'], [/japan/i, 'jp'], [/korea/i, 'kr'], [/puerto rico|san juan/i, 'pr'], [/\bcanada\b|montr[eé]al|qu[eé]bec|toronto|vancouver/i, 'ca'], [/\bchile\b/i, 'cl'], [/argentin/i, 'ar'],
   [/colombia|medell[ií]n|bogot[aá]/i, 'co'], [/ecuador|quito/i, 'ec'], [/taiwan|taipei/i, 'tw'], [/netherlands|amsterdam/i, 'nl'], [/\bperu\b|cusco|machu picchu/i, 'pe'], [/vietnam|hanoi|ho chi minh/i, 'vn'], [/singapore/i, 'sg'],
   [/brazil|rio de janeiro/i, 'br'], [/\bturkey\b|istanbul/i, 'tr'], [/\bindia\b|delhi|taj mahal/i, 'in'], [/egypt|cairo|luxor/i, 'eg'], [/\bghana\b|accra/i, 'gh'], [/\bchina\b|beijing|shanghai/i, 'cn'], [/indonesia|\bbali\b|yogyakarta/i, 'id'], [/australia|sydney|melbourne/i, 'au']];
+// Olympics and World Cups: the host country's flag (Munich 1972 and the 1974/1990 West German Cups use today's German flag, Moscow 1980 Russia's)
+const HOSTS = { munich: 'de', montreal: 'ca', moscow: 'ru', 'los angeles': 'us', seoul: 'kr', barcelona: 'es', atlanta: 'us', sydney: 'au', athens: 'gr', beijing: 'cn', london: 'gb', 'rio de janeiro': 'br', tokyo: 'jp',
+  paris: 'fr', amsterdam: 'nl', berlin: 'de', helsinki: 'fi', melbourne: 'au', rome: 'it', 'mexico city': 'mx', uruguay: 'uy', italy: 'it', france: 'fr', brazil: 'br', switzerland: 'ch', sweden: 'se', chile: 'cl',
+  england: 'gb-eng', mexico: 'mx', 'west germany': 'de', argentina: 'ar', spain: 'es', 'united states': 'us', 'south korea and japan': ['kr', 'jp'], germany: 'de', 'south africa': 'za', russia: 'ru', qatar: 'qa', 'u.s., mexico, canada': ['us', 'mx', 'ca'] };
 function flagsOf(title, detail, lane, kind, layer) {
+  if (lane === 'olympics' || lane === 'worldcup') { const h = HOSTS[(title.split(' · ')[1] || '').toLowerCase()]; return h ? [].concat(h) : []; }
   if (layer === 'world' || layer === 'presidents' || layer === 'sky') return [];
   const place = lane === 'place';
   if (!place && kind === 'dot') return [];
