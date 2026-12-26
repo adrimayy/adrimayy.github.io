@@ -1,0 +1,260 @@
+// Browser tests for the timeline's book and quill (writing journal entries) and the book reader.
+// Run: node tests/quill.test.js   (needs Playwright: npm i -g playwright && npx playwright install chromium)
+// Serves the site and a stand-in for the Apps Script itself, with a made-up sheet, so nothing real is touched.
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), assert = require('assert');
+let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('Playwright is not installed: skipping the quill tests.'); process.exit(0); }
+
+const ROOT = path.join(__dirname, '..'), PASS = 'open sesame';
+const KEY = crypto.randomBytes(32), KEY64 = KEY.toString('base64url');
+const decrypt = buf => { const d = crypto.createDecipheriv('aes-256-gcm', KEY, buf.subarray(0, 12)); d.setAuthTag(buf.subarray(buf.length - 16)); return Buffer.concat([d.update(buf.subarray(12, buf.length - 16)), d.final()]); };
+const encrypt = buf => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', KEY, iv); return Buffer.concat([iv, c.update(buf), c.final(), c.getAuthTag()]); };
+
+// ---- the stand-in Apps Script: same requests and answers as tools/journal-apps-script.gs ----
+const api = { files: {}, entries: [], posts: 0, n: 0 };
+const apiServer = http.createServer((req, res) => {
+  const send = (o, type = 'application/json') => { res.writeHead(200, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*' }); res.end(typeof o === 'string' ? o : JSON.stringify(o)); };
+  if (req.method === 'GET') { const f = new URL(req.url, 'http://x').searchParams.get('f'); return send(api.files[f] ? api.files[f].toString('base64') : '{"ok":false}', 'text/plain'); }
+  let body = ''; req.on('data', c => body += c); req.on('end', () => {
+    api.posts++; let d; try { d = JSON.parse(body); } catch (e) { return send({ ok: false, error: 'bad request' }); }
+    if (d.token !== PASS) return send({ ok: false, error: 'wrong passphrase' });
+    if (d.check) return send({ ok: true });
+    if (d.upload) { const id = 'F' + (++api.n); api.files[id] = Buffer.from(d.upload, 'base64'); return send({ ok: true, id }); }
+    if (!String(d.text || '').trim()) return send({ ok: false, error: 'the entry is empty' });
+    api.entries.push(d); send({ ok: true, row: 99 });
+  });
+});
+
+// ---- a made-up sheet ----
+const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+const csv = rows => rows.map(r => r.map(v => q(String(v ?? ''))).join(',')).join('\n');
+const HEAD = ['start', 'end', 'title', 'detail', 'kind', 'status', 'color', 'link', 'photo', 'notes', 'lane', 'open', 'approx', 'layer', 'group', 'rank', 'entry', 'media'];
+const row = o => HEAD.map(h => o[h] ?? '');
+const LONG = Array.from({ length: 60 }, (_, i) => `Sentence number ${i + 1} of a long diary entry that has to spill across several pages.`).join(' ') + '\n\nThe last paragraph.';
+const SHOT = Buffer.from('/9j/fake-jpeg-bytes'), sheets = {};
+function sheet({ endpoint = true, key = true, extra = [] } = {}) {
+  const rows = [HEAD,
+    row({ start: '2007-05-14', title: 'Born', kind: 'event', open: 'yes' }),
+    row({ start: '2021-05-14', title: 'Diary · 14th birthday', kind: 'event', layer: 'journal', group: 'Diary 2021', rank: '2', entry: LONG }),
+    row({ start: '2021-06-18', title: 'Diary · beach day', kind: 'event', layer: 'journal', group: 'Diary 2021', rank: '2', entry: 'Short entry.', photo: 'enc:drv/S1.S1.bin', media: 'enc:drv/S1.S1.bin' }),
+    ...extra];
+  if (key) rows.push(row({ start: '2026-01-01', title: 'photo key', detail: KEY64 }));
+  if (endpoint) rows.push(row({ start: '2026-01-01', title: 'journal endpoint', detail: `http://localhost:${apiServer.address().port}/exec` }));
+  const name = 'fx' + Object.keys(sheets).length + '.csv'; sheets[name] = csv(rows); return name;
+}
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const site = http.createServer((req, res) => {
+  const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const fx = path.basename(u); if (u.startsWith('/t/') && sheets[fx]) { res.writeHead(200, { 'Content-Type': 'text/csv' }); return res.end(sheets[fx]); }
+  let f = path.join(ROOT, u); if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+});
+
+let pass = 0, fail = 0;
+async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (process.env.V) console.log('ok', Date.now() - t0, 'ms', name); } catch (e) { fail++; console.log('FAIL', name, '\n  ', (e.message || e).split('\n').slice(0, 6).join('\n   ')); } }
+
+(async () => {
+  await new Promise(r => apiServer.listen(0, r)); await new Promise(r => site.listen(0, r));
+  api.files.S1 = encrypt(SHOT);   // a photo already "uploaded", for the reader
+  const base = `http://localhost:${site.address().port}/t/`;
+  const browser = await chromium.launch();
+  const ctx = async (vp = { width: 1280, height: 900 }, init = '') => { const c = await browser.newContext({ viewport: vp }); await c.route(/^https?:\/\/(?!localhost)/, r => r.abort()); if (init) await c.addInitScript(init); return c; };
+  async function open(src, vp, init) {
+    const c = await ctx(vp, init), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e)));
+    await p.goto(base + '?hz=0&src=' + src); await p.waitForFunction(() => document.querySelector('#track .card')); return p;
+  }
+  const S = await (async () => sheet())();
+  const quill = async (vp, init) => { const p = await open(S, vp, init); await p.click('#jw'); await p.waitForSelector('#quill:not([hidden])'); return p; };
+  const st = p => p.evaluate(() => ({ text: qText.value, L: qL.value, R: qR.value, nl: qNL.textContent, nr: qNR.textContent, active: document.activeElement.id, caret: document.activeElement.selectionStart, prev: qPrev.disabled, next: qNext.disabled, one: qForm.classList.contains('one') }));
+  const typeLong = async p => { await p.click('#qL'); await p.keyboard.insertText(LONG.slice(0, 2000)); await p.keyboard.type(LONG.slice(2000, 2100)); };
+
+  // ---------- the quill button ----------
+  await t('the quill only shows when the sheet has a journal endpoint', async () => {
+    const a = await open(sheet({ endpoint: false })); assert.strictEqual(await a.isHidden('#jw'), true); await a.context().close();
+    const b = await open(S); assert.strictEqual(await b.isVisible('#jw'), true); await b.context().close();
+  });
+  await t('the endpoint and key rows are not shown as cards', async () => {
+    const p = await open(S); const txt = await p.evaluate(() => document.getElementById('track').textContent);
+    assert.ok(!/journal endpoint|photo key/i.test(txt)); await p.context().close();
+  });
+  await t('opens on today with an empty first page', async () => {
+    const p = await quill(); const s = await st(p);
+    const today = await p.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+    assert.strictEqual(await p.inputValue('#qDate'), today); assert.strictEqual(s.text, ''); assert.strictEqual(s.nl, '1'); assert.strictEqual(s.nr, '2');
+    assert.strictEqual(s.active, 'qL'); assert.ok(s.prev && s.next); assert.strictEqual(s.one, false); await p.context().close();
+  });
+
+  // ---------- typing across pages ----------
+  await t('typing fills the left page, spills to the right, then turns to pages 3 and 4', async () => {
+    const p = await quill(); await typeLong(p); const s = await st(p);
+    assert.strictEqual(s.text, LONG.slice(0, 2100), 'every character kept, none added');
+    assert.ok(+s.nl >= 3, 'turned past the first spread'); assert.strictEqual(+s.nr, +s.nl + 1);
+    assert.strictEqual(s.prev, false);
+    const pages = await p.evaluate(() => { qPrev.click(); qPrev.click(); qPrev.click(); return [qL.value, qR.value, qL.scrollHeight <= qL.clientHeight + 1, qR.scrollHeight <= qR.clientHeight + 1]; });
+    assert.ok(pages[0].length > 100 && pages[1].length > 100, 'first spread full'); assert.ok(pages[2] && pages[3], 'no page overflows');
+    assert.ok(LONG.startsWith(pages[0] + pages[1]), 'pages are consecutive slices of the text'); await p.context().close();
+  });
+  await t('pages break between words, not inside one', async () => {
+    const p = await quill(); await typeLong(p);
+    const ok = await p.evaluate(() => { qPrev.click(); qPrev.click(); qPrev.click(); return /\s$/.test(qL.value) || /^\s/.test(qR.value); });
+    assert.ok(ok); await p.context().close();
+  });
+  await t('the caret stays where you type after the text re-flows', async () => {
+    const p = await quill(); await typeLong(p); const s = await st(p);
+    const g = await p.evaluate(() => { const ta = document.activeElement; const per = 2, page = (+qNL.textContent - 1) + (ta.id === 'qR' ? 1 : 0); return [ta.selectionStart, page]; });
+    assert.strictEqual(s.text.length, 2100); assert.ok(g[0] >= 0);
+    await p.keyboard.type('Z'); assert.ok((await st(p)).text.endsWith('Z')); await p.context().close();
+  });
+  await t('inserting on page 1 pushes words forward onto the next pages', async () => {
+    const p = await quill(); await typeLong(p);
+    await p.evaluate(() => { qPrev.click(); qPrev.click(); qPrev.click(); qL.focus(); qL.setSelectionRange(0, 0); });
+    await p.keyboard.type('INSERTED ');
+    const s = await st(p); assert.strictEqual(s.text, 'INSERTED ' + LONG.slice(0, 2100)); assert.ok(s.L.startsWith('INSERTED '));
+    assert.strictEqual(s.active, 'qL'); assert.strictEqual(s.caret, 9); await p.context().close();
+  });
+  await t('Backspace at the top of a page deletes the last character of the page before', async () => {
+    const p = await quill(); await typeLong(p);
+    await p.evaluate(() => { qPrev.click(); qPrev.click(); qPrev.click(); qR.focus(); qR.setSelectionRange(0, 0); });
+    const before = (await st(p)).text, cut = (await st(p)).L.length;
+    await p.keyboard.press('Backspace'); const s = await st(p);
+    assert.strictEqual(s.text, before.slice(0, cut - 1) + before.slice(cut)); await p.context().close();
+  });
+  await t('Delete at the end of a page deletes the first character of the next', async () => {
+    const p = await quill(); await typeLong(p);
+    await p.evaluate(() => { qPrev.click(); qPrev.click(); qPrev.click(); qL.focus(); qL.setSelectionRange(qL.value.length, qL.value.length); });
+    const before = (await st(p)).text, cut = (await st(p)).L.length;
+    await p.keyboard.press('Delete'); assert.strictEqual((await st(p)).text, before.slice(0, cut) + before.slice(cut + 1)); await p.context().close();
+  });
+  await t('arrow keys cross from the end of one page to the start of the next and back', async () => {
+    const p = await quill(); await typeLong(p);
+    await p.evaluate(() => { qPrev.click(); qPrev.click(); qPrev.click(); qL.focus(); qL.setSelectionRange(qL.value.length, qL.value.length); });
+    await p.keyboard.press('ArrowRight'); let s = await st(p); assert.strictEqual(s.active, 'qR'); assert.strictEqual(s.caret, 0);
+    await p.keyboard.press('ArrowLeft'); s = await st(p); assert.strictEqual(s.active, 'qL'); assert.strictEqual(s.caret, s.L.length - 1); await p.context().close();
+  });
+  await t('the arrows turn spreads and stop at the ends', async () => {
+    const p = await quill(); await typeLong(p);
+    const first = await p.evaluate(() => { while (!qPrev.disabled) qPrev.click(); return [qNL.textContent, qPrev.disabled, qNext.disabled]; });
+    assert.deepStrictEqual(first, ['1', true, false]);
+    const last = await p.evaluate(() => { let n = 0; while (!qNext.disabled && n++ < 50) qNext.click(); return [+qNL.textContent, qNext.disabled]; });
+    assert.ok(last[0] >= 3 && last[1]); await p.context().close();
+  });
+  await t('clicking the blank page after the text puts the caret at the end', async () => {
+    const p = await quill(); await p.click('#qL'); await p.keyboard.type('Only a little text.');
+    await p.click('#qR'); await p.waitForTimeout(50); const s = await st(p);
+    assert.strictEqual(s.active, 'qL'); assert.strictEqual(s.caret, 'Only a little text.'.length); await p.context().close();
+  });
+  await t('newlines and blank lines survive the page breaks', async () => {
+    const p = await quill(); await p.click('#qL'); const txt = 'One\n\n\nTwo\n' + 'line\n'.repeat(60) + 'end';
+    await p.keyboard.insertText(txt); assert.strictEqual((await st(p)).text, txt); await p.context().close();
+  });
+  await t('on a phone it is one page at a time', async () => {
+    const p = await quill({ width: 390, height: 800 }); await typeLong(p); const s = await st(p);
+    assert.strictEqual(s.one, true); assert.strictEqual(await p.isHidden('.qpage.s2'), true); assert.strictEqual(s.R, '');
+    assert.strictEqual(s.text, LONG.slice(0, 2100)); await p.context().close();
+  });
+  await t('resizing re-flows the pages without losing text', async () => {
+    const p = await quill(); await typeLong(p); await p.setViewportSize({ width: 600, height: 800 }); await p.waitForTimeout(100);
+    let s = await st(p); assert.strictEqual(s.one, true); assert.strictEqual(s.text, LONG.slice(0, 2100));
+    await p.setViewportSize({ width: 1300, height: 900 }); await p.waitForTimeout(100); s = await st(p); assert.strictEqual(s.one, false); assert.strictEqual(s.text, LONG.slice(0, 2100)); await p.context().close();
+  });
+
+  // ---------- drafts ----------
+  await t('the draft is kept when you close with Done or Escape, and comes back', async () => {
+    const p = await quill(); await p.fill('#qTitle', 'Draft title'); await p.click('#qL'); await p.keyboard.type('Draft body');
+    await p.click('#qCancel'); assert.strictEqual(await p.isHidden('#quill'), true);
+    await p.click('#jw'); assert.strictEqual(await p.inputValue('#qTitle'), 'Draft title'); assert.strictEqual((await st(p)).text, 'Draft body');
+    await p.keyboard.press('Escape'); assert.strictEqual(await p.isHidden('#quill'), true);
+    await p.reload(); await p.waitForSelector('#track .card'); await p.click('#jw'); assert.strictEqual((await st(p)).text, 'Draft body'); await p.context().close();
+  });
+  await t('Escape in the quill does not reach the timeline behind it', async () => {
+    const p = await quill(); await p.keyboard.press('Escape'); assert.strictEqual(p.errs.length, 0); await p.context().close();
+  });
+
+  // ---------- saving ----------
+  await t('saving asks for the passphrase first and sends nothing without it', async () => {
+    const p = await quill(); const n = api.posts; await p.click('#qL'); await p.keyboard.type('Hello');
+    await p.click('#qSave'); assert.strictEqual(await p.isVisible('#qPass'), true); assert.match(await p.textContent('#qMsg'), /passphrase/i); assert.strictEqual(api.posts, n); await p.context().close();
+  });
+  await t('an empty page is not sent', async () => {
+    const p = await quill(undefined, `localStorage.setItem('tl-jtok', ${JSON.stringify(PASS)})`); const n = api.posts;
+    await p.click('#qSave'); assert.match(await p.textContent('#qMsg'), /empty/i); assert.strictEqual(api.posts, n); await p.context().close();
+  });
+  await t('a wrong passphrase is refused, forgotten, and the draft is kept', async () => {
+    const p = await quill(undefined, `localStorage.setItem('tl-jtok','old-wrong')`); await p.click('#qL'); await p.keyboard.type('Keep me');
+    await p.click('#qSave'); await p.waitForFunction(() => /Not saved/.test(qMsg.textContent));
+    assert.match(await p.textContent('#qMsg'), /wrong passphrase/); assert.strictEqual(await p.evaluate(() => localStorage.getItem('tl-jtok')), null);
+    assert.strictEqual(await p.isVisible('#qPass'), true); assert.strictEqual(await p.isEnabled('#qSave'), true);
+    assert.strictEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('tl-jdraft'))).text, 'Keep me'); await p.context().close();
+  });
+  await t('the right passphrase saves the entry, remembers the passphrase, and clears the draft', async () => {
+    const p = await quill(); const n = api.entries.length;
+    await p.fill('#qDate', '2026-12-20'); await p.fill('#qTitle', 'A title'); await p.click('#qL'); await p.keyboard.insertText(LONG.slice(0, 1500));
+    await p.fill('#qPass', PASS); await p.click('#qSave'); await p.waitForFunction(() => /Saved/.test(qMsg.textContent));
+    const e = api.entries[n]; assert.ok(e); assert.deepStrictEqual({ date: e.date, title: e.title, text: e.text, media: e.media }, { date: '2026-12-20', title: 'A title', text: LONG.slice(0, 1500), media: [] });
+    assert.strictEqual(await p.evaluate(() => localStorage.getItem('tl-jtok')), PASS); assert.strictEqual(await p.evaluate(() => localStorage.getItem('tl-jdraft')), null);
+    await p.waitForEvent('load', { timeout: 6000 }); await p.context().close();   // reloads to show the new card
+  });
+  await t('a server that is down keeps the draft and the button usable', async () => {
+    const name = 'down.csv'; sheets[name] = sheets[S].replace(/http:\/\/localhost:\d+\/exec/, 'http://localhost:9/exec');
+    const p = await open(name, undefined, `localStorage.setItem('tl-jtok', ${JSON.stringify(PASS)})`); await p.click('#jw'); await p.click('#qL'); await p.keyboard.type('Offline words');
+    await p.click('#qSave'); await p.waitForFunction(() => /Not saved/.test(qMsg.textContent));
+    assert.strictEqual(await p.isEnabled('#qSave'), true); assert.strictEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('tl-jdraft'))).text, 'Offline words'); await p.context().close();
+  });
+
+  // ---------- photos and videos ----------
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAO0lEQVR4Xu3QUQ0AMAyE0K5CqmT+M1lLTXA/PAMknHenEjoRXYYxrsa4GuNqjKsxrsa4GuNqjKsxsdUfxxMBXobM3bIAAAAASUVORK5CYII=', 'base64');
+  const VID = crypto.randomBytes(5000);
+  await t('without a photo key there is no way to add photos', async () => {
+    const p = await open(sheet({ key: false })); await p.click('#jw'); assert.strictEqual(await p.isHidden('#qAddL'), true); await p.context().close();
+  });
+  await t('picked files show as previews and can be removed', async () => {
+    const p = await quill(); await p.setInputFiles('#qFiles', [{ name: 'a.png', mimeType: 'image/png', buffer: PNG }, { name: 'b.mp4', mimeType: 'video/mp4', buffer: VID }]);
+    assert.strictEqual(await p.locator('#qThumbs .qt').count(), 2); assert.strictEqual(await p.textContent('#qThumbs .qt:nth-child(2)'), '▶×');
+    await p.click('#qThumbs .qt:nth-child(1) button'); assert.strictEqual(await p.locator('#qThumbs .qt').count(), 1); await p.context().close();
+  });
+  await t('videos over 25 MB are turned away', async () => {
+    const p = await quill(); await p.setInputFiles('#qFiles', [{ name: 'big.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(26 * 1024 * 1024) }]);
+    assert.strictEqual(await p.locator('#qThumbs .qt').count(), 0); assert.match(await p.textContent('#qMsg'), /25 MB/); await p.context().close();
+  });
+  await t('photos and videos are locked before upload and the entry lists them', async () => {
+    const p = await quill(undefined, `localStorage.setItem('tl-jtok', ${JSON.stringify(PASS)})`); const n = api.entries.length, f0 = api.n;
+    await p.setInputFiles('#qFiles', [{ name: 'a.png', mimeType: 'image/png', buffer: PNG }, { name: 'b.mp4', mimeType: 'video/mp4', buffer: VID }]);
+    await p.click('#qL'); await p.keyboard.type('With media'); await p.click('#qSave'); await p.waitForFunction(() => /Saved/.test(qMsg.textContent), null, { timeout: 15000 });
+    const e = api.entries[n]; assert.strictEqual(e.media.length, 2);
+    const [ph, vd] = e.media, m1 = /^enc:drv\/(F\d+)\.(F\d+)\.bin$/.exec(ph), m2 = /^enc:drv\/(F\d+)\.\1\.v\.bin$/.exec(vd);
+    assert.ok(m1 && m2, 'paths: ' + e.media.join(', ')); assert.strictEqual(api.n - f0, 3, 'small photo, sharp photo, video');
+    const small = decrypt(api.files[m1[1]]), sharp = decrypt(api.files[m1[2]]);
+    assert.strictEqual(small.subarray(0, 2).toString('hex'), 'ffd8', 'photos go up as JPEG'); assert.strictEqual(sharp.subarray(0, 2).toString('hex'), 'ffd8');
+    assert.ok(!api.files[m2[1]].includes(VID.subarray(0, 64)), 'the stored video is not readable as is');
+    assert.ok(decrypt(api.files[m2[1]]).equals(VID), 'the video unlocks back to the exact file');
+    await p.waitForEvent('load', { timeout: 6000 }); await p.context().close();
+  });
+  await t('a failed upload keeps the picked files so the next try sends them', async () => {
+    const p = await quill(undefined, `localStorage.setItem('tl-jtok','wrong')`);
+    await p.setInputFiles('#qFiles', [{ name: 'a.png', mimeType: 'image/png', buffer: PNG }]); await p.click('#qL'); await p.keyboard.type('x');
+    await p.click('#qSave'); await p.waitForFunction(() => /Not saved/.test(qMsg.textContent)); assert.strictEqual(await p.locator('#qThumbs .qt').count(), 1); await p.context().close();
+  });
+
+  // ---------- the reader ----------
+  const readBook = async (p, title) => p.evaluate(t => { for (let k = 0; k < 30; k++) { const a = document.createElement('a'); a.className = 'readbook'; a.dataset.bk = k; document.body.appendChild(a); a.click(); a.remove(); if (bkTtl.textContent.includes(t)) return k; bkDone.click(); } return -1; }, title);
+  await t('a long entry reads as a two-page spread that pages to the end', async () => {
+    const p = await open(S); assert.ok(await readBook(p, '14th birthday') >= 0); await p.waitForTimeout(300);
+    const a = await p.evaluate(() => [bkPg.textContent, bkPg2.textContent, bkPrev.disabled]); assert.match(a[0], /^Page 1 of \d+$/); assert.match(a[1], /^Page 2 of/); assert.ok(a[2]);
+    const text = await p.evaluate(() => { let all = ''; for (let i = 0; i < 40; i++) { all += bkTx.textContent + ' ' + bkTx2.textContent + ' '; if (bkNext.disabled) break; bkNext.click(); } return all; });
+    assert.ok(text.includes('Sentence number 1 ') && text.includes('The last paragraph.')); await p.keyboard.press('Escape'); assert.ok(await p.isHidden('#book')); await p.context().close();
+  });
+  await t('a locked photo from Drive unlocks into the book', async () => {
+    const p = await open(S); await readBook(p, 'beach day'); await p.waitForTimeout(200);
+    const src = await p.evaluate(async () => { const pg = [bkTx, bkTx2]; for (let i = 0; i < 5; i++) { await new Promise(r => setTimeout(r, 300)); const im = document.querySelector('#book .bkm img'); if (im) return im.src; } return ''; });
+    assert.match(src, /^blob:/); await p.context().close();
+  });
+  await t('without the key the book says the photo is locked', async () => {
+    const p = await open(sheet({ key: false })); await readBook(p, 'beach day'); await p.waitForTimeout(800);
+    assert.match(await p.evaluate(() => document.querySelector('#book').textContent), /locked/); await p.context().close();
+  });
+
+  await browser.close(); apiServer.close(); site.close();
+  console.log(`${pass}/${pass + fail} quill and book cases pass`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
