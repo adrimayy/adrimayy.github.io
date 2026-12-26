@@ -137,10 +137,11 @@ main{position:relative}
 .card.open > img[src]{cursor:zoom-in}
 .lightbox{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;flex-direction:column;cursor:zoom-out}
 .lightbox[hidden]{display:none}
-.lb-slide{flex:1;display:flex;align-items:center;justify-content:center;padding:calc(72px + env(safe-area-inset-top)) 24px calc(64px + env(safe-area-inset-bottom));box-sizing:border-box;min-height:0}
-.lb-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 8px 30px rgba(36,48,46,.14);cursor:default;touch-action:pan-x pinch-zoom}
+.lb-slide{flex:1;display:flex;align-items:center;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));box-sizing:border-box;min-height:0}
+.lb-img{width:100%;height:100%;object-fit:contain;cursor:default;touch-action:pan-x pinch-zoom}
 .lb-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.lb-cap{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));text-align:center;color:var(--soft);font-size:13px;letter-spacing:.06em;pointer-events:none}
+.lb-cap{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));padding:4px 10px;border-radius:999px;background:rgba(251,250,247,.85);color:var(--soft);font-size:13px;letter-spacing:.06em;pointer-events:none;white-space:nowrap}
+.lb-close{background:rgba(255,255,255,.85)}
 #cols em.rel{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:599px){#cols em.rel{font-size:8.5px}}
 #cols em .fl{margin:0;width:14px;height:10px}
@@ -348,18 +349,30 @@ function groupEvents(events, pxYear, need) {   // a group opens once its span on
 }
 // Encrypted photos (enc:path): AES-GCM files in the repo, readable only with the key kept in your sheet
 let PHOTOKEY = '', keyP = null; const encCache = new Map();
+function decryptTo(path) {
+  if (!PHOTOKEY || !crypto.subtle) return Promise.resolve('');
+  if (!keyP) keyP = crypto.subtle.importKey('raw', Uint8Array.from(atob(PHOTOKEY.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - PHOTOKEY.length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+  if (!encCache.has(path)) encCache.set(path, fetch('/' + path.replace(/^\//, '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(async buf => { const k = await keyP, b = new Uint8Array(buf); const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); return URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' })); }).catch(() => ''));
+  return encCache.get(path);
+}
 function unlockPhotos(root) {
   if (!PHOTOKEY || !crypto.subtle) return;
   if (!keyP) keyP = crypto.subtle.importKey('raw', Uint8Array.from(atob(PHOTOKEY.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - PHOTOKEY.length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
   root.querySelectorAll('img[data-enc]').forEach(img => {
     const path = img.dataset.enc;
-    if (!encCache.has(path)) encCache.set(path, fetch('/' + path.replace(/^\//, '')).then(r => r.arrayBuffer()).then(async buf => { const k = await keyP, b = new Uint8Array(buf); const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); return URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' })); }).catch(() => ''));
-    encCache.get(path).then(u => { if (u) img.src = u; });
+    decryptTo(path).then(u => { if (u) img.src = u; });
   });
 }
 let lbOpener = null;
-function openLB(src, cap) { lbOpener = document.activeElement; $('lbImg').src = src; $('lbCap').textContent = cap || ''; $('lb').hidden = false; document.body.style.overflow = 'hidden'; $('lbClose').focus(); }
-function closeLB() { $('lb').hidden = true; document.body.style.overflow = ''; if (lbOpener && lbOpener.focus) lbOpener.focus({ preventScroll: true }); }
+// the photo fills the screen; where the browser allows it (not iPhone Safari), the viewer also goes truly full screen, hiding the browser's bars
+function openLB(src, cap, enc) { lbOpener = document.activeElement; $('lbImg').src = src;
+  if (enc) { const fp = enc.replace(/\.bin$/, '.f.bin'); decryptTo(fp).then(u => { if (u && !$('lb').hidden) $('lbImg').src = u; }); }   /* swap in the sharp full-size copy once it's unlocked */
+  $('lbCap').textContent = cap || ''; $('lb').hidden = false; document.body.style.overflow = 'hidden'; $('lbClose').focus();
+  const el = $('lb'), rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { const pr = rq.call(el); if (pr && pr.catch) pr.catch(() => {}); el._fs = true; } catch (e) {} } }
+function closeLB() { const el = $('lb'); $('lb').hidden = true; document.body.style.overflow = '';
+  if (el._fs && (document.fullscreenElement || document.webkitFullscreenElement) === el) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } el._fs = false;
+  if (lbOpener && lbOpener.focus) lbOpener.focus({ preventScroll: true }); }
+document.addEventListener('fullscreenchange', () => { const el = $('lb'); if (el && el._fs && !document.fullscreenElement && !el.hidden) closeLB(); });   // leaving full screen (Esc) closes the viewer too
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
   const get = (r, k) => { const i = head.indexOf(k); return i >= 0 ? (r[i] || '').trim() : ''; };
@@ -658,7 +671,7 @@ function render() {
   cards.forEach(c => c.addEventListener('click', ev => {
     const f = ev.target.closest('a.fold'); if (f) { ev.preventDefault(); openGroups.delete(f.dataset.g); open.clear(); render(); return; }
     if (ev.target.closest('a,.moreb')) return;
-    if (c.classList.contains('open') && ev.target.matches('.card > img') && ev.target.src) { openLB(ev.target.src, c.querySelector('b') && c.querySelector('b').textContent); return; }   // an open card's photo opens full screen
+    if (c.classList.contains('open') && ev.target.matches('.card > img') && ev.target.src) { openLB(ev.target.src, c.querySelector('b') && c.querySelector('b').textContent, ev.target.dataset.enc); return; }   // an open card's photo opens full screen
     const e = events[+c.dataset.k];
     if (e.isGroup) { openGroups.add(e.key); render(); return; }
     open.has(ek(e)) ? open.delete(ek(e)) : open.add(ek(e)); render();
@@ -912,7 +925,12 @@ function zoom(f) {
     if (e.key === '+' || e.key === '=') { e.preventDefault(); zoom(2); } else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoom(1 / 2); }
   });
 })();
-$('lb').onclick = e => { if (!e.target.closest('.lb-img')) closeLB(); };
+$('lb').onclick = e => {   // tapping around the photo closes it; the image box fills the screen, so measure where the picture itself sits inside it
+  const im = $('lbImg');
+  if (e.target === im && im.naturalWidth) { const r = im.getBoundingClientRect(), sc = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc, x0 = r.left + (r.width - w) / 2, y0 = r.top + (r.height - h) / 2;
+    if (e.clientX >= x0 && e.clientX <= x0 + w && e.clientY >= y0 && e.clientY <= y0 + h) return; }
+  else if (e.target.closest('.lb-img')) return;
+  closeLB(); };
 addEventListener('keydown', e => { if (!$('lb').hidden && e.key === 'Escape') closeLB(); });
 $('zi').onclick = () => zoom(2); $('zo').onclick = () => zoom(1 / 2); $('tn').onclick = () => scrollToNow(true);
 // Full screen: the Fullscreen API where the browser has it; on iPhone (no API for pages) a Home Screen copy opens without the address bar
