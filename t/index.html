@@ -353,8 +353,10 @@ const FLAGS = [[/tampico|mexico|monterrey|guadalajara|canc[uú]n|veracruz|tamaul
 const HOSTS = { munich: 'de', montreal: 'ca', 'los angeles': 'us', seoul: 'kr', barcelona: 'es', atlanta: 'us', sydney: 'au', athens: 'gr', beijing: 'cn', london: 'gb', 'rio de janeiro': 'br', tokyo: 'jp',
   paris: 'fr', amsterdam: 'nl', berlin: 'de', helsinki: 'fi', melbourne: 'au', rome: 'it', 'mexico city': 'mx', uruguay: 'uy', italy: 'it', france: 'fr', brazil: 'br', switzerland: 'ch', sweden: 'se', chile: 'cl',
   england: 'gb-eng', mexico: 'mx', 'west germany': 'de', argentina: 'ar', spain: 'es', 'united states': 'us', 'south korea and japan': ['kr', 'jp'], germany: 'de', 'south africa': 'za', russia: 'ru', qatar: 'qa', 'u.s., mexico, canada': ['us', 'mx', 'ca'] };
-function flagsOf(title, detail, lane, kind, layer) {
-  if (lane === 'olympics' || lane === 'worldcup') { const h = HOSTS[(title.split(' · ')[1] || '').toLowerCase()]; return h ? [].concat(h) : []; }
+// the flag the host actually flew that year, where it differs from today's (files in /img/flags)
+const HOST_THEN = { '1932|los angeles': 'us-48.png', '1934|italy': 'it-1861.png', '1936|berlin': 'de-1935.png', '1950|brazil': 'br-1889.png', '1980|moscow': 'su.png' };
+function flagsOf(title, detail, lane, kind, layer, year) {
+  if (lane === 'olympics' || lane === 'worldcup') { const host = (title.split(' · ')[1] || '').toLowerCase(), h = HOST_THEN[year + '|' + host] || HOSTS[host]; return h ? [].concat(h) : []; }
   if (layer === 'world' || layer === 'presidents' || layer === 'sky') return [];
   const place = lane === 'place';
   if (!place && kind === 'dot') return [];
@@ -381,8 +383,9 @@ const ICON = {
 ICON.armando = ICON.mom = ICON.dad = ICON.school;
 const GICON = { You: ICON.you, Armando: ICON.you, Family: ICON.family, Relatives: ICON.family, History: ICON.history };
 const RANGE_ICON = '<svg class="ri" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-label="a stretch of time"><path d="M1 1h7M1 10h7M4.5 2.5v6"/></svg>';   // marks events that span dates
-const chipHTML = (e, i, cls, l, t) => `<div class="${cls} chip" data-e="${i}" title="${esc(e.title)}" style="left:${l}px;top:${t}px;border-color:${e.color || '#7D8C9C'}">${e.logo ? `<img src="${e.logo}" alt="" loading="lazy"${e.flag.length ? ` onerror="this.onerror=null;this.className='cf';this.src='/img/flags/${e.flag[0]}.svg'"` : ''}>` : `<img class="cf" src="/img/flags/${e.flag[0]}.svg" alt="">`}</div>`;
-const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="/img/flags/${c}.svg" alt="">`).join('');
+const chipHTML = (e, i, cls, l, t) => `<div class="${cls} chip" data-e="${i}" title="${esc(e.title)}" style="left:${l}px;top:${t}px;border-color:${e.color || '#7D8C9C'}">${e.logo ? `<img src="${e.logo}" alt="" loading="lazy"${e.flag.length ? ` onerror="this.onerror=null;this.className='cf';this.src='${flagSrc(e.flag[0])}'"` : ''}>` : `<img class="cf" src="${flagSrc(e.flag[0])}" alt="">`}</div>`;
+const flagSrc = c => `/img/flags/${c}${c.includes('.') ? '' : '.svg'}`;   // codes are SVG names; period flags carry their own file name
+const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="${flagSrc(c)}" alt="">`).join('');
 // Semantic zoom: related events fold into one summary card when zoomed out, and open up as you zoom in (or tap the card).
 // Groups come from the sheet's "group" column, from titles that share a prefix ("Europe trip · Rome"), and from one-day events inside a trip's dates.
 let openGroups = new Set();
@@ -459,7 +462,7 @@ function toItems(rows) {
     items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: /^(ongoing|now|present)$/i.test(get(r, 'end').trim()) ? Object.assign(parseDate(new Date().toISOString().slice(0, 10)), { ongoing: true }) : parseDate(get(r, 'end')),   // 'ongoing' = still going: the bar runs to today and fades out
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? titleLogo(title) : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
+      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase(), Math.floor(start.v)), logo: get(r, 'layer').toLowerCase() === 'world' ? titleLogo(title) : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
   }
   // a US place gets its flag when it's away from home: while you lived in Mexico (your town bars), McAllen or Texas is worth flagging
   const mxHome = items.filter(i => i.kind === 'era' && (i.lane || '').toLowerCase() === 'place' && i.flag.includes('mx'));
