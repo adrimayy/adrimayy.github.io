@@ -320,6 +320,15 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     }
   });
 
+  await t('on a touch screen the date bar still catches up once you stop scrolling', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await c.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+    const p = await c.newPage(); await p.goto(base + '?hz=0&src=' + S); await p.waitForSelector('#track .card');
+    const before = await p.textContent('#ctx');
+    await p.evaluate(async () => { for (let i = 0; i < 40; i++) { scrollBy(0, -60); await new Promise(r => requestAnimationFrame(r)); } });
+    await p.waitForTimeout(300); const after = await p.textContent('#ctx');
+    assert.notStrictEqual(after, before); assert.ok(/\d{4}/.test(after)); await c.close();
+  });
+
   // ---------- adding and editing any row ----------
   const adder = async (init = OWN) => { const p = await open(S, undefined, init); await p.click('#ad'); await p.waitForSelector('#adder:not([hidden])'); return p; };
   const lastAction = () => api.actions[api.actions.length - 1];

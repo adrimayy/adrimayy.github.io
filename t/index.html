@@ -57,6 +57,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .yr{font-size:13px;color:#4a4a50;text-align:right;line-height:18px;height:18px}
 .yrw{position:absolute;left:0}
 .yrw .yr{position:sticky;top:calc(var(--hh,120px) + 2px);background:linear-gradient(90deg,transparent,var(--paper) 40%);padding-right:0}
+@media (max-width:599px){.yrw .yr{position:static;background:none}}   /* phones: the date bar at the top already says where you are, and a hundred sticky labels make scrolling stutter */
 .yr.nearnow{visibility:hidden}
 .mo{position:absolute;left:0;font-size:10.5px;color:#8a8a90;transform:translateY(-50%);text-align:right;line-height:1}
 .axbg{position:absolute;left:-1.2rem;top:0;background:var(--paper);box-sizing:content-box;padding-left:1.2rem}
@@ -65,7 +66,9 @@ body.hz #axis{display:none}
 main{position:relative}
 
 .yr.big{color:var(--ink);font-weight:600;font-size:14px}
-#ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem;height:2.1rem;display:flex;flex-wrap:nowrap;align-items:center;gap:.3rem;font-size:13.5px;line-height:1.2;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+#ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem;height:2.1rem;display:flex;flex-wrap:nowrap;align-items:center;gap:.3rem;font-size:13.5px;line-height:1.2;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#ctx{contain:strict}   /* its words change as you scroll: keep that from re-laying out the page */
+#ctx.over{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}   /* the fade only when it overflows: a mask on a bar that changes while you scroll is costly to draw */
 #ctx::-webkit-scrollbar{display:none}
 #ctx span{flex:none}
 #cols{max-width:1240px;margin:0 auto;padding:0 1.1rem}
@@ -92,7 +95,7 @@ main{position:relative}
 #track.ph .card{padding:3px 7px}
 .era.sm{font-size:10.5px}.era.sm .elogo{width:12px;height:12px;top:3px}.era.sm .eflag img{width:12px;height:9px}
 .ri{width:9px;height:11px;vertical-align:-1px;margin-right:3px;flex:none}
-.card{position:absolute;border-radius:8px;padding:5px 9px;font-size:12.5px;line-height:1.25;cursor:pointer;display:flex;gap:8px;align-items:flex-start;border:1px solid transparent;transition:border-color .15s;z-index:3}
+.card{contain:layout style;position:absolute;border-radius:8px;padding:5px 9px;font-size:12.5px;line-height:1.25;cursor:pointer;display:flex;gap:8px;align-items:flex-start;border:1px solid transparent;transition:border-color .15s;z-index:3}
 .card.open{z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.12)}
 .card>span{min-width:0;flex:1}
 .card .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -102,7 +105,7 @@ main{position:relative}
 .agecol{position:absolute;font-size:11px;font-weight:600;line-height:1;transform:translateY(-50%);text-align:center;cursor:pointer}
 .agecol.cur{visibility:hidden}
 #agerail{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}
-.agenow{position:absolute;top:0;transform:translateY(-50%);text-align:center;font-size:11px;font-weight:700;line-height:1}
+.agenow{contain:layout style;position:absolute;top:0;transform:translateY(-50%);text-align:center;font-size:11px;font-weight:700;line-height:1}
 .agenow b{background:var(--paper);padding:1px 3px;border-radius:4px;font-weight:700}
 .grp{position:absolute;top:4px;font-size:11px;font-weight:600;color:var(--ink);border-bottom:1.5px solid #c9c6bd;padding-bottom:2px;white-space:nowrap;overflow:visible}
 .agehead{position:absolute;font-size:9.5px;font-weight:600;text-align:center;top:4px;letter-spacing:.02em}
@@ -130,7 +133,7 @@ main{position:relative}
 .more .since{font-weight:600;opacity:.85}
 .card .more a{color:var(--accent)}
 .nowline{position:absolute;height:2px;background:var(--now);transform:translateY(-50%);z-index:4}
-.readline{position:fixed;left:0;right:0;height:0;border-top:1px dashed rgba(40,40,40,.45);pointer-events:none;z-index:6}
+.readline{contain:layout style;position:fixed;left:0;right:0;height:0;border-top:1px dashed rgba(40,40,40,.45);pointer-events:none;z-index:6}
 .readline::before{content:'';position:absolute;left:0;top:-5px;border:4.5px solid transparent;border-left:6px solid rgba(40,40,40,.6)}
 .rbub{position:absolute;left:2px;top:-10px;background:#fff;border:1px solid rgba(40,40,40,.55);border-radius:9px;padding:1px 6px;font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .readline.v{left:auto;right:auto;bottom:0;width:0;height:auto;border-top:0;border-left:1px dashed rgba(40,40,40,.45)}
@@ -1131,7 +1134,12 @@ function updateCtx() {
   const here = view.eras.filter(e => e.start.v <= v && v < e._end).sort((a, b) => HZ ? a._row - b._row : (isNaN(a._x) ? 1e9 : a._x) - (isNaN(b._x) ? 1e9 : b._x));
   const born = (allItems.find(i => i.open) || {}).start, mi = Math.min(11, Math.floor((v - Math.floor(v)) * 12 + 1e-9)), dd = Math.min(dim(Math.floor(v), mi), 1 + Math.floor((v - Math.floor(v) - mi / 12) * 12 * dim(Math.floor(v), mi) + 1e-6)), fine = (HZ ? PX : PY) / 365 >= 14, yr = fine ? `${MON[mi]} ${dd}, ${Math.floor(v)}` : `${MON[mi]} ${Math.floor(v)}`, age = born && v >= born.v ? Math.floor(v - born.v + 1e-6) : null;
   const html = `<span class="when">${yr}${age != null ? ` · age ${age}` : ''}</span>`;   // the bars themselves keep their names in view (below), so no chips here
-  if (html !== lastCtx) { $('ctx').innerHTML = html; lastCtx = html; }
+  if (html !== lastCtx) {   // while you scroll only the words change: update the text in place instead of rebuilding the bar
+    const cx = $('ctx'), sp = cx.firstChild;
+    if (sp && sp.className === 'when' && cx.childNodes.length === 1 && /^<span class="when">[^<]*<\/span>$/.test(html)) sp.textContent = html.slice(19, -7).replace(/&amp;/g, '&');
+    else { cx.innerHTML = html; cx.classList.toggle('over', cx.scrollWidth > cx.clientWidth + 1); }
+    lastCtx = html;
+  }
   if (hb !== lastHB) { document.documentElement.style.setProperty('--hb', hb + 'px'); lastHB = hb; }   // only when it changes: setting it restyles every sticky label
   // before you (and Armando) were born, your school columns hold Mom's (and Dad's) schooling: the column heading follows whose years you're reading
   [['You', born && born.v, 'Mom', '#D99A1E', 'Mom: '], ['Armando', ((allItems.find(i => /^armando born$/i.test(i.title)) || {}).start || {}).v, 'Dad', '#854F0B', 'Dad: ']].forEach(([g, bv, lab, col, who]) => {
@@ -1148,7 +1156,15 @@ function updateCtx() {
   if (rl._k !== key) { rl._k = key; rl.className = 'readline' + (HZ ? ' v' : ''); rl.style.cssText = HZ ? `left:${LX()}px;top:${hb}px` : `top:${lineY}px`; }
   if (rl._t !== yr) { rl._t = yr; rl.firstChild.textContent = yr; }
 }
-let ctxRaf; const onScroll = () => { syncCols(); cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); };
+// on touch screens the readouts that follow you (date bar, ages at the line) update a few times a second while you swipe and once
+// when you stop: redrawing them on every frame is what made phone scrolling choppy. Mice and trackpads still get every frame.
+let ctxRaf, ctxLast = 0, ctxEnd; const COARSE = matchMedia('(pointer: coarse)').matches;
+const onScroll = () => {
+  syncCols();
+  if (!COARSE) { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); return; }
+  clearTimeout(ctxEnd); ctxEnd = setTimeout(() => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, 90);
+  const t = performance.now(); if (t - ctxLast > 160) { ctxLast = t; cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }
+};
 addEventListener('scroll', onScroll, { passive: true }); MAIN.addEventListener('scroll', onScroll, { passive: true });
 function scrollToNow(smooth) { scrollToV(NOW, smooth); }
 function zoom(f) {
