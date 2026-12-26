@@ -253,6 +253,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 #quill input:focus,#quill textarea:focus{border-color:#7a5a2a}
 #quill .qrow{display:flex;gap:12px}#quill #qDate{flex:none;width:9.5em}#quill #qTitle{flex:1;min-width:0}
 #quill textarea{flex:1;resize:none;border:0;line-height:1.05;background:repeating-linear-gradient(transparent 0 21px,rgba(201,176,122,.35) 21px 22px)}
+#quill .qmedia{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#quill .qadd{font-size:20px;color:#7a5a2a;cursor:pointer;border:2px dashed #c9b07a;padding:2px 8px}#quill .qadd:hover{border-color:#7a5a2a}#quill #qThumbs{display:flex;gap:6px;flex-wrap:wrap}#quill .qt{position:relative;width:46px;height:46px;border:2px solid #3a2a17;background:#1d1408 center/cover;color:#fff;font-size:15px;display:flex;align-items:flex-end;justify-content:center}#quill .qt button{position:absolute;top:-8px;right:-8px;width:18px;height:18px;border-radius:50%;border:0;background:#a5201a;color:#fff;font:14px/18px sans-serif;padding:0;cursor:pointer}
 #quill .qmsg{min-height:1.1em;font-size:19px;color:#a5201a}
 #quill .qbtns{display:flex;gap:10px;width:min(520px,94vw)}#quill .qbtns .done{flex:1;width:auto}
 #quill .done{font:inherit;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;background:#7d7d7d;border:2px solid #000;box-shadow:inset 2px 2px 0 #aaa,inset -2px -2px 0 #565656;padding:4px 0;cursor:pointer}
@@ -291,7 +292,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 <main><div id="axis"></div><div id="track"></div></main>
 <div id="tip" role="status"></div>
 <div id="book" role="dialog" aria-modal="true" aria-label="Diary entry" hidden><div class="ttl" id="bkTtl"></div><div class="bk"><div class="side"><div class="pg" id="bkPg"></div><div class="tx" id="bkTx"></div></div><div class="side s2"><div class="pg" id="bkPg2"></div><div class="tx" id="bkTx2"></div></div><button type="button" class="ar l" id="bkPrev" aria-label="Previous page">&#9664;</button><button type="button" class="ar r" id="bkNext" aria-label="Next page">&#9654;</button></div><button type="button" class="done" id="bkDone">Done</button></div>
-<div id="quill" role="dialog" aria-modal="true" aria-label="Write a journal entry" hidden><div class="ttl">Book and Quill</div><form class="bk" id="qForm" autocomplete="off"><div class="qrow"><input type="date" id="qDate" aria-label="Date" required><input id="qTitle" placeholder="Title (optional)" maxlength="120" aria-label="Title"></div><textarea id="qText" placeholder="Write here…" aria-label="Entry" required></textarea><input type="password" id="qPass" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden><div class="qmsg" id="qMsg" role="status"></div></form><div class="qbtns"><button type="submit" form="qForm" class="done" id="qSave">Save to timeline</button><button type="button" class="done" id="qCancel">Cancel</button></div></div>
+<div id="quill" role="dialog" aria-modal="true" aria-label="Write a journal entry" hidden><div class="ttl">Book and Quill</div><form class="bk" id="qForm" autocomplete="off"><div class="qrow"><input type="date" id="qDate" aria-label="Date" required><input id="qTitle" placeholder="Title (optional)" maxlength="120" aria-label="Title"></div><textarea id="qText" placeholder="Write here…" aria-label="Entry" required></textarea><div class="qmedia"><label class="qadd" id="qAddL">+ Photos / videos<input type="file" id="qFiles" accept="image/*,video/*" multiple hidden></label><div id="qThumbs"></div></div><input type="password" id="qPass" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden><div class="qmsg" id="qMsg" role="status"></div></form><div class="qbtns"><button type="submit" form="qForm" class="done" id="qSave">Save to timeline</button><button type="button" class="done" id="qCancel">Cancel</button></div></div>
 <div id="lb" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden><button type="button" class="lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lb-slide"><img class="lb-img" id="lbImg" alt=""></div><div class="lb-cap" id="lbCap"></div></div>
 <script>
 (() => {
@@ -463,10 +464,17 @@ function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) 
 let BOOKS = [];   // items with a full diary entry (sheet column "entry"), read as a paged book
 const bookLink = e => e && e.bk != null ? `<div><a href="#" class="readbook" data-bk="${e.bk}">Read the entry \u2192</a></div>` : '';
 let PHOTOKEY = '', JOURNALURL = '', keyP = null; const encCache = new Map();
+// a locked file is in the repo (img/b/…), or, for ones uploaded from the quill, in your Drive behind the Apps Script: drv/<small>.<full>.bin
+function fetchEnc(path) {
+  const m = /^drv\/([\w-]+)\.([\w-]+)(\.f|\.v)?\.bin$/.exec(path);
+  if (!m) return fetch('/' + path.replace(/^\//, '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
+  if (!JOURNALURL) return Promise.reject(0);
+  return fetch(JOURNALURL + '?f=' + encodeURIComponent(m[3] === '.f' ? m[2] : m[1])).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { if (t.startsWith('{')) throw 0; return Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0)).buffer; });
+}
 function decryptTo(path, type = 'image/jpeg') {
   if (!PHOTOKEY || !crypto.subtle) return Promise.resolve('');
   if (!keyP) keyP = crypto.subtle.importKey('raw', Uint8Array.from(atob(PHOTOKEY.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - PHOTOKEY.length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
-  if (!encCache.has(path)) encCache.set(path, fetch('/' + path.replace(/^\//, '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(async buf => { const k = await keyP, b = new Uint8Array(buf); const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); return URL.createObjectURL(new Blob([plain], { type })); }).catch(() => ''));
+  if (!encCache.has(path)) encCache.set(path, fetchEnc(path).then(async buf => { const k = await keyP, b = new Uint8Array(buf); const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); return URL.createObjectURL(new Blob([plain], { type })); }).catch(() => ''));
   return encCache.get(path);
 }
 function unlockPhotos(root) {
@@ -1347,13 +1355,43 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
   // ---- book and quill: write a journal entry straight onto the timeline (through your sheet's Apps Script) ----
   const Q = id => document.getElementById(id), qStore = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }, qGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const qToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-  let qOpener = null;
+  let qOpener = null, qMedia = [];   // picked files, kept in memory until saved (too big for the saved draft)
+  const MAXV = 25 * 1024 * 1024;
+  function drawThumbs() {
+    Q('qThumbs').innerHTML = '';
+    qMedia.forEach((m, i) => { const d = document.createElement('div'); d.className = 'qt'; if (m.url) d.style.backgroundImage = `url(${m.url})`; d.textContent = m.vid ? '▶' : ''; const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove'); x.onclick = () => { qMedia.splice(i, 1); drawThumbs(); }; d.appendChild(x); Q('qThumbs').appendChild(d); });
+  }
+  Q('qFiles').onchange = () => {
+    for (const f of Q('qFiles').files) {
+      const vid = /^video\//.test(f.type);
+      if (vid && f.size > MAXV) { Q('qMsg').textContent = `${f.name} is over 25 MB: trim it first.`; continue; }
+      qMedia.push({ file: f, vid, url: vid ? '' : URL.createObjectURL(f) });
+    }
+    Q('qFiles').value = ''; drawThumbs();
+  };
+  // a photo goes up twice (small for the card, sharp for the book), both as JPEG; everything is locked with your photo key before it leaves the page
+  const toJpeg = async (f, side, q) => { const bm = await createImageBitmap(f, { imageOrientation: 'from-image' }); const k = Math.min(1, side / Math.max(bm.width, bm.height)); const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height); return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('could not read a photo')), 'image/jpeg', q)); };
+  let encKeyP = null;
+  const lock = async blob => { if (!encKeyP) encKeyP = crypto.subtle.importKey('raw', Uint8Array.from(atob(PHOTOKEY.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - PHOTOKEY.length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['encrypt']); const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await encKeyP, await blob.arrayBuffer())); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out; };
+  const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const post = async body => { const r = await fetch(JOURNALURL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); const res = await r.json(); if (!res.ok) throw Object.assign(new Error(res.error || 'not saved'), { pass: /passphrase/.test(res.error || '') }); return res; };
+  async function uploadAll(token) {
+    const paths = [];
+    for (let i = 0; i < qMedia.length; i++) {
+      const m = qMedia[i]; Q('qMsg').textContent = `Uploading ${i + 1} of ${qMedia.length}…`;
+      if (m.path) { paths.push(m.path); continue; }   // already up from an earlier try
+      if (m.vid) { const r = await post({ token, upload: b64(await lock(m.file)) }); m.path = `enc:drv/${r.id}.${r.id}.v.bin`; }
+      else { const s = await post({ token, upload: b64(await lock(await toJpeg(m.file, 640, .8))) }), f = await post({ token, upload: b64(await lock(await toJpeg(m.file, 1600, .85))) }); m.path = `enc:drv/${s.id}.${f.id}.bin`; }
+      paths.push(m.path);
+    }
+    return paths;
+  }
   const showQuillBtn = () => { Q('jw').hidden = !JOURNALURL; };
   const saveDraft = () => qStore('tl-jdraft', JSON.stringify({ date: Q('qDate').value, title: Q('qTitle').value, text: Q('qText').value }));
   function openQuill() {
     qOpener = document.activeElement; let dr = {}; try { dr = JSON.parse(qGet('tl-jdraft') || '{}'); } catch (e) {}
     Q("qDate").value = dr.date || qToday(); Q('qTitle').value = dr.title || ''; Q('qText').value = dr.text || '';
-    Q('qPass').hidden = !!qGet('tl-jtok'); Q('qMsg').textContent = ''; Q('quill').hidden = false; Q('qText').focus();
+    Q('qPass').hidden = !!qGet('tl-jtok'); Q('qMsg').textContent = ''; Q('qAddL').hidden = !PHOTOKEY || !crypto.subtle; drawThumbs(); Q('quill').hidden = false; Q('qText').focus();
   }
   function closeQuill() { Q('quill').hidden = true; if (qOpener && qOpener.focus) qOpener.focus(); }
   Q('jw').onclick = openQuill; Q('qCancel').onclick = () => { saveDraft(); closeQuill(); };
@@ -1366,12 +1404,13 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
     if (!Q('qText').value.trim()) { Q('qMsg').textContent = 'The page is empty.'; return; }
     Q('qSave').disabled = true; Q('qMsg').style.color = '#6b5a3a'; Q('qMsg').textContent = 'Saving…';
     try {
-      const r = await fetch(JOURNALURL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token, date: Q('qDate').value, title: Q('qTitle').value, text: Q('qText').value }) });
-      const res = await r.json();
-      if (!res.ok) { if (/passphrase/.test(res.error || '')) { qStore('tl-jtok'); Q('qPass').hidden = false; Q('qPass').value = ''; } throw new Error(res.error || 'not saved'); }
-      qStore('tl-jtok', token); qStore('tl-jdraft'); Q('qMsg').textContent = 'Saved. Putting it on the timeline…';
+      if (qMedia.length) await post({ token, check: 1 });   // passphrase first, before any uploading
+      const media = await uploadAll(token);
+      Q('qMsg').textContent = 'Saving…';
+      await post({ token, date: Q('qDate').value, title: Q('qTitle').value, text: Q('qText').value, media });
+      qStore('tl-jtok', token); qStore('tl-jdraft'); qMedia = []; Q('qMsg').textContent = 'Saved. Putting it on the timeline…';
       setTimeout(() => location.reload(), 2500);   // the sheet takes a moment to show the new row
-    } catch (e) { Q('qMsg').style.color = '#a5201a'; Q('qMsg').textContent = 'Not saved: ' + (e.message || 'no connection') + '. Your draft is kept.'; Q('qSave').disabled = false; }
+    } catch (e) { if (e.pass) { qStore('tl-jtok'); Q('qPass').hidden = false; Q('qPass').value = ''; } Q('qMsg').style.color = '#a5201a'; Q('qMsg').textContent = 'Not saved: ' + (e.message || 'no connection') + '. Your draft is kept.'; Q('qSave').disabled = false; }
   };
   window._tlAfterLoad = showQuillBtn;
 })();
