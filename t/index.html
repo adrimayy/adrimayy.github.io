@@ -245,6 +245,18 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 #book .done{font:inherit;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;background:#7d7d7d;border:2px solid #000;box-shadow:inset 2px 2px 0 #aaa,inset -2px -2px 0 #565656;width:min(400px,92vw);padding:4px 0;cursor:pointer}
 #book .done:hover{background:#7e86b8;box-shadow:inset 2px 2px 0 #b6bde8,inset -2px -2px 0 #4c5384}
 #book .bkm{height:100%;display:flex;align-items:center;justify-content:center;padding-top:6px;box-sizing:border-box}#book .bkm img,#book .bkm video{max-width:100%;max-height:100%;border:3px solid #3a2a17;background:#1d1408;box-sizing:border-box}#book .bkm em{font-style:normal;color:#6b5a3a;font-size:20px}
+#quill{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:'VT323',monospace}
+#quill[hidden]{display:none}
+#quill .ttl{color:#fff;font-size:22px;text-shadow:2px 2px 0 #3f3f3f}
+#quill .bk{width:min(520px,94vw);height:min(560px,72vh);background:#f6ecd0;border:4px solid #3a2a17;box-shadow:inset 0 0 0 4px #c9b07a,inset 0 0 0 6px #e8d8ad,6px 6px 0 rgba(0,0,0,.35);padding:18px 22px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+#quill input,#quill textarea{font:inherit;font-size:21px;color:#1d1408;background:transparent;border:0;border-bottom:2px solid #c9b07a;outline:none;padding:2px 0}
+#quill input:focus,#quill textarea:focus{border-color:#7a5a2a}
+#quill .qrow{display:flex;gap:12px}#quill #qDate{flex:none;width:9.5em}#quill #qTitle{flex:1;min-width:0}
+#quill textarea{flex:1;resize:none;border:0;line-height:1.05;background:repeating-linear-gradient(transparent 0 21px,rgba(201,176,122,.35) 21px 22px)}
+#quill .qmsg{min-height:1.1em;font-size:19px;color:#a5201a}
+#quill .qbtns{display:flex;gap:10px;width:min(520px,94vw)}#quill .qbtns .done{flex:1;width:auto}
+#quill .done{font:inherit;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;background:#7d7d7d;border:2px solid #000;box-shadow:inset 2px 2px 0 #aaa,inset -2px -2px 0 #565656;padding:4px 0;cursor:pointer}
+#quill .done:hover{background:#7e86b8;box-shadow:inset 2px 2px 0 #b6bde8,inset -2px -2px 0 #4c5384}#quill .done:disabled{opacity:.6;cursor:wait}
 #book .ttl{color:#fff;font-size:22px;text-shadow:2px 2px 0 #3f3f3f;max-width:92vw;text-align:center}
 </style>
 </head>
@@ -257,6 +269,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
       <button id="zi" class="ic" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <button id="sb" class="ic" aria-label="Search" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6 14 14"/></svg></button>
       <button id="or" class="ic" hidden></button>
+      <button id="jw" class="ic" aria-label="Write a journal entry" title="Write a journal entry" hidden><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2C9 3 5.5 6.5 4 12l1.5-.5C6.5 8 9.5 5 14 2zM4 12l-1.5 2.5M2 14.5h6"/></svg></button>
       <button id="tn">Now</button>
       <button id="ky" aria-expanded="false">Key</button>
       <button id="fs" class="ic" aria-label="Full screen" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9"/></svg></button>
@@ -278,6 +291,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 <main><div id="axis"></div><div id="track"></div></main>
 <div id="tip" role="status"></div>
 <div id="book" role="dialog" aria-modal="true" aria-label="Diary entry" hidden><div class="ttl" id="bkTtl"></div><div class="bk"><div class="side"><div class="pg" id="bkPg"></div><div class="tx" id="bkTx"></div></div><div class="side s2"><div class="pg" id="bkPg2"></div><div class="tx" id="bkTx2"></div></div><button type="button" class="ar l" id="bkPrev" aria-label="Previous page">&#9664;</button><button type="button" class="ar r" id="bkNext" aria-label="Next page">&#9654;</button></div><button type="button" class="done" id="bkDone">Done</button></div>
+<div id="quill" role="dialog" aria-modal="true" aria-label="Write a journal entry" hidden><div class="ttl">Book and Quill</div><form class="bk" id="qForm" autocomplete="off"><div class="qrow"><input type="date" id="qDate" aria-label="Date" required><input id="qTitle" placeholder="Title (optional)" maxlength="120" aria-label="Title"></div><textarea id="qText" placeholder="Write here…" aria-label="Entry" required></textarea><input type="password" id="qPass" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden><div class="qmsg" id="qMsg" role="status"></div></form><div class="qbtns"><button type="submit" form="qForm" class="done" id="qSave">Save to timeline</button><button type="button" class="done" id="qCancel">Cancel</button></div></div>
 <div id="lb" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden><button type="button" class="lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lb-slide"><img class="lb-img" id="lbImg" alt=""></div><div class="lb-cap" id="lbCap"></div></div>
 <script>
 (() => {
@@ -448,7 +462,7 @@ function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) 
 // Encrypted photos (enc:path): AES-GCM files in the repo, readable only with the key kept in your sheet
 let BOOKS = [];   // items with a full diary entry (sheet column "entry"), read as a paged book
 const bookLink = e => e && e.bk != null ? `<div><a href="#" class="readbook" data-bk="${e.bk}">Read the entry \u2192</a></div>` : '';
-let PHOTOKEY = '', keyP = null; const encCache = new Map();
+let PHOTOKEY = '', JOURNALURL = '', keyP = null; const encCache = new Map();
 function decryptTo(path, type = 'image/jpeg') {
   if (!PHOTOKEY || !crypto.subtle) return Promise.resolve('');
   if (!keyP) keyP = crypto.subtle.importKey('raw', Uint8Array.from(atob(PHOTOKEY.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - PHOTOKEY.length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
@@ -475,7 +489,8 @@ function toItems(rows) {
   const items = [];
   for (const r of rows) {
     const title = get(r, 'title'), start = parseDate(get(r, 'start'));
-    if (/^photo key$/i.test(title)) { PHOTOKEY = get(r, 'detail'); continue; }   // private photos: stored encrypted with the site, unlocked by this key from your sheet
+    if (/^photo key$/i.test(title)) { PHOTOKEY = get(r, 'detail'); continue; }
+    if (/^journal endpoint$/i.test(title)) { JOURNALURL = get(r, 'detail'); continue; }   // your Apps Script web app (tools/journal-apps-script.gs): the quill button writes new journal rows through it   // private photos: stored encrypted with the site, unlocked by this key from your sheet
     if (!title || !start) continue;
     const st = get(r, 'status').toLowerCase();
     items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: /^(ongoing|now|present)$/i.test(get(r, 'end').trim()) ? Object.assign(parseDate(new Date().toISOString().slice(0, 10)), { ongoing: true }) : parseDate(get(r, 'end')),   // 'ongoing' = still going: the bar runs to today and fades out
@@ -1212,7 +1227,7 @@ const SRCH = (() => {
     out.sort((a, b) => onlyDate ? (b.inside - a.inside) || (a.inside ? a.i.start.v - b.i.start.v : a.span - b.span) || a.s - b.s : a.s - b.s || Math.abs(a.i.start.v - now) - Math.abs(b.i.start.v - now));
     return out.slice(0, limit).map(o => o.i);
   }
-  const pool = items => items.filter(i => i.title && (i.kind !== 'dot' || i.bd) && !(/ turned \d+$/i.test(i.title)) && !/^photo key$/i.test(i.title));
+  const pool = items => items.filter(i => i.title && (i.kind !== 'dot' || i.bd) && !(/ turned \d+$/i.test(i.title)) && !/^(photo key|journal endpoint)$/i.test(i.title));
   return { search, pool, norm, dist };
 })();
 // SEARCH-END
@@ -1262,7 +1277,7 @@ const SRCH = (() => {
   document.addEventListener('click', e => { if (!box.hidden && !e.target.closest('#srch,#sb')) list.hidden = true; });
 })();
 
-load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; render(); document.fonts.ready.then(() => { render(); scrollToV(NOW); }); /* opens at today; the "open" row (Born) still anchors the ages */ })
+load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); if (!allItems.length) throw 'empty'; if (window._tlAfterLoad) window._tlAfterLoad(); render(); document.fonts.ready.then(() => { render(); scrollToV(NOW); }); /* opens at today; the "open" row (Born) still anchors the ages */ })
   .catch(err => { if (err instanceof Error) console.error(err);
     document.querySelector('.tools').remove(); document.querySelector('.legend').remove();
     $('track').outerHTML = `<p class="empty">${err === 'private' ? 'This timeline isn’t shared yet.' : err === 'timeout' ? 'Couldn’t reach the sheet. Try reloading.' : 'Nothing here.'}</p>`;
@@ -1329,6 +1344,36 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
   bkEl.addEventListener('touchstart', ev => { bx = ev.touches[0].clientX; }, { passive: true });
   bkEl.addEventListener('touchend', ev => { if (bx == null) return; const dx = ev.changedTouches[0].clientX - bx; bx = null; if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1); });
   window.addEventListener('resize', () => { if (!bk) return; $('book').classList.toggle('spread', isSpread()); const f = bkPages.length > 1 ? bkAt / (bkPages.length - 1) : 0; bkPages = bookPages(bk); bkAt = Math.round(f * (bkPages.length - 1)); showPage(); });
+  // ---- book and quill: write a journal entry straight onto the timeline (through your sheet's Apps Script) ----
+  const Q = id => document.getElementById(id), qStore = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }, qGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const qToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  let qOpener = null;
+  const showQuillBtn = () => { Q('jw').hidden = !JOURNALURL; };
+  const saveDraft = () => qStore('tl-jdraft', JSON.stringify({ date: Q('qDate').value, title: Q('qTitle').value, text: Q('qText').value }));
+  function openQuill() {
+    qOpener = document.activeElement; let dr = {}; try { dr = JSON.parse(qGet('tl-jdraft') || '{}'); } catch (e) {}
+    Q("qDate").value = dr.date || qToday(); Q('qTitle').value = dr.title || ''; Q('qText').value = dr.text || '';
+    Q('qPass').hidden = !!qGet('tl-jtok'); Q('qMsg').textContent = ''; Q('quill').hidden = false; Q('qText').focus();
+  }
+  function closeQuill() { Q('quill').hidden = true; if (qOpener && qOpener.focus) qOpener.focus(); }
+  Q('jw').onclick = openQuill; Q('qCancel').onclick = () => { saveDraft(); closeQuill(); };
+  ['qDate', 'qTitle', 'qText'].forEach(id => Q(id).addEventListener('input', saveDraft));
+  Q('quill').addEventListener('keydown', ev => { if (ev.key === 'Escape') { saveDraft(); closeQuill(); } ev.stopPropagation(); });
+  Q('qForm').onsubmit = async ev => {
+    ev.preventDefault();
+    const token = qGet('tl-jtok') || Q('qPass').value.trim();
+    if (!token) { Q('qPass').hidden = false; Q('qPass').focus(); Q('qMsg').textContent = 'Type your passphrase first.'; return; }
+    if (!Q('qText').value.trim()) { Q('qMsg').textContent = 'The page is empty.'; return; }
+    Q('qSave').disabled = true; Q('qMsg').style.color = '#6b5a3a'; Q('qMsg').textContent = 'Saving…';
+    try {
+      const r = await fetch(JOURNALURL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token, date: Q('qDate').value, title: Q('qTitle').value, text: Q('qText').value }) });
+      const res = await r.json();
+      if (!res.ok) { if (/passphrase/.test(res.error || '')) { qStore('tl-jtok'); Q('qPass').hidden = false; Q('qPass').value = ''; } throw new Error(res.error || 'not saved'); }
+      qStore('tl-jtok', token); qStore('tl-jdraft'); Q('qMsg').textContent = 'Saved. Putting it on the timeline…';
+      setTimeout(() => location.reload(), 2500);   // the sheet takes a moment to show the new row
+    } catch (e) { Q('qMsg').style.color = '#a5201a'; Q('qMsg').textContent = 'Not saved: ' + (e.message || 'no connection') + '. Your draft is kept.'; Q('qSave').disabled = false; }
+  };
+  window._tlAfterLoad = showQuillBtn;
 })();
 </script>
 </body>
