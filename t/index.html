@@ -393,6 +393,11 @@ function groupEvents(events, pxYear, need) {   // a group opens once its span on
   });
   return out.sort((a, b) => a.start.v - b.start.v);
 }
+// Importance: rank 1 = life milestones (always shown), 2 = notable, 3 = small moments (only when zoomed in close)
+const rankLim = () => HZ ? (PX >= 400 ? 3 : PX >= 120 ? 2 : 1) : (PY >= 200 ? 3 : PY >= 60 ? 2 : 1);
+const rankOf = e => e.isGroup ? Math.min(...e.kids.map(k => k.rank || 2)) : (e.rank || 2);
+let RANKHID = 0;
+function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) <= lim || (e._grp && openGroups.has(e._grp))); RANKHID = list.reduce((n, e) => n + (out.includes(e) ? 0 : e.isGroup ? e.kids.length : 1), 0); return out; }
 // Encrypted photos (enc:path): AES-GCM files in the repo, readable only with the key kept in your sheet
 let PHOTOKEY = '', keyP = null; const encCache = new Map();
 function decryptTo(path) {
@@ -427,7 +432,7 @@ function toItems(rows) {
     items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: /^(ongoing|now|present)$/i.test(get(r, 'end').trim()) ? Object.assign(parseDate(new Date().toISOString().slice(0, 10)), { ongoing: true }) : parseDate(get(r, 'end')),   // 'ongoing' = still going: the bar runs to today and fades out
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), _raw: get(r, 'start') });
+      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
   }
   // a US place gets its flag when it's away from home: while you lived in Mexico (your town bars), McAllen or Texas is worth flagging
   const mxHome = items.filter(i => i.kind === 'era' && (i.lane || '').toLowerCase() === 'place' && i.flag.includes('mx'));
@@ -527,7 +532,7 @@ function render() {
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
   const eras = items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v);
   items.forEach(i => { i._grp = i._grpTitle = null; });
-  const events = groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PY, innerWidth < 600 ? 50 : 34); SHOWN = events;
+  const events = byRank(groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PY, innerWidth < 600 ? 50 : 34)); SHOWN = events;
   const dots = items.filter(i => i.kind === 'dot' && i.start.v >= Y0);
   const y = v => PADT + (v - Y0) * PY;
 
@@ -746,7 +751,7 @@ function renderH() {
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
   const eras = items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v);
   items.forEach(i => { i._grp = i._grpTitle = null; });
-  const events = groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PX, 110);
+  const events = byRank(groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PX, 110));
   const dots = items.filter(i => i.kind === 'dot' && i.start.v >= Y0);
   const x = v => PADL + (v - Y0) * PX, W = x(Y1) + 40;
   // lanes: same rules as the vertical view
@@ -784,7 +789,7 @@ function renderH() {
   };
   const pills = (g, list) => {
     if (!list.length) return;
-    head(g, g === 'Yours' ? 'Your events' : 'History events');
+    head(g, g === 'Yours' ? 'Your events' + (RANKHID ? ` · ${RANKHID} smaller ones show when you zoom in` : '') : 'History events');
     if (collapsed.has(g)) { yy += 4; return; }
     const rows = [];
     list.forEach(({ e, k, d }) => {
@@ -1165,6 +1170,7 @@ const SRCH = (() => {
     const lay = it.layer === 'presidents' ? 'world' : it.layer; if (lay && hidden.has(lay)) { hidden.delete(lay); const cb = document.querySelector(`[data-layer="${lay}"]`); if (cb) cb.checked = true; try { localStorage.setItem('tl-hide3', JSON.stringify([...hidden])); } catch (e) {} again = true; }
     if (it.layer === 'relatives' && collapsed.has('Relatives')) { collapsed.delete('Relatives'); try { localStorage.setItem('tl-col', JSON.stringify([...collapsed])); } catch (e) {} again = true; }
     if (it.kind === 'event' && !HZ) { open.clear(); open.add(ek(it)); again = true; }
+    if (it.kind === 'event' && HZ && (it.rank || 2) > rankLim()) { PX = (it.rank || 2) >= 3 ? 400 : 120; try { localStorage.setItem('tl-px', PX); } catch (e) {} again = true; }   // zoom in far enough for a smaller moment to show
     if (it.kind === 'event' && !HZ && PY < 1200) { PY = 1200; try { localStorage.setItem('tl-py', PY); } catch (e) {} again = true; }   // close enough that nearby cards spread out around it
     if (again) render();
     if (it.kind === 'event' && !HZ && !SHOWN.includes(it)) { const g = SHOWN.find(e => e.isGroup && e.kids.includes(it)); if (g) { openGroups.add(g.key); render(); } }
