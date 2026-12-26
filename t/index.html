@@ -396,8 +396,8 @@ function groupEvents(events, pxYear, need) {   // a group opens once its span on
 // Importance: rank 1 = life milestones (always shown), 2 = notable, 3 = small moments (only when zoomed in close)
 const rankLim = () => HZ ? (PX >= 400 ? 3 : PX >= 120 ? 2 : 1) : (PY >= 200 ? 3 : PY >= 60 ? 2 : 1);
 const rankOf = e => e.isGroup ? Math.min(...e.kids.map(k => k.rank || 2)) : (e.rank || 2);
-let RANKHID = 0;
-function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) <= lim || (e._grp && openGroups.has(e._grp))); RANKHID = list.reduce((n, e) => n + (out.includes(e) ? 0 : e.isGroup ? e.kids.length : 1), 0); return out; }
+let RANKHID = 0, RANKHIDW = 0;
+function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) <= lim || (e._grp && openGroups.has(e._grp))); const gone = list.filter(e => !out.includes(e)), cnt = l => l.reduce((n, e) => n + (e.isGroup ? e.kids.length : 1), 0); RANKHID = cnt(gone.filter(e => !isWorld(e))); RANKHIDW = cnt(gone.filter(e => isWorld(e))); return out; }
 // Encrypted photos (enc:path): AES-GCM files in the repo, readable only with the key kept in your sheet
 let PHOTOKEY = '', keyP = null; const encCache = new Map();
 function decryptTo(path) {
@@ -789,7 +789,7 @@ function renderH() {
   };
   const pills = (g, list) => {
     if (!list.length) return;
-    head(g, g === 'Yours' ? 'Your events' + (RANKHID ? ` · ${RANKHID} smaller ones show when you zoom in` : '') : 'History events');
+    head(g, g === 'Yours' ? 'Your events' + (RANKHID ? ` · ${RANKHID} smaller ones show when you zoom in` : '') : 'History events' + (RANKHIDW ? ` · ${RANKHIDW} smaller ones show when you zoom in` : ''));
     if (collapsed.has(g)) { yy += 4; return; }
     const rows = [];
     list.forEach(({ e, k, d }) => {
