@@ -387,8 +387,12 @@ function groupEvents(events, pxYear, need) {   // a group opens once its span on
     if (openGroups.has(g.key) || Math.max(v1 - v0, 1 / 52) * pxYear >= g.kids.length * need) { g.kids.forEach(e => { e._grp = g.key; e._grpTitle = g.title; }); out.push(...g.kids); return; }
     const kids = g.kids.slice().sort((a, b) => a.start.v - b.start.v), head = g.parent || kids[0];
     const s0 = kids[0].start, e1 = kids.reduce((m, e) => { const v = (e.end || e.start); return v.v > m.v ? v : m; }, kids[0].end || kids[0].start);
-    const flags = [...new Set(kids.flatMap(e => e.flag))];
-    out.push({ isGroup: true, key: g.key, title: g.title, kids, start: s0, end: e1.v > s0.v + 0.002 ? e1 : null, kind: 'event', color: head.color || kids[0].color, logo: head.logo || (kids.find(e => e.logo) || {}).logo || '', flag: flags.slice(0, 5),
+    // a group's icon and flags must fit every card in it (a Columbia tour shouldn't put a Columbia crown on all of Natalia);
+    // only a trip collects every country it went through
+    const trip = /^#?1D9E75$/i.test(head.color || '') && kids.every(e => /^#?1D9E75$/i.test(e.color || ''));
+    const flags = trip ? [...new Set(kids.flatMap(e => e.flag))] : (kids[0].flag || []).filter(f => kids.every(e => e.flag.includes(f)));
+    const glogo = g.parent ? head.logo || '' : kids.every(e => e.logo && e.logo === kids[0].logo) ? kids[0].logo : '';
+    out.push({ isGroup: true, key: g.key, title: g.title, kids, start: s0, end: e1.v > s0.v + 0.002 ? e1 : null, kind: 'event', color: head.color || kids[0].color, logo: glogo, flag: flags.slice(0, 5),
       detail: kids.filter(e => e !== g.parent).map(e => e.title.replace(/^.{3,40}? · /, '')).join(' · '), planned: kids.every(e => e.planned), approx: false, layer: kids.every(e => e.layer === 'estimates') ? 'estimates' : '', notes: '', link: '', photo: '' });
   });
   return out.sort((a, b) => a.start.v - b.start.v);
