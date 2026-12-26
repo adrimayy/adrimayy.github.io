@@ -25,7 +25,7 @@ function world({ pass = 'open sesame', tz = 'America/New_York' } = {}) {
       newBlob: (bytes, type, name) => ({ bytes, type, name }),
     },
     LockService: { getScriptLock: () => ({ waitLock: () => { locks++; }, releaseLock: () => { locks--; } }) },
-    SpreadsheetApp: { getActive: () => ({ getSheetByName: n => n !== 'Untitled' ? null : {
+    SpreadsheetApp: { openById: id => id === 'SHEET123' ? g.SpreadsheetApp.getActive() : (() => { throw new Error('no sheet ' + id); })(), getActive: () => ({ getSheetByName: n => n !== 'Untitled' ? null : {
       getLastColumn: () => rows[0].length, getLastRow: () => rows.length,
       getRange: (r, c, nr, nc) => ({ getValues: () => rows.slice(r - 1, r - 1 + nr).map(x => x.slice(c - 1, c - 1 + nc)) }),
       appendRow: r => rows.push(r) } }) },
@@ -115,6 +115,11 @@ t('media paths are kept, bad ones dropped, and the first photo becomes the card 
 });
 t('a video-only entry has media but no card photo', () => {
   const w = world(); w.post({ token: P, text: 'x', media: ['enc:drv/a.a.v.bin'] }); assert.strictEqual(w.row(1).photo, ''); assert.strictEqual(w.row(1).media, 'enc:drv/a.a.v.bin');
+});
+
+t('a script kept outside the sheet writes to the sheet named by SHEET_ID', () => {
+  const w = world(); w.props.SHEET_ID = 'SHEET123'; const r = w.post({ token: P, date: '2026-12-26', text: 'from Gmail' });
+  assert.ok(r.ok); assert.strictEqual(w.row(1).entry, 'Saturday, December 26, 2026\n\nfrom Gmail');
 });
 
 console.log(`${pass}/${pass + fail} journal script cases pass`);

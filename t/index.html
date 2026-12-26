@@ -1476,7 +1476,7 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
       await post({ token, date: Q('qDate').value, title: Q('qTitle').value, text: Q('qText').value, media });
       qStore('tl-jtok', token); qStore('tl-jdraft'); qMedia = []; Q('qMsg').textContent = 'Saved. Putting it on the timeline…';
       setTimeout(() => location.reload(), 2500);   // the sheet takes a moment to show the new row
-    } catch (e) { if (e.pass) { qStore('tl-jtok'); Q('qPass').hidden = false; Q('qPass').value = ''; } Q('qMsg').style.color = '#ff5555'; Q('qMsg').textContent = 'Not saved: ' + (e.message || 'no connection') + '. Your draft is kept.'; Q('qSave').disabled = false; }
+    } catch (e) { if (e.pass) { qStore('tl-jtok'); Q('qPass').hidden = false; Q('qPass').value = ''; } Q('qMsg').style.color = '#ff5555'; Q('qMsg').textContent = 'Not saved: ' + (e instanceof TypeError ? "couldn't reach your journal script (its deployment has to be open to Anyone, which school accounts often block)" : e.message || 'no connection') + '. Your draft is kept.'; Q('qSave').disabled = false; }
   };
   window._tlAfterLoad = showQuillBtn;
 })();

@@ -9,6 +9,12 @@
 // The timeline then shows a quill button; the first time you save, it asks for the passphrase and remembers it on that device.
 // Photos and videos you attach are locked in the browser with your sheet's photo key, then kept in a Drive folder,
 // "Timeline journal media", that this script makes. It hands them back (still locked) only from that folder.
+//
+// School or work Google accounts (like a Columbia one) often aren't allowed to make a web app that "Anyone" can reach:
+// the page then gets a sign-in screen instead and saving fails. In that case, run it from a personal Gmail account:
+//   go to script.google.com while signed in to that Gmail → New project → paste this file → in Script Properties also add
+//   SHEET_ID = the long id in the sheet's link (between /d/ and /edit) → share the sheet with that Gmail as an editor →
+//   deploy as above (Anyone) and put the new /exec URL in the "journal endpoint" row.
 // After pasting a new version of this file: Deploy → Manage deployments → edit (pencil) → Version: New version → Deploy.
 
 const SHEET_NAME = 'Untitled';
@@ -59,7 +65,8 @@ function doPost(e) {
 
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
+    const sid = PropertiesService.getScriptProperties().getProperty('SHEET_ID');   // set when the script lives outside the sheet
+    const sh = (sid ? SpreadsheetApp.openById(sid) : SpreadsheetApp.getActive()).getSheetByName(SHEET_NAME);
     const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim().toLowerCase());
     const row = new Array(head.length).fill('');
     const set = (k, v) => { const i = head.indexOf(k); if (i >= 0) row[i] = v; };
