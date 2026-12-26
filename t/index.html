@@ -621,9 +621,10 @@ function toItems(rows) {
   RELS = items.filter(i => i.layer === 'relatives' && /^(.+?) born$/i.test(i.title)).map((b, k) => {   // in sheet order: each side of the family together, each household together
     const name = /^(.+?) born$/i.exec(b.title)[1], died = items.find(i => i.layer === 'relatives' && i.title.toLowerCase() === name.toLowerCase() + ' died');
     const m = /^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/.exec(b._raw || ''), y0 = m ? +m[1] : Math.floor(b.start.v), mo = m && m[2] ? m[2].padStart(2, '0') : '07', dd = m && m[3] ? m[3].padStart(2, '0') : '01';
-    const color = b.color || RELC[k % RELC.length], last = died ? died.start.v : NOW;
+    const est = !died && items.find(i => i.title.toLowerCase() === name.toLowerCase() + ' · estimated passing');   // with estimates on, a living relative's ages run on, faded, to their estimated passing (like Mom's and Dad's)
+    const color = b.color || RELC[k % RELC.length], last = died ? died.start.v : est ? est.start.v : NOW;
     b.color = color; if (died && !died.color) died.color = color;   // their birth and death cards wear their column's color
-    for (let n = 0; ; n++) { const d = parseDate(`${y0 + n}-${mo}-${dd}`); if (!d || d.v > last) break; items.push({ title: `${name} turned ${n}`, start: d, end: null, kind: 'dot', planned: false, flag: [], logo: '', color, layer: 'relatives', approx: !(m && m[3]) }); }
+    for (let n = 0; ; n++) { const d = parseDate(`${y0 + n}-${mo}-${dd}`); if (!d || d.v > last) break; items.push({ title: `${name} turned ${n}`, start: d, end: null, kind: 'dot', planned: d.v > NOW, flag: [], logo: '', color, layer: 'relatives', approx: !(m && m[3]) }); }
     return { name, color, bv: b.start.v, dv: died ? died.start.v : null, side: (b.lane || '').toLowerCase() };
   });
   // a 0 on the day each of you was born, in the same color as that person's later ages
