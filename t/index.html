@@ -26,7 +26,8 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 .tools button{font:500 .9rem Barlow,sans-serif;min-width:34px;height:34px;padding:0 .7rem;border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;color:var(--ink)}
 .tools button.ic{padding:0;width:34px}
 .tools button[hidden]{display:none}
-@media (max-width:420px){.tools{gap:.3rem}.tools button{padding:0 .55rem}.tools button.ic{width:32px;min-width:32px}.bar{gap:.5rem}}
+@media (max-width:440px){.tools{gap:.3rem}.tools button{padding:0 .55rem}.tools button.ic{width:32px;min-width:32px}.bar{gap:.5rem}}
+@media (max-width:400px){.tools{gap:.22rem}.tools button{padding:0 .45rem;height:32px}.tools button.ic{width:30px;min-width:30px}h1{font-size:1.25rem}.bar{gap:.4rem;padding-left:.9rem;padding-right:.9rem}}
 #fstip{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);max-width:min(92vw,420px);background:var(--ink);color:#fff;font-size:13.5px;line-height:1.35;padding:.6rem .85rem;border-radius:10px;z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.2)}
 #fstip[hidden]{display:none}
 .tools button:hover{border-color:var(--accent);color:var(--accent)}
@@ -517,7 +518,7 @@ function render() {
     e._lane = l; e._end = end;
   });
   const PH = innerWidth < 600;                               // phone: thin bands (names show in the bar at the top)
-  const LW = PH ? (PY < 150 ? 18 : 26) : 26;   // never thinner than this: when columns run out of room the view slides sideways instead (see PANMAX)   // phone, zoomed out: slimmer bars leave more room for your events
+  const LW = PH ? (PY < 150 || (relOff && document.documentElement.clientWidth < 430) ? 18 : 26) : 26;   // a narrow phone keeps slim bars so your events still fit beside them (no sideways wobble)   // never thinner than this: when columns run out of room the view slides sideways instead (see PANMAX)   // phone, zoomed out: slimmer bars leave more room for your events
   const BX = PH ? 38 : 50, BW = LW * Math.max(1, lanes.length);       // era band x / width
 
   // birthdays: one column per person, each showing the age number right at its date
@@ -583,7 +584,7 @@ function render() {
     WAX = CX + pN * (pW + 8) + 6; WCX = WAX + 16;
   } else {
     const hasW = events.some(isW);
-    pN = wN = 1; wW = 0; pW = relW ? Math.max(110, TW - CX + relW) : Math.max(84, TW - CX);   // with Relatives closed the cards squeeze to fit: a page a few px wider than the phone wobbles sideways on every swipe   // cards fill the screen width your columns leave (an open Relatives group pushes them over rather than squeezing them)
+    pN = wN = 1; wW = 0; pW = relW ? Math.max(110, TW - CX + relW) : Math.max(64, TW - CX);   // with Relatives closed the cards squeeze to fit: a page a few px wider than the phone wobbles sideways on every swipe   // cards fill the screen width your columns leave (an open Relatives group pushes them over rather than squeezing them)
     if (later.length) { const c0 = cx = CX + pW + 14, g0 = groups.length; later.forEach(placeGroup); laterEnd = groups.length > g0 ? cx - GG : 0; if (!laterEnd) cx = c0; }
     WAX = WX != null ? WX : hasW ? cx + 8 : TW - 8;
     if (hasW) { wW = Math.min(240, Math.max(160, TW - 130)); WCX = WAX + 14; } else WCX = WAX;   // world events get cards like yours, beside their own line
@@ -1003,21 +1004,128 @@ let rz, rzV = null; addEventListener('resize', () => { if (rzV == null && Y0 != 
 $('cols').addEventListener('click', ev => { const g = ev.target.closest('[data-g]'); if (g) toggleGroup(g.dataset.g); });
 $('track').addEventListener('click', ev => { const g = ev.target.closest('.hgrp'); if (g) toggleGroup(g.dataset.g); });
 addEventListener('hashchange', () => location.reload());
-// Search: everything with a name (events, bars, birthdays); picking one takes you there and opens it
+// SEARCH-BEGIN (pure: tests/search.test.js runs this block on its own)
+const SRCH = (() => {
+  const MONTHS = { jan: 0, january: 0, ene: 0, enero: 0, feb: 1, february: 1, febrero: 1, mar: 2, march: 2, marzo: 2, apr: 3, april: 3, abr: 3, abril: 3, may: 4, mayo: 4, jun: 5, june: 5, junio: 5, jul: 6, july: 6, julio: 6, aug: 7, august: 7, ago: 7, agosto: 7, sep: 8, sept: 8, september: 8, septiembre: 8, oct: 9, october: 9, octubre: 9, nov: 10, november: 10, noviembre: 10, dec: 11, december: 11, dic: 11, diciembre: 11 };
+  const ALIAS = { bday: ['birthday'], birthdays: ['birthday'], cumple: ['birthday'], cumpleanos: ['birthday'], grad: ['graduat', 'graduate'], hs: ['high school', 'ehhs'], ms: ['middle school', 'ehms'], nyc: ['new york', 'nyc'], ny: ['new york'], pres: ['president'], prez: ['president'], mom: ['mom', 'mama'], mama: ['mom'], dad: ['dad', 'papa'], papa: ['dad'], bro: ['armando', 'brother'], brother: ['armando'], dog: ['bruno', 'dog', 'charlie', 'valentino', 'paulito'], dogs: ['bruno', 'dog', 'charlie', 'valentino', 'paulito'], cu: ['columbia'], date: ['date'], dates: ['date'] };
+  const STOP = new Set(['the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'my', 'i', 'and', 'with', 'for', 'de', 'la', 'el', 'y']);
+  const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’‘`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+  const words = t => t ? t.split(' ') : [];
+  // Damerau-Levenshtein distance, capped (stops early once over the cap)
+  function dist(a, b, cap) {
+    if (Math.abs(a.length - b.length) > cap) return cap + 1;
+    const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) { let low = 1e9;
+      for (let j = 1; j <= b.length; j++) { const c = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        low = Math.min(low, d[i][j]); }
+      if (low > cap) return cap + 1; }
+    return d[a.length][b.length];
+  }
+  const ord = n => { const k = n % 100; return n + (k >= 11 && k <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); };
+  // the text one item answers to, by field (title weighs most)
+  function fields(i) {
+    const title = i.bd ? i.bd.title : i.title, detail = i.bd ? i.bd.detail : i.detail, notes = i.bd ? i.bd.notes : i.notes;
+    let extra = '';
+    if (i.bd) { const n = +(/\d+$/.exec(i.title) || [])[0]; extra = `birthday age ${n} turned ${n} ${ord(n)}`; }
+    if (i.layer === 'presidents') extra += ' president'; if (i.layer === 'world') extra += ' history world'; if (i.layer === 'sky') extra += ' sky astronomy';
+    if (i.kind === 'era' && i.lane) extra += ' ' + i.lane;
+    const t = norm(title), d = norm(detail), o = norm([notes, i.group, extra].join(' '));
+    return { t, d, o, tw: words(t), dw: words(d), ow: words(o), tc: t.replace(/ /g, ''), all: t + ' ' + d + ' ' + o };
+  }
+  // how well one query word fits one item; lower is better, null is no match
+  function wordScore(q, f) {
+    const alts = [q, ...(ALIAS[q] || [])], m = /^(\d+)(st|nd|rd|th)$/.exec(q); if (m) alts.push(m[1]);
+    let best = null; const take = v => { if (best == null || v < best) best = v; };
+    for (const a of alts) {
+      const aw = a.includes(' ');
+      if (aw) { if (f.t.includes(a)) take(1); else if (f.d.includes(a)) take(3); else if (f.o.includes(a)) take(4); continue; }
+      const num = /^\d+$/.test(a);
+      for (const [ws, base] of [[f.tw, 0], [f.dw, 3], [f.ow, 4]]) for (const w of ws) {
+        if (w === a) take(base);
+        else if (num ? /^\d+(st|nd|rd|th)$/.test(w) && w.replace(/\D+$/, '') === a : w.startsWith(a)) take(base + 1);   // numbers match whole: 1 is 1 or 1st, never 18
+      }
+      if (!num && a.length >= 3) { if (f.t.includes(a)) take(2); else if (f.d.includes(a)) take(4); else if (f.o.includes(a)) take(5); }
+      if (!num && a.length >= 4 && f.tc.includes(a)) take(2);   // "easthampton" finds "East Hampton"
+      if (!num && a.length >= 4 && best == null) {                // a typo: close to a whole word (or the start of one) in the title or detail
+        const cap = a.length >= 7 ? 2 : 1;
+        for (const [ws, base] of [[f.tw, 4], [f.dw, 6]]) for (const w of ws) {
+          if (w.length < 3) continue;
+          const dd = Math.min(dist(a, w, cap), w.length > a.length ? dist(a, w.slice(0, a.length), cap) : cap + 1);
+          if (dd <= cap) { take(base + dd); f._fz = Math.min(f._fz || 9, dd); }
+        }
+      }
+    }
+    return best;
+  }
+  // parses "oct 2025", "2025", "may 14 2025" into a date window [v0, v1)
+  function dateWindow(toks) {
+    let y = null, mo = null, day = null; const rest = [];
+    toks.forEach((t, k) => {
+      if (/^(1[89]|20|21)\d\d$/.test(t) && y == null) y = +t;
+      else if (MONTHS[t] != null && mo == null) mo = MONTHS[t];
+      else if (/^\d{1,2}$/.test(t) && mo != null && day == null && +t >= 1 && +t <= 31 && MONTHS[toks[k - 1]] != null) day = +t;
+      else rest.push(t);
+    });
+    if (y == null && mo == null) return { rest: toks, win: null };
+    if (y == null) return { rest, win: { mo, day } };               // a month alone: that month in any year
+    const dim = (yy, m) => new Date(Date.UTC(yy, m + 1, 0)).getUTCDate();
+    const v = (yy, m, d) => yy + m / 12 + (d - 1) / (12 * dim(yy, m));
+    if (mo == null) return { rest, win: { v0: y, v1: y + 1 } };
+    if (day == null) return { rest, win: { v0: v(y, mo, 1), v1: mo === 11 ? y + 1 : v(y, mo + 1, 1) } };
+    return { rest, win: { v0: v(y, mo, day), v1: v(y, mo, day) + 1 / (12 * dim(y, mo)) } };
+  }
+  function inWin(i, w) {
+    const a = i.start.v, b = i.end ? i.end.v : a;
+    if (w.v0 != null) return b >= w.v0 && a < w.v1;
+    const m = Math.min(11, Math.floor((a - Math.floor(a)) * 12 + 1e-9));
+    return m === w.mo;
+  }
+  function search(pool, query, now, limit = 12) {
+    const qn = norm(query); if (!qn) return [];
+    let toks = words(qn);
+    const { rest, win } = dateWindow(toks);
+    toks = rest.filter(t => !STOP.has(t) || rest.length === 1);
+    if (!toks.length && !win) toks = rest;
+    const phrase = toks.join(' ');
+    const out = [];
+    for (const i of pool) {
+      if (win && !inWin(i, win)) continue;
+      const f = i._sf || (i._sf = fields(i));
+      let s = 0, ok = true;
+      let fz = 0;
+      for (const t of toks) { f._fz = 0; const w = wordScore(t, f); if (w == null) { ok = false; break; } s += w; fz += f._fz || 0; }
+      if (!ok) continue;
+      if (phrase) { if (f.t === phrase) s -= 8; else if (f.t.startsWith(phrase)) s -= 5; else if (f.t.includes(phrase)) s -= 3; else if (f.d.includes(phrase)) s -= 1; }
+      if (i.layer === 'world' || i.layer === 'presidents' || i.layer === 'sky') s += 2;
+      if (i.layer === 'estimates') s += 1;
+      if (i.layer === 'relatives') s += 0.5;
+      const inside = !win || win.v0 == null || (i.start.v >= win.v0 && i.start.v < win.v1);
+      if (!inside) s += 3;   // it was already going before the window: things that happened in it come first
+      out.push({ i, s, inside, fz, span: i.end ? i.end.v - i.start.v : 0 });
+    }
+    const fzMin = Math.min(...out.map(o => o.fz));   // typo guesses only when nothing matches as typed, and then only the closest ones
+    for (let k = out.length - 1; k >= 0; k--) if (out[k].fz > fzMin) out.splice(k, 1);
+    const onlyDate = !toks.length;
+    out.sort((a, b) => onlyDate ? (b.inside - a.inside) || (a.inside ? a.i.start.v - b.i.start.v : a.span - b.span) || a.s - b.s : a.s - b.s || Math.abs(a.i.start.v - now) - Math.abs(b.i.start.v - now));
+    return out.slice(0, limit).map(o => o.i);
+  }
+  const pool = items => items.filter(i => i.title && (i.kind !== 'dot' || i.bd) && !(/ turned \d+$/i.test(i.title)) && !/^photo key$/i.test(i.title));
+  return { search, pool, norm, dist };
+})();
+// SEARCH-END
+// Search UI: picking a result takes you there and opens it
 (() => {
-  const box = $('srch'), q = $('sq'), list = $('sres'), btn = $('sb'); let hits = [], sel = 0;
-  const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const box = $('srch'), q = $('sq'), list = $('sres'), btn = $('sb'); let hits = [], sel = 0, POOL = null, poolOf = null;
   const relayout = () => { HB = null; document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'); requestAnimationFrame(updateCtx); };
   const show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', on); if (on) { q.focus(); q.select(); find(); } else { list.hidden = true; } relayout(); };
   btn.onclick = () => show(box.hidden);
-  const pool = () => allItems.filter(i => i.title && (i.kind !== 'dot' || i.bd) && !(i.layer === 'relatives' && / turned \d+$/i.test(i.title)) && i.title !== 'photo key');
   function find() {
-    const t = norm(q.value.trim()); if (!t) { list.hidden = true; hits = []; return; }
-    const words = t.split(/\s+/);
-    hits = pool().map(i => { const ti = norm(i.bd ? i.bd.title : i.title), all = ti + ' ' + norm(i.bd ? i.bd.detail : i.detail) + ' ' + norm(i.bd ? i.bd.notes : i.notes) + ' ' + norm(i.group);
-      if (!words.every(w => all.includes(w))) return null;
-      return { i, s: (ti.startsWith(t) ? 0 : ti.includes(t) ? 1 : words.every(w => ti.includes(w)) ? 2 : 3) + (i.layer === 'world' || i.layer === 'presidents' || i.layer === 'sky' ? .5 : 0) }; })
-      .filter(Boolean).sort((a, b) => a.s - b.s || Math.abs(a.i.start.v - NOW) - Math.abs(b.i.start.v - NOW)).slice(0, 12).map(h => h.i);
+    if (poolOf !== allItems) { POOL = SRCH.pool(allItems); poolOf = allItems; }
+    if (!q.value.trim()) { list.hidden = true; hits = []; return; }
+    hits = SRCH.search(POOL, q.value, NOW);
     sel = 0;
     list.innerHTML = hits.length ? hits.map((i, k) => `<li role="option" data-k="${k}"${k ? '' : ' class="on"'}><i style="background:${i.color || '#2C2C2A'}"></i><span>${esc(i.bd ? i.bd.title : i.title)}</span><small>${i.approx ? '~' : ''}${i.end ? (i.start.label.slice(-4) === i.end.label.slice(-4) ? i.start.label.replace(/,? \d{4}$/, '') : i.start.label) + ' – ' + i.end.label : i.start.label}</small></li>`).join('') : '<li class="none">Nothing matches</li>';
     list.hidden = false;
