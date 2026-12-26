@@ -245,17 +245,33 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 #book .done{font:inherit;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;background:#7d7d7d;border:2px solid #000;box-shadow:inset 2px 2px 0 #aaa,inset -2px -2px 0 #565656;width:min(400px,92vw);padding:4px 0;cursor:pointer}
 #book .done:hover{background:#7e86b8;box-shadow:inset 2px 2px 0 #b6bde8,inset -2px -2px 0 #4c5384}
 #book .bkm{height:100%;display:flex;align-items:center;justify-content:center;padding-top:6px;box-sizing:border-box}#book .bkm img,#book .bkm video{max-width:100%;max-height:100%;border:3px solid #3a2a17;background:#1d1408;box-sizing:border-box}#book .bkm em{font-style:normal;color:#6b5a3a;font-size:20px}
-#quill{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:'VT323',monospace}
+#quill{position:fixed;inset:0;z-index:60;background:rgba(16,10,4,.7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:'VT323',monospace;-webkit-font-smoothing:none}
 #quill[hidden]{display:none}
-#quill .ttl{color:#fff;font-size:22px;text-shadow:2px 2px 0 #3f3f3f}
-#quill .bk{width:min(520px,94vw);height:min(560px,72vh);background:#f6ecd0;border:4px solid #3a2a17;box-shadow:inset 0 0 0 4px #c9b07a,inset 0 0 0 6px #e8d8ad,6px 6px 0 rgba(0,0,0,.35);padding:18px 22px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
-#quill input,#quill textarea{font:inherit;font-size:21px;color:#1d1408;background:transparent;border:0;border-bottom:2px solid #c9b07a;outline:none;padding:2px 0}
-#quill input:focus,#quill textarea:focus{border-color:#7a5a2a}
-#quill .qrow{display:flex;gap:12px}#quill #qDate{flex:none;width:9.5em}#quill #qTitle{flex:1;min-width:0}
-#quill textarea{flex:1;resize:none;border:0;line-height:1.05;background:repeating-linear-gradient(transparent 0 21px,rgba(201,176,122,.35) 21px 22px)}
-#quill .qmedia{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#quill .qadd{font-size:20px;color:#7a5a2a;cursor:pointer;border:2px dashed #c9b07a;padding:2px 8px}#quill .qadd:hover{border-color:#7a5a2a}#quill #qThumbs{display:flex;gap:6px;flex-wrap:wrap}#quill .qt{position:relative;width:46px;height:46px;border:2px solid #3a2a17;background:#1d1408 center/cover;color:#fff;font-size:15px;display:flex;align-items:flex-end;justify-content:center}#quill .qt button{position:absolute;top:-8px;right:-8px;width:18px;height:18px;border-radius:50%;border:0;background:#a5201a;color:#fff;font:14px/18px sans-serif;padding:0;cursor:pointer}
-#quill .qmsg{min-height:1.1em;font-size:19px;color:#a5201a}
-#quill .qbtns{display:flex;gap:10px;width:min(520px,94vw)}#quill .qbtns .done{flex:1;width:auto}
+#quill .qtop{display:flex;gap:8px;width:min(840px,96vw)}
+#quill .mcf{font:inherit;font-size:21px;color:#e0e0e0;background:#000;border:2px solid #a0a0a0;outline:none;padding:2px 6px;border-radius:0;color-scheme:dark}
+#quill .mcf:focus{border-color:#fff}#quill .mcf::placeholder{color:#707070}
+#quill #qDate{flex:none;width:9.6em}#quill #qTitle{flex:1;min-width:0}
+/* the book itself: leather cover, two cream pages and a fold, page numbers at the foot, arrows in the corners (Bedrock's book and quill) */
+#quill .qbook{position:relative;display:flex;width:min(840px,96vw);height:min(540px,64vh);padding:14px 14px 18px;box-sizing:border-box;background:#6b4423;border:4px solid #2b1a0c;box-shadow:inset 0 0 0 3px #8a5a2e,inset 0 0 0 6px #4a2d14,8px 8px 0 rgba(0,0,0,.4);image-rendering:pixelated}
+#quill .qpage{position:relative;flex:1;min-width:0;background:#f3e6c2;padding:20px 22px 40px;box-sizing:border-box;border:2px solid #c9b07a}
+#quill .qpage:first-child{box-shadow:inset -14px 0 14px -10px rgba(110,80,30,.45)}#quill .qpage.s2{box-shadow:inset 14px 0 14px -10px rgba(110,80,30,.45)}
+#quill .qbook.one .s2{display:none}
+#quill textarea,#quill .qmeasure{font:inherit;font-size:21px;line-height:1.05;color:#1d1408;background:transparent;border:0;outline:none;padding:0;margin:0;resize:none;width:100%;height:100%;display:block;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;caret-color:#1d1408}
+#quill textarea::placeholder{color:#a8956a}#quill textarea[hidden]{display:none}
+#quill .qmeasure{position:absolute;visibility:hidden;left:-9999px;top:0}
+#quill .qn{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:19px;color:#6b5a3a}
+#quill .ar{position:absolute;bottom:22px;z-index:2;width:40px;height:30px;border:0;background:none;color:#a5201a;font:inherit;font-size:28px;line-height:1;cursor:pointer;padding:0}
+#quill .ar:hover{color:#e0362c}#quill .ar:disabled{visibility:hidden}#quill .ar:focus{outline:none}#quill .ar:focus-visible{outline:2px dotted #a5201a}
+#quill .ar.l{left:26px}#quill .ar.r{right:26px}
+#quill .qmedia{display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:min(840px,96vw);min-height:30px}
+#quill .qadd{font-size:20px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;background:#7d7d7d;border:2px solid #000;box-shadow:inset 2px 2px 0 #aaa,inset -2px -2px 0 #565656;padding:1px 10px;cursor:pointer}
+#quill .qadd:hover{background:#7e86b8;box-shadow:inset 2px 2px 0 #b6bde8,inset -2px -2px 0 #4c5384}
+#quill #qThumbs{display:flex;gap:8px;flex-wrap:wrap}
+#quill .qt{position:relative;width:42px;height:42px;border:2px solid #000;box-shadow:inset 0 0 0 2px #8b8b8b;background:#373737 center/cover;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+#quill .qt button{position:absolute;top:-8px;right:-8px;width:18px;height:18px;border:2px solid #000;background:#a5201a;color:#fff;font:14px/12px sans-serif;padding:0;cursor:pointer}
+#quill #qPass{width:min(840px,96vw);box-sizing:border-box}
+#quill .qmsg{min-height:1.1em;font-size:20px;color:#ff5555;text-shadow:2px 2px 0 #3f3f3f}
+#quill .qbtns{display:flex;gap:10px;width:min(840px,96vw)}#quill .qbtns .done{flex:1;width:auto}
 #quill .done{font:inherit;font-size:22px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;background:#7d7d7d;border:2px solid #000;box-shadow:inset 2px 2px 0 #aaa,inset -2px -2px 0 #565656;padding:4px 0;cursor:pointer}
 #quill .done:hover{background:#7e86b8;box-shadow:inset 2px 2px 0 #b6bde8,inset -2px -2px 0 #4c5384}#quill .done:disabled{opacity:.6;cursor:wait}
 #book .ttl{color:#fff;font-size:22px;text-shadow:2px 2px 0 #3f3f3f;max-width:92vw;text-align:center}
@@ -292,7 +308,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 <main><div id="axis"></div><div id="track"></div></main>
 <div id="tip" role="status"></div>
 <div id="book" role="dialog" aria-modal="true" aria-label="Diary entry" hidden><div class="ttl" id="bkTtl"></div><div class="bk"><div class="side"><div class="pg" id="bkPg"></div><div class="tx" id="bkTx"></div></div><div class="side s2"><div class="pg" id="bkPg2"></div><div class="tx" id="bkTx2"></div></div><button type="button" class="ar l" id="bkPrev" aria-label="Previous page">&#9664;</button><button type="button" class="ar r" id="bkNext" aria-label="Next page">&#9654;</button></div><button type="button" class="done" id="bkDone">Done</button></div>
-<div id="quill" role="dialog" aria-modal="true" aria-label="Write a journal entry" hidden><div class="ttl">Book and Quill</div><form class="bk" id="qForm" autocomplete="off"><div class="qrow"><input type="date" id="qDate" aria-label="Date" required><input id="qTitle" placeholder="Title (optional)" maxlength="120" aria-label="Title"></div><textarea id="qText" placeholder="Write here…" aria-label="Entry" required></textarea><div class="qmedia"><label class="qadd" id="qAddL">+ Photos / videos<input type="file" id="qFiles" accept="image/*,video/*" multiple hidden></label><div id="qThumbs"></div></div><input type="password" id="qPass" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden><div class="qmsg" id="qMsg" role="status"></div></form><div class="qbtns"><button type="submit" form="qForm" class="done" id="qSave">Save to timeline</button><button type="button" class="done" id="qCancel">Cancel</button></div></div>
+<div id="quill" role="dialog" aria-modal="true" aria-label="Write a journal entry" hidden><div class="qtop"><input type="date" id="qDate" class="mcf" aria-label="Date" required><input id="qTitle" class="mcf" placeholder="Title (optional)" maxlength="120" aria-label="Title" autocomplete="off"></div><form class="qbook" id="qForm" autocomplete="off"><div class="qpage"><textarea id="qL" aria-label="Left page" spellcheck="true"></textarea><div class="qn" id="qNL"></div></div><div class="qpage s2"><textarea id="qR" aria-label="Right page" spellcheck="true"></textarea><div class="qn" id="qNR"></div></div><div class="qmeasure" id="qMeas" aria-hidden="true"></div><button type="button" class="ar l" id="qPrev" aria-label="Previous pages">&#9664;</button><button type="button" class="ar r" id="qNext" aria-label="Next pages">&#9654;</button><textarea id="qText" hidden></textarea></form><div class="qmedia"><label class="qadd" id="qAddL">Add photos / videos<input type="file" id="qFiles" accept="image/*,video/*" multiple hidden></label><div id="qThumbs"></div></div><input type="password" id="qPass" class="mcf" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden><div class="qmsg" id="qMsg" role="status"></div><div class="qbtns"><button type="submit" form="qForm" class="done" id="qSave">Sign and save</button><button type="button" class="done" id="qCancel">Done</button></div></div>
 <div id="lb" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden><button type="button" class="lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lb-slide"><img class="lb-img" id="lbImg" alt=""></div><div class="lb-cap" id="lbCap"></div></div>
 <script>
 (() => {
@@ -1391,18 +1407,68 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
   function openQuill() {
     qOpener = document.activeElement; let dr = {}; try { dr = JSON.parse(qGet('tl-jdraft') || '{}'); } catch (e) {}
     Q("qDate").value = dr.date || qToday(); Q('qTitle').value = dr.title || ''; Q('qText').value = dr.text || '';
-    Q('qPass').hidden = !!qGet('tl-jtok'); Q('qMsg').textContent = ''; Q('qAddL').hidden = !PHOTOKEY || !crypto.subtle; drawThumbs(); Q('quill').hidden = false; Q('qText').focus();
+    Q('qPass').hidden = !!qGet('tl-jtok'); Q('qMsg').textContent = ''; Q('qAddL').hidden = !PHOTOKEY || !crypto.subtle; drawThumbs(); Q('quill').hidden = false; Q('qMsg').style.color = ''; qPages = null; qLayout(Q('qText').value.length);
   }
   function closeQuill() { Q('quill').hidden = true; if (qOpener && qOpener.focus) qOpener.focus(); }
   Q('jw').onclick = openQuill; Q('qCancel').onclick = () => { saveDraft(); closeQuill(); };
-  ['qDate', 'qTitle', 'qText'].forEach(id => Q(id).addEventListener('input', saveDraft));
+  ['qDate', 'qTitle'].forEach(id => Q(id).addEventListener('input', saveDraft));
+  // the text is one string; the pages are windows onto it, refilled after every keystroke so words spill onto the next page like in the game
+  let qPages = null, qOff = [], qSp = 0;
+  const qTwo = () => window.innerWidth >= 760 && window.innerHeight >= 420;
+  function qFits(t) { const m = Q('qMeas'); m.textContent = /\n$/.test(t) || !t ? t + '\u200b' : t; return m.scrollHeight <= m.clientHeight + 1; }
+  function qPaginate(text) {
+    const m = Q('qMeas'), ta = Q('qL'); m.style.width = ta.clientWidth + 'px'; m.style.height = ta.clientHeight + 'px';
+    const pages = []; let i = 0;
+    while (i < text.length) {
+      let lo = i + 1, hi = text.length;
+      if (qFits(text.slice(i, hi))) lo = hi; else { while (lo < hi) { const md = (lo + hi + 1) >> 1; if (qFits(text.slice(i, md))) lo = md; else hi = md - 1; } }
+      let end = lo;
+      if (end < text.length && !/\s/.test(text[end])) { const ws = Math.max(text.lastIndexOf(' ', end - 1), text.lastIndexOf('\n', end - 1)); if (ws >= i) end = ws + 1; }
+      pages.push(text.slice(i, end)); i = end;
+    }
+    return pages.length ? pages : [''];
+  }
+  function qShow() {
+    const two = qTwo(), n = qPages.length, per = two ? 2 : 1, a = qSp * per;
+    Q('qForm').classList.toggle('one', !two);
+    Q('qL').value = qPages[a] ?? ''; Q('qR').value = two ? qPages[a + 1] ?? '' : '';
+    Q('qL').placeholder = a === 0 && !qPages[0] ? 'Write here…' : '';
+    Q('qNL').textContent = a + 1; Q('qNR').textContent = a + 2;
+    Q('qPrev').disabled = qSp === 0; Q('qNext').disabled = a + per >= n;
+  }
+  function qLayout(caret) {
+    const text = Q('qText').value; qPages = qPaginate(text); qOff = []; let o = 0; qPages.forEach(pg => { qOff.push(o); o += pg.length; });
+    let p = qPages.findIndex((pg, k) => caret >= qOff[k] && caret < qOff[k] + pg.length); if (p < 0) p = qPages.length - 1;
+    const per = qTwo() ? 2 : 1; qSp = Math.floor(p / per); qShow();
+    const ta = p % per === 0 ? Q('qL') : Q('qR'); ta.focus(); const c = caret - qOff[p]; ta.setSelectionRange(c, c);
+  }
+  // typing on a page: rebuild the whole text from the pages before it, this page, and the pages after it
+  function qEdit(side) {
+    const per = qTwo() ? 2 : 1, p = qSp * per + side, ta = side ? Q('qR') : Q('qL');
+    const before = qPages.slice(0, Math.min(p, qPages.length)).join(''), after = qPages.slice(p + 1).join('');
+    Q('qText').value = before + ta.value + after; saveDraft(); qLayout(before.length + ta.selectionStart);
+  }
+  Q('qL').addEventListener('input', () => qEdit(0)); Q('qR').addEventListener('input', () => qEdit(1));
+  // a click on the empty page after the end of the text puts the caret at the end
+  ['qL', 'qR'].forEach((id, side) => Q(id).addEventListener('focus', () => { const per = qTwo() ? 2 : 1; if (qSp * per + side >= qPages.length && qPages.length) setTimeout(() => qLayout(Q('qText').value.length)); }));
+  Q('qPrev').onclick = () => { if (qSp > 0) { qSp--; qShow(); } };
+  Q('qNext').onclick = () => { const per = qTwo() ? 2 : 1; if ((qSp + 1) * per < qPages.length) { qSp++; qShow(); } };
+  // arrow keys at a page edge move to the next or previous page, as if it were one sheet of paper
+  ['qL', 'qR'].forEach((id, side) => Q(id).addEventListener('keydown', ev => {
+    const ta = Q(id), per = qTwo() ? 2 : 1, p = qSp * per + side, g = (qOff[p] ?? Q('qText').value.length) + ta.selectionStart;
+    if ((ev.key === 'ArrowRight' || ev.key === 'ArrowDown') && ta.selectionStart === ta.value.length && p < qPages.length - 1) { ev.preventDefault(); qLayout(qOff[p + 1]); }
+    else if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') && ta.selectionStart === 0 && p > 0) { ev.preventDefault(); qLayout(Math.max(0, g - (ev.key === 'ArrowLeft' ? 1 : 0))); }
+    else if (ev.key === 'Backspace' && ta.selectionStart === 0 && ta.selectionEnd === 0 && g > 0) { ev.preventDefault(); const t = Q('qText').value; Q('qText').value = t.slice(0, g - 1) + t.slice(g); saveDraft(); qLayout(g - 1); }   // backspace at the top of a page reaches back onto the page before
+    else if (ev.key === 'Delete' && ta.selectionStart === ta.value.length && ta.selectionEnd === ta.value.length && g < Q('qText').value.length) { ev.preventDefault(); const t = Q('qText').value; Q('qText').value = t.slice(0, g) + t.slice(g + 1); saveDraft(); qLayout(g); }
+  }));
+  addEventListener('resize', () => { if (!Q('quill').hidden && qPages) qLayout(Q('qText').value.length); });
   Q('quill').addEventListener('keydown', ev => { if (ev.key === 'Escape') { saveDraft(); closeQuill(); } ev.stopPropagation(); });
   Q('qForm').onsubmit = async ev => {
     ev.preventDefault();
     const token = qGet('tl-jtok') || Q('qPass').value.trim();
     if (!token) { Q('qPass').hidden = false; Q('qPass').focus(); Q('qMsg').textContent = 'Type your passphrase first.'; return; }
     if (!Q('qText').value.trim()) { Q('qMsg').textContent = 'The page is empty.'; return; }
-    Q('qSave').disabled = true; Q('qMsg').style.color = '#6b5a3a'; Q('qMsg').textContent = 'Saving…';
+    Q('qSave').disabled = true; Q('qMsg').style.color = '#ffff55'; Q('qMsg').textContent = 'Saving…';
     try {
       if (qMedia.length) await post({ token, check: 1 });   // passphrase first, before any uploading
       const media = await uploadAll(token);
@@ -1410,7 +1476,7 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
       await post({ token, date: Q('qDate').value, title: Q('qTitle').value, text: Q('qText').value, media });
       qStore('tl-jtok', token); qStore('tl-jdraft'); qMedia = []; Q('qMsg').textContent = 'Saved. Putting it on the timeline…';
       setTimeout(() => location.reload(), 2500);   // the sheet takes a moment to show the new row
-    } catch (e) { if (e.pass) { qStore('tl-jtok'); Q('qPass').hidden = false; Q('qPass').value = ''; } Q('qMsg').style.color = '#a5201a'; Q('qMsg').textContent = 'Not saved: ' + (e.message || 'no connection') + '. Your draft is kept.'; Q('qSave').disabled = false; }
+    } catch (e) { if (e.pass) { qStore('tl-jtok'); Q('qPass').hidden = false; Q('qPass').value = ''; } Q('qMsg').style.color = '#ff5555'; Q('qMsg').textContent = 'Not saved: ' + (e.message || 'no connection') + '. Your draft is kept.'; Q('qSave').disabled = false; }
   };
   window._tlAfterLoad = showQuillBtn;
 })();
