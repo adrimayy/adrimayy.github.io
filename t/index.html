@@ -339,7 +339,8 @@ const TLOGOS = [[/\bChatGPT\b|\bGPT-\d|OpenAI|DALL·E|\bSora\b/, 'openai.com'], 
   [/^Open Sauce/, 'opensauce.com'], [/^Governors Ball/, 'governorsballmusicfestival.com'], [/^Carnegie Hall/, 'carnegiehall.org'], [/Radio City/, 'radiocity.com'], [/Chrome Web Store/, 'chromewebstore.google.com'],
   [/AP Scholar/, 'collegeboard.org'], [/Achaemenes Lounge/, 'discord.com'], [/WhatsApp/, 'whatsapp.com'], [/Hamptons International Film Festival/, 'hamptonsfilmfest.org'], [/^Binghamton University visit/, 'binghamton.edu'],
   [/Intrepid Museum/, 'intrepidmuseum.org'], [/^9\/11 (Memorial|Museum)/, '911memorial.org'], [/Parrish Art Museum/, 'parrishart.org'], [/Camelback/, 'camelbackresort.com']];
-function logoOf(title, detail) { for (const [re, dom] of TLOGOS) if (re.test(title)) return `https://www.google.com/s2/favicons?domain=${dom}&sz=64`; const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return dom.startsWith('g:') ? `https://www.google.com/s2/favicons?domain=${dom.slice(2)}&sz=64` : `/img/logos/schools/${dom}.png`; return ''; }
+const titleLogo = title => { const m = TLOGOS.find(([re]) => re.test(title)); return m ? `https://www.google.com/s2/favicons?domain=${m[1]}&sz=64` : ''; };   // History cards only take these, never a school or app named in passing
+function logoOf(title, detail) { const tl = titleLogo(title); if (tl) return tl; const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return dom.startsWith('g:') ? `https://www.google.com/s2/favicons?domain=${dom.slice(2)}&sz=64` : `/img/logos/schools/${dom}.png`; return ''; }
 // Country flags: every home base gets one; events only outside the US; other bars only when abroad (not Mexico or the US)
 const FLAGS = [[/tampico|mexico|monterrey|guadalajara|canc[uú]n|veracruz|tamaulipas/i, 'mx', 2], [/east hampton|nyc|new york|mcallen|texas/i, 'us', 1], [/madrid|spain|urjc|rey juan carlos/i, 'es'], [/vienna|austria/i, 'at'], [/budapest|hungary/i, 'hu'],
   [/\brome\b|milan|italy/i, 'it'], [/vatican/i, 'va'], [/bern\b|switzerland/i, 'ch'], [/saarbr|germany/i, 'de'], [/paris|france/i, 'fr'], [/japan/i, 'jp'], [/korea/i, 'kr'], [/puerto rico|san juan/i, 'pr'], [/\bcanada\b|montr[eé]al|qu[eé]bec|toronto|vancouver/i, 'ca'], [/\bchile\b/i, 'cl'], [/argentin/i, 'ar'],
@@ -449,7 +450,7 @@ function toItems(rows) {
     items.push({ title: /^(school|armando|mom|dad)$/i.test(get(r, 'lane')) ? bothTerms(title, get(r, 'detail')) : title, start, end: /^(ongoing|now|present)$/i.test(get(r, 'end').trim()) ? Object.assign(parseDate(new Date().toISOString().slice(0, 10)), { ongoing: true }) : parseDate(get(r, 'end')),   // 'ongoing' = still going: the bar runs to today and fades out
       kind: (k => k.startsWith('era') ? 'era' : k.startsWith('dot') ? 'dot' : 'event')(get(r, 'kind').toLowerCase()),
       planned: st ? st.startsWith('plan') : start.v > NOW,
-      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
+      flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? titleLogo(title) : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), rank: +get(r, 'rank') || (get(r, 'layer').toLowerCase() === 'relatives' ? 3 : 2), _raw: get(r, 'start') });
   }
   // a US place gets its flag when it's away from home: while you lived in Mexico (your town bars), McAllen or Texas is worth flagging
   const mxHome = items.filter(i => i.kind === 'era' && (i.lane || '').toLowerCase() === 'place' && i.flag.includes('mx'));
@@ -583,9 +584,9 @@ function render() {
   const colW = p => isRel(p) ? Math.max(AW, Math.ceil(mctx.measureText(p).width) + (PH ? 6 : 10)) : AW;
   // column order, grouped: You (place, home, school, age) · Armando (school, age) · Parents (ages) · World (events, presidents) · the rest
   const laneName = []; Object.entries(named).forEach(([n, l]) => laneName[l] = n.toLowerCase());
-  const ORDER = [['You', ['place', 'home', 'school', 'instagram', 'estimates', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'us-president', 'mx-president', '#w']]];
+  const ORDER = [['You', ['place', 'home', 'school', 'instagram', 'estimates', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'olympics', 'worldcup', 'us-president', 'mx-president', '#w']]];
   const nsub = l => Math.max(1, (subs[l] || []).length);
-  const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], instagram: ['IG', 'IG'], estimates: ['est.', '~'], armando: ['sch.', 'S'], mom: ['sch.', 'S'], dad: ['sch.', 'S'], world: ['events', 'E'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
+  const LAB = { place: ['town', 'T'], home: ['home', 'H'], school: ['sch.', 'S'], instagram: ['IG', 'IG'], estimates: ['est.', '~'], armando: ['sch.', 'S'], mom: ['sch.', 'S'], dad: ['sch.', 'S'], world: ['events', 'E'], olympics: ['Olym.', 'O'], worldcup: ['World Cup', 'WC'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
   let laneLabs = '';
   const laneX = [], ageX = {}, groups = [], sideX = []; let cx = BX, lastSide = ''; const used = new Set();
   const anyW = PH && events.some(e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'))); let WX = null;   // phone: world events' dots sit in the History group, beside its bars
@@ -789,7 +790,7 @@ function renderH() {
   const plain = dots.filter(e => !who(e));
   const cols = PEOPLE.filter(([p]) => bdays.some(b => b.w.p === p));
   const isW = e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'));
-  const ORDER = [['You', ['place', 'home', 'school', 'instagram', 'estimates', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'us-president', 'mx-president']]];
+  const ORDER = [['You', ['place', 'home', 'school', 'instagram', 'estimates', '@']], ['Armando', ['armando', '@Armando']], ['Family', ['@Mom', '@Dad', '@Bruno']], ['Relatives', RELS.map(r => '@' + r.name)], ['History', ['world', 'olympics', 'worldcup', 'us-president', 'mx-president']]];
   const ROWH = 22, AGEH = 17, HEADH = 22;
   let yy = 6, h = '', rowN = 0;
   const laneY = [], ageY = {}, used = new Set();
