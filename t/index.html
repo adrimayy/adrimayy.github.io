@@ -934,7 +934,9 @@ $('zi').onclick = () => zoom(2); $('zo').onclick = () => zoom(1 / 2); $('tn').on
   };
 })();
 $('sh').onclick = async () => {
-  const url = location.href;
+  // /t opens the sheet remembered on this device, so the bare address shows nothing to anyone else: always share the full link with the sheet ID
+  let id = location.hash.slice(1).split('&')[0]; try { id = id || localStorage.getItem('tl-id') || ''; } catch (e) {}
+  const url = location.origin + location.pathname + (id ? '#' + id : '');
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch (e) {} }
   else { try { await navigator.clipboard.writeText(url); $('sh').title = 'Copied'; } catch (e) { prompt('Copy this link', url); } }
 };
