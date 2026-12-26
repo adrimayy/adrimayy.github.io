@@ -96,7 +96,7 @@ if (el) {
   let shown = new Set();               // labels drawn last frame (kept stable while spinning)
 
   const visited = new Set(['USA', 'CAN', 'MEX', 'PRI', 'FRA', 'DEU', 'CHE', 'ITA', 'VAT', 'ESP']);
-  const wishlist = new Set(['AUT', 'HUN', 'COL', 'ECU', 'TWN', 'JPN', 'KOR']);
+  const wishlist = new Set(['COL', 'ECU', 'TWN', 'JPN', 'KOR']);
   const someday = new Set(['TUR', 'EGY', 'IND', 'CHN', 'VNM', 'SGP', 'ARG', 'GHA', 'BRA', 'PER', 'IDN', 'AUS', 'NLD']);
   const C = { beenState: '#5f9b45', ocean1: '#2a5f8f', ocean2: '#1a4269', land: '#e4e1d9', been: '#b9d79a', want: '#f2b84b', later: '#f6dcaa', border: 'rgba(95,105,100,.5)' };
 
