@@ -142,6 +142,8 @@ main{position:relative}
 .lb-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .lb-cap{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));padding:4px 10px;border-radius:999px;background:rgba(251,250,247,.85);color:var(--soft);font-size:13px;letter-spacing:.06em;pointer-events:none;white-space:nowrap}
 .lb-close{background:rgba(255,255,255,.85)}
+.lb-fs{right:68px}
+.lb-close[hidden]{display:none}
 #cols em.rel{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:599px){#cols em.rel{font-size:8.5px}}
 #cols em .fl{margin:0;width:14px;height:10px}
@@ -233,7 +235,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 </header>
 <main><div id="axis"></div><div id="track"></div></main>
 <div id="tip" role="status"></div>
-<div id="lb" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden><button type="button" class="lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lb-slide"><img class="lb-img" id="lbImg" alt=""></div><div class="lb-cap" id="lbCap"></div></div>
+<div id="lb" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden><button type="button" class="lb-close lb-fs" id="lbFs" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="lb-slide"><img class="lb-img" id="lbImg" alt=""></div><div class="lb-cap" id="lbCap"></div></div>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -364,15 +366,16 @@ function unlockPhotos(root) {
   });
 }
 let lbOpener = null;
-// the photo fills the screen; where the browser allows it (not iPhone Safari), the viewer also goes truly full screen, hiding the browser's bars
+// the photo fills the window; a separate button (where the browser allows it, not iPhone Safari) makes the viewer truly full screen
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 function openLB(src, cap, enc) { lbOpener = document.activeElement; $('lbImg').src = src;
   if (enc) { const fp = enc.replace(/\.bin$/, '.f.bin'); decryptTo(fp).then(u => { if (u && !$('lb').hidden) $('lbImg').src = u; }); }   /* swap in the sharp full-size copy once it's unlocked */
-  $('lbCap').textContent = cap || ''; $('lb').hidden = false; document.body.style.overflow = 'hidden'; $('lbClose').focus();
-  const el = $('lb'), rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { const pr = rq.call(el); if (pr && pr.catch) pr.catch(() => {}); el._fs = true; } catch (e) {} } }
-function closeLB() { const el = $('lb'); $('lb').hidden = true; document.body.style.overflow = '';
-  if (el._fs && (document.fullscreenElement || document.webkitFullscreenElement) === el) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } el._fs = false;
-  if (lbOpener && lbOpener.focus) lbOpener.focus({ preventScroll: true }); }
-document.addEventListener('fullscreenchange', () => { const el = $('lb'); if (el && el._fs && !document.fullscreenElement && !el.hidden) closeLB(); });   // leaving full screen (Esc) closes the viewer too
+  $('lbCap').textContent = cap || ''; $('lb').hidden = false; document.body.style.overflow = 'hidden'; $('lbClose').focus(); }
+function closeLB() { if (fsEl() === $('lb')) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
+  $('lb').hidden = true; document.body.style.overflow = ''; if (lbOpener && lbOpener.focus) lbOpener.focus({ preventScroll: true }); }
+function toggleLBfs() { const el = $('lb');
+  if (fsEl()) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
+  else { const rq = el.requestFullscreen || el.webkitRequestFullscreen; try { const pr = rq.call(el); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } }
 function toItems(rows) {
   const head = rows.shift().map(h => h.trim().toLowerCase());
   const get = (r, k) => { const i = head.indexOf(k); return i >= 0 ? (r[i] || '').trim() : ''; };
@@ -925,6 +928,8 @@ function zoom(f) {
     if (e.key === '+' || e.key === '=') { e.preventDefault(); zoom(2); } else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoom(1 / 2); }
   });
 })();
+$('lbFs').hidden = !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) || !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+$('lbFs').onclick = e => { e.stopPropagation(); toggleLBfs(); };
 $('lb').onclick = e => {   // tapping around the photo closes it; the image box fills the screen, so measure where the picture itself sits inside it
   const im = $('lbImg');
   if (e.target === im && im.naturalWidth) { const r = im.getBoundingClientRect(), sc = Math.min(r.width / im.naturalWidth, r.height / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc, x0 = r.left + (r.width - w) / 2, y0 = r.top + (r.height - h) / 2;
