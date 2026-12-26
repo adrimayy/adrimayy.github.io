@@ -104,7 +104,7 @@ main{position:relative}
 .grp{position:absolute;top:4px;font-size:11px;font-weight:600;color:var(--ink);border-bottom:1.5px solid #c9c6bd;padding-bottom:2px;white-space:nowrap;overflow:visible}
 .agehead{position:absolute;font-size:9.5px;font-weight:600;text-align:center;top:4px;letter-spacing:.02em}
 .card:hover,.card.open{border-color:currentColor}
-.card b .lg{width:14px;height:14px;border-radius:3px;margin-right:4px;flex:none}
+.card b .lg{width:14px;height:14px;object-fit:contain;border-radius:3px;margin-right:4px;flex:none}
 .lg{width:14px;height:14px;object-fit:contain;vertical-align:-2px;margin-right:4px}
 .elogo{position:absolute;left:50%;top:4px;transform:translateX(-50%);width:16px;height:16px;object-fit:contain}
 .eflag{position:absolute;left:50%;top:4px;transform:translateX(-50%);display:flex;flex-direction:column;gap:2px}
@@ -355,10 +355,10 @@ const TLOGOS = [[/\bChatGPT\b|\bGPT-\d|OpenAI|DALL·E|\bSora\b/, 'openai.com'], 
   [/Apollo 11|Challenger disaster|Columbia shuttle|Space Shuttle|Hubble|James Webb|Curiosity lands|Voyager 1|New Horizons|Artemis I|Massimino|José Hernández|Crew-8|Victor Glover/, 'nasa.gov'],
   [/GeoGuessr/, 'geoguessr.com'], [/^World Cup\b/, 'fifa.com'], [/^Olympics\b/, 'olympics.com'], [/nationalizes its oil/, 'pemex.com'],
   [/^Real Madrid/, 'realmadrid.com'], [/^PSG\b/, 'psg.fr'], [/^NYCFC/, 'nycfc.com'], [/^Copa América/, 'copaamerica.com'], [/^US Open\b/, 'usopen.org'], [/Museo del Prado/, 'museodelprado.es'],
-  [/^Open Sauce/, 'opensauce.com'], [/^Governors Ball/, 'governorsballmusicfestival.com'], [/^Carnegie Hall/, 'carnegiehall.org'], [/Radio City/, 'radiocity.com'], [/Chrome Web Store/, 'chromewebstore.google.com'],
+  [/^Open Sauce/, 'opensauce.com'], [/^Governors Ball/, 'governorsballmusicfestival.com'], [/^Carnegie Hall/, 'carnegiehall.org'], [/Radio City/, '/img/logos/radio-city.png'], [/Chrome Web Store/, 'chromewebstore.google.com'],
   [/AP Scholar/, 'collegeboard.org'], [/Achaemenes Lounge/, 'discord.com'], [/WhatsApp/, 'whatsapp.com'], [/Hamptons International Film Festival/, 'hamptonsfilmfest.org'], [/^Binghamton University visit/, 'binghamton.edu'],
   [/Intrepid Museum/, 'intrepidmuseum.org'], [/^9\/11 (Memorial|Museum)/, '911memorial.org'], [/Parrish Art Museum/, 'parrishart.org'], [/Camelback/, 'camelbackresort.com']];
-const titleLogo = title => { const m = TLOGOS.find(([re]) => re.test(title)); return m ? `https://www.google.com/s2/favicons?domain=${m[1]}&sz=64` : ''; };   // History cards only take these, never a school or app named in passing
+const titleLogo = title => { const m = TLOGOS.find(([re]) => re.test(title)); return !m ? '' : m[1].startsWith('/') ? m[1] : `https://www.google.com/s2/favicons?domain=${m[1]}&sz=64`; };   // a path is a logo file you gave me   // History cards only take these, never a school or app named in passing
 function logoOf(title, detail) { const tl = titleLogo(title); if (tl) return tl; const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return dom.startsWith('g:') ? `https://www.google.com/s2/favicons?domain=${dom.slice(2)}&sz=64` : `/img/logos/schools/${dom}.png`; return ''; }
 // Country flags: every home base gets one; events only outside the US; other bars only when abroad (not Mexico or the US)
 const FLAGS = [[/tampico|mexico|monterrey|guadalajara|canc[uú]n|veracruz|tamaulipas/i, 'mx', 2], [/east hampton|nyc|new york|mcallen|texas/i, 'us', 1], [/madrid|spain|urjc|rey juan carlos/i, 'es'], [/vienna|austria/i, 'at'], [/budapest|hungary/i, 'hu'],
