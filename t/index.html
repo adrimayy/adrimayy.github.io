@@ -287,8 +287,8 @@ const LOGOS = [[/columbia/i, 'columbia'], [/\b(JMMES|EHMS|EHHS)\b|john m\. marsh
 const whiteLogo = src => { const m = LOGOS.find(l => l[2] && src === `/img/logos/schools/${l[1]}.png`); return m ? `/img/logos/schools/${m[1]}-white.png` : src; };   // white version on the dark school bars
 function logoOf(title, detail) { const t = title + ' ' + detail; for (const [re, dom] of LOGOS) if (re.test(t)) return dom.startsWith('g:') ? `https://www.google.com/s2/favicons?domain=${dom.slice(2)}&sz=64` : `/img/logos/schools/${dom}.png`; return ''; }
 // Country flags: every home base gets one; events only outside the US; other bars only when abroad (not Mexico or the US)
-const FLAGS = [[/tampico|mexico/i, 'mx', 2], [/east hampton|nyc|new york|mcallen|texas/i, 'us', 1], [/madrid|spain|urjc|rey juan carlos/i, 'es'], [/vienna|austria/i, 'at'], [/budapest|hungary/i, 'hu'],
-  [/\brome\b|milan|italy/i, 'it'], [/vatican/i, 'va'], [/bern\b|switzerland/i, 'ch'], [/saarbr|germany/i, 'de'], [/paris|france/i, 'fr'], [/japan/i, 'jp'], [/korea/i, 'kr'], [/puerto rico|san juan/i, 'pr'], [/\bcanada\b/i, 'ca']];
+const FLAGS = [[/tampico|mexico|monterrey|guadalajara|canc[uú]n|veracruz|tamaulipas/i, 'mx', 2], [/east hampton|nyc|new york|mcallen|texas/i, 'us', 1], [/madrid|spain|urjc|rey juan carlos/i, 'es'], [/vienna|austria/i, 'at'], [/budapest|hungary/i, 'hu'],
+  [/\brome\b|milan|italy/i, 'it'], [/vatican/i, 'va'], [/bern\b|switzerland/i, 'ch'], [/saarbr|germany/i, 'de'], [/paris|france/i, 'fr'], [/japan/i, 'jp'], [/korea/i, 'kr'], [/puerto rico|san juan/i, 'pr'], [/\bcanada\b|montr[eé]al|qu[eé]bec|toronto|vancouver/i, 'ca'], [/\bchile\b/i, 'cl'], [/argentin/i, 'ar']];
 function flagsOf(title, detail, lane, kind, layer) {
   if (layer === 'world' || layer === 'presidents' || layer === 'sky') return [];
   const place = lane === 'place';
@@ -384,6 +384,12 @@ function toItems(rows) {
       planned: st ? st.startsWith('plan') : start.v > NOW,
       flag: flagsOf(title, get(r, 'detail'), get(r, 'lane').toLowerCase(), get(r, 'kind').toLowerCase(), get(r, 'layer').toLowerCase()), logo: get(r, 'layer').toLowerCase() === 'world' ? '' : logoOf(title, get(r, 'detail')), detail: get(r, 'detail'), color: get(r, 'color'), link: get(r, 'link'), photo: get(r, 'photo'), notes: get(r, 'notes'), lane: get(r, 'lane'), open: !!get(r, 'open'), approx: !!get(r, 'approx'), layer: get(r, 'layer').toLowerCase(), group: get(r, 'group'), _raw: get(r, 'start') });
   }
+  // a US place gets its flag when it's away from home: while you lived in Mexico (your town bars), McAllen or Texas is worth flagging
+  const mxHome = items.filter(i => i.kind === 'era' && (i.lane || '').toLowerCase() === 'place' && i.flag.includes('mx'));
+  items.forEach(i => { if (i.layer === 'world' || i.layer === 'presidents' || i.layer === 'sky' || i.kind === 'dot' || i.flag.includes('us') || (i.lane || '').toLowerCase() === 'place') return;
+    if (!/east hampton|nyc|new york|mcallen|texas|orlando|florida|houston|dallas/i.test(i.title + ' · ' + (i.detail || ''))) return;
+    const mxEnd = Math.max(...mxHome.map(h => h.end ? h.end.v : h.start.v));   // your Mexico years, including the weeks you were born in McAllen
+    if (mxHome.length && i.start.v < mxEnd) i.flag = [...i.flag, 'us']; });
   // relatives: a "<Name> born" row (layer relatives) gets an age column of its own; ages run to "<Name> died" or today
   const RELC = ['#8E5A9B', '#3E7CB1', '#C0584D', '#4F8A6B', '#B07D2B', '#6A6AB0', '#A0527A', '#5F7F95'];
   RELS = items.filter(i => i.layer === 'relatives' && /^(.+?) born$/i.test(i.title)).map((b, k) => {   // in sheet order: each side of the family together, each household together
