@@ -518,7 +518,7 @@ const shortTitle = e => { const t = e.rawTitle || e.title, g = /^(\d+(?:st|nd|rd
 // shorter and shorter names for a bar, longest first; a school year keeps both systems' names as long as they fit ("12th · 3º prepa")
 const shortTitles = e => { const t = e.rawTitle || e.title, g = /^(\d+)(st|nd|rd|th) grade/i.exec(t), mx = /anglo|tampico|tec de monterrey/i.test(e.detail || '');
   if (g) { const n = +g[1], us = n + g[2], k = n <= 6 ? n : n <= 9 ? n - 6 : n - 9, lv = n <= 6 ? 'primaria' : n <= 9 ? 'secundaria' : 'prepa', ab = n <= 6 ? 'prim.' : n <= 9 ? 'sec.' : 'prepa';
-    return mx ? [`${k}º ${lv} · ${us}`, `${k}º ${ab} · ${us}`, `${k}º · ${us}`, `${k}º ${ab}`, `${k}º`] : [`${us} · ${k}º ${lv}`, `${us} · ${k}º ${ab}`, `${us} · ${k}º`, us]; }
+    return mx ? [`${k}º ${lv} · ${us}`, `${k}º ${ab} · ${us}`, `${k}º · ${us}`, `${k}º ${ab}`, `${k}º`] : [`${us} · ${k}º ${lv}`, `${us} · ${k}º ${ab}`, `${us} · ${k}º`, us, String(n)]; }   // last resort: just the number
   if (/^kinder$/i.test(t)) return ['Kinder · Pre-K', 'Kinder'];
   if (/^preprimaria$/i.test(t)) return ['Preprimaria · K', 'Preprim. · K', 'Preprim.'];
   return [shortTitle(e)]; };
@@ -838,6 +838,9 @@ function render(fitting) {
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
   eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v);
+    if (eh < 20 && LW > 14 && shortTitles(e).length > 1) {   // a school year seen from far out: a sliver with its grade number written across it, not a logo
+      const n = shortTitles(e).slice(-1)[0];
+      h += `<div class="era" data-e="${i}" title="${esc(e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, eh - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'};display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:600;line-height:1">${eh >= 11 ? esc(n) : ''}</div>`; return; }
     if (eh < 20 && LW > 14 && (e.logo || e.flag.length)) { h += chipHTML(e, i, 'era', e._x + (LW - 4) / 2 - 10, y(e.start.v) + eh / 2 - 10); return; }   // too short for a bar you can see: show its logo (or flag) instead
     let tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38;
     let room = eh - (tall || ftall ? 30 : 10);
