@@ -516,9 +516,10 @@ const txtW = (() => { const c = document.createElement('canvas').getContext('2d'
 const shortTitle = e => { const t = e.rawTitle || e.title, g = /^(\d+(?:st|nd|rd|th)) grade/i.exec(t), s = /^(Fall|Spring|Summer) (\d{4})$/i.exec(t);
   return g ? g[1] : /^kinder$/i.test(t) ? 'Kinder' : /^preprimaria$/i.test(t) ? 'Preprim.' : s ? (s[1][1] === 'u' ? 'Summer' : `${s[1] === 'Spring' ? 'Spr' : 'Fall'} '${s[2].slice(2)}`) : /^Rey Juan Carlos$/i.test(t) ? 'URJC' : /^Winter break$/i.test(t) ? 'Break' : e.title; };
 // shorter and shorter names for a bar, longest first; a school year keeps both systems' names as long as they fit ("12th · 3º prepa")
+const SUP = { st: 'ˢᵗ', nd: 'ⁿᵈ', rd: 'ʳᵈ', th: 'ᵗʰ' };   // raised letters: "10ᵗʰ" in half the room of "10th"
 const shortTitles = e => { const t = e.rawTitle || e.title, g = /^(\d+)(st|nd|rd|th) grade/i.exec(t), mx = /anglo|tampico|tec de monterrey/i.test(e.detail || '');
   if (g) { const n = +g[1], us = n + g[2], k = n <= 6 ? n : n <= 9 ? n - 6 : n - 9, lv = n <= 6 ? 'primaria' : n <= 9 ? 'secundaria' : 'prepa', ab = n <= 6 ? 'prim.' : n <= 9 ? 'sec.' : 'prepa';
-    return mx ? [`${k}º ${lv} · ${us}`, `${k}º ${ab} · ${us}`, `${k}º · ${us}`, `${k}º ${ab}`, `${k}º`] : [`${us} · ${k}º ${lv}`, `${us} · ${k}º ${ab}`, `${us} · ${k}º`, us, String(n)]; }   // last resort: just the number
+    return mx ? [`${k}º ${lv} · ${us}`, `${k}º ${ab} · ${us}`, `${k}º · ${us}`, `${k}º ${ab}`, `${k}º`] : [`${us} · ${k}º ${lv}`, `${us} · ${k}º ${ab}`, `${us} · ${k}º`, `${n}${SUP[g[2].toLowerCase()]} · ${k}º`, us, n + SUP[g[2].toLowerCase()], String(n)]; }   // last resort: just the number
   if (/^kinder$/i.test(t)) return ['Kinder · Pre-K', 'Kinder'];
   if (/^preprimaria$/i.test(t)) return ['Preprimaria · K', 'Preprim. · K', 'Preprim.'];
   return [shortTitle(e)]; };
@@ -845,10 +846,10 @@ function render(fitting) {
     let tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38;
     let room = eh - (tall || ftall ? 30 : 10);
     const font = `500 ${LW < 22 ? 10.5 : 12}px Barlow,system-ui,sans-serif`, pre = '', full = pre + e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'), shorts = shortTitles(e);
-    let lab = LW <= 14 || room < 14 ? '' : [full, ...shorts].find(c => txtW(c, font) <= room) || '';
-    if (shorts.length > 1 && (tall || ftall) && LW > 14 && (!lab || lab === shorts[shorts.length - 1])) {   // a school year: its grade matters more than the logo, so the grade takes the logo's room
-      const g = [full, ...shorts].find(c => txtW(c, font) <= eh - 10); if (g && g !== lab) { lab = g; tall = ftall = false; room = eh - 10; } }
-    let tiny = false; if (!lab && shorts.length > 1 && LW > 14) { const g = shorts.find(c => txtW(c, '500 9.5px Barlow,system-ui,sans-serif') <= eh - 6); if (g) { lab = g; tiny = true; tall = ftall = false; room = eh - 6; } }   // still too short: the grade in smaller type before a logo   // full name if it fits, else the short one ("12th", "Fall '23"), else just the logo
+    let lab = LW <= 14 || room < 14 ? '' : [full, ...shorts].find(c => txtW(c, font) + (/[ᵗˢⁿʳ]/.test(c) ? 2 : 0) <= room) || '';   // raised letters can come from a wider fallback font: leave them a little slack
+    if (shorts.length > 1 && (tall || ftall) && LW > 14 && (!lab || !lab.includes('·'))) {   // a school year: its grade matters more than the logo, so the grade takes the logo's room
+      const g = [full, ...shorts].find(c => txtW(c, font) + (/[ᵗˢⁿʳ]/.test(c) ? 2 : 0) <= eh - 10); if (g && g !== lab) { lab = g; tall = ftall = false; room = eh - 10; } }
+    let tiny = false; if (!lab && shorts.length > 1 && LW > 14) { const g = shorts.find(c => txtW(c, '500 9.5px Barlow,system-ui,sans-serif') + (/[ᵗˢⁿʳ]/.test(c) ? 2 : 0) <= eh - 6); if (g) { lab = g; tiny = true; tall = ftall = false; room = eh - 6; } }   // still too short: the grade in smaller type before a logo   // full name if it fits, else the short one ("12th", "Fall '23"), else just the logo
     h += `<div class="era${eh > 160 ? ' stk' : ''}${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || lab ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${lab ? `<span style="max-height:${Math.round(room)}px${tiny ? ';font-size:9.5px' : ''}">${esc(lab)}</span>` : ''}</div>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
