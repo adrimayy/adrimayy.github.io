@@ -1209,12 +1209,12 @@ function drawFine() {
 // Readable context: what each column says at the line just under the header
 let lastCtx = '';
 function readV() {
-  if (HZ) return Y0 + (LX() + SX() - trackLeft() - PADL) / PX;
+  if (HZ) return Y0 + (LX() - $('track').getBoundingClientRect().left - PADL) / PX;   // all in screen coordinates: the line is fixed on screen, so no offsets (safe areas, margins) can creep in
   return Y0 + (headBottom() + 48 + scrollY - trackTop() - PADT) / PY;
 }
 function scrollToV(v, smooth) {
   if (!isFinite(v)) return;
-  if (HZ) MAIN.scrollTo({ left: trackLeft() + PADL + (v - Y0) * PX - LX(), behavior: smooth ? 'smooth' : 'auto' });
+  if (HZ) MAIN.scrollTo({ left: SX() + $('track').getBoundingClientRect().left + PADL + (v - Y0) * PX - LX(), behavior: smooth ? 'smooth' : 'auto' });
   else scrollTo({ top: trackTop() + PADT + (v - Y0) * PY - (headBottom() + 48), behavior: smooth ? 'smooth' : 'auto' });
 }
 // the age each person has at the reading line, carried along it; the label at their last birthday hides meanwhile
@@ -1280,11 +1280,13 @@ function scrollToNow(smooth) { scrollToV(NOW, smooth); }
 function zoom(f) {
   if (f < 1) openGroups.clear();   // zooming out folds opened groups back up
   // the date on the reading line stays on the reading line, whether you zoom with the buttons, keys or a pinch
-  const v = readV();
+  const v = ZANCHOR != null ? ZANCHOR : readV();
   if (HZ) { const np = Math.max(8, Math.min(60000, Math.round(PX * f))); if (np === PX) return; PX = np; try { localStorage.setItem('tl-px', PX); } catch (e) {} }
   else { const np = Math.max(20, Math.min(60000, Math.round(PY * f))); if (np === PY) return; PY = np; try { localStorage.setItem('tl-py', PY); } catch (e) {} }
-  render(); scrollToV(v);
+  render(); scrollToV(v); requestAnimationFrame(() => scrollToV(v));   // again next frame: a finger's leftover momentum must not carry the page off the line
 }
+// during a pinch the date on the line is fixed once, at the start, so the fingers' sideways drift can't move it
+let ZANCHOR = null, zaT = 0; const zaSet = () => { clearTimeout(zaT); if (ZANCHOR == null) ZANCHOR = readV(); }, zaEnd = () => { clearTimeout(zaT); zaT = setTimeout(() => { ZANCHOR = null; }, 250); };
 
 // Pinch (touch), ctrl/⌘ + scroll or trackpad pinch (desktop), and + / − keys
 (() => {
@@ -1294,19 +1296,19 @@ function zoom(f) {
   addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); queue(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); }, { passive: false });
   let d0 = 0, mid = 0, midx = 0, last = 0;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); mid = (e.touches[0].clientY + e.touches[1].clientY) / 2; midx = (e.touches[0].clientX + e.touches[1].clientX) / 2; last = 0; } }, { passive: true });
+  addEventListener('touchstart', e => { if (e.touches.length === 2) { zaSet(); d0 = dist(e.touches); mid = (e.touches[0].clientY + e.touches[1].clientY) / 2; midx = (e.touches[0].clientX + e.touches[1].clientX) / 2; last = 0; } }, { passive: true });
   // passive: a blocking touch listener makes the phone wait on this script before every scroll (touch-action on main already stops the browser's own pinch)
   addEventListener('touchmove', e => {
     if (e.touches.length !== 2 || !d0 || 'ongesturechange' in window) return;
     const d = dist(e.touches), now = performance.now(); if (now - last < 90) return; last = now;
     queue(d / d0, midx, mid); d0 = d;
   }, { passive: true });
-  addEventListener('touchend', e => { if (e.touches.length < 2) d0 = 0; }, { passive: true });
+  addEventListener('touchend', e => { if (e.touches.length < 2) { d0 = 0; zaEnd(); } }, { passive: true });
   // iOS Safari: block its own page zoom (which breaks the sticky header) and use its pinch scale instead
   let gs = 1, gx = innerWidth / 2, gy = innerHeight / 2;
-  addEventListener('gesturestart', e => { e.preventDefault(); gs = 1; gx = e.clientX || LX(); gy = e.clientY || innerHeight / 2; d0 = 0; }, { passive: false });
+  addEventListener('gesturestart', e => { e.preventDefault(); zaSet(); gs = 1; gx = e.clientX || LX(); gy = e.clientY || innerHeight / 2; d0 = 0; }, { passive: false });
   addEventListener('gesturechange', e => { e.preventDefault(); const now = performance.now(); if (now - last < 90) return; last = now; queue(e.scale / gs, gx, gy); gs = e.scale; }, { passive: false });
-  addEventListener('gestureend', e => { e.preventDefault(); queue(e.scale / gs, gx, gy); gs = 1; }, { passive: false });
+  addEventListener('gestureend', e => { e.preventDefault(); queue(e.scale / gs, gx, gy); gs = 1; zaEnd(); }, { passive: false });
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea,select')) return;
     if (!$('lb').hidden) return;
