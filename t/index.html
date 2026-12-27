@@ -28,8 +28,9 @@ h1{font:600 1.4rem/1.1 Barlow,system-ui,sans-serif;margin:0;letter-spacing:-.01e
 .tools button[hidden]{display:none}
 @media (max-width:440px){.tools{gap:.3rem}.tools button{padding:0 .55rem}.tools button.ic{width:32px;min-width:32px}.bar{gap:.5rem}}
 @media (max-width:600px){#jw{display:none!important}}   /* on a phone the quill lives in the Add form (Journal tab), so the toolbar fits without sideways scrolling */
-.tools .ico{display:none}.bar{min-width:0}.tools{min-width:0;overflow-x:auto;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}   /* a toolbar that is too wide scrolls inside itself, never the page */
+.tools .txt{display:none}#tn,#ky{width:34px;min-width:34px;padding:0}.bar{min-width:0}.tools{min-width:0;overflow-x:auto;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}   /* a toolbar that is too wide scrolls inside itself, never the page */
 @media (max-width:440px){.tools .ico{display:block}.tools .txt{display:none}#tn,#ky{width:32px;min-width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}#fs{display:none!important}}
+@media (max-width:599px){.bar{padding-top:.55rem;padding-bottom:.3rem}#ctx{height:1.8rem}}   /* phones: a shorter header leaves more of the screen for the timeline */
 @media (max-width:400px){.tools{gap:.22rem}.tools button{padding:0 .45rem;height:32px}.tools button.ic{width:30px;min-width:30px}h1{font-size:1.25rem}.bar{gap:.4rem;padding-left:.9rem;padding-right:.9rem}}
 #fstip{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);max-width:min(92vw,420px);background:var(--ink);color:#fff;font-size:13.5px;line-height:1.35;padding:.6rem .85rem;border-radius:10px;z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.2)}
 #fstip[hidden]{display:none}
@@ -90,7 +91,7 @@ main{position:relative}
 .gc{font-style:normal;display:inline-block;min-width:17px;height:17px;line-height:17px;padding:0 5px;margin-left:5px;border-radius:9px;background:color-mix(in srgb,currentColor 85%,transparent);font-size:11px;text-align:center;vertical-align:1px}
 .gc span{color:#fff}
 .card.grp{box-shadow:3px 3px 0 -1px color-mix(in srgb,currentColor 22%,transparent),6px 6px 0 -2px color-mix(in srgb,currentColor 12%,transparent)}
-.moreb{position:absolute;right:-6px;bottom:-8px;z-index:4;font:600 11px Barlow,sans-serif;padding:1px 7px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.moreb{position:absolute;right:-5px;bottom:-8px;z-index:4;font:600 10px/14px Barlow,sans-serif;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer}
 #track.ph .card:not(.open) b .lg,#track.ph .card:not(.open) b .fl,#track.ph .card:not(.open) b .ri{display:none}
 #track.ph .card:not(.open) b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:1.2}
 #track.ph .card{padding:3px 7px}
@@ -173,15 +174,15 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .chip img{width:14px;height:14px;object-fit:contain;border-radius:2px}.chip img.cf{width:16px;height:12px;border-radius:1px;object-fit:cover}
 .era.chip,.hera.chip{width:20px;height:20px}
 .hera{position:absolute;border-radius:4px;overflow:clip;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center}
-.hera b{position:sticky;left:4px;font-weight:500;white-space:nowrap;padding:0 4px;display:flex;align-items:center;gap:3px}
-.hera b .lg,.hera b .fl{margin-right:0}
-.hev{position:absolute;height:20px;white-space:nowrap;font-size:12px;font-weight:600;line-height:16px;cursor:pointer;z-index:1}
+.hera b{position:sticky;left:3px;font-weight:500;white-space:nowrap;padding:0 3px;display:flex;align-items:center;gap:3px}
+.hera b .lg,.hera b .fl{margin-right:0;flex:none}.hera b{max-width:100%;min-width:0}.hera b .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hev{position:absolute;height:20px;white-space:nowrap;font-size:12px;font-weight:600;line-height:16px;cursor:pointer;z-index:5}
 .hev>span{position:relative;display:inline-flex;align-items:center;gap:3px;padding:0 4px 0 9px;border-radius:4px;background:color-mix(in srgb,var(--paper) 82%,transparent)}
 .hev .hdot{position:absolute;z-index:2;left:-4px;top:4px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--paper)}
 .hev .hdot.ap{background:#fff!important;box-shadow:inset 0 0 0 2px currentColor,0 0 0 2px var(--paper)}
-.hev .htick{position:absolute;left:-.5px;top:12px;width:1px;height:8px;opacity:.6}
-.hev .hbar{position:absolute;z-index:2;left:0;top:16px;height:3px;border-radius:1px}
-.hev .hbar::before,.hev .hbar::after{content:'';position:absolute;top:-3px;width:2px;height:9px;background:inherit}
+.hev .htick{position:absolute;left:-.5px;top:14px;width:1px;height:8px;opacity:.6}
+.hev .hbar{position:absolute;z-index:2;left:0;top:19px;height:3px;border-radius:1px}
+.hev .hbar::before,.hev .hbar::after{content:'';position:absolute;top:-2.5px;width:2px;height:8px;background:inherit}
 .hev .hbar::before{left:0}.hev .hbar::after{right:0}
 .hev.rg>span{padding-left:4px;position:sticky;left:8px}   /* a long stretch keeps its name in view while you scroll along it */
 .hev.pl{opacity:.72}.hev.pl .hdot{background:#fff!important;box-shadow:inset 0 0 0 1.5px currentColor,0 0 0 2px var(--paper)}
@@ -196,13 +197,13 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hera.pre{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 50px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 50px),transparent)}
 .era.ongo{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
 .hera.ongo{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 50px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 50px),transparent)}
-.hera.inage b{left:58px;background:inherit;z-index:1;border-radius:3px}
+.hera.inage b{left:58px;background:inherit;z-index:2;border-radius:3px}
 .era.stk .st{position:sticky;top:calc(var(--hb, 0px) + 4px)}   /* only bars taller than a label's travel need to stick; fewer sticky layers keeps scrolling smooth */
 .era.dogl .st{z-index:1;background:inherit;border-radius:3px}
-.hlab b{position:sticky;left:0;font-weight:600;background:var(--paper);padding:0 5px 0 8px;border-radius:0 8px 8px 0}
+.hlab b{position:sticky;left:0;font-weight:600;background:var(--paper);padding:0 5px 0 8px;border-radius:0 8px 8px 0;box-shadow:8px 0 8px var(--paper)}.hlab.dg b{box-shadow:none}
 .hnow{position:absolute;top:0;width:2px;background:var(--now);transform:translateX(-50%);z-index:4;pointer-events:none}
 .hhatch{position:absolute;top:0;background:repeating-linear-gradient(45deg,rgba(0,0,0,.035) 0 4px,transparent 4px 8px);pointer-events:none;z-index:0}
-.hera,.hpill,.hage{z-index:1}
+.hera,.hpill,.hage{z-index:1}.hera.inage{z-index:2}
 .nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
 .era{cursor:pointer}
 .era.ride img{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:3px;object-fit:contain}
@@ -335,16 +336,16 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
   <div class="bar">
     <h1 id="title">Timeline</h1>
     <div class="tools">
-      <button id="zo" class="ic" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.6"/></svg></button>
-      <button id="zi" class="ic" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.6"/></svg></button>
-      <button id="sb" class="ic" aria-label="Search" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6 14 14"/></svg></button>
+      <button id="zo" class="ic" aria-label="Zoom out" title="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <button id="zi" class="ic" aria-label="Zoom in" title="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <button id="sb" class="ic" aria-label="Search" aria-expanded="false" title="Search"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.6 10.6 14 14"/></svg></button>
       <button id="or" class="ic" hidden></button>
       <button id="ad" class="ic" aria-label="Add to the timeline" title="Add to the timeline" hidden><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M8 5v6M5 8h6"/></svg></button>
       <button id="jw" class="ic" aria-label="Write a journal entry" title="Write a journal entry" hidden><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2C9 3 5.5 6.5 4 12l1.5-.5C6.5 8 9.5 5 14 2zM4 12l-1.5 2.5M2 14.5h6"/></svg></button>
-      <button id="tn" aria-label="Now"><svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg><span class="txt">Now</span></button>
-      <button id="ky" aria-label="Key" aria-expanded="false"><svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg><span class="txt">Key</span></button>
-      <button id="fs" class="ic" aria-label="Full screen" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9"/></svg></button>
-      <button id="sh" class="ic" aria-label="Share"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9"/></svg></button>
+      <button id="tn" aria-label="Now" title="Jump to now"><svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg><span class="txt">Now</span></button>
+      <button id="ky" aria-label="Key" aria-expanded="false" title="Key and layers"><svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg><span class="txt">Key</span></button>
+      <button id="fs" class="ic" aria-label="Full screen" hidden title="Full screen"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9"/></svg></button>
+      <button id="sh" class="ic" aria-label="Share" title="Share"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9"/></svg></button>
     </div>
   </div>
   <div id="srch" hidden><input id="sq" type="search" placeholder="Search your timeline" autocomplete="off" aria-label="Search your timeline" aria-controls="sres"><ul id="sres" role="listbox" hidden></ul></div>
@@ -509,6 +510,7 @@ const GICON = { You: ICON.you, Armando: ICON.you, Family: ICON.family, Relatives
 const RANGE_ICON = '<svg class="ri" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-label="a stretch of time"><path d="M1 1h7M1 10h7M4.5 2.5v6"/></svg>';   // marks events that span dates
 const chipHTML = (e, i, cls, l, t) => `<div class="${cls} chip" data-e="${i}" title="${esc(e.title)}" style="left:${l}px;top:${t}px;border-color:${e.color || '#7D8C9C'}">${e.logo ? `<img src="${e.logo}" alt="" loading="lazy"${e.flag.length ? ` onerror="this.onerror=null;this.className='cf';this.src='${flagSrc(e.flag[0])}'"` : ''}>` : `<img class="cf" src="${flagSrc(e.flag[0])}" alt="">`}</div>`;
 const flagSrc = c => `/img/flags/${c}${c.includes('.') ? '' : '.svg'}`;   // codes are SVG names; period flags carry their own file name
+const txtW = (() => { const c = document.createElement('canvas').getContext('2d'), memo = {}; return (t, f) => { const k = f + '|' + t; if (memo[k] != null) return memo[k]; c.font = f; const w = c.measureText(t).width; if (!document.fonts || document.fonts.status === 'loaded') memo[k] = w; return w; }; })();   // how wide a label really is, so a bar shows its whole name or none of it
 const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="${flagSrc(c)}" alt="">`).join('');
 // Semantic zoom: related events fold into one summary card when zoomed out, and open up as you zoom in (or tap the card).
 // Groups come from the sheet's "group" column, from titles that share a prefix ("Europe trip · Rome"), and from one-day events inside a trip's dates.
@@ -998,9 +1000,9 @@ function renderH() {
       const base = e.color || '#2C2C2A', tx = `color-mix(in srgb, ${base} 72%, #000)`;
       const cls = `hev${e.end ? ' rg' : ''}${e.layer === 'estimates' ? ' es' : ''}${e.planned ? ' pl' : ''}`;
       const mark = e.end ? `<i class="hbar" style="width:${bw}px;background:${base}"></i>` : `<i class="hdot${e.approx ? ' ap' : ''}" style="background:${base};color:${base}"></i>`;
-      h += `<div class="${cls}" ${d ? `data-d="${k}"` : `data-w="${k}"`} title="${esc(e.title)} · ${esc(dateText(e))}" style="left:${left}px;top:${yy + 2 + r * 22}px;width:${wd}px;color:${tx}">${mark}${d ? '' : `<span>${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</span>`}</div>`;
+      h += `<div class="${cls}" ${d ? `data-d="${k}"` : `data-w="${k}"`} title="${esc(e.title)} · ${esc(dateText(e))}" style="left:${left}px;top:${yy + 2 + r * 24}px;width:${wd}px;color:${tx}">${mark}${d ? '' : `<span>${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</span>`}</div>`;
     });
-    yy += rows.length * 22 + 8;
+    yy += rows.length * 24 + 8;
   };
   // your own history first: your rows, your events, then world history and its events
   ORDER.filter(o => o[0] !== 'History').forEach(placeRows);
@@ -1021,7 +1023,11 @@ function renderH() {
     const c = e.color || ERA_COLORS[i % ERA_COLORS.length], dk = dark(c);
     if (wd < 20 && (e.logo || e.flag.length)) { h += chipHTML(e, i, 'hera', left + wd / 2 - 10, top + (ROWH - 4) / 2 - 10); return; }   // a thin mark becomes its logo (or flag)
     const logo = e.logo ? `<img class="lg" src="${dk ? whiteLogo(e.logo) : e.logo}" alt="">` : '';
-    h += `<div class="hera${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${wd > 14 ? `<b>${logo}${flagImgs(e.flag.slice(0, 2), 'fl')}${e.approx ? '~' : ''}${RIDE[laneName[e._lane]] ? esc(e._who) : ''}${esc(e.title)}</b>` : ''}</div>`;
+    const fl = e.flag.slice(0, 2), name = (e.approx ? '~' : '') + (RIDE[laneName[e._lane]] ? e._who : '') + e.title;
+    const icons = (e.logo ? 17 : 0) + fl.length * 21, room = wd - (laneName[e._lane] === 'dogs' ? 62 : 10);
+    const fit = e._pre || (e.end && e.end.ongoing) || room - icons >= Math.min(44, txtW(name, '500 12px Barlow,system-ui,sans-serif'));   // a name shows whole, or cut with an ellipsis if most of a word fits; bars running off screen keep it pinned at the edge
+    const lbl = fit ? `${logo}${flagImgs(fl, 'fl')}<span class="t">${esc(name)}</span>` : icons && room >= icons ? `${logo}${flagImgs(e.logo ? [] : fl.slice(0, 1), 'fl')}` : '';
+    h += `<div class="hera${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${lbl ? `<b>${lbl}</b>` : ''}</div>`;
   });
   // ages: each number sits at the birthday
   const LABS = { '': 'age', Armando: 'Armando', Mom: 'Mom', Dad: 'Dad', Bruno: 'Dogs' }; RELS.forEach(r => { LABS[r.name] = esc(r.name); });
@@ -1029,7 +1035,7 @@ function renderH() {
     const mine = bdays.filter(b => b.w.p === p), col = (((mine.find(b => (b.e.color || '').toUpperCase() !== '#FFFFFF') || {}).e || {}).color || (p === 'Bruno' ? '#7A8B3A' : '#2C2C2A'));
     const step = PX >= 22 ? 1 : 5;
     mine.forEach(b => { if (+b.w.age % step) return; h += `<div class="hage" data-d="${dots.indexOf(b.e)}" style="left:${x(b.e.start.v)}px;top:${ay}px;color:${b.e.color || col}${b.e.planned ? ';opacity:.55' : ''}">${b.w.age}</div>`; });
-    h += `<div class="hlab${RELS.some(r => r.name === p) ? ' rel' : ''}" data-rel="${RELS.some(r => r.name === p) ? esc(p) : ''}" style="top:${ay}px;width:${W}px;color:${col}"><b>${LABS[p]}</b></div>`;
+    h += `<div class="hlab${RELS.some(r => r.name === p) ? ' rel' : ''}${p === 'Bruno' ? ' dg' : ''}" data-rel="${RELS.some(r => r.name === p) ? esc(p) : ''}" style="top:${ay}px;width:${W}px;color:${col}"><b>${LABS[p]}</b></div>`;
   });
   // events as pills, packed into as few rows as fit
   pills('World', events.map((e, k) => ({ e, k })).filter(o => isW(o.e)));
