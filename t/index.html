@@ -515,6 +515,13 @@ const txtW = (() => { const c = document.createElement('canvas').getContext('2d'
 // the shortest name that still says what a bar is, for bars too short to hold their full name (seen from far out)
 const shortTitle = e => { const t = e.rawTitle || e.title, g = /^(\d+(?:st|nd|rd|th)) grade/i.exec(t), s = /^(Fall|Spring|Summer) (\d{4})$/i.exec(t);
   return g ? g[1] : /^kinder$/i.test(t) ? 'Kinder' : /^preprimaria$/i.test(t) ? 'Preprim.' : s ? (s[1][1] === 'u' ? 'Summer' : `${s[1] === 'Spring' ? 'Spr' : 'Fall'} '${s[2].slice(2)}`) : /^Rey Juan Carlos$/i.test(t) ? 'URJC' : /^Winter break$/i.test(t) ? 'Break' : e.title; };
+// shorter and shorter names for a bar, longest first; a school year keeps both systems' names as long as they fit ("12th · 3º prepa")
+const shortTitles = e => { const t = e.rawTitle || e.title, g = /^(\d+)(st|nd|rd|th) grade/i.exec(t), mx = /anglo|tampico|tec de monterrey/i.test(e.detail || '');
+  if (g) { const n = +g[1], us = n + g[2], k = n <= 6 ? n : n <= 9 ? n - 6 : n - 9, lv = n <= 6 ? 'primaria' : n <= 9 ? 'secundaria' : 'prepa', ab = n <= 6 ? 'prim.' : n <= 9 ? 'sec.' : 'prepa';
+    return mx ? [`${k}º ${lv} · ${us}`, `${k}º ${ab} · ${us}`, `${k}º · ${us}`, `${k}º ${ab}`, `${k}º`] : [`${us} · ${k}º ${lv}`, `${us} · ${k}º ${ab}`, `${us} · ${k}º`, us]; }
+  if (/^kinder$/i.test(t)) return ['Kinder · Pre-K', 'Kinder'];
+  if (/^preprimaria$/i.test(t)) return ['Preprimaria · K', 'Preprim. · K', 'Preprim.'];
+  return [shortTitle(e)]; };
 const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="${flagSrc(c)}" alt="">`).join('');
 // Semantic zoom: related events fold into one summary card when zoomed out, and open up as you zoom in (or tap the card).
 // Groups come from the sheet's "group" column, from titles that share a prefix ("Europe trip · Rome"), and from one-day events inside a trip's dates.
@@ -832,9 +839,12 @@ function render(fitting) {
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
   eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v);
     if (eh < 20 && LW > 14 && (e.logo || e.flag.length)) { h += chipHTML(e, i, 'era', e._x + (LW - 4) / 2 - 10, y(e.start.v) + eh / 2 - 10); return; }   // too short for a bar you can see: show its logo (or flag) instead
-    const tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38;
-    const room = eh - (tall || ftall ? 30 : 10), font = `500 ${LW < 22 ? 10.5 : 12}px Barlow,system-ui,sans-serif`, pre = '', full = pre + e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'), short = pre + shortTitle(e);
-    const lab = LW <= 14 || room < 14 ? '' : txtW(full, font) <= room ? full : txtW(short, font) <= room ? short : '';   // full name if it fits, else the short one ("12th", "Fall '23"), else just the logo
+    let tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38;
+    let room = eh - (tall || ftall ? 30 : 10);
+    const font = `500 ${LW < 22 ? 10.5 : 12}px Barlow,system-ui,sans-serif`, pre = '', full = pre + e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'), shorts = shortTitles(e);
+    let lab = LW <= 14 || room < 14 ? '' : [full, ...shorts].find(c => txtW(c, font) <= room) || '';
+    if (shorts.length > 1 && lab === shorts[shorts.length - 1] && (tall || ftall)) {   // a school year: both systems' names matter more than the logo, so give them its room
+      const both = [full, ...shorts.slice(0, -1)].find(c => txtW(c, font) <= eh - 10); if (both) { lab = both; tall = ftall = false; room = eh - 10; } }   // full name if it fits, else the short one ("12th", "Fall '23"), else just the logo
     h += `<div class="era${eh > 160 ? ' stk' : ''}${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || lab ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${lab ? `<span style="max-height:${Math.round(room)}px">${esc(lab)}</span>` : ''}</div>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
@@ -1041,7 +1051,7 @@ function renderH() {
     const logo = e.logo ? `<img class="lg" src="${dk ? whiteLogo(e.logo) : e.logo}" alt="">` : '';
     const fl = e.flag.slice(0, 2), name0 = (RIDE[laneName[e._lane]] ? e._who : '') + e.title;
     const icons = (e.logo ? 17 : 0) + fl.length * 21, room = wd - (laneName[e._lane] === 'dogs' ? 62 : 10), HF = '500 12px Barlow,system-ui,sans-serif';
-    const name = room - icons >= txtW(name0, HF) || e._pre || (e.end && e.end.ongoing) ? name0 : (RIDE[laneName[e._lane]] ? e._who : '') + shortTitle(e);   // too long for its bar: the short name ("12th", "Fall '23") before any cut
+    const name = room - icons >= txtW(name0, HF) || e._pre || (e.end && e.end.ongoing) ? name0 : (RIDE[laneName[e._lane]] ? e._who : '') + (shortTitles(e).find(c => txtW((RIDE[laneName[e._lane]] ? e._who : '') + c, HF) <= room - icons) || shortTitles(e).slice(-1)[0]);   // too long for its bar: the short name ("12th", "Fall '23") before any cut
     const fit = e._pre || (e.end && e.end.ongoing) || room - icons >= Math.min(44, txtW(name, '500 12px Barlow,system-ui,sans-serif'));   // a name shows whole, or cut with an ellipsis if most of a word fits; bars running off screen keep it pinned at the edge
     const lbl = fit ? `${logo}${flagImgs(fl, 'fl')}<span class="t">${esc(name)}</span>` : icons && room >= icons ? `${logo}${flagImgs(e.logo ? [] : fl.slice(0, 1), 'fl')}` : '';
     h += `<div class="hera${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${lbl ? `<b>${lbl}</b>` : ''}</div>`;
