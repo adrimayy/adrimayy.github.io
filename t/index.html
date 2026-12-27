@@ -516,10 +516,37 @@ const txtW = (() => { const c = document.createElement('canvas').getContext('2d'
 const shortTitle = e => { const t = e.rawTitle || e.title, g = /^(\d+(?:st|nd|rd|th)) grade/i.exec(t), s = /^(Fall|Spring|Summer) (\d{4})$/i.exec(t);
   return g ? g[1] : /^kinder$/i.test(t) ? 'Kinder' : /^preprimaria$/i.test(t) ? 'Preprim.' : s ? (s[1][1] === 'u' ? 'Summer' : `${s[1] === 'Spring' ? 'Spr' : 'Fall'} '${s[2].slice(2)}`) : /^Rey Juan Carlos$/i.test(t) ? 'URJC' : /^Winter break$/i.test(t) ? 'Break' : e.title; };
 // shorter and shorter names for a bar, longest first; a school year keeps both systems' names as long as they fit ("12th · 3º prepa")
-const SUP = { st: 'ˢᵗ', nd: 'ⁿᵈ', rd: 'ʳᵈ', th: 'ᵗʰ' };   // raised letters: "10ᵗʰ" in half the room of "10th"
+const SUP = { st: 'ˢᵗ', nd: 'ⁿᵈ', rd: 'ʳᵈ', th: 'ᵗʰ' }, ordSuf = n => n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th';
+const supOrd = t => t.replace(/\b(\d+)(st|nd|rd|th)\b/g, (m, n, x) => n + SUP[x]);   // "10th grade" → "10ᵗʰ grade" on the bars
+// zoomed out, a college's semesters (and the breaks inside a school year) fold into one bar per school year; zoom in and they come apart again
+const SEMRE = /^(?:(?:Fall|Spring) \d{4}|Winter break|Rey Juan Carlos)$/i;
+function mergeSemesters(eras, fold) {
+  if (!fold) return eras;
+  const out = [], byLane = {};
+  eras.forEach(e => { if (e.lane && SEMRE.test(e.rawTitle || e.title)) (byLane[e.lane] = byLane[e.lane] || []).push(e); else out.push(e); });
+  Object.values(byLane).forEach(list => {
+    list.sort((a, b) => a.start.v - b.start.v);
+    const chunks = []; let cur = [];
+    list.forEach(e => { const prev = cur[cur.length - 1];
+      if (prev && e.start.v - (prev.end ? prev.end.v : prev.start.v) > 0.12) { chunks.push(cur); cur = []; }
+      cur.push(e); if (/^Spring /i.test(e.rawTitle || e.title)) { chunks.push(cur); cur = []; } });
+    if (cur.length) chunks.push(cur);
+    let n = 0, lastEnd = -Infinity;
+    chunks.forEach(c => {
+      const a = c[0], z = c[c.length - 1], s0 = a.start.v; n = s0 - lastEnd > 1.5 ? 1 : n + 1; lastEnd = z.end ? z.end.v : z.start.v;
+      if (c.length === 1) { out.push(c[0]); return; }
+      const y1 = Math.floor(s0 + 0.02), span = `${y1}–${String(y1 + 1).slice(2)}`, ord = n + ordSuf(n);
+      out.push(Object.assign(Object.create(a), { title: `${ord} year · ${span}`, end: z.end, approx: c.some(k => k.approx), _yr: { n, span }, _kids: c,
+        detail: [...new Set(c.map(k => k.detail).filter(Boolean))].join(' · ') }));
+    });
+  });
+  return out.sort((a, b) => a.start.v - b.start.v);
+}   // raised letters: "10ᵗʰ" in half the room of "10th"
 const shortTitles = e => { const t = e.rawTitle || e.title, g = /^(\d+)(st|nd|rd|th) grade/i.exec(t), mx = /anglo|tampico|tec de monterrey/i.test(e.detail || '');
   if (g) { const n = +g[1], us = n + g[2], k = n <= 6 ? n : n <= 9 ? n - 6 : n - 9, lv = n <= 6 ? 'primaria' : n <= 9 ? 'secundaria' : 'prepa', ab = n <= 6 ? 'prim.' : n <= 9 ? 'sec.' : 'prepa';
-    return mx ? [`${k}º ${lv} · ${us}`, `${k}º ${ab} · ${us}`, `${k}º · ${us}`, `${k}º ${ab}`, `${k}º`] : [`${us} · ${k}º ${lv}`, `${us} · ${k}º ${ab}`, `${us} · ${k}º`, `${n}${SUP[g[2].toLowerCase()]} · ${k}º`, us, n + SUP[g[2].toLowerCase()], String(n)]; }   // last resort: just the number
+    const u = n + SUP[g[2].toLowerCase()];   // US grades always with raised letters: 10ᵗʰ, never 10th
+    return mx ? [`${k}º ${lv} · ${u}`, `${k}º ${ab} · ${u}`, `${k}º · ${u}`, `${k}º ${ab}`, `${k}º`] : [`${u} · ${k}º ${lv}`, `${u} · ${k}º ${ab}`, `${u} · ${k}º`, u, String(n)]; }
+  if (e._yr) { const o = e._yr.n + SUP[ordSuf(e._yr.n)]; return [`${o} year · ${e._yr.span}`, `${o} year`, `${o} yr`, o, String(e._yr.n)]; }   // last resort: just the number
   if (/^kinder$/i.test(t)) return ['Kinder · Pre-K', 'Kinder'];
   if (/^preprimaria$/i.test(t)) return ['Preprimaria · K', 'Preprim. · K', 'Preprim.'];
   return [shortTitle(e)]; };
@@ -724,7 +751,7 @@ function render(fitting) {
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.layer !== 'world' && i.layer !== 'presidents' && i.layer !== 'sky' && !(relOff && i.layer === 'relatives')).map(i => i.start.v);   // a closed Relatives group doesn't stretch the start either   // long history periods don't stretch the start
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
-  const eras = items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v);
+  const eras = mergeSemesters(items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v), 0.33 * (HZ ? PX : PY) < (HZ ? 70 : 44));
   items.forEach(i => { i._grp = i._grpTitle = null; });
   // a phone has room for one card column: love life and the journal are tabs over it instead of columns of their own
   const PHTABS = innerWidth < 600 && items.some(i => i.kind === 'event' && (i.layer === 'love' || i.layer === 'journal'));
@@ -845,7 +872,7 @@ function render(fitting) {
     if (eh < 20 && LW > 14 && (e.logo || e.flag.length)) { h += chipHTML(e, i, 'era', e._x + (LW - 4) / 2 - 10, y(e.start.v) + eh / 2 - 10); return; }   // too short for a bar you can see: show its logo (or flag) instead
     let tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38;
     let room = eh - (tall || ftall ? 30 : 10);
-    const font = `500 ${LW < 22 ? 10.5 : 12}px Barlow,system-ui,sans-serif`, pre = '', full = pre + e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1'), shorts = shortTitles(e);
+    const font = `500 ${LW < 22 ? 10.5 : 12}px Barlow,system-ui,sans-serif`, pre = '', full = pre + supOrd(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1')), shorts = shortTitles(e);
     let lab = LW <= 14 || room < 14 ? '' : [full, ...shorts].find(c => txtW(c, font) + (/[ᵗˢⁿʳ]/.test(c) ? 2 : 0) <= room) || '';   // raised letters can come from a wider fallback font: leave them a little slack
     if (shorts.length > 1 && (tall || ftall) && LW > 14 && (!lab || !lab.includes('·'))) {   // a school year: its grade matters more than the logo, so the grade takes the logo's room
       const g = [full, ...shorts].find(c => txtW(c, font) + (/[ᵗˢⁿʳ]/.test(c) ? 2 : 0) <= eh - 10); if (g && g !== lab) { lab = g; tall = ftall = false; room = eh - 10; } }
@@ -978,7 +1005,7 @@ function renderH() {
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.layer !== 'world' && i.layer !== 'presidents' && i.layer !== 'sky' && !(relOff && i.layer === 'relatives')).map(i => i.start.v);   // a closed Relatives group doesn't stretch the start either   // long history periods don't stretch the start
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
-  const eras = items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v);
+  const eras = mergeSemesters(items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v), 0.33 * (HZ ? PX : PY) < (HZ ? 70 : 44));
   items.forEach(i => { i._grp = i._grpTitle = null; });
   const events = byRank(groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PX, 110));
   const dots = items.filter(i => i.kind === 'dot' && i.start.v >= Y0);
@@ -1054,7 +1081,7 @@ function renderH() {
     const c = e.color || ERA_COLORS[i % ERA_COLORS.length], dk = dark(c);
     if (wd < 20 && (e.logo || e.flag.length)) { h += chipHTML(e, i, 'hera', left + wd / 2 - 10, top + (ROWH - 4) / 2 - 10); return; }   // a thin mark becomes its logo (or flag)
     const logo = e.logo ? `<img class="lg" src="${dk ? whiteLogo(e.logo) : e.logo}" alt="">` : '';
-    const fl = e.flag.slice(0, 2), name0 = (RIDE[laneName[e._lane]] ? e._who : '') + e.title;
+    const fl = e.flag.slice(0, 2), name0 = (RIDE[laneName[e._lane]] ? e._who : '') + supOrd(e.title);
     const icons = (e.logo ? 17 : 0) + fl.length * 21, room = wd - (laneName[e._lane] === 'dogs' ? 62 : 10), HF = '500 12px Barlow,system-ui,sans-serif';
     const name = room - icons >= txtW(name0, HF) || e._pre || (e.end && e.end.ongoing) ? name0 : (RIDE[laneName[e._lane]] ? e._who : '') + (shortTitles(e).find(c => txtW((RIDE[laneName[e._lane]] ? e._who : '') + c, HF) <= room - icons) || shortTitles(e).slice(-1)[0]);   // too long for its bar: the short name ("12th", "Fall '23") before any cut
     const fit = e._pre || (e.end && e.end.ongoing) || room - icons >= Math.min(44, txtW(name, '500 12px Barlow,system-ui,sans-serif'));   // a name shows whole, or cut with an ellipsis if most of a word fits; bars running off screen keep it pinned at the edge
