@@ -329,8 +329,8 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     assert.notStrictEqual(after, before); assert.ok(/\d{4}/.test(after)); await c.close();
   });
 
-  await t('on a phone, love life, the journal and Instagram are tabs over the card column', async () => {
-    const p = await open(S, { width: 390, height: 844 }); assert.strictEqual(await p.locator('#cols [data-sec]').count(), 4);   // you, love, journal, Instagram
+  await t('on a phone, love life, the journal and social media are tabs over the card column', async () => {
+    const p = await open(S, { width: 390, height: 844 }); assert.strictEqual(await p.locator('#cols [data-sec]').count(), 4);   // you, love, journal, social
     await p.evaluate(() => document.querySelector('#cols [data-sec=journal]').click()); await p.waitForTimeout(300);
     const titles = await p.evaluate(() => [...document.querySelectorAll('#track .card b')].map(b => b.textContent));
     assert.ok(titles.length && titles.every(t => /Diary|Journal/.test(t)), titles.join(' | '));
