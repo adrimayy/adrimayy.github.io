@@ -176,7 +176,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .era.chip,.hera.chip{width:20px;height:20px}
 .hera{position:absolute;border-radius:4px;overflow:clip;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center}
 .hera b{position:sticky;left:3px;font-weight:500;white-space:nowrap;padding:0 3px;display:flex;align-items:center;gap:3px}
-.hera b .lg,.hera b .fl{margin-right:0;flex:none}.lg[src$="/nyc.png"]{width:auto;height:10px;border-radius:0}.chip img[src$="/nyc.png"]{width:19px;height:7px;border-radius:0}.era .st .elogo[src$="/nyc-v.png"]{width:12px!important;height:36px!important}   /* the NYC wordmark is wide: let it be */.hera b{max-width:100%;min-width:0}.hera b .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hera b .lg,.hera b .fl{margin-right:0;flex:none}.lg[src$="/nyc.png"]{width:auto;height:10px;border-radius:0}.chip img[src$="/nyc.png"]{width:19px;height:7px;border-radius:0}.era .st .elogo[src$="/nyc-v.png"]{width:10px!important;height:30px!important}   /* the NYC wordmark is wide: let it be */.hera b{max-width:100%;min-width:0}.hera b .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hev{position:absolute;height:20px;white-space:nowrap;font-size:12px;font-weight:600;line-height:16px;cursor:pointer;z-index:5}
 .hev>span{position:relative;display:inline-flex;align-items:center;gap:3px;padding:0 4px 0 9px;border-radius:4px;background:color-mix(in srgb,var(--paper) 82%,transparent)}
 .hev .hdot{position:absolute;z-index:2;left:-4px;top:4px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--paper)}
@@ -561,8 +561,8 @@ const shortTitles = e => { const t = e.rawTitle || e.title, g = /^(\d+)(st|nd|rd
     const u = n + SUP[g[2].toLowerCase()];   // US grades always with raised letters: 10ᵗʰ, never 10th
     return mx ? [`${k}º ${lv} · ${u}`, `${k}º ${ab} · ${u}`, `${k}º · ${u}`, `${k}º ${ab}`, `${k}º`] : [`${u} · ${k}º ${lv}`, `${u} · ${k}º ${ab}`, `${u} · ${k}º`, u, String(n)]; }
   if (e._yr) { const o = e._yr.n + SUP[ordSuf(e._yr.n)]; return [`${o} year · ${e._yr.span}`, `${o} year`, `${o} yr`, o, String(e._yr.n)]; }   // last resort: just the number
-  if (/^kinder$/i.test(t)) return ['Kinder · Pre-K', 'Kinder'];
-  if (/^preprimaria$/i.test(t)) return ['Preprimaria · K', 'Preprim. · K', 'Preprim.'];
+  if (/^kinder$/i.test(t)) return ['Kinder · Pre-K', 'Kinder', 'K'];
+  if (/^preprimaria$/i.test(t)) return ['Preprimaria · K', 'Preprim. · K', 'Preprim.', 'Pre'];
   return [shortTitle(e)]; };
 const flagImgs = (fs, cls) => (fs || []).map(c => `<img class="${cls}" src="${flagSrc(c)}" alt="">`).join('');
 // Semantic zoom: related events fold into one summary card when zoomed out, and open up as you zoom in (or tap the card).
@@ -883,6 +883,13 @@ function render(fitting) {
   const t = $('track'); let h = '', ax = `<div class="axbg" style="width:${BX - 1}px;height:${y(Y1) + 40}px"></div>`;   // ax: the date axis, drawn in its own layer so sideways swipes never move or repaint it
   view = { eras, lanes: lanes.length };
   eras.forEach(e => { e._x = laneX[e._lane] == null ? NaN : laneX[e._lane] + (e._sub || 0) * LW; e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; });
+  // school years in one row all say the same amount: the longest wording that fits every one of them ("10ᵗʰ · 1º" on all, not "4ᵗʰ · 4º" beside "5ᵗʰ")
+  const SL = (e, c) => txtW(c, e) + (/[ᵗˢⁿʳ]/.test(c) ? 2 : 0), FN = `500 ${LW < 22 ? 10.5 : 12}px Barlow,system-ui,sans-serif`, FT = '500 9.5px Barlow,system-ui,sans-serif';
+  const candsOf = e => [supOrd(e.title), ...shortTitles(e)], LVL = {}, lvlKey = e => e._lane + (e._yr ? ':yr' : ':g');
+  if (LW > 14) eras.forEach(e => { if (isNaN(e._x) || shortTitles(e).length < 2) return; const eh = y(e._end) - y(e.start.v); if (eh < 20 || e._end - e.start.v < 0.6) return;
+    const c = candsOf(e), k = lvlKey(e), L = LVL[k] || (LVL[k] = { n: 0, t: 0, tiny: false });
+    const n = c.findIndex(x => SL(FN, x) <= eh - 10), t = c.findIndex(x => SL(FT, x) <= eh - 6);
+    if (n < 0) L.tiny = true; L.n = Math.max(L.n, n < 0 ? c.length - 1 : n); L.t = Math.max(L.t, t < 0 ? c.length - 1 : t); });
   eras.forEach((e, i) => { if (isNaN(e._x)) return; const eh = y(e._end) - y(e.start.v);
     if (eh < 20 && LW > 14 && shortTitles(e).length > 1) {   // a school year seen from far out: a sliver with its grade number written across it, not a logo
       const n = shortTitles(e).slice(-1)[0];
@@ -890,12 +897,14 @@ function render(fitting) {
     if (eh < 20 && LW > 14 && (e.logo || e.flag.length)) { h += chipHTML(e, i, 'era', e._x + (LW - 4) / 2 - 10, y(e.start.v) + eh / 2 - 10); return; }   // too short for a bar you can see: show its logo (or flag) instead
     let tall = e.logo && LW > 14 && eh > 38, ftall = !e.logo && e.flag.length && LW > 14 && eh > 38;
     const nycV = /\/nyc\.png$/.test(e.logo || ''); if (nycV && eh < 46) tall = false;   // the upright NYC wordmark needs its length
-    let room = eh - (tall || ftall ? (nycV ? 50 : 30) : 10);
+    let room = eh - (tall || ftall ? (nycV ? 44 : 30) : 10);
     const font = `500 ${LW < 22 ? 10.5 : 12}px Barlow,system-ui,sans-serif`, pre = '', full = pre + supOrd(e.title.replace(/^(Summer|Winter break) \d{4}$/, '$1')), shorts = shortTitles(e);
     let lab = LW <= 14 || room < 14 || (nycV && tall) ? '' : [full, ...shorts].find(c => txtW(c, font) + (/[ᵗˢⁿʳ]/.test(c) ? 2 : 0) <= room) || '';   // raised letters can come from a wider fallback font: leave them a little slack
     if (shorts.length > 1 && (tall || ftall) && LW > 14 && (!lab || !lab.includes('·'))) {   // a school year: its grade matters more than the logo, so the grade takes the logo's room
       const g = [full, ...shorts].find(c => txtW(c, font) + (/[ᵗˢⁿʳ]/.test(c) ? 2 : 0) <= eh - 10); if (g && g !== lab) { lab = g; tall = ftall = false; room = eh - 10; } }
     let tiny = false; if (!lab && shorts.length > 1 && LW > 14) { const g = shorts.find(c => txtW(c, '500 9.5px Barlow,system-ui,sans-serif') + (/[ᵗˢⁿʳ]/.test(c) ? 2 : 0) <= eh - 6); if (g) { lab = g; tiny = true; tall = ftall = false; room = eh - 6; } }   // still too short: the grade in smaller type before a logo   // full name if it fits, else the short one ("12th", "Fall '23"), else just the logo
+    const UL = LW > 14 && eh >= 20 && shorts.length > 1 && LVL[lvlKey(e)];
+    if (UL) { const c = candsOf(e), f = UL.tiny ? FT : FN, r = eh - (UL.tiny ? 6 : 10), i0 = Math.min(UL.tiny ? UL.t : UL.n, c.length - 1); lab = c.slice(i0).find(x => SL(f, x) <= r) || c[c.length - 1]; tiny = UL.tiny; tall = ftall = false; room = eh - (tiny ? 6 : 10); }   // the row's shared wording
     h += `<div class="era${eh > 160 ? ' stk' : ''}${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || lab ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${/\/nyc\.png$/.test(e.logo) ? '/img/logos/nyc-v.png' : whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${lab ? `<span style="max-height:${Math.round(room)}px${tiny ? ';font-size:9.5px' : ''}">${esc(lab)}</span>` : ''}</div>` : ''}</div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
@@ -1095,6 +1104,10 @@ function renderH() {
   if (lanes.some((_, l) => !used.has(l))) { head('More', 'More'); if (!collapsed.has('More')) lanes.forEach((_, l) => { if (!used.has(l)) { laneY[l] = yy; yy += ROWH * nsub(l); } }); yy += 4; }
   // bars, with the name pinned to the left edge of the screen while the bar runs off it
   view = { eras, lanes: lanes.length };
+  // school years in one row say the same amount: the longest wording that fits all of its full-length years
+  const HF0 = '500 12px Barlow,system-ui,sans-serif', LVH = {}, hWho = e => (RIDE[laneName[e._lane]] ? ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || '' : '');
+  const hC = e => [supOrd(e.title), ...shortTitles(e)].map(c => hWho(e) + c), hRoom = e => Math.max(3, x(e._end) - x(e.start.v) - 2) - (laneName[e._lane] === 'dogs' ? 62 : 10) - ((e.logo ? 17 : 0) + e.flag.slice(0, 2).length * 21);
+  eras.forEach(e => { if (shortTitles(e).length < 2 || e._end - e.start.v < 0.6 || e._pre) return; const c = hC(e), k = e._lane + (e._yr ? ':yr' : ':g'), i = c.findIndex(n => txtW(n, HF0) <= hRoom(e)); LVH[k] = Math.max(LVH[k] || 0, i < 0 ? c.length - 1 : i); });
   eras.forEach((e, i) => {
     e._who = ({ armando: 'Armando: ', mom: 'Mom: ', dad: 'Dad: ' })[laneName[e._lane]] || ''; e._row = laneY[e._lane] == null ? 1e9 : laneY[e._lane] + e._sub;
     if (laneY[e._lane] == null) return;
@@ -1104,7 +1117,8 @@ function renderH() {
     const logo = e.logo ? `<img class="lg" src="${dk ? whiteLogo(e.logo) : e.logo}" alt="">` : '';
     const fl = e.flag.slice(0, 2), name0 = (RIDE[laneName[e._lane]] ? e._who : '') + supOrd(e.title);
     const icons = (e.logo ? 17 : 0) + fl.length * 21, room = wd - (laneName[e._lane] === 'dogs' ? 62 : 10), HF = '500 12px Barlow,system-ui,sans-serif';
-    const name = room - icons >= txtW(name0, HF) || e._pre || (e.end && e.end.ongoing) ? name0 : (RIDE[laneName[e._lane]] ? e._who : '') + (shortTitles(e).find(c => txtW((RIDE[laneName[e._lane]] ? e._who : '') + c, HF) <= room - icons) || shortTitles(e).slice(-1)[0]);   // too long for its bar: the short name ("12th", "Fall '23") before any cut
+    let name = room - icons >= txtW(name0, HF) || e._pre || (e.end && e.end.ongoing) ? name0 : (RIDE[laneName[e._lane]] ? e._who : '') + (shortTitles(e).find(c => txtW((RIDE[laneName[e._lane]] ? e._who : '') + c, HF) <= room - icons) || shortTitles(e).slice(-1)[0]);   // too long for its bar: the short name ("12th", "Fall '23") before any cut
+    const lk = e._lane + (e._yr ? ':yr' : ':g'); if (LVH[lk] != null && shortTitles(e).length > 1 && !e._pre) { const c = hC(e); name = c.slice(Math.min(LVH[lk], c.length - 1)).find(n => txtW(n, HF) <= room - icons) || c[c.length - 1]; }   // the row's shared wording
     const fit = e._pre || (e.end && e.end.ongoing) || room - icons >= Math.min(44, txtW(name, '500 12px Barlow,system-ui,sans-serif'));   // a name shows whole, or cut with an ellipsis if most of a word fits; bars running off screen keep it pinned at the edge
     const lbl = fit ? `${logo}${flagImgs(fl, 'fl')}${/\/nyc\.png$/.test(e.logo || '') ? '' : `<span class="t">${esc(name)}</span>`}` : icons && room >= icons ? `${logo}${flagImgs(e.logo ? [] : fl.slice(0, 1), 'fl')}` : '';
     h += `<div class="hera${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${lbl ? `<b>${lbl}</b>` : ''}</div>`;
