@@ -64,6 +64,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .axbg{position:absolute;left:-1.2rem;top:0;background:var(--paper);box-sizing:content-box;padding-left:1.2rem}
 #axis{position:sticky;left:1.1rem;z-index:5;pointer-events:none;overflow:visible}
 body.hz #axis{display:none}
+html:has(body.hz),body.hz{overflow-x:clip;max-width:100vw}   /* sideways view: only the timeline scrolls sideways, never the page under it (iPhone slid the whole page) */
 main{position:relative}
 
 .yr.big{color:var(--ink);font-weight:600;font-size:14px}
@@ -705,7 +706,7 @@ function render(fitting) {
   { const ob = $('or'); ob.hidden = !isDesk(); ob.innerHTML = HZ ? ORI_V : ORI_H; ob.setAttribute('aria-label', HZ ? 'Switch to up-and-down view' : 'Switch to sideways view'); ob.title = ob.getAttribute('aria-label'); }
   if (!HZ && document.body.classList.contains('hz')) { const a = $('cols').firstChild; a.innerHTML = ''; a.style.transform = a.style.width = ''; $('track').innerHTML = ''; $('track').style.width = ''; }   // clear the wide sideways strips first, or phones widen the page
   if (HZ && !document.body.classList.contains('hz')) scrollTo(0, 0);              // turning sideways: start at the top rows
-  document.body.classList.toggle('hz', HZ);
+  document.body.classList.toggle('hz', HZ); if (HZ) { document.body.style.minWidth = ''; const mn = document.querySelector('main'); if (mn) mn.style.margin = ''; if (scrollX) scrollTo(0, scrollY); }   // leftovers from the upright view's sideways room must not widen the sideways page
   if (HZ) { PANMAX = 0; applyPan(); return renderH(); }
   TT = HB = TL = null; fineRange = null; $('track').style.width = '';
   const relOff = collapsed.has('Relatives'), items = allItems.filter(i => (!i.layer || !hidden.has(i.layer === 'presidents' ? 'world' : i.layer)) && (!i.secret || SHOWSECRET));   // presidents belong to History: they show whenever history does
@@ -1181,7 +1182,8 @@ const onScroll = () => {
   clearTimeout(ctxEnd); ctxEnd = setTimeout(() => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, 90);
   const t = performance.now(); if (t - ctxLast > 160) { ctxLast = t; cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }
 };
-addEventListener('scroll', onScroll, { passive: true }); MAIN.addEventListener('scroll', onScroll, { passive: true });
+addEventListener('scroll', () => { if (HZ && scrollX) scrollTo(0, scrollY); onScroll(); }, { passive: true });   // sideways view: snap the page back if Safari slides it
+ MAIN.addEventListener('scroll', onScroll, { passive: true });
 function scrollToNow(smooth) { scrollToV(NOW, smooth); }
 function zoom(f) {
   if (f < 1) openGroups.clear();   // zooming out folds opened groups back up
