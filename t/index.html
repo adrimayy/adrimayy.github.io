@@ -462,7 +462,7 @@ const TLOGOS = [[/\bChatGPT\b|\bGPT-\d|OpenAI|DALL·E|\bSora\b/, 'openai.com'], 
   [/Google founded/, 'google.com'], [/YouTube/, 'youtube.com'], [/Bitcoin/, 'bitcoin.org'], [/Minecraft/, 'minecraft.net'], [/Microsoft founded/, 'microsoft.com'], [/Amazon opens/, 'amazon.com'],
   [/Facebook launched/, 'facebook.com'], [/Spotify/, 'spotify.com'], [/Android/, 'android.com'], [/\bMTV\b/, 'mtv.com'], [/IBM PC/, 'ibm.com'], [/Intel 4004/, 'intel.com'], [/SpaceX|Starship/, 'spacex.com'],
   [/Apollo 11|Challenger disaster|Columbia shuttle|Space Shuttle|Hubble|James Webb|Curiosity lands|Voyager 1|New Horizons|Artemis I|Massimino|José Hernández|Crew-8|Victor Glover/, 'nasa.gov'],
-  [/GeoGuessr/, 'geoguessr.com'], [/^World Cup\b/, 'fifa.com'], [/^Olympics\b/, 'olympics.com'], [/nationalizes its oil/, 'pemex.com'],
+  [/GeoGuessr/, 'geoguessr.com'], [/^World Cup · U\.S\., Mexico, Canada/, '/img/logos/worldcup-2026.png'], [/^World Cup\b/, 'fifa.com'], [/^Olympics\b/, 'olympics.com'], [/nationalizes its oil/, 'pemex.com'],
   [/^Real Madrid/, 'realmadrid.com'], [/^PSG\b/, 'psg.fr'], [/^NYCFC/, 'nycfc.com'], [/^Copa América/, 'copaamerica.com'], [/^US Open\b/, 'usopen.org'], [/Museo del Prado/, 'museodelprado.es'],
   [/^Open Sauce/, 'opensauce.com'], [/^Governors Ball/, 'governorsballmusicfestival.com'], [/^Carnegie Hall/, 'carnegiehall.org'], [/Radio City/, '/img/logos/radio-city.png'], [/Chrome Web Store/, 'chromewebstore.google.com'],
   [/AP Scholar/, 'collegeboard.org'], [/Achaemenes Lounge/, 'discord.com'], [/WhatsApp/, 'whatsapp.com'], [/Hamptons International Film Festival/, 'hamptonsfilmfest.org'], [/^Binghamton University visit/, 'binghamton.edu'],
@@ -756,7 +756,7 @@ function render(fitting) {
   const LAB = { place: ['place', 'P'], home: ['home', 'H'], school: ['sch.', 'S'], instagram: ['IG', 'IG'], estimates: ['est.', '~'], armando: ['sch.', 'S'], mom: ['sch.', 'S'], dad: ['sch.', 'S'], world: ['events', 'E'], olympics: ['Olym.', 'O'], worldcup: ['World Cup', 'WC'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
   let laneLabs = '';
   // lane headings: a real logo or flag where one exists (Olympic rings, FIFA, Instagram, the two flags), words only where there is none
-  const LLOGO = { olympics: titleLogo('Olympics'), worldcup: titleLogo('World Cup'), instagram: logoOf('Instagram', '') };
+  const LLOGO = { olympics: titleLogo('Olympics'), worldcup: '/img/logos/worldcup-2026.png', instagram: logoOf('Instagram', '') };
   const LNAME = { olympics: 'Olympics', worldcup: 'World Cup', instagram: 'Instagram' };
   const laneHead = key => { const flag = key === 'us-president' ? 'us' : key === 'mx-president' ? 'mx' : '', lg = LLOGO[key];
     const pic = flag ? flagImgs([flag], 'fl ci') : lg ? `<img class="lhl" src="${lg}" alt="${LNAME[key]}" title="${LNAME[key]}">` : '';
