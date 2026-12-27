@@ -176,7 +176,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .era.chip,.hera.chip{width:20px;height:20px}
 .hera{position:absolute;border-radius:4px;overflow:clip;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center}
 .hera b{position:sticky;left:3px;font-weight:500;white-space:nowrap;padding:0 3px;display:flex;align-items:center;gap:3px}
-.hera b .lg,.hera b .fl{margin-right:0;flex:none}.hera b{max-width:100%;min-width:0}.hera b .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hera b .lg,.hera b .fl{margin-right:0;flex:none}.lg[src$="/nyc.png"]{width:auto;height:10px;border-radius:0}.chip img[src$="/nyc.png"]{width:19px;height:7px;border-radius:0}.elogo[src$="/nyc.png"]{width:17px;height:6px}   /* the NYC wordmark is wide: let it be */.hera b{max-width:100%;min-width:0}.hera b .t{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hev{position:absolute;height:20px;white-space:nowrap;font-size:12px;font-weight:600;line-height:16px;cursor:pointer;z-index:5}
 .hev>span{position:relative;display:inline-flex;align-items:center;gap:3px;padding:0 4px 0 9px;border-radius:4px;background:color-mix(in srgb,var(--paper) 82%,transparent)}
 .hev .hdot{position:absolute;z-index:2;left:-4px;top:4px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--paper)}
@@ -458,7 +458,7 @@ const COLLEGES = [['University at Buffalo', 'buffalo.edu'], ['New York Institute
 const LOGOS = [...COLLEGES.map(([n, d]) => [new RegExp('^(?:Admitted to|Not admitted to|Waitlisted at) ' + n + '\\b'), 'g:' + d]), [/instagram/i, 'instagram'], [/\bhinge\b/i, 'hinge'], [/marriage pact/i, 'marriagepact'], [/date drop/i, 'datedrop'], [/columbia/i, 'columbia'], [/\b(JMMES|EHMS|EHHS)\b|john m\. marshall|east hampton (middle|high) school/i, 'easthampton'], [/tec de monterrey/i, 'tec', 1], [/\burjc\b|rey juan carlos/i, 'urjc', 1], [/anglo mexicano/i, 'anglo'], [/\bUAT\b|aut[oó]noma de tamaulipas/i, 'uat', 1]];
 const whiteLogo = src => { const m = LOGOS.find(l => l[2] && src === `/img/logos/schools/${l[1]}.png`); return m ? `/img/logos/schools/${m[1]}-white.png` : src; };   // white version on the dark school bars
 // Brands, teams, venues and agencies named in an event's title (title only, so a passing mention in the detail doesn't count)
-const TLOGOS = [[/\bChatGPT\b|\bGPT-\d|OpenAI|DALL·E|\bSora\b/, 'openai.com'], [/^Claude\b/, 'anthropic.com'], [/^Gemini\b|Google Bard/, 'gemini.google.com'], [/DeepSeek/, 'deepseek.com'],
+const TLOGOS = [[/^East Hampton$/, '/img/logos/east-hampton.png'], [/^NYC$/, '/img/logos/nyc.png'], [/\bChatGPT\b|\bGPT-\d|OpenAI|DALL·E|\bSora\b/, 'openai.com'], [/^Claude\b/, 'anthropic.com'], [/^Gemini\b|Google Bard/, 'gemini.google.com'], [/DeepSeek/, 'deepseek.com'],
   [/AlphaGo|AlphaFold/, 'deepmind.google'], [/Stable Diffusion/, 'stability.ai'], [/GitHub/, 'github.com'], [/^Git created/, 'git-scm.com'], [/iPhone|iPod|iPad|Macintosh|Apple founded/, 'apple.com'],
   [/Google founded/, 'google.com'], [/YouTube/, 'youtube.com'], [/Bitcoin/, 'bitcoin.org'], [/Minecraft/, 'minecraft.net'], [/Microsoft founded/, 'microsoft.com'], [/Amazon opens/, 'amazon.com'],
   [/Facebook launched/, 'facebook.com'], [/Spotify/, 'spotify.com'], [/Android/, 'android.com'], [/\bMTV\b/, 'mtv.com'], [/IBM PC/, 'ibm.com'], [/Intel 4004/, 'intel.com'], [/SpaceX|Starship/, 'spacex.com'],
@@ -681,6 +681,7 @@ function toItems(rows) {
     d.photo = e.photo; d.bd = e; items.splice(items.indexOf(e), 1);
   });
   items.forEach((it, n) => { it.uid = n; }); BOOKS = items.filter(i => i.entry || (i.media && i.media.length)); BOOKS.forEach((b, n) => { b.bk = n; });
+  items.forEach(i => { if ((i.lane || '').toLowerCase() === 'place' && i.logo) i.flag = []; });   // a place with its own logo (East Hampton's seal, NYC) shows that instead of the country's flag
   return items;
 }
 function load() {
@@ -1085,7 +1086,7 @@ function renderH() {
     const icons = (e.logo ? 17 : 0) + fl.length * 21, room = wd - (laneName[e._lane] === 'dogs' ? 62 : 10), HF = '500 12px Barlow,system-ui,sans-serif';
     const name = room - icons >= txtW(name0, HF) || e._pre || (e.end && e.end.ongoing) ? name0 : (RIDE[laneName[e._lane]] ? e._who : '') + (shortTitles(e).find(c => txtW((RIDE[laneName[e._lane]] ? e._who : '') + c, HF) <= room - icons) || shortTitles(e).slice(-1)[0]);   // too long for its bar: the short name ("12th", "Fall '23") before any cut
     const fit = e._pre || (e.end && e.end.ongoing) || room - icons >= Math.min(44, txtW(name, '500 12px Barlow,system-ui,sans-serif'));   // a name shows whole, or cut with an ellipsis if most of a word fits; bars running off screen keep it pinned at the edge
-    const lbl = fit ? `${logo}${flagImgs(fl, 'fl')}<span class="t">${esc(name)}</span>` : icons && room >= icons ? `${logo}${flagImgs(e.logo ? [] : fl.slice(0, 1), 'fl')}` : '';
+    const lbl = fit ? `${logo}${flagImgs(fl, 'fl')}${/\/nyc\.png$/.test(e.logo || '') ? '' : `<span class="t">${esc(name)}</span>`}` : icons && room >= icons ? `${logo}${flagImgs(e.logo ? [] : fl.slice(0, 1), 'fl')}` : '';
     h += `<div class="hera${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${lbl ? `<b>${lbl}</b>` : ''}</div>`;
   });
   // ages: each number sits at the birthday
