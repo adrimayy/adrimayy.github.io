@@ -139,7 +139,7 @@ main{position:relative}
 .readline.v .rbub{left:0;top:2px;transform:translateX(-50%)}
 #cols span[data-g]{cursor:pointer;-webkit-user-select:none;user-select:none}
 #cols span.cg{color:var(--soft)}#cols em.phtabs{display:flex;gap:2px;justify-content:flex-start;text-align:left}#cols em.phtabs b{font-weight:600;color:var(--soft);padding:1px 4px;border-radius:5px;cursor:pointer;font-size:11px}#cols em.phtabs b[aria-selected="true"]{background:var(--ink);color:#fff}#cols span.fl{border:0;background:var(--paper);padding:0 2px;z-index:2}
-.ci{vertical-align:-2px}
+.ci{vertical-align:-2px}.lhl{width:14px;height:14px;object-fit:contain;vertical-align:-3px;border-radius:2px}
 /* Full-screen photo (like Miel's viewer, without arrows): light background, tap the space or × to close */
 .card.open > img[src]{cursor:zoom-in}
 .lightbox{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;flex-direction:column;cursor:zoom-out}
@@ -755,6 +755,12 @@ function render(fitting) {
   const nsub = l => Math.max(1, (subs[l] || []).length);
   const LAB = { place: ['place', 'P'], home: ['home', 'H'], school: ['sch.', 'S'], instagram: ['IG', 'IG'], estimates: ['est.', '~'], armando: ['sch.', 'S'], mom: ['sch.', 'S'], dad: ['sch.', 'S'], world: ['events', 'E'], olympics: ['Olym.', 'O'], worldcup: ['World Cup', 'WC'], 'us-president': ['US', 'US'], 'mx-president': ['MX', 'MX'] };
   let laneLabs = '';
+  // lane headings: a real logo or flag where one exists (Olympic rings, FIFA, Instagram, the two flags), words only where there is none
+  const LLOGO = { olympics: titleLogo('Olympics'), worldcup: titleLogo('World Cup'), instagram: logoOf('Instagram', '') };
+  const LNAME = { olympics: 'Olympics', worldcup: 'World Cup', instagram: 'Instagram' };
+  const laneHead = key => { const flag = key === 'us-president' ? 'us' : key === 'mx-president' ? 'mx' : '', lg = LLOGO[key];
+    const pic = flag ? flagImgs([flag], 'fl ci') : lg ? `<img class="lhl" src="${lg}" alt="${LNAME[key]}" title="${LNAME[key]}">` : '';
+    return PH ? pic || ICON[key] || LAB[key][1] : pic ? pic + (flag ? '' : ' ' + LAB[key][0]) : LAB[key][0]; };
   const laneX = [], ageX = {}, groups = [], sideX = []; let cx = BX, lastSide = ''; const used = new Set();
   const anyW = PH && events.some(e => e.layer === 'world' || (e.layer === 'sky' && e.start.v > NOW && !hidden.has('world'))); let WX = null;   // phone: world events' dots sit in the History group, beside its bars
   const GG = PH ? 5 : 9;                                    // gap between groups
@@ -764,7 +770,7 @@ function render(fitting) {
       const r = RELS.find(q => q.name === p); if (r && r.side && lastSide && r.side !== lastSide) { cx += GG; sideX.push([r.side, cx]); } else if (r && r.side && !lastSide) sideX.push([r.side, cx]); if (r) lastSide = r.side;
       ageX[p] = cx; cx += colW(p); return true; }
     const l = laneName.indexOf(key); if (l < 0 || used.has(l)) return false; used.add(l); laneX[l] = cx; cx += LW * nsub(l);
-    if (LAB[key] && LW * nsub(l) >= 12) laneLabs += `<em data-k="${key}" style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${!PH ? LAB[key][0] : key === 'us-president' ? flagImgs(['us'], 'fl ci') : key === 'mx-president' ? flagImgs(['mx'], 'fl ci') : ICON[key] || LAB[key][1]}</em>`; return true;
+    if (LAB[key] && LW * nsub(l) >= 12) laneLabs += `<em data-k="${key}" style="left:${laneX[l]}px;width:${LW * nsub(l) - 4}px;color:var(--soft);font-size:10px;font-weight:500;overflow:hidden">${laneHead(key)}</em>`; return true;
   };
   const placeGroup = ([g, keys]) => {
     const x0 = cx;
