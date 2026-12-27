@@ -82,7 +82,7 @@ main{position:relative}
 #ctx .when{background:none;padding-left:0;font-weight:600}
 .ctxline{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(0,0,0,.18);pointer-events:none;z-index:1}
 .axis{position:absolute;width:2px;background:#d8d5cc}
-.dot.wd{cursor:pointer}
+.dot.wd{cursor:pointer}.dot.ic{width:19px;height:19px;background:#fff;border:1.5px solid currentColor;display:grid;place-items:center;box-shadow:0 0 0 2px var(--paper)}.dot.ic svg{display:block}.hdot.ic{width:15px;height:15px;left:-7px;top:1px;background:#fff!important;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.3px currentColor,0 0 0 2px var(--paper)}.hdot.ic svg{display:block}
 .dot.wd::after{content:'';position:absolute;inset:-9px}
 .dot{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);z-index:2}
 .span{position:absolute;width:3px;transform:translateX(-50%);opacity:.8;border-radius:1px}
@@ -493,6 +493,43 @@ function flagsOf(title, detail, lane, kind, layer, year) {
 const ORI_H = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8h13M11.5 5l3 3-3 3M4.5 5l-3 3 3 3"/></svg>';   // sideways arrows
 const ORI_V = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5v13M5 11.5l3 3 3-3M5 4.5l3-3 3 3"/></svg>';   // up-and-down arrows
 // Small line icons for the column heads (clearer than single letters on a phone)
+// the marker on the line says what kind of moment it is: a plane for a trip, a heart for love, a cap for school…
+const EVI = {
+  trip: 'M1.5 8.2l11-4.4c.6-.2 1 .4.6.8L9.3 8.1l.4 3.6-1.4.6-1.6-3L4 10.4l.2 1.6-1 .4-.9-2.3L.6 9.3l1-.4 1.3.6 2.6-1.5-2.4-1.9z',
+  love: 'M7 12S1.6 8.7 1.6 5.2C1.6 3.5 2.9 2.3 4.4 2.3c1.1 0 2 .6 2.6 1.5.6-.9 1.5-1.5 2.6-1.5 1.5 0 2.8 1.2 2.8 2.9C12.4 8.7 7 12 7 12z',
+  journal: 'M2.5 2.5h3.2c.7 0 1.3.6 1.3 1.3v8c0-.6-.5-1-1.1-1H2.5zM11.5 2.5H8.3c-.7 0-1.3.6-1.3 1.3v8c0-.6.5-1 1.1-1h3.4z',
+  social: 'M2 3.2c0-.6.5-1.1 1.1-1.1h7.8c.6 0 1.1.5 1.1 1.1v5.2c0 .6-.5 1.1-1.1 1.1H6l-2.6 2.3V9.5h-.3C2.5 9.5 2 9 2 8.4z',
+  school: 'M1 5.5L7 3l6 2.5L7 8zM3.5 6.6v2.9c1 .9 2.2 1.4 3.5 1.4s2.5-.5 3.5-1.4V6.6',
+  dog: 'M4.2 10.4c0-1.6 1.3-3 2.8-3s2.8 1.4 2.8 3c0 1.2-1 1.8-2.8 1.8s-2.8-.6-2.8-1.8zM3.4 5.5a1.1 1.1 0 1 0 .01 0M5.6 3.4a1.1 1.1 0 1 0 .01 0M8.4 3.4a1.1 1.1 0 1 0 .01 0M10.6 5.5a1.1 1.1 0 1 0 .01 0',
+  cake: 'M2.5 12.5h9V8.2c0-.6-.5-1.1-1.1-1.1H3.6c-.6 0-1.1.5-1.1 1.1zM2.5 9.6c1.5 1 3 1 4.5 0s3-1 4.5 0M7 7.1V5M7 3.6c.6-.6.6-1.3 0-2-.6.7-.6 1.4 0 2',
+  music: 'M5.2 11.2V3.4l6-1.2v7.6M5.2 11.2a1.6 1.4 0 1 1-3.2 0 1.6 1.4 0 0 1 3.2 0zM11.2 9.8a1.6 1.4 0 1 1-3.2 0 1.6 1.4 0 0 1 3.2 0z',
+  home: 'M2 6.8L7 2.8l5 4V12.5H2zM5.6 12.5V9.2h2.8v3.3',
+  work: 'M2 5h10v6.5H2zM5 5V3.5c0-.4.3-.7.7-.7h2.6c.4 0 .7.3.7.7V5M2 8h10',
+  first: 'M7 1.8l1.5 3.3 3.6.4-2.7 2.4.8 3.6L7 9.7l-3.2 1.8.8-3.6L1.9 5.5l3.6-.4z',
+  world: 'M1.8 7h10.4M7 1.8c1.6 1.5 2.3 3.2 2.3 5.2S8.6 10.7 7 12.2C5.4 10.7 4.7 9 4.7 7S5.4 3.3 7 1.8M7 1.8a5.2 5.2 0 1 0 .01 0',
+  sky: 'M7 2v2M7 10v2M2 7h2M10 7h2M3.5 3.5l1.4 1.4M9.1 9.1l1.4 1.4M3.5 10.5l1.4-1.4M9.1 4.9l1.4-1.4',
+  group: 'M2 5.2L7 2.6l5 2.6-5 2.6zM2 7.6l5 2.6 5-2.6M2 10l5 2.6 5-2.6',
+  phone: 'M4.3 1.8h5.4c.4 0 .8.4.8.8v8.8c0 .4-.4.8-.8.8H4.3c-.4 0-.8-.4-.8-.8V2.6c0-.4.4-.8.8-.8zM6.2 10.3h1.6',
+  estimate: 'M3.5 1.8h7M3.5 12.2h7M4.3 1.8c0 2.6 5.4 2.6 5.4 5.2s-5.4 2.6-5.4 5.2M9.7 1.8c0 2.6-5.4 2.6-5.4 5.2s5.4 2.6 5.4 5.2'
+};
+const evKind = e => { const t = (e.rawTitle || e.title || '') + ' ' + (e.detail || '');
+  if (e.isGroup) return 'group';
+  if (e.layer === 'love') return 'love'; if (e.layer === 'journal') return 'journal'; if (e.layer === 'social') return 'social';
+  if (e.layer === 'sky') return 'sky'; if (e.layer === 'world') return 'world'; if (e.layer === 'estimates') return 'estimate';
+  if (/\bbirthday\b|\bturned \d/i.test(t)) return 'cake';
+  if (/^Born\b|\bborn$/i.test(e.rawTitle || e.title || '')) return 'first';
+  if (/\bBruno\b|\bdog\b|\bpuppy\b|\bCharlie\b|\bValentino\b|\bPaulito\b|\bNile\b/i.test(t)) return 'dog';
+  if (/\bphone\b|iPhone/i.test(t)) return 'phone';
+  if (/graduat|admitted|waitlist|honou?rs|\bAP\b|scholar/i.test(t)) return 'school';
+  if (e.flag && e.flag.length || /\btrip\b|travel|flight|\bflew\b/i.test(t)) return 'trip';   // a flag means a trip abroad, whatever the notes mention
+  if (/concert|chorus|\bsang\b|\bsing|perform|\bIdol\b|\bband\b|music|festival|\bGov Ball\b/i.test(t)) return 'music';
+  if (/\bschool\b|college|class of|semester|campus|Columbia|exam|\bSAT\b/i.test(t)) return 'school';
+  if (/\bjob\b|internship|promotion|\bhired\b|engineer/i.test(t)) return 'work';
+  if (/\bmoved?\b|\bmove in\b|apartment|lease|living alone/i.test(t)) return 'home';
+  if (/\bvisit\b/i.test(t)) return 'trip';
+  if (/\bfirst\b/i.test(t)) return 'first';
+  return ''; };
+const evIcon = (e, px) => { const k = evKind(e); return k ? `<svg viewBox="0 0 14 14" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${EVI[k]}"/></svg>` : ''; };
 const svgI = (d, t, extra = '') => `<svg class="ci" viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-label="${t}"><title>${t}</title>${extra}<path d="${d}"/></svg>`;
 const ICON = {
   place: svgI('M2 12.5h10M3.5 12.5V4.5l3.5-2v10M7 12.5V6l3.5 1.5v5M5 6.5h.5M5 9h.5M8.8 9h.5', 'place'),
@@ -972,7 +1009,7 @@ function render(fitting) {
       const sl = spanLanes.findIndex(v => v <= e.start.v); const k2 = sl < 0 ? spanLanes.push(0) - 1 : sl; spanLanes[k2] = e.end.v;
       h += `<div class="span" title="${esc(dateText(e))}" style="left:${ax - 6 - (k2 % 2) * 5}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e.end.v) - y(e.start.v))}px;background:${fg}"></div>`;
     }
-    h += `<div class="dot${isW(e) ? ' wd' : ''}" data-w="${k}" style="left:${ax}px;top:${y(e.start.v)}px;${e.approx ? `background:#fff;box-shadow:inset 0 0 0 2px ${fg}` : `background:${fg}`}"></div>`;
+    { const ic = evIcon(e, 11); h += ic ? `<div class="dot ic${isW(e) ? ' wd' : ''}" data-w="${k}" style="left:${ax}px;top:${y(e.start.v)}px;color:${fg}">${ic}</div>` : `<div class="dot${isW(e) ? ' wd' : ''}" data-w="${k}" style="left:${ax}px;top:${y(e.start.v)}px;${e.approx ? `background:#fff;box-shadow:inset 0 0 0 2px ${fg}` : `background:${fg}`}"></div>`; }
     const base = e.color || '#2C2C2A';
     const bg = `color-mix(in srgb, ${base} 13%, #fff)`, tx = `color-mix(in srgb, ${base} 72%, #000)`;
     const more = (e.isGroup ? '' : `<div class="since">${sinceText(e)}</div>`) + bookLink(e) + (e.notes ? `<div>${esc(e.notes)}</div>` : '') + (e.link ? `<div><a href="${attr(e.link)}" target="_blank" rel="noopener">${/wikipedia\.org/.test(e.link) ? 'Read more on Wikipedia →' : 'Open link →'}</a></div>` : '') + (e._grp ? `<div><a href="#" class="fold" data-g="${esc(e._grp)}">Fold back into ${esc(e._grpTitle)}</a></div>` : '');
@@ -1094,7 +1131,7 @@ function renderH() {
       let r = rows.findIndex(end => end + 8 <= left); if (r < 0) { r = rows.length; rows.push(0); } rows[r] = left + wd;
       const base = e.color || '#2C2C2A', tx = `color-mix(in srgb, ${base} 72%, #000)`;
       const cls = `hev${e.end ? ' rg' : ''}${e.layer === 'estimates' ? ' es' : ''}${e.planned ? ' pl' : ''}`;
-      const mark = e.end ? `<i class="hbar" style="width:${bw}px;background:${base}"></i>` : `<i class="hdot${e.approx ? ' ap' : ''}" style="background:${base};color:${base}"></i>`;
+      const mark = e.end ? `<i class="hbar" style="width:${bw}px;background:${base}"></i>` : (evIcon(e, 10) ? `<i class="hdot ic" style="color:${base}">${evIcon(e, 10)}</i>` : `<i class="hdot${e.approx ? ' ap' : ''}" style="background:${base};color:${base}"></i>`);
       h += `<div class="${cls}" ${d ? `data-d="${k}"` : `data-w="${k}"`} title="${esc(e.title)} · ${esc(dateText(e))}" style="left:${left}px;top:${yy + 2 + r * 24}px;width:${wd}px;color:${tx}">${mark}${d ? '' : `<span>${e.logo ? `<img class="lg" src="${e.logo}" alt="">` : ''}${flagImgs(e.flag, 'fl')}${esc(e.title)}${e.isGroup ? `<i class="gc"><span>${e.kids.length}</span></i>` : ''}</span>`}</div>`;
     });
     yy += rows.length * 24 + 8;
