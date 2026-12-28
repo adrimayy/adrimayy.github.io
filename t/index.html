@@ -66,6 +66,7 @@ svg.leads{position:absolute;inset:0;pointer-events:none;overflow:visible}
 body.hz #axis{display:none}
 html:has(body.hz),body.hz{overflow-x:clip;max-width:100vw}   /* sideways view: only the timeline scrolls sideways, never the page under it (iPhone slid the whole page) */
 main{position:relative}
+html.vs,html.vs body{height:100%;overflow:hidden;overscroll-behavior:none}html.vs main{height:calc(100dvh - var(--hb,120px));overflow:hidden;touch-action:none}html.vs main>*{will-change:transform}html.vs .era.stk .st{position:relative;top:auto}
 
 .yr.big{color:var(--ink);font-weight:600;font-size:14px}
 #ctx{max-width:1240px;margin:0 auto;padding:0 1.1rem;height:2.1rem;display:flex;flex-wrap:nowrap;align-items:center;gap:.3rem;font-size:13.5px;line-height:1.2;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -762,12 +763,73 @@ let PANX = 0, PANMAX = 0;   // sideways offset of the vertical view while the Re
 // sideways room in the vertical view is real page width: the phone scrolls it natively (smooth), the header row and
 // the date axis stay put on their own (sticky), and only the column labels follow along (syncCols)
 function applyPan() {
-  document.body.style.minWidth = !HZ && PANMAX ? (document.documentElement.clientWidth + PANMAX) + 'px' : '';
+  document.body.style.minWidth = !HZ && PANMAX && !VS() ? (document.documentElement.clientWidth + PANMAX) + 'px' : '';
+  if (VS()) { VX = vClampX(VX); document.documentElement.classList.add('vs'); } else document.documentElement.classList.remove('vs');
   // a wider body would re-center main and slide it out from under the column labels: pin it where the labels are
   const mn = document.querySelector('main'); if (mn) mn.style.margin = !HZ && PANMAX ? `0 0 0 ${Math.max(0, (document.documentElement.clientWidth - 1240) / 2)}px` : '';
   if (!HZ) syncCols(); else if (scrollX) scrollTo(0, scrollY);
 }
-function syncCols() { if (!HZ) { const tr = scrollX ? `translateX(${-scrollX}px)` : ''; const c = $('cols').firstChild; if (c.style.transform !== tr) c.style.transform = tr; } }
+// Upright on a phone the page itself never scrolls: the timeline is one layer the finger slides (a GPU transform), with momentum
+// worked out here. Native scrolling of a page this tall made the phone re-lay out stuck labels and repaint every frame.
+const VSOK = matchMedia('(pointer: coarse)').matches && !/[?&]native=1/.test(location.search);
+const VS = () => VSOK && !HZ;
+let VY = 0, VX = 0, VMAX = null, vMom = 0, vRaf = 0, vSwallow = false, vStk = null;
+const SY = () => VS() ? VY : scrollY, SXv = () => VS() ? VX : scrollX;
+const vMaxY = () => { if (VMAX == null) { const m = document.querySelector('main'); VMAX = Math.max(0, m.scrollHeight - m.clientHeight); } return VMAX; };
+const vClampY = y => Math.max(0, Math.min(vMaxY(), y)), vClampX = x => Math.max(0, Math.min(PANMAX, x));
+function vApply() {
+  if (!VS()) return;
+  VY = vClampY(VY); VX = vClampX(VX);
+  const tr = `translate3d(${-VX}px,${-VY}px,0)`; for (const c of document.querySelector('main').children) if (c.style.transform !== tr) c.style.transform = tr;
+  // long bars keep their name in view (what position:sticky did): placed by hand, since the page no longer scrolls
+  if (vStk == null) { const mt = document.querySelector('main').getBoundingClientRect().top + VY; vStk = [...document.querySelectorAll('#track .era.stk')].map(el => ({ st: el.querySelector('.st'), top: el.offsetTop, h: el.offsetHeight, mt })).filter(o => o.st).map(o => Object.assign(o, { lh: o.st.offsetHeight })); }
+  const line = headBottom() + 4;
+  vStk.forEach(o => { const want = Math.max(0, Math.min(o.h - o.lh - 6, line - (o.mt - VY + o.top))); const t = want > 0 ? `translateY(${want}px)` : ''; if (o.st.style.transform !== t) o.st.style.transform = t; });
+  onScroll();
+}
+window._tlVS = { get: () => ({ VY, VX, max: vMaxY() }), set: y => { VY = vClampY(y); vApply(); } };   // for tests
+const vSched = () => { if (!vRaf) vRaf = requestAnimationFrame(() => { vRaf = 0; vApply(); }); };
+const vStop = () => { if (vMom) { cancelAnimationFrame(vMom); vMom = 0; } };
+function vGlide(v, axis) {   // momentum: the speed the finger left with, fading like iOS's own scrolling
+  let last = performance.now(); vStop();
+  const step = n => { const dt = Math.min(40, n - last); last = n; v *= Math.pow(0.998, dt);
+    const was = axis === 'y' ? VY : VX; if (axis === 'y') VY = vClampY(VY + v * dt); else VX = vClampX(VX + v * dt); vApply();
+    if (Math.abs(v) > 0.02 && (axis === 'y' ? VY : VX) !== was) vMom = requestAnimationFrame(step); else vMom = 0; };
+  vMom = requestAnimationFrame(step);
+}
+function vTo(y, smooth) {   // jump or glide to a spot (search results, Now, tabs)
+  vStop(); y = vClampY(y);
+  if (!smooth) { VY = y; vApply(); return; }
+  const y0 = VY, t0 = performance.now(), D = 420;
+  const step = n => { const k = Math.min(1, (n - t0) / D), e = 1 - Math.pow(1 - k, 3); VY = y0 + (y - y0) * e; vApply(); if (k < 1) vMom = requestAnimationFrame(step); else vMom = 0; };
+  vMom = requestAnimationFrame(step);
+}
+{ let t = null;
+  document.addEventListener('touchstart', e => {
+    if (!VS()) return; vSwallow = !!vMom; vStop();   // a tap that stops a glide only stops it
+    if (e.touches.length !== 1 || !e.target.closest('main')) { t = null; return; }
+    const p = e.touches[0]; t = { x: p.clientX, y: p.clientY, vx: VX, vy: VY, lock: null, h: [[performance.now(), p.clientX, p.clientY]] };
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!VS() || !t) return; if (e.touches.length !== 1) { t = null; return; }
+    const p = e.touches[0], dx = p.clientX - t.x, dy = p.clientY - t.y;
+    if (!t.lock) { if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return; t.lock = PANMAX && Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'; t.x = p.clientX; t.y = p.clientY; t.vx = VX; t.vy = VY; }
+    e.preventDefault();
+    if (t.lock === 'y') VY = vClampY(t.vy - (p.clientY - t.y)); else VX = vClampX(t.vx - (p.clientX - t.x));
+    const n = performance.now(); t.h.push([n, p.clientX, p.clientY]); while (t.h.length > 2 && n - t.h[0][0] > 90) t.h.shift();
+    vSched();
+  }, { passive: false });
+  const end = () => {
+    if (!t || !t.lock) { t = null; return; }
+    const a = t.h[0], b = t.h[t.h.length - 1], dt = b[0] - a[0];
+    if (dt > 0 && performance.now() - b[0] < 60) { const v = t.lock === 'y' ? -(b[2] - a[2]) / dt : -(b[1] - a[1]) / dt; if (Math.abs(v) > 0.15) vGlide(v, t.lock); }
+    t = null;
+  };
+  document.addEventListener('touchend', end, { passive: true }); document.addEventListener('touchcancel', () => { t = null; }, { passive: true });
+  document.addEventListener('click', e => { if (vSwallow && VS()) { vSwallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  addEventListener('wheel', e => { if (!VS() || e.ctrlKey || e.metaKey) return; e.preventDefault(); vStop(); VY = vClampY(VY + e.deltaY); VX = vClampX(VX + e.deltaX); vSched(); }, { passive: false });
+}
+function syncCols() { if (!HZ) { const tr = SXv() ? `translateX(${-SXv()}px)` : ''; const c = $('cols').firstChild; if (c.style.transform !== tr) c.style.transform = tr; } }
 let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('tl-col') || '[]')); if (!localStorage.getItem('tl-rel0')) { collapsed.add('Relatives'); localStorage.setItem('tl-rel0', '1'); localStorage.setItem('tl-col', JSON.stringify([...collapsed])); } } catch (e) {}
 function toggleGroup(g) {
   const v = readV(); collapsed.has(g) ? collapsed.delete(g) : collapsed.add(g);
@@ -775,6 +837,7 @@ function toggleGroup(g) {
   render(); scrollToV(v);
 }
 
+function vAfterRender() { VMAX = null; vStk = null; if (VS()) { document.documentElement.classList.add('vs'); if (scrollY || scrollX) scrollTo(0, 0); vApply(); } else { document.documentElement.classList.remove('vs'); for (const c of document.querySelector('main').children) c.style.transform = ''; } }
 let LWFIT = 0, PHSEC = 'yours'; try { PHSEC = localStorage.getItem('tl-phsec') || 'yours'; } catch (e) {}   // on a phone, a thinner bar width found to fit everything on the screen
 function render(fitting) {
   if (fitting !== true) LWFIT = 0;
@@ -1037,7 +1100,7 @@ function render(fitting) {
   t.style.height = H + 'px';
   t.insertAdjacentHTML('afterbegin', `<svg class="leads" width="100%" height="${H}">${paths}</svg>`);
   badges.forEach(b => { const btn = document.createElement('button'); btn.className = 'moreb'; btn.textContent = '+' + b.n; btn.title = `${b.n} more nearby · tap to zoom in`;
-    btn.onclick = ev => { ev.stopPropagation(); const v = (b.v0 + b.v1) / 2; zoom(PY < 140 ? 4 : 2, null, trackTop() + PADT + (v - Y0) * PY - scrollY); };
+    btn.onclick = ev => { ev.stopPropagation(); const v = (b.v0 + b.v1) / 2; zoom(PY < 140 ? 4 : 2, null, trackTop() + PADT + (v - Y0) * PY - SY()); };
     b.el.appendChild(btn); });
   t.querySelectorAll('.era,.mini,.agecol,.dot.wd').forEach(el => el.addEventListener('click', ev => {
     ev.stopPropagation(); const e = el.dataset.e != null ? eras[+el.dataset.e] : el.dataset.w != null ? events[+el.dataset.w] : dots[+el.dataset.d];
@@ -1197,7 +1260,7 @@ let TT = null, HB = null, TL = null;
 const MAIN = document.querySelector('main'), SX = () => MAIN.scrollLeft;     // sideways view scrolls inside main, so phones don't widen the page
 const trackLeft = () => TL != null ? TL : (TL = $('track').offsetLeft);
 let LXv = 0; const LX = () => LXv;                   // sideways: where the reading line stands (fixed at render, so a rotation reads the old spot)
-const trackTop = () => TT != null ? TT : (TT = $('track').getBoundingClientRect().top + scrollY);
+const trackTop = () => TT != null ? TT : (TT = $('track').getBoundingClientRect().top + SY());
 const headBottom = () => HB != null ? HB : (HB = document.querySelector('header').getBoundingClientRect().height);
 // Days and hours, drawn only around what's on screen (there are too many to draw for the whole life)
 let fineRange = null;
@@ -1205,9 +1268,9 @@ function drawFine() {
   const f = $('fine'); if (!f) return;
   const pd = PY / 365; if (HZ || pd < 3) { if (f.firstChild) f.innerHTML = ''; return; }
   const BX = view.BX, top = trackTop(), yv = v => PADT + (v - Y0) * PY;
-  const c0 = Y0 + (scrollY - top - PADT) / PY, c1 = Y0 + (scrollY + innerHeight - top - PADT) / PY;
+  const c0 = Y0 + (SY() - top - PADT) / PY, c1 = Y0 + (SY() + innerHeight - top - PADT) / PY;
   if (fineRange && c0 >= fineRange[0] && c1 <= fineRange[1]) return;          // still inside what's drawn
-  const v0 = Y0 + (scrollY - innerHeight - top - PADT) / PY, v1 = Y0 + (scrollY + 2 * innerHeight - top - PADT) / PY;
+  const v0 = Y0 + (SY() - innerHeight - top - PADT) / PY, v1 = Y0 + (SY() + 2 * innerHeight - top - PADT) / PY;
   fineRange = [v0, v1];
   let h = '';
   for (let yr = Math.floor(v0); yr <= Math.floor(v1); yr++) for (let m = 0; m < 12; m++) {
@@ -1230,11 +1293,12 @@ function drawFine() {
 let lastCtx = '';
 function readV() {
   if (HZ) return Y0 + (LX() - $('track').getBoundingClientRect().left - PADL) / PX;   // all in screen coordinates: the line is fixed on screen, so no offsets (safe areas, margins) can creep in
-  return Y0 + (headBottom() + 48 + scrollY - trackTop() - PADT) / PY;
+  return Y0 + (headBottom() + 48 + SY() - trackTop() - PADT) / PY;
 }
 function scrollToV(v, smooth) {
   if (!isFinite(v)) return;
   if (HZ) MAIN.scrollTo({ left: SX() + $('track').getBoundingClientRect().left + PADL + (v - Y0) * PX - LX(), behavior: smooth ? 'smooth' : 'auto' });
+  else if (VS()) vTo(trackTop() + PADT + (v - Y0) * PY - (headBottom() + 48), smooth);
   else scrollTo({ top: trackTop() + PADT + (v - Y0) * PY - (headBottom() + 48), behavior: smooth ? 'smooth' : 'auto' });
 }
 // the age each person has at the reading line, carried along it; the label at their last birthday hides meanwhile
@@ -1269,7 +1333,7 @@ function updateCtx() {
     else { cx.innerHTML = html; cx.classList.toggle('over', cx.scrollWidth > cx.clientWidth + 1); }
     lastCtx = html;
   }
-  if (hb !== lastHB) { document.documentElement.style.setProperty('--hb', hb + 'px'); lastHB = hb; }   // only when it changes: setting it restyles every sticky label
+  if (hb !== lastHB) { document.documentElement.style.setProperty('--hb', hb + 'px'); lastHB = hb; VMAX = null; }   // only when it changes: setting it restyles every sticky label
   // before you (and Armando) were born, your school columns hold Mom's (and Dad's) schooling: the column heading follows whose years you're reading
   [['You', born && born.v, 'Mom', '#D99A1E', 'Mom: '], ['Armando', ((allItems.find(i => /^armando born$/i.test(i.title)) || {}).start || {}).v, 'Dad', '#854F0B', 'Dad: ']].forEach(([g, bv, lab, col, who]) => {
     const el = HZ ? document.querySelector(`.hgrp[data-g="${g}"] span`) : document.querySelector(`#cols [data-g="${g}"]:not(.cg)`);
@@ -1294,6 +1358,7 @@ const onScroll = () => {
   clearTimeout(ctxEnd); ctxEnd = setTimeout(() => { cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }, 90);
   const t = performance.now(); if (t - ctxLast > 160) { ctxLast = t; cancelAnimationFrame(ctxRaf); ctxRaf = requestAnimationFrame(updateCtx); }
 };
+{ const r0 = render; render = function (f) { const out = r0(f); vAfterRender(); return out; }; }   // every redraw: the slid layer learns its new height
 addEventListener('scroll', () => { if (HZ && scrollX) scrollTo(0, scrollY); onScroll(); }, { passive: true });   // sideways view: snap the page back if Safari slides it
  MAIN.addEventListener('scroll', onScroll, { passive: true });
 function scrollToNow(smooth) { scrollToV(NOW, smooth); }

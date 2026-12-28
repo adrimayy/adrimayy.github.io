@@ -324,9 +324,21 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await c.route(/^https?:\/\/(?!localhost)/, r => r.abort());
     const p = await c.newPage(); await p.goto(base + '?hz=0&src=' + S); await p.waitForSelector('#track .card');
     const before = await p.textContent('#ctx');
-    await p.evaluate(async () => { for (let i = 0; i < 40; i++) { scrollBy(0, -60); await new Promise(r => requestAnimationFrame(r)); } });
+    await p.evaluate(async () => { for (let i = 0; i < 40; i++) { _tlVS.set(_tlVS.get().VY - 60); await new Promise(r => requestAnimationFrame(r)); } });   // phones slide the timeline themselves, not the page
     await p.waitForTimeout(300); const after = await p.textContent('#ctx');
     assert.notStrictEqual(after, before); assert.ok(/\d{4}/.test(after)); await c.close();
+  });
+
+  await t('on a phone the timeline glides under a flick and the page itself never scrolls', async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await c.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+    const p = await c.newPage(); await p.goto(base + '?hz=0&src=' + S); await p.waitForSelector('#track .card');
+    const cdp = await c.newCDPSession(p), y0 = (await p.evaluate(() => _tlVS.get())).VY;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 300 }] });
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 300 + i * 30 }] }); await p.waitForTimeout(12); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const y1 = (await p.evaluate(() => _tlVS.get())).VY; await p.waitForTimeout(1500); const y2 = (await p.evaluate(() => _tlVS.get())).VY;
+    assert.ok(y1 < y0 - 200, 'follows the finger'); assert.ok(y2 < y1 - 50, 'keeps gliding after the finger lifts');
+    assert.strictEqual(await p.evaluate(() => scrollY), 0); await c.close();
   });
 
   await t('on a phone, love life, the journal and social media are tabs over the card column', async () => {
