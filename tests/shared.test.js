@@ -13,7 +13,7 @@ const JPEG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP////////////////////
 const SHEET = [HEAD,
   row({ title: 'journal endpoint', detail: 'https://script.google.com/macros/s/SECRET/exec' }),
   row({ start: '2007-05-14', title: 'Born', kind: 'event', open: 'yes' }),
-  row({ start: '2026-10-01', title: 'Plain event', kind: 'event', rank: '1', photo: 'enc:img/b/pub1.bin', media: 'enc:img/b/pub1.bin' }),
+  row({ start: '2026-10-01', title: 'Plain event', detail: 'with a one-line description', kind: 'event', rank: '1', photo: 'enc:img/b/pub1.bin', media: 'enc:img/b/pub1.bin' }),
   row({ start: '2026-10-02', title: 'Private thing', kind: 'event', rank: '1', private: 'yes', photo: 'enc:img/b/own1.bin' }),
   row({ start: '2026-10-03', title: 'Hidden thing', kind: 'event', rank: '1', hidden: 'yes' }),
   row({ start: '2026-10-04', title: 'Diary · a day', kind: 'event', layer: 'journal', rank: '1', entry: 'Dear diary.' }),
@@ -106,6 +106,13 @@ async function t(name, f) { try { await f(); pass++; } catch (e) { fail++; conso
     assert.ok(/Private thing/.test(s) && /Plain event/.test(s));
     const ok = await p.evaluate(async () => [!!(await _tlDecrypt('img/b/pub1.bin')), !!(await _tlDecrypt('img/b/own1.bin'))]);
     assert.deepStrictEqual(ok, [true, true]); await p.context().close();
+  });
+  await t('an open card shows its description once, not again after the date', async () => {
+    const p = await open('?hz=0&src=/t/full.csv');
+    await p.evaluate(() => [...document.querySelectorAll('#track .card')].find(c => /Plain event/.test(c.textContent)).click());
+    await p.waitForSelector('#track .card.open');
+    const txt = await p.evaluate(() => document.querySelector('#track .card.open').innerText);
+    assert.strictEqual(txt.split('with a one-line description').length - 1, 1, txt); await p.context().close();
   });
   await t('the share link works on your own device too, and does not replace your saved sheet', async () => {
     const p = await open('?hz=0#v=' + SHARE64, 'some-sheet-id'); const s = await text(p);
