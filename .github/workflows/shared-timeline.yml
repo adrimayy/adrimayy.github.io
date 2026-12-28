@@ -1,0 +1,27 @@
+name: Shareable timeline
+# Rebuilds t/shared.bin (the shareable version of the timeline, locked with the sheet's share key) from your sheet every hour.
+# Needs one repository secret, TIMELINE_SHEET_ID: the long ID in your sheet's link.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the public file
+        env:
+          TIMELINE_SHEET_ID: ${{ secrets.TIMELINE_SHEET_ID }}
+        run: node tools/public-timeline.mjs
+      - name: Commit if it changed
+        run: |
+          git config user.name "timeline-bot"
+          git config user.email "timeline-bot@users.noreply.github.com"
+          git add t/shared.bin t/shared.sum
+          git diff --cached --quiet || (git commit -m "Public timeline: sync from the sheet" && git push)

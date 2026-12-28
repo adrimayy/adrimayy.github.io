@@ -646,7 +646,7 @@ const OWNI = {
 };
 const ownBtn = a => `<a href="#" class="ownact${a === 'delete' ? ' danger' : ''}" data-act="${a}" role="button" aria-label="${OWNI[a][0]}" title="${OWNI[a][0]}"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${OWNI[a][1]}</svg></a>`;
 const bookLink = e => (e && e.bk != null ? `<div><a href="#" class="readbook" data-bk="${e.bk}">Read the entry \u2192</a></div>` : '') + ownTools(e);
-let PHOTOKEY = '', JOURNALURL = '', keyP = null; const encCache = new Map();
+let PHOTOKEY = '', JOURNALURL = '', keyP = null, PUBLIC = false; const PHOTOKEYS = [], encCache = new Map();   // your own key unlocks everything; the public key only the photos in the public version
 // a locked file is in the repo (img/b/…), or, for ones uploaded from the quill, in your Drive behind the Apps Script: drv/<small>.<full>.bin
 function fetchEnc(path) {
   const m = /^drv\/([\w-]+)\.([\w-]+)(\.f|\.v)?\.bin$/.exec(path);
@@ -655,14 +655,16 @@ function fetchEnc(path) {
   return fetch(JOURNALURL + '?f=' + encodeURIComponent(m[3] === '.f' ? m[2] : m[1])).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { if (t.startsWith('{')) throw 0; return Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0)).buffer; });
 }
 function decryptTo(path, type = 'image/jpeg') {
-  if (!PHOTOKEY || !crypto.subtle) return Promise.resolve('');
-  if (!keyP) keyP = crypto.subtle.importKey('raw', Uint8Array.from(atob(PHOTOKEY.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - PHOTOKEY.length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
-  if (!encCache.has(path)) encCache.set(path, fetchEnc(path).then(async buf => { const k = await keyP, b = new Uint8Array(buf); const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); return URL.createObjectURL(new Blob([plain], { type })); }).catch(() => ''));
+  if (!PHOTOKEYS.length || !crypto.subtle) return Promise.resolve('');
+  if (!keyP) keyP = Promise.all(PHOTOKEYS.map(k => crypto.subtle.importKey('raw', Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - k.length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']).catch(() => null)));
+  if (!encCache.has(path)) encCache.set(path, fetchEnc(path).then(async buf => { const ks = (await keyP).filter(Boolean), b = new Uint8Array(buf);
+    for (const k of ks) { try { const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); return URL.createObjectURL(new Blob([plain], { type })); } catch (e) {} }   /* each photo is locked with one of the keys */
+    return ''; }).catch(() => ''));
   return encCache.get(path);
 }
+window._tlDecrypt = p => decryptTo(p);   // for tests
 function unlockPhotos(root) {
-  if (!PHOTOKEY || !crypto.subtle) return;
-  if (!keyP) keyP = crypto.subtle.importKey('raw', Uint8Array.from(atob(PHOTOKEY.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - PHOTOKEY.length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+  if (!PHOTOKEYS.length || !crypto.subtle) return;
   root.querySelectorAll('img[data-enc]').forEach(img => {
     const path = img.dataset.enc;
     decryptTo(path).then(u => { if (u) img.src = u; });
@@ -680,7 +682,7 @@ function toItems(rows) {
   const items = [];
   for (const r of rows) {
     const title = get(r, 'title'), start = parseDate(get(r, 'start'));
-    if (/^photo key$/i.test(title)) { PHOTOKEY = get(r, 'detail'); continue; }
+    if (/^(public )?photo key$/i.test(title)) { if (get(r, 'detail')) { PHOTOKEY = PHOTOKEY || get(r, 'detail'); PHOTOKEYS.push(get(r, 'detail')); } continue; }
     if (/^journal endpoint$/i.test(title)) { JOURNALURL = get(r, 'detail'); continue; }   // your Apps Script web app (tools/journal-apps-script.gs): the quill button writes new journal rows through it   // private photos: stored encrypted with the site, unlocked by this key from your sheet
     if (!title || !start) continue;
     const st = get(r, 'status').toLowerCase();
@@ -726,9 +728,17 @@ function load() {
   const p = new URLSearchParams(location.search);
   let id = location.hash.slice(1).split('&')[0];
   // Remember the sheet on this device, so /t opens it without the long link (home page: triple-tap the portrait).
-  try { if (id) localStorage.setItem('tl-id', id); else id = localStorage.getItem('tl-id') || ''; } catch (e) {}
+  if (/^v=/.test(id)) id = '';   // the shareable link isn't a sheet
+  else try { if (id) localStorage.setItem('tl-id', id); else id = localStorage.getItem('tl-id') || ''; } catch (e) {}
   if (p.get('src')) return fetch(p.get('src')).then(r => r.text());          // local testing
-  if (!id) return Promise.reject('empty');
+  // The shareable link, /t#v=<share key>: t/shared.bin, rebuilt from your sheet by tools/public-timeline.mjs
+  // (no journal, no hard times, no GPA, not your own photo key), opened with the key in the link.
+  const share = /(?:^|&)v=([\w-]+)/.exec(location.hash.slice(1));
+  if (share) { PUBLIC = true; document.documentElement.classList.add('pub');
+    return Promise.all([fetch('/t/shared.bin', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 'empty'; return r.arrayBuffer(); }),
+      crypto.subtle.importKey('raw', Uint8Array.from(atob(share[1].replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - share[1].length % 4) % 4)), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt'])])
+      .then(([buf, k]) => { const b = new Uint8Array(buf); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); })
+      .then(plain => new TextDecoder().decode(plain)).catch(e => { throw e === 'empty' ? e : 'private'; }); }
   // Load through a <script> tag (Google's JSONP-style response), which isn't blocked by cross-site rules the way fetch can be.
   return new Promise((resolve, reject) => {
     const cb = '_tl' + Date.now(), sc = document.createElement('script');
