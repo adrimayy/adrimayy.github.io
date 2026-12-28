@@ -20,6 +20,8 @@ const SHEET = [HEAD,
   row({ start: '2026-10-05', title: 'Entry without the layer', kind: 'event', rank: '1', entry: 'Still a diary.' }),
   row({ start: '2020-08-31', title: 'Dog', kind: 'event', rank: '1', notes: 'a private note', private: 'notes' }),
   row({ start: '2028-06-01', title: 'Internship', kind: 'event', rank: '1', notes: 'Without a strong GPA, smaller companies' }),
+  row({ start: '2025-03-27', title: 'Admitted somewhere', kind: 'event', rank: '1', detail: 'Engineering · about $5k/year after aid', notes: 'Decision that evening. Financial aid letter the next day.' }),
+  row({ start: '2029-10-01', title: 'Start retirement savings', kind: 'event', rank: '1' }),
   row({ title: 'share key', detail: SHARE64 }),
   row({ title: 'photo key', detail: K_OWN.toString('base64url') }),
   row({ title: 'public photo key', detail: K_PUB.toString('base64url'), notes: 'about the keys' }),
@@ -46,6 +48,11 @@ async function t(name, f) { try { await f(); pass++; } catch (e) { fail++; conso
   });
   await t('the share key stays out, and notes about the GPA are blanked', async () => {
     const flat = pub.flat().join('\n'); assert.ok(!flat.includes(SHARE64)); assert.ok(!/GPA/.test(flat)); assert.ok(titles.includes('Internship'));
+  });
+  await t('money comes out: the parts of a detail or note about it, and rows that are about it', async () => {
+    const r = pub.find(x => x[pub[0].indexOf('title')] === 'Admitted somewhere');
+    assert.strictEqual(r[pub[0].indexOf('detail')], 'Engineering'); assert.strictEqual(r[pub[0].indexOf('notes')], 'Decision that evening.');
+    assert.ok(!titles.includes('Start retirement savings'));
   });
   await t('the entry, private and hidden columns are dropped, and "private: notes" blanks the notes', async () => {
     assert.ok(!pub[0].includes('entry') && !pub[0].includes('private') && !pub[0].includes('hidden'));

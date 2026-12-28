@@ -6,6 +6,7 @@
 //   - every journal row (layer "journal") and every row with a diary entry
 //   - the journal endpoint, your own photo key and the share key
 //   - notes that mention your GPA or probation
+//   - anything about money: a detail's " · " parts and a note's sentences that mention it are cut
 // A row with "private" = notes keeps everything but its notes.
 // The "public photo key" row becomes the public file's "photo key": it only unlocks
 // the photos re-locked for sharing (tools/relock-public-photos.py), never the private ones.
@@ -31,6 +32,8 @@ function parseCSV(s) {
 }
 const cell = v => /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
 
+const MONEY = /\$|\bsalar|\bpaid\b|\bpay(s|ing)?\b|\bincome|after aid|financial aid|\btuition|scholarship|\bsavings|\b401|emergency fund|\bmoney|\bcosts?\b|\bprices?\b|\brent(ed|s|als?)?\b|\bmortgage|\bbudget|\bearning|\bwages?\b|\bloans?\b|\bdebts?\b|GoFundMe|\bdollars?\b|\bcheap|\bexpens|\bafford|Social Security|Medicare|pension/i;
+export const noMoney = (text, sep) => text.split(sep).filter(x => !MONEY.test(x)).join(typeof sep === 'string' ? sep : ' ').trim();
 export function toPublic(rows) {
   const head = rows[0].map(h => h.trim().toLowerCase());
   const ix = k => head.indexOf(k), get = (r, k) => (ix(k) >= 0 ? (r[ix(k)] || '') : '').trim();
@@ -47,6 +50,8 @@ export function toPublic(rows) {
     const row = keep.map(i => r[i] || '');
     if (title === 'public photo key') { row[keep.indexOf(ix('title'))] = 'photo key'; if (ix('notes') >= 0) row[keep.indexOf(ix('notes'))] = ''; }
     if ((/^notes$/i.test(get(r, 'private')) || /\bGPA\b|probation/i.test(get(r, 'notes'))) && ix('notes') >= 0) row[keep.indexOf(ix('notes'))] = '';
+    if (MONEY.test(title)) continue;   // a row that is about money (retirement savings, pensions, scholarships)
+    for (const [k, sep] of [['detail', ' · '], ['notes', /(?<=[.;!?])\s+/]]) { const j = keep.indexOf(ix(k)); if (j >= 0 && title !== 'public photo key') row[j] = noMoney(row[j], sep); }
     out.push(row);
   }
   return out;
