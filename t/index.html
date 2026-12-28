@@ -714,8 +714,8 @@ function toItems(rows) {
   });
   // a birthday card ("18th birthday", with its photo) and the 18 in your age column are the same moment: the age label carries the photo and the card goes
   items.slice().forEach(e => {
-    const m = /^(\d+)(?:st|nd|rd|th) birthday\b/i.exec(e.title); if (!m || e.kind !== 'event') return;
-    const d = items.find(i => i.kind === 'dot' && i.title.toLowerCase() === 'turned ' + m[1] && Math.abs(i.start.v - e.start.v) < 0.01); if (!d) return;
+    const m = /^(?:(Armando|Mom|Dad|Bruno)(?:'s)? )?(\d+)(?:st|nd|rd|th) birthday\b/i.exec(e.title); if (!m || e.kind !== 'event') return;   // yours, or Armando's (Mom's, Dad's) in their own age column
+    const d = items.find(i => i.kind === 'dot' && i.title.toLowerCase() === ((m[1] ? m[1] + ' ' : '') + 'turned ' + m[2]).toLowerCase() && Math.abs(i.start.v - e.start.v) < 0.01); if (!d) return;
     d.photo = e.photo; d.bd = e; items.splice(items.indexOf(e), 1);
   });
   items.forEach((it, n) => { it.uid = n; }); BOOKS = items.filter(i => i.entry || (i.media && i.media.length)); BOOKS.forEach((b, n) => { b.bk = n; });
