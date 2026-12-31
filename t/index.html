@@ -290,6 +290,9 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 #aForm .sw button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
 #aForm .sw button[aria-checked="true"]{box-shadow:0 0 0 2px var(--ink)}
 #aForm .sw label{position:relative;width:24px;height:24px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);box-shadow:0 0 0 1px var(--line);cursor:pointer;overflow:hidden}
+#aForm .sw.types button.apill{width:auto;height:auto;border-radius:999px;border:1px solid var(--line);box-shadow:none;padding:5px 11px 5px 9px}
+#aForm .sw.types button.apill i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#aForm .sw.types button.apill[aria-checked="true"] i{box-shadow:0 0 0 1.5px #fff}
 #aForm .sw input[type=color]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 #aForm .amore{border-top:1px solid var(--line);padding-top:10px}#aForm .amore summary{cursor:pointer;color:var(--soft);font-size:13px;list-style:none}#aForm .amore summary::before{content:'+ '}#aForm .amore[open] summary::before{content:'– '}
 #aForm .amore[open]{display:flex;flex-direction:column;gap:9px}#aForm .amore .ain,#aForm .amore textarea,#aForm .amore input[type=url]{width:100%;box-sizing:border-box}
@@ -380,7 +383,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 <div class="sec aB"><span>Row</span><div class="seg" data-for="aLane"></div><select id="aLane" class="hid"></select></div>
 <div class="sec aV"><span>Section</span><div class="seg" data-for="aLayer"></div><select id="aLayer" class="hid"><option value="">Your events</option><option value="love">Love life</option><option value="social">Social media</option><option value="journal">Journal &amp; diary</option><option value="family">Family</option><option value="estimates">Estimates</option><option value="world">History</option><option value="sky">Sky</option></select></div>
 <div class="sec"><span>Importance</span><div class="seg rank" data-for="aRank"></div><select id="aRank" class="hid"><option value="1">Milestone</option><option value="2" selected>Notable</option><option value="3">Small</option></select></div>
-<div class="sec"><span>Color</span><div class="sw" id="aSw"><label title="Pick any color"><input type="color" id="aColor" value="#2c2c2a" aria-label="Pick any color"></label></div></div>
+<div class="sec"><span id="aSwL">Color</span><div class="sw" id="aSw"><label title="Pick any color"><input type="color" id="aColor" value="#2c2c2a" aria-label="Pick any color"></label></div></div>
 <details class="amore"><summary>Group, link, notes, photo</summary><input id="aGroup" class="ain" list="aGroups" maxlength="80" placeholder="Group (cards with the same group fold together)" aria-label="Group"><input type="url" id="aLink" placeholder="Link: https://" aria-label="Link"><textarea id="aNotes" rows="2" maxlength="2000" placeholder="Notes" aria-label="Notes"></textarea><div class="aph"><label class="apill" id="aPhL">Add a photo<input type="file" id="aPhoto" accept="image/*"></label><span id="aPhP"></span></div></details>
 </div>
 <div class="afoot"><input type="password" id="aPass" placeholder="Passphrase (asked once)" aria-label="Passphrase" hidden><div id="aMsg" role="status"></div><button type="button" id="aCancel" class="abtn">Cancel</button><button type="submit" id="aSave" class="abtn pri">Add</button></div>
@@ -1831,14 +1834,30 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
     const layer = aKind === 'bar' ? LANELAYER[lane] || '' : aKind === 'person' ? 'relatives' : Q('aLayer').value;
     return { kind, lane, layer };
   }
+  // the standard colors for things that happen: each kind of event always wears the same one
+  const EVTYPES = [['Milestone', '#2c2c2a'], ['Trip or outing', '#1d9e75'], ['Music', '#d85a30'], ['Honor', '#7f77dd'], ['Love', '#d4537e'], ['Hard time', '#993556'],
+    ['Armando', '#1597b3'], ['Mom', '#d99a1e'], ['Dad', '#854f0b'], ['Bruno', '#7a8b3a'], ['Instagram', '#c13584'], ['Snapchat', '#e6c200'], ['History', '#5e7186'], ['Sky', '#26215c']];
+  const SECTYPES = { '': ['Milestone', 'Trip or outing', 'Music', 'Honor', 'Armando', 'Mom', 'Dad', 'Bruno'], love: ['Love', 'Hard time'], journal: ['Milestone'], social: ['Instagram', 'Snapchat'],
+    family: ['Armando', 'Mom', 'Dad', 'Bruno'], estimates: ['Milestone', 'Love', 'Armando', 'Mom', 'Dad', 'Bruno'], world: ['History'], sky: ['Sky'] };
+  const evTypes = () => { const b = aBase(); return b.kind === 'era' || aKind === 'person' ? null : (SECTYPES[b.layer] || SECTYPES['']).map(t => EVTYPES.find(x => x[0] === t)); };
+  // a first guess from the title, until you pick a type yourself
+  function aGuessType() {
+    const ts = evTypes(); if (!ts) return '';
+    const t = (Q('aTitle').value + ' ' + Q('aDetail').value).toLowerCase(), has = n => ts.find(x => x[0] === n)?.[1];
+    return (/\barmando\b/.test(t) && has('Armando')) || (/\b(mom|lucy|lucia)\b/.test(t) && has('Mom')) || (/\bdad\b/.test(t) && has('Dad')) || (/\bbruno\b/.test(t) && has('Bruno'))
+      || (/\b(trip|flight|flew|visit|tour of|museum|game|match| vs |stadium|hike|climbed|skiing|beach|park|festival)\b/.test(t) && has('Trip or outing'))
+      || (/\b(concert|tour|chorus|choir|sang|band|album|music|recital|musical)\b/.test(t) && has('Music'))
+      || (/\b(award|honor|scholar|scholarship|society|ceremony|delegate|won|prize)\b/.test(t) && has('Honor')) || ts[0][1];
+  }
   function aDefaultColor() {
+    if (evTypes()) return aGuessType();
     const b = aBase(), n = {};
     allItems.filter(i => i.kind === b.kind && (i.lane || '').toLowerCase() === b.lane && (i.layer || '') === b.layer && hex(i.color)).forEach(i => { const c = hex(i.color); n[c] = (n[c] || 0) + 1; });
     return Object.entries(n).sort((x, y) => y[1] - x[1])[0]?.[0] || (b.kind === 'dot' ? '#ffffff' : '#2c2c2a');
   }
   const aRecolor = () => { if (!aColorTouched) Q('aColor').value = aDefaultColor(); aSwatches(); };
   // the hidden selects hold the choice; these chips are what you click
-  const SECDOT = { '': '#2C2C2A', love: '#C2416B', journal: '#B07D2B', social: '#C13584', family: '#7A8B3A', estimates: '#8E8E93', world: '#5E7186', sky: '#3E5C9A' };
+  const SECDOT = { '': '#2C2C2A', love: '#D4537E', journal: '#2C2C2A', social: '#C13584', family: '#1597B3', estimates: '#8E8E93', world: '#5E7186', sky: '#26215C' };   // the same colors as the event types
   const LANEGRP = { place: 'You', home: 'You', school: 'You', instagram: 'You', estimates: 'You', armando: 'Family', mom: 'Family', dad: 'Family', dogs: 'Family', world: 'History', olympics: 'History', worldcup: 'History', 'us-president': 'History', 'mx-president': 'History' };
   function aSegs() {
     Q('aForm').querySelectorAll('.seg[data-for]').forEach(box => {
@@ -1854,10 +1873,18 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
   }
   // color: the colors this row or section already uses, a few others, and any color you like
   function aSwatches() {
+    const ts = evTypes(), box = Q('aSw'), pick = box.querySelector('label'), cur0 = hex(Q('aColor').value);
+    Q('aSwL').textContent = ts ? 'Type' : 'Color'; box.classList.toggle('types', !!ts);
+    if (ts) {
+      box.querySelectorAll('button').forEach(x => x.remove());
+      ts.forEach(([name, c]) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'apill'; x.setAttribute('role', 'radio'); x.setAttribute('aria-checked', c === cur0);
+        x.innerHTML = `<i style="background:${c}"></i>${name}`; x.onclick = () => { Q('aColor').value = c; aColorTouched = true; aSwatches(); aPreview(); }; box.insertBefore(x, pick); });
+      pick.title = 'Other color'; pick.style.boxShadow = ts.some(x => x[1] === cur0) ? '' : `0 0 0 2px ${cur0}`; return;
+    }
     const b = aBase(), n = {};
     allItems.filter(i => (i.layer || '') === b.layer && (b.kind !== 'era' || (i.lane || '').toLowerCase() === b.lane) && hex(i.color)).forEach(i => { const c = hex(i.color); n[c] = (n[c] || 0) + 1; });
     const cur = hex(Q('aColor').value), list = [...new Set([aDefaultColor(), ...Object.entries(n).sort((x, y) => y[1] - x[1]).map(x => x[0]), '#2c2c2a', '#0f7a6c', '#3e7cb1', '#c0584d', '#b07d2b', '#8e5a9b', '#c2416b'])].filter(c => c !== '#ffffff' || b.kind === 'dot').slice(0, 9);
-    const box = Q('aSw'), pick = box.querySelector('label'); box.querySelectorAll('button').forEach(x => x.remove());
+    box.querySelectorAll('button').forEach(x => x.remove());
     list.forEach(c => { const x = document.createElement('button'); x.type = 'button'; x.style.background = c; x.setAttribute('role', 'radio'); x.setAttribute('aria-label', c); x.setAttribute('aria-checked', c === cur); x.onclick = () => { Q('aColor').value = c; aColorTouched = true; aSwatches(); aPreview(); }; box.insertBefore(x, pick); });
     pick.style.boxShadow = list.includes(cur) ? '' : `0 0 0 2px ${cur}`;
   }
@@ -1874,6 +1901,7 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
     el.querySelector('i').style.background = c; el.style.opacity = Q('aPlanned').checked ? .7 : 1; el.style.border = Q('aPlanned').checked ? `1px dashed ${c}` : '1px solid transparent';
   }
   ['aTitle', 'aDetail', 'aStart', 'aTime', 'aEnd', 'aOngoing', 'aApprox', 'aPlanned', 'aColor'].forEach(id => Q(id).addEventListener('input', () => aPreview()));
+  ['aTitle', 'aDetail'].forEach(id => Q(id).addEventListener('input', () => { if (!aColorTouched && !aEdit && evTypes()) { Q('aColor').value = aGuessType(); aSwatches(); aPreview(); } }));
   ['aOngoing', 'aApprox', 'aPlanned'].forEach(id => Q(id).addEventListener('change', () => aPreview()));
   function setKind(k) {
     if (k === 'journal') { closeAdder(); openQuill(); return; }

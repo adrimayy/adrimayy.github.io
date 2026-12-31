@@ -401,6 +401,21 @@ async function t(name, f) { const t0 = Date.now(); try { await f(); pass++; if (
     const p = await adder(); await p.click('[data-k=bar]'); await p.evaluate(() => { aColor.value = '#123456'; aColor.dispatchEvent(new Event('input')); });
     await p.click('[data-for=aLane] [data-v="home"]'); assert.strictEqual(await p.inputValue('#aColor'), '#123456'); await p.context().close();
   });
+  await t('an event picks a type, and each type has its standard color', async () => {
+    const p = await adder(); assert.strictEqual(await p.textContent('#aSwL'), 'Type');
+    const names = await p.$$eval('#aSw button', bs => bs.map(b => b.textContent));
+    assert.deepStrictEqual(names, ['Milestone', 'Trip or outing', 'Music', 'Honor', 'Armando', 'Mom', 'Dad', 'Bruno']);
+    assert.strictEqual(await p.inputValue('#aColor'), '#2c2c2a', 'a plain event starts as a milestone');
+    await p.fill('#aTitle', 'Trip to Boston'); assert.strictEqual(await p.inputValue('#aColor'), '#1d9e75', 'a trip is green');
+    await p.fill('#aTitle', 'Conan Gray concert'); assert.strictEqual(await p.inputValue('#aColor'), '#d85a30', 'music is orange');
+    await p.click('#aSw button:has-text("Mom")'); await p.fill('#aTitle', 'Trip to Tampico'); assert.strictEqual(await p.inputValue('#aColor'), '#d99a1e', 'a type you pick stays');
+    await p.click('[data-for=aLayer] [data-v="love"]');
+    assert.deepStrictEqual(await p.$$eval('#aSw button', bs => bs.map(b => b.textContent)), ['Love', 'Hard time']);
+    await p.context().close();
+  });
+  await t('a love-life event starts pink', async () => {
+    const p = await adder(); await p.click('[data-for=aLayer] [data-v="love"]'); assert.strictEqual(await p.inputValue('#aColor'), '#d4537e'); await p.context().close();
+  });
   await t('a person adds “Name born”, and “Name died” when there is a date', async () => {
     const p = await adder(); const n = api.actions.length; await p.click('[data-k=person]');
     assert.strictEqual(await p.textContent('#aTitleL'), 'Name (as you call them)'); await p.fill('#aTitle', 'Tía Rosa'); await p.fill('#aDetail', "Rosa Guzmán · Mom's aunt");
