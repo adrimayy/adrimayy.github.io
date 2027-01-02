@@ -640,7 +640,8 @@ function groupEvents(events, pxYear, need) {   // a group opens once its span on
 const rankLim = () => HZ ? (PX >= 400 ? 3 : PX >= 120 ? 2 : 1) : (PY >= 200 ? 3 : PY >= 60 ? 2 : 1);
 const rankOf = e => e.isGroup ? Math.min(...e.kids.map(k => k.rank || 2)) : (e.rank || 2);
 let RANKHID = 0, RANKHIDW = 0;
-function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) <= lim || (e._grp && openGroups.has(e._grp))); const gone = list.filter(e => !out.includes(e)), cnt = l => l.reduce((n, e) => n + (e.isGroup ? e.kids.length : 1), 0); RANKHID = cnt(gone.filter(e => !isWorld(e))); RANKHIDW = cnt(gone.filter(e => isWorld(e))); return out; }
+const SIDE = new Set(['love', 'journal', 'social', 'music']);   // their own columns never empty out when you zoom out: crowded cards fold into +N instead
+function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) <= lim || SIDE.has(e.layer) || (e.isGroup && e.kids.every(k => SIDE.has(k.layer))) || (e._grp && openGroups.has(e._grp))); const gone = list.filter(e => !out.includes(e)), cnt = l => l.reduce((n, e) => n + (e.isGroup ? e.kids.length : 1), 0); RANKHID = cnt(gone.filter(e => !isWorld(e))); RANKHIDW = cnt(gone.filter(e => isWorld(e))); return out; }
 // Encrypted photos (enc:path): AES-GCM files in the repo, readable only with the key kept in your sheet
 let BOOKS = [], SHOWSECRET = false; try { SHOWSECRET = localStorage.getItem('tl-showhid') === '1'; } catch (e) {}   // items with a full diary entry (sheet column "entry"), read as a paged book
 // on your own device (journal script set up and your passphrase remembered), an open card can be hidden or deleted
@@ -942,8 +943,8 @@ function render(fitting) {
     }
     let any = false; keys.forEach(k => { any = put(k) || any; }); if (any) { groups.push([g, x0, cx]); cx += GG; }
   };
-  // phone: your own history comes first; world history sits to the right of your events, a swipe away
-  const later = PH ? ORDER.filter(o => o[0] === 'History') : [];
+  // your own history comes first; world history sits to the right of your events (and your other columns), next to its event cards
+  const later = ORDER.filter(o => o[0] === 'History');   // History's bars sit right beside History's event cards
   ORDER.filter(o => !later.includes(o)).forEach(placeGroup);
   const laterLanes = new Set(later.flatMap(([, k]) => k.map(x => laneName.indexOf(x)).filter(l => l >= 0)));
   const RIDE = { mom: 'school', dad: 'armando' };          // parents' school goes in your and Armando's school columns (empty before you were born), labeled Mom:/Dad:
@@ -979,6 +980,7 @@ function render(fitting) {
     if (hasJ) { JAX = nx; JCX = JAX + 16; nx = JCX + jW + 14; }
     if (hasS) { SAX = nx; SCX = SAX + 16; nx = SCX + sW + 14; }
     if (hasM) { MAX_ = nx; MCX = MAX_ + 16; nx = MCX + mW + 14; }
+    if (later.length) { const g0 = groups.length; cx = nx; later.forEach(placeGroup); if (groups.length > g0) { laterEnd = cx - GG; nx = laterEnd + 6; } }
     WAX = nx;
     WCX = WAX + 16;
   } else {
