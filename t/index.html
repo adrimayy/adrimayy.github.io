@@ -209,6 +209,8 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 .hera,.hpill,.hage{z-index:1}.hera.inage{z-index:2}
 .nowlab{position:absolute;font-size:10px;color:#A32D2D;transform:translateY(-100%)}
 .era{cursor:pointer}
+.brk{position:absolute;background:var(--paper);opacity:.8;pointer-events:none;z-index:1}
+.era .st,.hera .t{z-index:2;background:inherit}.hera .t{position:relative}   /* a break never covers the year's name */
 .era.ride img{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:3px;object-fit:contain}
 .hera.ride img{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:3px;object-fit:contain}
 .mini{position:absolute;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);z-index:2;cursor:pointer;box-shadow:0 0 0 2px var(--paper)}
@@ -553,6 +555,7 @@ const SUPBACK = { 'ᵗ': 't', 'ʰ': 'h', 'ˢ': 's', 'ⁿ': 'n', 'ᵈ': 'd', 'ʳ'
 const supHTML = t => esc(t).replace(/[ᵗʰˢⁿᵈʳ]+/g, m => `<sup class="o">${[...m].map(c => SUPBACK[c]).join('')}</sup>`);
 const supOrd = t => t.replace(/\b(\d+)(st|nd|rd|th)\b/g, (m, n, x) => n + SUP[x]);   // "10th grade" → "10ᵗʰ grade" on the bars
 // zoomed out, a college's semesters (and the breaks inside a school year) fold into one bar per school year; zoom in and they come apart again
+const BRKRE = /\b(break|recess)\b|^semana santa/i;
 const SEMRE = /^(?:(?:Fall|Spring) \d{4}|Winter break|Rey Juan Carlos)$/i;
 function mergeSemesters(eras, fold) {
   if (!fold) return eras;
@@ -708,6 +711,9 @@ function toItems(rows) {
     if (!/east hampton|nyc|new york|mcallen|texas|orlando|florida|houston|dallas/i.test(i.title + ' · ' + (i.detail || ''))) return;
     const mxEnd = Math.max(...mxHome.map(h => h.end ? h.end.v : h.start.v));   // your Mexico years, including the weeks you were born in McAllen
     if (mxHome.length && i.start.v < mxEnd) i.flag = [...i.flag, 'us']; });
+  // a break inside a school year (winter, mid-winter, spring, Semana Santa) isn't a bar of its own: it's cut out of that year's bar
+  items.forEach(i => { if (i.kind !== 'era' || !i.lane || !i.end || !BRKRE.test(i.rawTitle)) return; const ln = i.lane.toLowerCase();
+    i._ov = items.some(h => h !== i && h.kind === 'era' && (h.lane || '').toLowerCase() === ln && h.end && !BRKRE.test(h.rawTitle) && h.start.v <= i.start.v + 0.003 && h.end.v >= i.end.v - 0.003); });
   // relatives: a "<Name> born" row (layer relatives) gets an age column of its own; ages run to "<Name> died" or today
   const RELC = ['#8E5A9B', '#3E7CB1', '#C0584D', '#4F8A6B', '#B07D2B', '#6A6AB0', '#A0527A', '#5F7F95'];
   RELS = items.filter(i => i.layer === 'relatives' && /^(.+?) born$/i.test(i.title)).map((b, k) => {   // in sheet order: each side of the family together, each household together
@@ -873,7 +879,7 @@ function render(fitting) {
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.layer !== 'world' && i.layer !== 'presidents' && i.layer !== 'sky' && !(relOff && i.layer === 'relatives')).map(i => i.start.v);   // a closed Relatives group doesn't stretch the start either   // long history periods don't stretch the start
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
-  const eras = mergeSemesters(items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v), 0.33 * (HZ ? PX : PY) < (HZ ? 70 : 44));
+  const eras = mergeSemesters(items.filter(i => i.kind === 'era' && !i._ov && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v), 0.33 * (HZ ? PX : PY) < (HZ ? 70 : 44));
   items.forEach(i => { i._grp = i._grpTitle = null; });
   // a phone has room for one card column: love life and the journal are tabs over it instead of columns of their own
   const PHTABS = innerWidth < 600 && items.some(i => i.kind === 'event' && (i.layer === 'love' || i.layer === 'journal' || i.layer === 'social' || i.layer === 'music'));
@@ -1022,6 +1028,9 @@ function render(fitting) {
     const UL = LW > 14 && eh >= 20 && shorts.length > 1 && LVL[lvlKey(e)];
     if (UL) { const c = candsOf(e), f = UL.tiny ? FT : FN, r = eh - (UL.tiny ? 6 : 10), i0 = Math.min(UL.tiny ? UL.t : UL.n, c.length - 1); lab = c.slice(i0).find(x => SL(f, x) <= r) || c[c.length - 1]; tiny = UL.tiny; tall = ftall = false; room = eh - (tiny ? 6 : 10); if (UL.logo && e.logo && eh > 38) { const j = c.slice(Math.min(UL.nl, c.length - 1)).find(x => SL(FN, x) <= eh - 30); if (j) { lab = j; tall = true; room = eh - 30; } } }   // the row's shared wording
     h += `<div class="era${eh > 160 ? ' stk' : ''}${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' dogl' : ''}${e.approx ? ' approx' : ''}${tall || ftall ? ' hl' : ''}${LW < 22 ? ' sm' : ''}" data-e="${i}" title="${esc((RIDE[laneName[e._lane]] ? e._who : '') + e.title)}" style="left:${e._x}px;width:${LW - 4}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e._end) - y(e.start.v) - 2)}px;background:${e.color || ERA_COLORS[i % ERA_COLORS.length]};color:${dark(e.color) ? '#fff' : '#2C2C2A'}">${tall || ftall || lab ? `<div class="st">${tall ? `<img class="elogo${whiteLogo(e.logo) !== e.logo ? ' wl' : ''}" src="${/\/nyc\.png$/.test(e.logo) ? '/img/logos/nyc-v.png' : whiteLogo(e.logo)}" alt="" loading="lazy">` : ''}${ftall ? `<i class="eflag">${flagImgs(e.flag.slice(0, 2), '')}</i>` : ''}${lab ? `<span style="max-height:${Math.round(room)}px${tiny ? ';font-size:9.5px' : ''}">${supHTML(lab)}</span>` : ''}</div>` : ''}</div>`; });
+  items.forEach(o => { if (!o._ov) return; const er = eras.find(e => (e.lane || '').toLowerCase() === o.lane.toLowerCase() && e.start.v <= o.start.v + 0.003 && e._end >= o.end.v - 0.003); if (!er || isNaN(er._x)) return;
+    const t0 = y(o.start.v), hh = y(o.end.v) - t0; if (hh < 1.5) return;
+    h += `<div class="brk" title="${esc(o.title)}" style="left:${er._x}px;width:${LW - 4}px;top:${t0}px;height:${hh}px"></div>`; });
   if (eras.length) h += `<div class="hatch" style="left:${BX}px;width:${AXX - BX - 8}px;top:${y(NOW)}px;height:${y(Y1) - y(NOW)}px"></div>`;
   h += `<div class="axis" style="left:${AXX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px"></div>`;
   if (events.some(isW)) h += `<div class="axis" style="left:${WAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e6e3dc"></div>`;
@@ -1151,7 +1160,7 @@ function renderH() {
   // the timeline starts with your family's story; history that began earlier is shown from there, fading in at the top
   const all = items.flatMap(i => [i.start.v, i.end ? i.end.v : i.start.v]), own = items.filter(i => i.layer !== 'world' && i.layer !== 'presidents' && i.layer !== 'sky' && !(relOff && i.layer === 'relatives')).map(i => i.start.v);   // a closed Relatives group doesn't stretch the start either   // long history periods don't stretch the start
   Y0 = Math.floor(Math.min(...(own.length ? own : all))); Y1 = Math.max(Math.ceil(Math.max(...all, NOW)), 2030);
-  const eras = mergeSemesters(items.filter(i => i.kind === 'era' && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v), 0.33 * (HZ ? PX : PY) < (HZ ? 70 : 44));
+  const eras = mergeSemesters(items.filter(i => i.kind === 'era' && !i._ov && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v), 0.33 * (HZ ? PX : PY) < (HZ ? 70 : 44));
   items.forEach(i => { i._grp = i._grpTitle = null; });
   const events = byRank(groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives')).sort((a, b) => a.start.v - b.start.v), PX, 110));
   const dots = items.filter(i => i.kind === 'dot' && i.start.v >= Y0);
@@ -1241,6 +1250,9 @@ function renderH() {
     const lbl = fit ? `${logo}${flagImgs(fl, 'fl')}${/\/nyc\.png$/.test(e.logo || '') ? '' : `<span class="t">${supHTML(name)}</span>`}` : icons && room >= icons ? `${logo}${flagImgs(e.logo ? [] : fl.slice(0, 1), 'fl')}` : '';
     h += `<div class="hera${e._pre ? ' pre' : ''}${e.end && e.end.ongoing ? ' ongo' : ''}${laneName[e._lane] === 'dogs' ? ' inage' : ''}" data-e="${i}" style="left:${left}px;width:${wd}px;top:${top}px;height:${ROWH - 4}px;background:${c};color:${dk ? '#fff' : '#2C2C2A'}">${lbl ? `<b>${lbl}</b>` : ''}</div>`;
   });
+  items.forEach(o => { if (!o._ov) return; const er = eras.find(e => (e.lane || '').toLowerCase() === o.lane.toLowerCase() && e.start.v <= o.start.v + 0.003 && e._end >= o.end.v - 0.003); if (!er || laneY[er._lane] == null) return;
+    const l0 = x(o.start.v), wd = x(o.end.v) - l0; if (wd < 1.5) return;
+    h += `<div class="brk" title="${esc(o.title)}" style="left:${l0}px;width:${wd}px;top:${laneY[er._lane] + er._sub * ROWH + 2}px;height:${ROWH - 4}px"></div>`; });
   // ages: each number sits at the birthday
   const LABS = { '': 'age', Armando: 'Armando', Mom: 'Mom', Dad: 'Dad', Bruno: 'Dogs' }; RELS.forEach(r => { LABS[r.name] = esc(r.name); });
   Object.entries(ageY).forEach(([p, ay]) => {
