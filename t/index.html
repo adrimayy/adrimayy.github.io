@@ -141,7 +141,7 @@ html.vs,html.vs body{height:100%;overflow:hidden;overscroll-behavior:none}html.v
 .readline.v::before{display:none}
 .readline.v .rbub{left:0;top:2px;transform:translateX(-50%)}
 #cols span[data-g]{cursor:pointer;-webkit-user-select:none;user-select:none}
-#cols span.cg{color:var(--soft)}#cols em.phtabs{display:flex;gap:0;justify-content:space-between;text-align:left}#cols em.phtabs b{color:var(--soft);padding:3px;border-radius:7px;cursor:pointer;line-height:0;display:inline-flex}#cols em.phtabs b[aria-selected="true"]{background:var(--ink);color:#fff}#cols span.fl{border:0;background:var(--paper);padding:0 2px;z-index:2}
+#cols span.cg{color:var(--soft)}#cols em.phtabs{display:flex;gap:0;justify-content:space-between;text-align:left}#cols em.phtabs b{color:var(--soft);padding:2px;border-radius:7px;cursor:pointer;line-height:0;display:inline-flex}#cols em.phtabs b[aria-selected="true"]{background:var(--ink);color:#fff}#cols span.fl{border:0;background:var(--paper);padding:0 2px;z-index:2}
 .ci{vertical-align:-2px}sup.o{font:inherit;font-size:.68em;line-height:0;vertical-align:.42em;margin-left:.5px;letter-spacing:.2px}.lhl{width:14px;height:14px;object-fit:contain;vertical-align:-3px;border-radius:2px}
 /* Full-screen photo (like Miel's viewer, without arrows): light background, tap the space or × to close */
 .card.open > img[src]{cursor:zoom-in}
@@ -387,7 +387,7 @@ body.hz .bar,body.hz #ctx,body.hz .legend{max-width:none}
 <div class="sec aP"><span>Family</span><div class="seg" data-for="aSide"></div><select id="aSide" class="hid"><option value="mom side">Mom's side</option><option value="dad side">Dad's side</option></select>
 <div class="line aPd"><span class="to">died</span><input type="date" id="aDied" aria-label="Died (optional)"></div></div>
 <div class="sec aB"><span>Row</span><div class="seg" data-for="aLane"></div><select id="aLane" class="hid"></select></div>
-<div class="sec aV"><span>Section</span><div class="seg" data-for="aLayer"></div><select id="aLayer" class="hid"><option value="">Your events</option><option value="love">Love life</option><option value="social">Social media</option><option value="music">Music</option><option value="journal">Journal &amp; diary</option><option value="family">Family</option><option value="estimates">Estimates</option><option value="world">History</option><option value="sky">Sky</option></select></div>
+<div class="sec aV"><span>Section</span><div class="seg" data-for="aLayer"></div><select id="aLayer" class="hid"><option value="">Your events</option><option value="love">Love life</option><option value="social">Social media</option><option value="movies">Movies</option><option value="music">Music</option><option value="journal">Journal &amp; diary</option><option value="family">Family</option><option value="estimates">Estimates</option><option value="world">History</option><option value="sky">Sky</option></select></div>
 <div class="sec"><span id="aSwL">Color</span><div class="sw" id="aSw"><label title="Pick any color"><input type="color" id="aColor" value="#2c2c2a" aria-label="Pick any color"></label></div></div>
 <div class="sec"><span>Importance</span><div class="seg rank" data-for="aRank"></div><select id="aRank" class="hid"><option value="1">Milestone</option><option value="2" selected>Notable</option><option value="3">Small</option></select></div>
 <details class="amore"><summary>Group, link, notes, photo</summary><input id="aGroup" class="ain" list="aGroups" maxlength="80" placeholder="Group (cards with the same group fold together)" aria-label="Group"><input type="url" id="aLink" placeholder="Link: https://" aria-label="Link"><textarea id="aNotes" rows="2" maxlength="2000" placeholder="Notes" aria-label="Notes"></textarea><div class="aph"><label class="apill" id="aPhL">Add a photo<input type="file" id="aPhoto" accept="image/*"></label><span id="aPhP"></span></div></details>
@@ -505,10 +505,10 @@ const ORI_H = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" strok
 const ORI_V = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5v13M5 11.5l3 3 3-3M5 4.5l3-3 3 3"/></svg>';   // up-and-down arrows
 // Small line icons for the column heads (clearer than single letters on a phone)
 // the marker on the line says what kind of moment it is: a plane for a trip, a heart for love, a cap for school… (icons from the Lucide set)
-const EVI = {"trip": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2\" />", "love": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />", "journal": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />", "social": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />", "school": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /> <path d=\"M22 10v6\" /> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />", "dog": "<circle cx=\"11\" cy=\"4\" r=\"2\" /> <circle cx=\"18\" cy=\"8\" r=\"2\" /> <circle cx=\"20\" cy=\"16\" r=\"2\" /> <path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z\" />", "cake": "<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\" /> <path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\" /> <path d=\"M2 21h20\" /> <path d=\"M7 8v3\" /> <path d=\"M12 8v3\" /> <path d=\"M17 8v3\" /> <path d=\"M7 4h.01\" /> <path d=\"M12 4h.01\" /> <path d=\"M17 4h.01\" />", "music": "<path d=\"M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" /> <circle cx=\"6\" cy=\"19\" r=\"3\" />", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "work": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />", "first": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />", "world": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /> <path d=\"M2 12h20\" />", "sky": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "group": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /> <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /> <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />", "phone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "estimate": "<path d=\"M5 22h14\" /> <path d=\"M5 2h14\" /> <path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\" /> <path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\" />", "born": "<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\" /> <path d=\"M15 12h.01\" /> <path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\" /> <path d=\"M9 12h.01\" />"};   // Lucide icons (lucide.dev, ISC licence), not hand-drawn
+const EVI = {"movies": "<path d=\"M3 3h18v18H3z\" /> <path d=\"M7 3v18\" /> <path d=\"M3 7.5h4\" /> <path d=\"M3 12h18\" /> <path d=\"M3 16.5h4\" /> <path d=\"M17 3v18\" /> <path d=\"M17 7.5h4\" /> <path d=\"M17 16.5h4\" />", "trip": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2\" />", "love": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />", "journal": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />", "social": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />", "school": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /> <path d=\"M22 10v6\" /> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />", "dog": "<circle cx=\"11\" cy=\"4\" r=\"2\" /> <circle cx=\"18\" cy=\"8\" r=\"2\" /> <circle cx=\"20\" cy=\"16\" r=\"2\" /> <path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z\" />", "cake": "<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\" /> <path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\" /> <path d=\"M2 21h20\" /> <path d=\"M7 8v3\" /> <path d=\"M12 8v3\" /> <path d=\"M17 8v3\" /> <path d=\"M7 4h.01\" /> <path d=\"M12 4h.01\" /> <path d=\"M17 4h.01\" />", "music": "<path d=\"M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" /> <circle cx=\"6\" cy=\"19\" r=\"3\" />", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "work": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />", "first": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />", "world": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /> <path d=\"M2 12h20\" />", "sky": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "group": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /> <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /> <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />", "phone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "estimate": "<path d=\"M5 22h14\" /> <path d=\"M5 2h14\" /> <path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\" /> <path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\" />", "born": "<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\" /> <path d=\"M15 12h.01\" /> <path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\" /> <path d=\"M9 12h.01\" />"};   // Lucide icons (lucide.dev, ISC licence), not hand-drawn
 const evKind = e => { const t = (e.rawTitle || e.title || '') + ' ' + (e.detail || '');
   if (e.isGroup) return 'group';
-  if (isLoveE(e)) return 'love'; if (e.layer === 'journal') return 'journal'; if (e.layer === 'social') return 'social'; if (e.layer === 'music') return 'music';
+  if (isLoveE(e)) return 'love'; if (e.layer === 'journal') return 'journal'; if (e.layer === 'social') return 'social'; if (e.layer === 'music') return 'music'; if (e.layer === 'movies') return 'movies';
   if (e.layer === 'sky') return 'sky'; if (e.layer === 'world') return 'world'; if (e.layer === 'estimates') return 'estimate';
   if (/\bbirthday\b|\bturned \d/i.test(t)) return 'cake';
   if (/^Born\b|\bborn$/i.test(e.rawTitle || e.title || '')) return 'born';
@@ -523,7 +523,7 @@ const evKind = e => { const t = (e.rawTitle || e.title || '') + ' ' + (e.detail 
   if (/\bvisit\b/i.test(t)) return 'trip';
   if (/\bfirst\b/i.test(t)) return 'first';
   return ''; };
-const TABI = { yours: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />', love: EVI.love, journal: EVI.journal, social: EVI.social, music: EVI.music };   // Lucide (ISC)
+const TABI = { yours: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />', love: EVI.love, journal: EVI.journal, social: EVI.social, music: EVI.music, movies: EVI.movies };   // Lucide (ISC)
 const tabIcon = k => `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABI[k]}</svg>`;
 const evIcon = (e, px) => { const k = evKind(e); return k ? `<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EVI[k]}</svg>` : ''; };
 const svgI = (d, t, extra = '') => `<svg class="ci" viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-label="${t}"><title>${t}</title>${extra}<path d="${d}"/></svg>`;
@@ -644,7 +644,7 @@ const rankLim = () => HZ ? (PX >= 400 ? 3 : PX >= 120 ? 2 : 1) : (PY >= 200 ? 3 
 const rankOf = e => e.isGroup ? Math.min(...e.kids.map(k => k.rank || 2)) : (e.rank || 2);
 let RANKHID = 0, RANKHIDW = 0;
 const LOVEC = /^#?D4537E$/i, isLoveE = e => e.layer === 'love' || (e.layer === 'estimates' && LOVEC.test(e.color || ''));   // your estimated relationships, proposal and wedding belong with your love life
-const SIDE = new Set(['love', 'journal', 'social', 'music']);   // their own columns never empty out when you zoom out: crowded cards fold into +N instead
+const SIDE = new Set(['love', 'journal', 'social', 'music', 'movies']);   // their own columns never empty out when you zoom out: crowded cards fold into +N instead
 function byRank(list) { const lim = rankLim(), out = list.filter(e => rankOf(e) <= lim || SIDE.has(e.layer) || isLoveE(e) || (e.isGroup && e.kids.every(k => SIDE.has(k.layer))) || (e._grp && openGroups.has(e._grp))); const gone = list.filter(e => !out.includes(e)), cnt = l => l.reduce((n, e) => n + (e.isGroup ? e.kids.length : 1), 0); RANKHID = cnt(gone.filter(e => !isWorld(e))); RANKHIDW = cnt(gone.filter(e => isWorld(e))); return out; }
 // Encrypted photos (enc:path): AES-GCM files in the repo, readable only with the key kept in your sheet
 let BOOKS = [], SHOWSECRET = false; try { SHOWSECRET = localStorage.getItem('tl-showhid') === '1'; } catch (e) {}   // items with a full diary entry (sheet column "entry"), read as a paged book
@@ -883,8 +883,8 @@ function render(fitting) {
   const eras = mergeSemesters(items.filter(i => i.kind === 'era' && !i._ov && (i.end ? i.end.v : i.start.v) > Y0).map(e => e.start.v < Y0 ? Object.assign(Object.create(e), { start: { v: Y0, label: e.start.label }, _pre: true }) : e).sort((a, b) => a.start.v - b.start.v), 0.33 * (HZ ? PX : PY) < (HZ ? 70 : 44));
   items.forEach(i => { i._grp = i._grpTitle = null; });
   // a phone has room for one card column: love life and the journal are tabs over it instead of columns of their own
-  const PHTABS = innerWidth < 600 && items.some(i => i.kind === 'event' && (isLoveE(i) || i.layer === 'journal' || i.layer === 'social' || i.layer === 'music'));
-  const phOk = i => !PHTABS || i.layer === 'world' || i.layer === 'sky' || (PHSEC === 'love' ? isLoveE(i) : PHSEC === 'journal' ? i.layer === 'journal' : PHSEC === 'social' ? i.layer === 'social' : PHSEC === 'music' ? i.layer === 'music' : !isLoveE(i) && i.layer !== 'journal' && i.layer !== 'social' && i.layer !== 'music');
+  const PHTABS = innerWidth < 600 && items.some(i => i.kind === 'event' && (isLoveE(i) || i.layer === 'journal' || i.layer === 'social' || i.layer === 'music' || i.layer === 'movies'));
+  const phOk = i => !PHTABS || i.layer === 'world' || i.layer === 'sky' || (PHSEC === 'love' ? isLoveE(i) : PHSEC === 'journal' ? i.layer === 'journal' : PHSEC === 'social' ? i.layer === 'social' : PHSEC === 'music' ? i.layer === 'music' : PHSEC === 'movies' ? i.layer === 'movies' : !isLoveE(i) && i.layer !== 'journal' && i.layer !== 'social' && i.layer !== 'music' && i.layer !== 'movies');
   const events = byRank(groupEvents(items.filter(i => i.kind === 'event' && i.start.v >= Y0 && !(relOff && i.layer === 'relatives') && phOk(i)).sort((a, b) => a.start.v - b.start.v), PY, innerWidth < 600 ? 50 : 34)); SHOWN = events;
   const dots = items.filter(i => i.kind === 'dot' && i.start.v >= Y0);
   const y = v => PADT + (v - Y0) * PY;
@@ -969,7 +969,7 @@ function render(fitting) {
   const rg = groups.find(g => g[0] === 'Relatives' && !g[3]), relW = rg ? rg[2] - rg[1] + GG : 0;
   const TW = Math.min(1240, document.documentElement.clientWidth) - 2 * parseFloat(getComputedStyle($('track').parentNode).paddingLeft), avail = TW - CX + relW;   // the screen's width, not the (possibly widened) page's
   if (!W && !relW && TW - CX < 86 && LW > 14) { LWFIT = Math.max(14, LW - 2); return render(true); }   // never thinner than 14px   // phone: too many rows for the cards to fit beside them, so thin the bars rather than let the page slide sideways (that sideways slack is what makes scrolling stutter)
-  let pN, pW, WAX, WCX, wN, wW, laterEnd = 0, LAX = 0, LCX = 0, lW = 0, JAX = 0, JCX = 0, jW = 0, SAX = 0, SCX = 0, sW = 0, MAX_ = 0, MCX = 0, mW = 0;
+  let pN, pW, WAX, WCX, wN, wW, laterEnd = 0, LAX = 0, LCX = 0, lW = 0, JAX = 0, JCX = 0, jW = 0, SAX = 0, SCX = 0, sW = 0, MAX_ = 0, MCX = 0, mW = 0, VAX = 0, VCX = 0, vW = 0;
   // love life gets its own card column between yours and History when there's room (computers); on a phone it shares yours
   const hasL = !!W && events.some(isLoveE), lN = hasL ? 1 : 0, isL = e => hasL && isLoveE(e) && !isW(e);
   // your diary and journal entries get a column of their own too, after love life
@@ -977,16 +977,19 @@ function render(fitting) {
   // social media (Instagram, Snapchat): its own column too, after the journal
   const hasS = !!W && events.some(e => e.layer === 'social'), sN = hasS ? 1 : 0, isS = e => hasS && e.layer === 'social' && !isW(e);
   // the albums that mattered to you: a column of their own, after social media
-  const hasM = !!W && events.some(e => e.layer === 'music'), mN = hasM ? 1 : 0, isM = e => hasM && e.layer === 'music' && !isW(e), xN = lN + jN + sN + mN;
+  const hasM = !!W && events.some(e => e.layer === 'music'), mN = hasM ? 1 : 0, isM = e => hasM && e.layer === 'music' && !isW(e);
+  // movies (from Letterboxd): a column of their own, after music
+  const hasV = !!W && events.some(e => e.layer === 'movies'), vN = hasV ? 1 : 0, isV = e => hasV && e.layer === 'movies' && !isW(e), xN = lN + jN + sN + mN + vN;
   if (W) {
     const n = Math.floor((avail - 24 + 8) / (W + 8));
-    if (n >= 2 + xN) { wN = 1; pN = n - wN - xN; pW = W; wW = W; lW = jW = sW = mW = W; }
-    else { const w2 = Math.max(120, Math.floor((avail - 24 - 8 * (1 + xN)) / (2 + xN))); wN = pN = 1; pW = wW = lW = jW = sW = mW = w2; }   // narrow but not a phone (e.g. landscape): slimmer columns that still fit
+    if (n >= 2 + xN) { wN = 1; pN = n - wN - xN; pW = W; wW = W; lW = jW = sW = mW = vW = W; }
+    else { const w2 = Math.max(120, Math.floor((avail - 24 - 8 * (1 + xN)) / (2 + xN))); wN = pN = 1; pW = wW = lW = jW = sW = mW = vW = w2; }   // narrow but not a phone (e.g. landscape): slimmer columns that still fit
     let nx = CX + pN * (pW + 8) + 6;
     if (hasL) { LAX = nx; LCX = LAX + 16; nx = LCX + lW + 14; }
     if (hasJ) { JAX = nx; JCX = JAX + 16; nx = JCX + jW + 14; }
     if (hasS) { SAX = nx; SCX = SAX + 16; nx = SCX + sW + 14; }
     if (hasM) { MAX_ = nx; MCX = MAX_ + 16; nx = MCX + mW + 14; }
+    if (hasV) { VAX = nx; VCX = VAX + 16; nx = VCX + vW + 14; }
     if (later.length) { const g0 = groups.length; cx = nx; later.forEach(placeGroup); if (groups.length > g0) { laterEnd = cx - GG; nx = laterEnd + 6; } }
     WAX = nx;
     WCX = WAX + 16;
@@ -1039,6 +1042,7 @@ function render(fitting) {
   if (hasJ) h += `<div class="axis" style="left:${JAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#e3d7b8"></div>`;
   if (hasS) h += `<div class="axis" style="left:${SAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#ecc9dc"></div>`;
   if (hasM) h += `<div class="axis" style="left:${MAX_ - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#f1d3c6"></div>`;
+  if (hasV) h += `<div class="axis" style="left:${VAX - 1}px;top:${PADT}px;height:${y(Y1) - PADT}px;background:#d4dcef"></div>`;
   const yrs = [];
   for (let yr = Y0; yr <= Y1; yr++) {
     const big = yr % 5 === 0 || yr === Y0 || yr === Y1;
@@ -1081,12 +1085,12 @@ function render(fitting) {
   const relG = groups.find(g => g[0] === 'Relatives' && !g[3]), SIDE = { 'dad side': "Dad's side", 'mom side': "Mom's side" };
   const sideLab = relG && sideX.length ? sideX.map(([sd, sx], k) => `<span class="side" style="left:${sx}px;width:${(k + 1 < sideX.length ? sideX[k + 1][1] - GG : relG[2]) - sx}px">${k ? '' : 'Relatives · '}${SIDE[sd] || sd}</span>`).join('') : '';
   const histG = groups.find(g => g[0] === 'History' && !g[3]), oneHist = !!(histG && events.some(isW) && wW);   // History's bars and its event cards share one heading
-  $('cols').firstChild.innerHTML = groups.filter(g => g[0] && !(sideLab && g === relG)).map(g => g === histG && oneHist ? [g[0], g[1], WCX + wW, g[3], g[4]] : g).map(([g, a, b, c, fl]) => `<span data-g="${g}" class="${c ? 'cg' : ''}${fl ? ' fl' : ''}" style="${fl ? 'right:6px;left:auto;width:auto' : `left:${a}px;width:${b - a}px`}">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + sideLab.replaceAll('<span class="side"', '<span class="side" data-g="Relatives"') + ageLabs + RAILS.map((r, k) => `<i class="agehd" id="ah${k}" style="left:${r.x}px;width:${r.w}px;color:${r.col}"></i>`).join('') + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? (PHSEC === 'love' && PHTABS ? 'Love life' : PHSEC === 'journal' && PHTABS ? 'Journal' : PHSEC === 'social' && PHTABS ? 'Social media' : PHSEC === 'music' && PHTABS ? 'Music & shows' : 'Yours') : 'Your events'}</span>` + (PHTABS ? `<em class="phtabs" role="tablist" style="left:${CX}px;width:${pW}px">${[['yours', 'Yours'], ['love', 'Love life'], ['journal', 'Journal'], ['social', 'Social media'], ['music', 'Music & shows']].map(([k, l]) => `<b role="tab" data-sec="${k}" aria-selected="${PHSEC === k}" aria-label="${l}" title="${l}">${tabIcon(k)}</b>`).join('')}</em>` : '') + (hasL ? `<span style="left:${LCX}px;width:${lW}px">Love life</span>` : '') + (hasJ ? `<span style="left:${JCX}px;width:${jW}px">Journal &amp; diary</span>` : '') + (hasS ? `<span style="left:${SCX}px;width:${sW}px">Social media</span>` : '') + (hasM ? `<span style="left:${MCX}px;width:${mW}px">Music &amp; shows</span>` : '') + (events.some(isW) && !oneHist ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
+  $('cols').firstChild.innerHTML = groups.filter(g => g[0] && !(sideLab && g === relG)).map(g => g === histG && oneHist ? [g[0], g[1], WCX + wW, g[3], g[4]] : g).map(([g, a, b, c, fl]) => `<span data-g="${g}" class="${c ? 'cg' : ''}${fl ? ' fl' : ''}" style="${fl ? 'right:6px;left:auto;width:auto' : `left:${a}px;width:${b - a}px`}">${c ? (PH ? GICON[g] || g[0] : g.slice(0, 3)) + '▸' : g.length > 4 && b - a < g.length * 8.4 ? g.slice(0, 3) + '.' : g}</span>`).join('') + sideLab.replaceAll('<span class="side"', '<span class="side" data-g="Relatives"') + ageLabs + RAILS.map((r, k) => `<i class="agehd" id="ah${k}" style="left:${r.x}px;width:${r.w}px;color:${r.col}"></i>`).join('') + laneLabs + `<span style="left:${CX}px;width:${pN * (pW + 8) - 8}px">${PH ? (PHSEC === 'love' && PHTABS ? 'Love life' : PHSEC === 'journal' && PHTABS ? 'Journal' : PHSEC === 'social' && PHTABS ? 'Social media' : PHSEC === 'music' && PHTABS ? 'Music & shows' : PHSEC === 'movies' && PHTABS ? 'Movies' : 'Yours') : 'Your events'}</span>` + (PHTABS ? `<em class="phtabs" role="tablist" style="left:${CX}px;width:${pW}px">${[['yours', 'Yours'], ['love', 'Love life'], ['journal', 'Journal'], ['social', 'Social media'], ['music', 'Music & shows'], ['movies', 'Movies']].map(([k, l]) => `<b role="tab" data-sec="${k}" aria-selected="${PHSEC === k}" aria-label="${l}" title="${l}">${tabIcon(k)}</b>`).join('')}</em>` : '') + (hasL ? `<span style="left:${LCX}px;width:${lW}px">Love life</span>` : '') + (hasJ ? `<span style="left:${JCX}px;width:${jW}px">Journal &amp; diary</span>` : '') + (hasS ? `<span style="left:${SCX}px;width:${sW}px">Social media</span>` : '') + (hasM ? `<span style="left:${MCX}px;width:${mW}px">Music &amp; shows</span>` : '') + (hasV ? `<span style="left:${VCX}px;width:${vW}px">Movies</span>` : '') + (events.some(isW) && !oneHist ? `<span style="left:${WCX}px;width:${wW}px">${PH ? 'Events' : 'History events'}</span>` : '');
   plain.forEach(e => h += `<div class="mini" data-d="${dots.indexOf(e)}" title="${esc(e.title)}" style="left:${AXX}px;top:${y(e.start.v)}px;background:${e.color || 'var(--done)'}"></div>`);
   const spanLanes = [];
   events.forEach((e, k) => {
     const fg = e.color || '#2C2C2A';
-    const ax = isW(e) ? WAX : isL(e) ? LAX : isJ(e) ? JAX : isS(e) ? SAX : isM(e) ? MAX_ : AXX;
+    const ax = isW(e) ? WAX : isL(e) ? LAX : isJ(e) ? JAX : isS(e) ? SAX : isM(e) ? MAX_ : isV(e) ? VAX : AXX;
     if (e.end) {                                            // a stretch of time: its own bracket just left of the line, so it isn't mistaken for the line itself
       const sl = spanLanes.findIndex(v => v <= e.start.v); const k2 = sl < 0 ? spanLanes.push(0) - 1 : sl; spanLanes[k2] = e.end.v;
       h += `<div class="span" title="${esc(dateText(e))}" style="left:${ax - 6 - (k2 % 2) * 5}px;top:${y(e.start.v)}px;height:${Math.max(4, y(e.end.v) - y(e.start.v))}px;background:${fg}"></div>`;
@@ -1104,19 +1108,19 @@ function render(fitting) {
   t.innerHTML = h; t.classList.toggle('ph', PH); railHid = []; lastRail = null; unlockPhotos(t);
   document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
   { const a = $('axis'); a.innerHTML = ax; const H = t.offsetHeight; a.style.height = H + 'px'; a.style.marginBottom = -H + 'px'; a.style.width = BX + 'px'; }
-  PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, hasL ? LCX + lW + 8 : 0, hasJ ? JCX + jW + 8 : 0, hasS ? SCX + sW + 8 : 0, hasM ? MCX + mW + 8 : 0, events.some(isW) ? (wW ? WCX + wW + 8 : WAX + 8) : 0, laterEnd) - TW); applyPan();
+  PANMAX = Math.max(0, Math.max(CX + pN * (pW + 8) - 8, hasL ? LCX + lW + 8 : 0, hasJ ? JCX + jW + 8 : 0, hasS ? SCX + sW + 8 : 0, hasM ? MCX + mW + 8 : 0, hasV ? VCX + vW + 8 : 0, events.some(isW) ? (wW ? WCX + wW + 8 : WAX + 8) : 0, laterEnd) - TW); applyPan();
 
   // place cards at their own date: as many card columns as the screen fits;
   // each card goes in the first column that's free at its date, so it sits next to its time
-  const zones = { p: Array(pN).fill(-1e9), w: Array(wN).fill(-1e9), l: Array(lN).fill(-1e9), j: Array(jN).fill(-1e9), s: Array(sN).fill(-1e9), m: Array(mN).fill(-1e9) };
+  const zones = { p: Array(pN).fill(-1e9), w: Array(wN).fill(-1e9), l: Array(lN).fill(-1e9), j: Array(jN).fill(-1e9), s: Array(sN).fill(-1e9), m: Array(mN).fill(-1e9), v: Array(vN).fill(-1e9) };
   let paths = '', bottom = -1e9;
   const cards = [...t.querySelectorAll('.card')];
-  cards.forEach((c, k) => { c.style.width = (isW(events[k]) ? wW : isL(events[k]) ? lW : isJ(events[k]) ? jW : isS(events[k]) ? sW : isM(events[k]) ? mW : pW) + 'px'; });
+  cards.forEach((c, k) => { c.style.width = (isW(events[k]) ? wW : isL(events[k]) ? lW : isJ(events[k]) ? jW : isS(events[k]) ? sW : isM(events[k]) ? mW : isV(events[k]) ? vW : pW) + 'px'; });
   const hts = cards.map(c => c.style.display === 'none' ? 0 : c.offsetHeight);   // measure all at once (one layout), then place
   const LIM = Math.max(24, PY * 0.3), lastVis = { p: null, w: null, l: null, j: null, s: null }, badges = [];
   cards.forEach((c, k) => {
     if (c.style.display === 'none') return;
-    const e = events[k], w = isW(e), l = isL(e), j = isJ(e), sc = isS(e), mu = isM(e), zk = w ? 'w' : l ? 'l' : j ? 'j' : sc ? 's' : mu ? 'm' : 'p', cb = zones[zk], ax = w ? WAX : l ? LAX : j ? JAX : sc ? SAX : mu ? MAX_ : AXX, x0 = w ? WCX : l ? LCX : j ? JCX : sc ? SCX : mu ? MCX : CX, cw = w ? wW : l ? lW : j ? jW : sc ? sW : pW;
+    const e = events[k], w = isW(e), l = isL(e), j = isJ(e), sc = isS(e), mu = isM(e), mv = isV(e), zk = w ? 'w' : l ? 'l' : j ? 'j' : sc ? 's' : mu ? 'm' : mv ? 'v' : 'p', cb = zones[zk], ax = w ? WAX : l ? LAX : j ? JAX : sc ? SAX : mu ? MAX_ : mv ? VAX : AXX, x0 = w ? WCX : l ? LCX : j ? JCX : sc ? SCX : mu ? MCX : mv ? VCX : CX, cw = w ? wW : l ? lW : j ? jW : sc ? sW : mv ? vW : pW;
     const dy = y(e.start.v), ch = hts[k];
     const want = dy - Math.min(12, ch / 2);
     let col = cb.findIndex(b => b + 4 <= want), top = want;
@@ -1203,7 +1207,7 @@ function renderH() {
   const pills = (g, list) => {
     if (!list.length) return;
     if (g === 'World' && histHead) { if (collapsed.has('History')) return; } else   // world events sit under History's own heading, right below its bars
-    head(g, g === 'Love' ? 'Love life' : g === 'Journal' ? 'Journal & diary' : g === 'Social' ? 'Social media' : g === 'Music' ? 'Music · albums, concerts and shows' : g === 'Yours' ? 'Your events' + (RANKHID ? ` · ${RANKHID} smaller ones show when you zoom in` : '') : 'History events' + (RANKHIDW ? ` · ${RANKHIDW} smaller ones show when you zoom in` : ''));
+    head(g, g === 'Love' ? 'Love life' : g === 'Journal' ? 'Journal & diary' : g === 'Social' ? 'Social media' : g === 'Music' ? 'Music · albums, concerts and shows' : g === 'Movies' ? 'Movies · from Letterboxd' : g === 'Yours' ? 'Your events' + (RANKHID ? ` · ${RANKHID} smaller ones show when you zoom in` : '') : 'History events' + (RANKHIDW ? ` · ${RANKHIDW} smaller ones show when you zoom in` : ''));
     if (collapsed.has(g) && !(g === 'World' && histHead)) { yy += 4; return; }
     const rows = [];
     list.forEach(({ e, k, d }) => {
@@ -1220,11 +1224,12 @@ function renderH() {
   };
   // your own history first: your rows, your events, then world history and its events
   ORDER.filter(o => o[0] !== 'History').forEach(placeRows);
-  pills('Yours', [...events.map((e, k) => ({ e, k })).filter(o => !isW(o.e) && !isLoveE(o.e) && o.e.layer !== 'journal' && o.e.layer !== 'social' && o.e.layer !== 'music'), ...plain.map(e => ({ e, k: dots.indexOf(e), d: 1 }))].sort((a, b) => a.e.start.v - b.e.start.v));
+  pills('Yours', [...events.map((e, k) => ({ e, k })).filter(o => !isW(o.e) && !isLoveE(o.e) && o.e.layer !== 'journal' && o.e.layer !== 'social' && o.e.layer !== 'music' && o.e.layer !== 'movies'), ...plain.map(e => ({ e, k: dots.indexOf(e), d: 1 }))].sort((a, b) => a.e.start.v - b.e.start.v));
   pills('Love', events.map((e, k) => ({ e, k })).filter(o => !isW(o.e) && isLoveE(o.e)));   // love life: its own row of events under yours
   pills('Journal', events.map((e, k) => ({ e, k })).filter(o => !isW(o.e) && o.e.layer === 'journal'));
   pills('Social', events.map((e, k) => ({ e, k })).filter(o => !isW(o.e) && o.e.layer === 'social'));
-  pills('Music', events.map((e, k) => ({ e, k })).filter(o => !isW(o.e) && o.e.layer === 'music'));   // the albums that mattered: their own row   // Instagram: its own row as well   // diary and journal entries: their own row too
+  pills('Music', events.map((e, k) => ({ e, k })).filter(o => !isW(o.e) && o.e.layer === 'music'));
+  pills('Movies', events.map((e, k) => ({ e, k })).filter(o => !isW(o.e) && o.e.layer === 'movies'));   // films you logged on Letterboxd   // the albums that mattered: their own row   // Instagram: its own row as well   // diary and journal entries: their own row too
   ORDER.filter(o => o[0] === 'History').forEach(placeRows);
   const RIDE = { mom: 'school', dad: 'armando' };
   Object.entries(RIDE).forEach(([key, host]) => { const l = laneName.indexOf(key), hl = laneName.indexOf(host); if (l >= 0) { used.add(l); laneY[l] = hl >= 0 && laneY[hl] != null ? laneY[hl] : null; } });
@@ -1861,9 +1866,9 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
     return { kind, lane, layer };
   }
   // the standard colors for things that happen: each kind of event always wears the same one
-  const EVTYPES = [['Milestone', '#2c2c2a'], ['Trip or outing', '#1d9e75'], ['Music', '#d85a30'], ['Honor', '#7f77dd'], ['Love', '#d4537e'], ['Hard time', '#993556'],
+  const EVTYPES = [['Milestone', '#2c2c2a'], ['Trip or outing', '#1d9e75'], ['Music', '#d85a30'], ['Movie', '#2b4c9e'], ['Honor', '#7f77dd'], ['Love', '#d4537e'], ['Hard time', '#993556'],
     ['Armando', '#1597b3'], ['Mom', '#d99a1e'], ['Dad', '#854f0b'], ['Bruno', '#7a8b3a'], ['Instagram', '#c13584'], ['Snapchat', '#e6c200'], ['History', '#5e7186'], ['Sky', '#26215c']];
-  const SECTYPES = { '': ['Milestone', 'Trip or outing', 'Music', 'Honor', 'Armando', 'Mom', 'Dad', 'Bruno'], love: ['Love', 'Hard time'], journal: ['Milestone'], social: ['Instagram', 'Snapchat'], music: ['Music'],
+  const SECTYPES = { '': ['Milestone', 'Trip or outing', 'Music', 'Honor', 'Armando', 'Mom', 'Dad', 'Bruno'], love: ['Love', 'Hard time'], journal: ['Milestone'], social: ['Instagram', 'Snapchat'], music: ['Music'], movies: ['Movie'],
     family: ['Armando', 'Mom', 'Dad', 'Bruno'], estimates: ['Milestone', 'Love', 'Armando', 'Mom', 'Dad', 'Bruno'], world: ['History'], sky: ['Sky'] };
   const evTypes = () => { const b = aBase(); return b.kind === 'era' || aKind === 'person' ? null : (SECTYPES[b.layer] || SECTYPES['']).map(t => EVTYPES.find(x => x[0] === t)); };
   // a first guess from the title, until you pick a type yourself
@@ -1883,7 +1888,7 @@ load().then(d => { allItems = toItems(typeof d === 'string' ? parseCSV(d) : d); 
   }
   const aRecolor = () => { if (!aColorTouched) Q('aColor').value = aDefaultColor(); aSwatches(); };
   // the hidden selects hold the choice; these chips are what you click
-  const SECDOT = { '': '#2C2C2A', love: '#D4537E', journal: '#2C2C2A', social: '#C13584', music: '#D85A30', family: '#1597B3', estimates: '#8E8E93', world: '#5E7186', sky: '#26215C' };   // the same colors as the event types
+  const SECDOT = { '': '#2C2C2A', love: '#D4537E', journal: '#2C2C2A', social: '#C13584', music: '#D85A30', movies: '#2B4C9E', family: '#1597B3', estimates: '#8E8E93', world: '#5E7186', sky: '#26215C' };   // the same colors as the event types
   const LANEGRP = { place: 'You', home: 'You', school: 'You', instagram: 'You', estimates: 'You', armando: 'Family', mom: 'Family', dad: 'Family', dogs: 'Family', world: 'History', olympics: 'History', worldcup: 'History', 'us-president': 'History', 'mx-president': 'History' };
   function aSegs() {
     Q('aForm').querySelectorAll('.seg[data-for]').forEach(box => {
