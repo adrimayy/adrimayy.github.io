@@ -1191,7 +1191,7 @@ function renderH() {
   const pills = (g, list) => {
     if (!list.length) return;
     if (g === 'World' && histHead) { if (collapsed.has('History')) return; } else   // world events sit under History's own heading, right below its bars
-    head(g, g === 'Love' ? 'Love life' : g === 'Journal' ? 'Journal & diary' : g === 'Social' ? 'Social media' : g === 'Music' ? 'Music · albums' : g === 'Yours' ? 'Your events' + (RANKHID ? ` · ${RANKHID} smaller ones show when you zoom in` : '') : 'History events' + (RANKHIDW ? ` · ${RANKHIDW} smaller ones show when you zoom in` : ''));
+    head(g, g === 'Love' ? 'Love life' : g === 'Journal' ? 'Journal & diary' : g === 'Social' ? 'Social media' : g === 'Music' ? 'Music · albums and singles' : g === 'Yours' ? 'Your events' + (RANKHID ? ` · ${RANKHID} smaller ones show when you zoom in` : '') : 'History events' + (RANKHIDW ? ` · ${RANKHIDW} smaller ones show when you zoom in` : ''));
     if (collapsed.has(g) && !(g === 'World' && histHead)) { yy += 4; return; }
     const rows = [];
     list.forEach(({ e, k, d }) => {
